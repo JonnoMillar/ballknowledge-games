@@ -103,8 +103,14 @@ palette, type). The full exploration it replaced is in git at commit 1f54dd7.
      Generated 2026-11-20 (low, 0.25): job `564aaccb-446f-4cf9-aabe-c241e635a4da`,
      `img/round3/style-ref-ink.png` (flattened on cream). Ball swapped for the
      ink clipboard, pennant ink/cream and blank, ink mug rim, pale cream
-     ground. Shown beside the old one on `style.html#ref`. Waiting for
-     Jonno's verdict; watch that the paler ground doesn't read washed out.
+     ground. Shown beside the old one on `style.html#ref`. Rejected by Jonno
+     (speckled AI texture, dated stopwatch). High re-edit 2026-11-20 (1.5):
+     job `290592ef-e629-48e6-b83d-cfcf331ba0d0`, `img/round3/style-ref-hq.png`,
+     modern digital stopwatch with a blank LCD (countdown to the next daily
+     can sit on it in code, idea not yet agreed), clean rubber binoculars.
+     Waiting for Jonno; risk: cleaner but closer to a product render, less
+     hand-illustrated. Window view plan proposed (own layer, real photo
+     through the grain pipeline, soft and overexposed, blinds half down).
    - Office plate, desktop and phone: keep the scout's office but shift the
      balance from orange toward ink and cream, so yellow attention stands
      out (today 8 of the 10 strongest art colours are cork, wood and sun).
