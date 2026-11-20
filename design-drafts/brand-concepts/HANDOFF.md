@@ -219,5 +219,4 @@ ball for the ink clipboard; pennant ink and cream and blank (a real badge sits
 on it later), mug rim ink; lighter, less orange cream ground; no strong yellow,
 no lettering. One variant, GPT Image 2.6 low, 0.25 credits: ask Jonno before
 generating. Then the office plates and the seven game backgrounds (queue in
-HANDOFF). Known nit: the `type.html` hub mock shows the Chain Next flag in the
-before state; the suggestion belongs only after the run is finished.
+HANDOFF).
