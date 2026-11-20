@@ -100,6 +100,11 @@ palette, type). The full exploration it replaced is in git at commit 1f54dd7.
      real phone.
    - Style reference image re-locked to the new palette (every later piece is
      generated against it).
+     Generated 2026-11-20 (low, 0.25): job `564aaccb-446f-4cf9-aabe-c241e635a4da`,
+     `img/round3/style-ref-ink.png` (flattened on cream). Ball swapped for the
+     ink clipboard, pennant ink/cream and blank, ink mug rim, pale cream
+     ground. Shown beside the old one on `style.html#ref`. Waiting for
+     Jonno's verdict; watch that the paler ground doesn't read washed out.
    - Office plate, desktop and phone: keep the scout's office but shift the
      balance from orange toward ink and cream, so yellow attention stands
      out (today 8 of the 10 strongest art colours are cork, wood and sun).
