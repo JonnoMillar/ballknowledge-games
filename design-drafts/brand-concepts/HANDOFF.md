@@ -188,12 +188,14 @@ against the style ref `87293b65`:
 - Code: clipboard (the generated board `5e82726c`) with the touchline marks
   and six tasks, tape labels, a live countdown to local midnight on the
   stopwatch screen, wordmark bar.
+Done state (dev: click tasks to tick, or open `hub.html?done`): biro ticks
+and strikes, "Today's report", £37.0m ringed in white, the yellow moves to
+a Next flag on Chain's tape. Verified at 1440x900.
 Known gaps: at very wide windows (1920x900) the scene crops the desk and
 half the countdown (the plate needs the stopwatch higher, or a wider
-plate); no done state, no phone layout, items are not links yet; the
+plate); no phone layout, items are not links yet; the
 window view is still the plate's own (the separate photo layer is not
-done). Next: done state on the clipboard, phone plate, then the seven
-in-game backgrounds at low.
+done). Next: phone plate, then the seven in-game backgrounds at low.
 
 ## Fold-in from the other hub sessions (read 2026-11-20, not merged)
 

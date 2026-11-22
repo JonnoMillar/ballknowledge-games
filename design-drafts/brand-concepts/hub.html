@@ -48,13 +48,35 @@ body { font: 500 15px/1.4 var(--b), system-ui, sans-serif; color: var(--ink); }
 .sheet svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sheet svg * { vector-effect: non-scaling-stroke; }
 .head { position: absolute; left: 20.8%; top: 23.6%; width: 58.4%; height: 21.6%; padding: 1.6cqw 2cqw; display: flex; flex-direction: column; color: var(--paper); }
-.head .eyebrow { display: flex; justify-content: space-between; gap: 1em; font: 800 2.5cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .78; }
-.head h4 { margin: 2.2cqw 0 1.2cqw; font-size: 6.4cqw; line-height: 1; white-space: nowrap; }
+.head .eyebrow { white-space: nowrap; overflow: hidden; display: flex; justify-content: space-between; gap: 1em; font: 800 2.5cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .78; }
+.head h4 { margin: 2.2cqw 0 1.2cqw; font-size: 6.4cqw; line-height: 1; white-space: nowrap; overflow: hidden; }
 .head .sub { margin: 0; font: 500 2.9cqw/1.3 var(--b), system-ui, sans-serif; opacity: .78; }
 .head .btn { margin-top: auto; width: 100%; font-size: 4.2cqw; line-height: 1; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: var(--att); border: 0; border-radius: 1cqw; padding: .5em 1em .45em; cursor: pointer; box-shadow: 0 0 0 .5cqw var(--paper), 0 1.4cqw 0 .5cqw var(--att-deep); }
 .tasks { list-style: none; margin: 0; padding: 0; }
 .tasks li { position: absolute; left: 19.2%; width: 61.6%; height: 4.8%; display: flex; align-items: center; gap: 2.4cqw; padding: 0 2.4cqw; font: 700 3.7cqw/1.1 var(--b), system-ui, sans-serif; background: var(--paper); color: var(--ink); border-radius: .5cqw; }
-.box { width: 5cqw; height: 5cqw; flex: none; border: .45cqw solid var(--ink); border-radius: .6cqw; }
+.box { width: 5cqw; height: 5cqw; flex: none; border: .45cqw solid var(--ink); border-radius: .6cqw; display: grid; place-items: center; }
+
+/* Done state, as on style.html: biro ticks and strikes, then the valuation written
+   in and ringed in white marker. Yellow leaves the clipboard for the Next flag. */
+.tasks li { cursor: pointer; user-select: none; }
+.tasks li.done { color: var(--muted); }
+.biro { stroke: var(--biro); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.box svg { width: 5cqw; height: 5cqw; overflow: visible; }
+.box svg path { stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 320ms cubic-bezier(.2,.8,.2,1); }
+.tasks li.done .box svg path { stroke-dashoffset: 0; }
+.nm { position: relative; white-space: nowrap; }
+.nm svg { position: absolute; left: -3px; top: 50%; width: calc(100% + 6px); height: .5em; transform: translateY(-40%); overflow: visible; clip-path: inset(0 100% 0 0); transition: clip-path 260ms cubic-bezier(.2,.8,.2,1) 160ms; }
+.nm svg path { stroke-width: 2.4; vector-effect: non-scaling-stroke; }
+.tasks li.done .nm svg { clip-path: inset(0 0 0 0); }
+.go { margin-top: auto; display: flex; justify-content: center; }
+.result { position: relative; display: flex; align-items: baseline; gap: 2cqw; padding: 0 3cqw; color: var(--paper); font: 900 8cqw/1 var(--h), system-ui, sans-serif; font-variant-numeric: tabular-nums; animation: inkin 480ms cubic-bezier(.2,.8,.2,1) both; }
+.result small { white-space: nowrap; opacity: .78; font: 800 2.3cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.result svg { position: absolute; left: -8px; top: -10px; width: calc(100% + 16px); height: calc(100% + 22px); overflow: visible; }
+.result svg path { stroke: var(--paper); stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 620ms 260ms cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes inkin { from { opacity: 0; transform: translateY(4px); } }
+.flag { margin-left: .5em; font: 800 .8em/1 var(--b), system-ui, sans-serif; letter-spacing: .08em; background: var(--att); color: var(--ink); padding: .3em .45em; border-radius: 2px; box-shadow: 0 0 0 .15cqw var(--paper); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: 1ms !important; animation-delay: 0ms !important; } }
 </style>
 </head>
 <body>
@@ -112,18 +134,36 @@ const ITEMS = [
 ];
 const TASKS = ['Check the rumours', 'Trace the link', 'Log the shot', 'Find the mole', 'Line them up', 'Read the season'];
 const TOPS = [48.4, 54.8, 61.2, 67.6, 74.0, 80.4];
+const TICK = '<svg viewBox="0 0 22 22"><path class="biro" pathLength="1" d="M4.2 11.6c1.4 1.1 2.6 2.6 3.8 4.6 2.1-4.4 5.2-8.3 10.4-12.2"/></svg>';
+const STRIKE = '<svg viewBox="0 0 100 10" preserveAspectRatio="none"><path class="biro" pathLength="1" d="M1 6.2C18 4.4 31 7.1 49 5.2S81 4.1 99 5.6"/></svg>';
+const RING = '<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path pathLength="1" fill="none" stroke-linecap="round" d="M58 4C30 1 6 9 4 27s20 30 50 29 44-12 42-29C94 9 70 2 44 6"/></svg>';
 const eyebrow = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
 document.getElementById('scene').insertAdjacentHTML('beforeend',
   ITEMS.map(([n, f, l, t, w, r]) => `<a class="item" href="#" style="left:${l}%;top:${t}%;width:${w}%;--r:${r}deg"><img src="img/mvp/${f}.png" alt=""><b>${n}</b></a>`).join('') +
   `<div class="lcd" id="lcd" aria-label="Time until the next daily"></div>
   <div class="clipart"><div class="cb"><img src="img/round3/clipboard-ink-plain-cut.png" alt=""></div>
     <div class="sheet"><svg viewBox="0 0 500 753" preserveAspectRatio="none" aria-hidden="true"><rect x="16" y="40" width="468" height="697" fill="none" stroke="var(--mark)" stroke-width="1.6"/><path d="M16 62A22 22 0 0 0 38 40M462 40A22 22 0 0 0 484 62M484 715A22 22 0 0 0 462 737M38 737A22 22 0 0 0 16 715" fill="none" stroke="var(--mark)" stroke-width="1.6"/><path d="M16 388.5H30M484 388.5H470" stroke="var(--mark)" stroke-width="1.6"/></svg></div>
-    <div class="head"><div class="eyebrow"><span>${eyebrow}</span><span>4-day streak</span></div>
-      <h4 class="H">Today’s assignment</h4>
-      <p class="sub">Six quick tasks. One report.</p>
-      <button class="btn H">Start</button></div>
-    <ol class="tasks">${TASKS.map((t, i) => `<li style="top:${TOPS[i]}%"><i class="box"></i><span>${t}</span></li>`).join('')}</ol>
+    <div class="head"><div class="eyebrow" id="eyebrow"></div>
+      <h4 class="H" id="title"></h4>
+      <p class="sub" id="sub"></p>
+      <div class="go" id="go"></div></div>
+    <ol class="tasks" id="tasks">${TASKS.map((t, i) => `<li style="top:${TOPS[i]}%"><i class="box">${TICK}</i><span class="nm">${t}${STRIKE}</span></li>`).join('')}</ol>
   </div>`);
+
+// Dev: click a task to tick it (the real run ticks it on return); ?done opens finished.
+const tasks = [...document.querySelectorAll('#tasks li')];
+if (location.search.includes('done')) tasks.forEach((t) => t.classList.add('done'));
+const chainTape = [...document.querySelectorAll('.item b')].find((b) => b.textContent === 'Chain');
+function sync() {
+  const done = tasks.filter((t) => t.classList.contains('done')).length, all = done === tasks.length;
+  document.getElementById('title').textContent = all ? 'Today’s report' : 'Today’s assignment';
+  document.getElementById('sub').textContent = all ? '' : done ? done + ' of 6 done.' : 'Six quick tasks. One report.';
+  document.getElementById('eyebrow').innerHTML = all ? `<span>Filed · ${eyebrow}</span><span>5-day streak</span>` : `<span>${eyebrow}</span><span>4-day streak</span>`;
+  document.getElementById('go').innerHTML = all ? `<div class="result"><small>Valued at</small>£37.0m${RING}</div>` : `<button class="btn H">${done ? 'Continue' : 'Start'}</button>`;
+  chainTape.innerHTML = all ? 'Chain<span class="flag">Next</span>' : 'Chain';
+  fit();
+}
+tasks.forEach((t) => t.addEventListener('click', () => { t.classList.toggle('done'); sync(); }));
 
 // The next daily starts at local midnight, when src/lib/daily localDate() rolls over.
 const lcd = document.getElementById('lcd');
@@ -137,10 +177,13 @@ tick(); setInterval(tick, 1000);
 
 // Shrink the clipboard title to its box, never grow it.
 function fit() {
-  const h = document.querySelector('.head h4'); h.style.fontSize = '';
-  let s = parseFloat(getComputedStyle(h).fontSize), n = 0;
-  while (h.parentElement.scrollWidth > h.parentElement.clientWidth + 1 && n++ < 40) h.style.fontSize = (s *= .96) + 'px';
+  for (const el of [document.getElementById('title'), document.getElementById('eyebrow')]) {
+    el.style.fontSize = '';
+    let s = parseFloat(getComputedStyle(el).fontSize), n = 0;
+    while (el.scrollWidth > el.clientWidth + 1 && n++ < 40) el.style.fontSize = (s *= .96) + 'px';
+  }
 }
+sync();
 document.fonts.ready.then(fit); addEventListener('resize', fit);
 </script>
 </body>
