@@ -171,6 +171,30 @@ palette, type). The full exploration it replaced is in git at commit 1f54dd7.
      ball.
    Show each behind a real game screen on a preview page before Jonno judges.
 
+## Hub MVP (2026-11-22, `hub.html`)
+
+Jonno: get to a first MVP with low 0.25 generations only, high later.
+`hub.html` is the first full hub on the locked hand-inked style: desktop,
+before state, one screen at 1440x900 (verified, no scroll, no label
+overlaps). Art in `img/mvp/` (gitignored; recover by job id), all low 1k
+against the style ref `87293b65`:
+- Plate `cff66e09-24c8-40d8-8fbb-5f71f8c161d0`: fresh prompt (not an edit),
+  pale cork board x 18.2 to 79.6%, y 8.2 to 69.4%; mug left, digital
+  stopwatch right (screen x 76.8 to 82%, y 79.8 to 85.1%). No ball.
+- Items (transparent PNG, trimmed): Spoofed `6cc28514`, Chain `b8aa2f70`,
+  Odd Man Out `526015b8`, Pitch Pin `87067e8c`, Season Line `88149a64`,
+  Pecking Order `cbf2b660`, Rondo bib `61a79250` (hangs between window and
+  board).
+- Code: clipboard (the generated board `5e82726c`) with the touchline marks
+  and six tasks, tape labels, a live countdown to local midnight on the
+  stopwatch screen, wordmark bar.
+Known gaps: at very wide windows (1920x900) the scene crops the desk and
+half the countdown (the plate needs the stopwatch higher, or a wider
+plate); no done state, no phone layout, items are not links yet; the
+window view is still the plate's own (the separate photo layer is not
+done). Next: done state on the clipboard, phone plate, then the seven
+in-game backgrounds at low.
+
 ## Fold-in from the other hub sessions (read 2026-11-20, not merged)
 
 - **hub-greybox** (`claude/hub-greybox-acfacc`, `layout.html`/`layout.md`,
