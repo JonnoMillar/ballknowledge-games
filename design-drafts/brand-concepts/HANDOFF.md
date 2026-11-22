@@ -108,8 +108,11 @@ palette, type). The full exploration it replaced is in git at commit 1f54dd7.
      job `290592ef-e629-48e6-b83d-cfcf331ba0d0`, `img/round3/style-ref-hq.png`,
      modern digital stopwatch with a blank LCD (countdown to the next daily
      can sit on it in code, idea not yet agreed), clean rubber binoculars.
-     Waiting for Jonno; risk: cleaner but closer to a product render, less
-     hand-illustrated. Window view plan proposed (own layer, real photo
+     Jonno: still low quality zoomed in (1k). Re-rendered high at 4k
+     2026-11-22 (3.25): job `0573a781-9e78-4970-99dd-327bb00828ee`,
+     `img/round3/style-ref-4k.png` (3504 x 2336), crisp at 100%. Zoom
+     comparison `style-ref-zoom.png`. Waiting for Jonno; risk: cleaner but
+     closer to a product render, less hand-illustrated. Window view plan proposed (own layer, real photo
      through the grain pipeline, soft and overexposed, blinds half down).
    - Office plate, desktop and phone: keep the scout's office but shift the
      balance from orange toward ink and cream, so yellow attention stands
