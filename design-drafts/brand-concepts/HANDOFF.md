@@ -112,7 +112,12 @@ palette, type). The full exploration it replaced is in git at commit 1f54dd7.
      2026-11-22 (3.25): job `0573a781-9e78-4970-99dd-327bb00828ee`,
      `img/round3/style-ref-4k.png` (3504 x 2336), crisp at 100%. Zoom
      comparison `style-ref-zoom.png`. Waiting for Jonno; risk: cleaner but
-     closer to a product render, less hand-illustrated. Window view plan proposed (own layer, real photo
+     closer to a product render, less hand-illustrated.
+     Four style variations 2026-11-22 (low 1k, 1.0 total, mug swapped for a
+     plain straight-sided ceramic mug): A hand inked `d319eea5`, B gouache
+     `dff7353c`, C screen print `a18e7f94`, D ligne claire `3c05f8f2`
+     (`img/round3/style-var-*.png`, `style.html#vars`). Waiting for a pick;
+     the winner gets the 4k high render. Window view plan proposed (own layer, real photo
      through the grain pipeline, soft and overexposed, blinds half down).
    - Office plate, desktop and phone: keep the scout's office but shift the
      balance from orange toward ink and cream, so yellow attention stands
