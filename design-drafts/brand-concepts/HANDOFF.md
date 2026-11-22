@@ -123,7 +123,13 @@ palette, type). The full exploration it replaced is in git at commit 1f54dd7.
      `plate-style-c.png`, `style.html#plates`), edits of plate `e909946d`.
      Both inherited the old plate's ball and pocket stopwatch, and the cork
      board still dominates in orange; the real plate prompt must remove
-     them by name. Window view plan proposed (own layer, real photo
+     them by name.
+     **Picked: A, hand inked** (Jonno, 2026-11-22). Locked style reference:
+     high 4k job `87293b65-bdbd-4b34-9226-cc23bb46ec85`,
+     `img/round3/style-ref-a-4k.png` (3504 x 2336), plain straight mug with
+     an ink handle and a blank front (`style.html#ref-a`). Every later piece
+     is generated against this job. Next: a fresh office plate prompt (not an
+     edit of `e909946d`), concept low 1k first, then high 4k. Window view plan proposed (own layer, real photo
      through the grain pipeline, soft and overexposed, blinds half down).
    - Office plate, desktop and phone: keep the scout's office but shift the
      balance from orange toward ink and cream, so yellow attention stands
