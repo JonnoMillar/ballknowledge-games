@@ -117,7 +117,13 @@ palette, type). The full exploration it replaced is in git at commit 1f54dd7.
      plain straight-sided ceramic mug): A hand inked `d319eea5`, B gouache
      `dff7353c`, C screen print `a18e7f94`, D ligne claire `3c05f8f2`
      (`img/round3/style-var-*.png`, `style.html#vars`). Waiting for a pick;
-     the winner gets the 4k high render. Window view plan proposed (own layer, real photo
+     the winner gets the 4k high render.
+     Jonno asked to see A and C on the office plate: low 1k concepts
+     2026-11-22 (0.5), A `daf392ae` and C `2426f289` (`plate-style-a.png`,
+     `plate-style-c.png`, `style.html#plates`), edits of plate `e909946d`.
+     Both inherited the old plate's ball and pocket stopwatch, and the cork
+     board still dominates in orange; the real plate prompt must remove
+     them by name. Window view plan proposed (own layer, real photo
      through the grain pipeline, soft and overexposed, blinds half down).
    - Office plate, desktop and phone: keep the scout's office but shift the
      balance from orange toward ink and cream, so yellow attention stands
