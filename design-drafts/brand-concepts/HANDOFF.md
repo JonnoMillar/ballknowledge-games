@@ -190,7 +190,11 @@ palette, type). The full exploration it replaced is in git at commit 1f54dd7.
 - One attention colour (yellow), used only for the button, Next and its flag.
 - Red-green colourblind: never encode meaning by hue alone.
 - Higgsfield: one variant or one grid per generation, approve the concept
-  first. GPT Image 2.6: 0.25 low / 0.5 medium / 1.5 high. Pass
+  first. GPT Image 2.6: 0.25 low / 0.5 medium / 1.5 high, all at 1k
+  (about 1024 px). `quality` is detail only; size is the separate `resolution`
+  param (1k default, 2k, 4k; high at 2k 2 credits, 4k 3.25). Shipped plates
+  and backgrounds: 4k. Items: 2k. The style reference is an input only, 1k is
+  enough for it. Pass
   `background: "opaque"`.
 - Hand-coded SVG marks read as "computer coded" when invented freehand.
   Generate the design, then pixel-fit an SVG to it (as `icon_diff.py` did).
