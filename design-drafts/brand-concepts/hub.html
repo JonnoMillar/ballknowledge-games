@@ -9,19 +9,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&family=Onest:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-/* Hub MVP (2026-11-22): first full hub on the hand-inked art, all low 1k
-   generations (img/mvp/, job ids in HANDOFF). Desktop only, before state.
-   The scene covers the window at 16:9 and crops its sides on narrower screens;
-   everything clickable sits inside x 12% to 90%. Positions are % of the plate. */
-:root { --ink: #1B2230; --paper: #FBF6EA; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --biro: #23408E; --tape: #151413; --mark: rgba(251,246,234,.55); --h: 'Valley Sans'; --b: 'Onest'; }
+/* Hub MVP v2 (2026-11-23): the warmer, wider office (img/mvp/plate2.png), all low 1k
+   generations (job ids in HANDOFF). Desktop, before and done states, a live layer.
+   The scene covers the window at 16:9, anchored to the top. Positions are % of the plate. */
+:root { --ink: #1B2230; --paper: #FBF6EA; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --biro: #23408E; --tape: #151413; --mark: rgba(251,246,234,.55); --h: 'Valley Sans'; --b: 'Onest'; --ease: cubic-bezier(.2,.8,.2,1); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); }
 body { font: 500 15px/1.4 var(--b), system-ui, sans-serif; color: var(--ink); }
 .H { font-family: var(--h), system-ui, sans-serif; font-weight: 900; }
 .stage { position: fixed; inset: 0; overflow: hidden; }
-/* Anchored to the top so wide windows lose desk, never the board. */
+/* Anchored to the top so wide windows lose floor, never the board. */
 .scene { position: absolute; left: 50%; top: 0; width: max(100vw, 177.78vh); aspect-ratio: 16 / 9; transform: translateX(-50%); container-type: inline-size; }
-.scene > .art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Depth layers move a few px with the pointer (parallax); set from JS as --px/--py in -1..1. */
+.layer { position: absolute; inset: 0; transform: translate(calc(var(--px, 0) * var(--d) * -1px), calc(var(--py, 0) * var(--d) * -1px)); transition: transform 600ms var(--ease); }
+.art { position: absolute; inset: -1%; width: 102%; height: 102%; display: block; }
 
 .bar { position: fixed; left: 0; right: 0; top: 0; height: 56px; padding: 0 24px; display: flex; align-items: center; background: var(--ink); color: var(--paper); z-index: 5; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
 .bar .wm { font-size: 28px; }
@@ -30,18 +31,50 @@ body { font: 500 15px/1.4 var(--b), system-ui, sans-serif; color: var(--ink); }
 .wm { white-space: nowrap; line-height: 1; display: inline-block; }
 .wm .oo { height: calc(.6em * 245 / 138); width: calc(.6em * 370 / 138); vertical-align: -.01em; margin: 0 .03em; }
 
-/* Board items: generated cut-outs; the label is real type on tape. */
-.item { position: absolute; display: block; z-index: 1; text-decoration: none; transform: rotate(var(--r, 0deg)); transition: transform .16s cubic-bezier(.2,.8,.2,1), filter .16s; filter: drop-shadow(.25cqw .45cqw .5cqw rgba(40,20,5,.28)); }
+/* ---- Live layer: light, dust, steam, sway. All of it stops for reduced motion. ---- */
+/* Sun through the window: a warm wash that breathes and dims when a cloud passes. */
+.sun { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(115deg, rgba(255,214,150,.0) 8%, rgba(255,214,150,.55) 22%, rgba(255,214,150,.18) 46%, rgba(255,214,150,0) 70%); animation: cloud 23s ease-in-out infinite; }
+@keyframes cloud { 0%, 52%, 100% { opacity: 1; } 62% { opacity: .35; } 72% { opacity: .8; } }
+/* Lamp glow, a slow warm pulse. */
+.glow { position: absolute; left: 29.2%; top: 48.1%; width: 16cqw; height: 16cqw; transform: translate(-50%, -30%); border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(255,200,120,.38), rgba(255,200,120,0)); mix-blend-mode: screen; animation: lamp 5.5s ease-in-out infinite; }
+@keyframes lamp { 50% { opacity: .72; } }
+#dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Steam off the mug. */
+.steam { position: absolute; left: 32.1%; top: 58.6%; width: 2.4cqw; height: 4.5cqw; transform: translate(-50%, -100%); pointer-events: none; }
+.steam i { position: absolute; bottom: 0; left: 40%; width: .5cqw; height: 2.6cqw; border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(.35cqw); opacity: 0; animation: steam 4.2s ease-in infinite; }
+.steam i:nth-child(2) { left: 15%; animation-delay: 1.4s; }
+.steam i:nth-child(3) { left: 65%; animation-delay: 2.8s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(0) scaleX(.7); } 25% { opacity: .7; } 100% { opacity: 0; transform: translateY(-2.6cqw) translateX(.5cqw) scaleX(1.4); } }
+/* Hanging things sway from their pin. */
+.sway { animation: sway 6.5s ease-in-out infinite; transform-origin: 50% 2%; }
+@keyframes sway { 0%, 100% { rotate: -1.2deg; } 50% { rotate: 1.2deg; } }
+
+/* Wall props in the scene (not links). */
+.prop { position: absolute; display: block; pointer-events: none; filter: drop-shadow(.2cqw .5cqw .5cqw rgba(60,30,5,.28)); }
+.olise { position: absolute; left: 73.9%; top: 17.2%; width: 6.8%; height: 19.5%; object-fit: cover; object-position: 78% 40%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+
+/* Board items: generated cut-outs. Hover lifts the item off its pin, straightens it,
+   grows it and dims the rest of the board, so the choice is obvious. */
+.board:has(.item:hover) .item:not(:hover), .board:has(.item:focus-visible) .item:not(:focus-visible) { filter: brightness(.86) saturate(.85) drop-shadow(.2cqw .35cqw .4cqw rgba(40,20,5,.25)); }
+.item { position: absolute; display: block; z-index: 1; text-decoration: none; transform: rotate(var(--r, 0deg)); transform-origin: 50% 8%; transition: transform 260ms var(--ease), filter 260ms var(--ease); filter: drop-shadow(.2cqw .35cqw .4cqw rgba(40,20,5,.3)); }
 .item img { display: block; width: 100%; height: auto; }
-.item:hover, .item:focus-visible { transform: translateY(-.35cqw) rotate(var(--r, 0deg)); filter: drop-shadow(.4cqw .9cqw .8cqw rgba(40,20,5,.32)); outline: none; }
-.item b { position: absolute; left: 50%; bottom: -.6cqw; transform: translateX(-50%) rotate(calc(var(--r, 0deg) * -1 - 1deg)); background: var(--tape); color: #F4F1EA; font: 900 1cqw/1 var(--h), system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: .45em .7em .38em; border-radius: 2px; white-space: nowrap; box-shadow: 0 2px 3px rgba(0,0,0,.35); }
+.item:hover, .item:focus-visible { z-index: 4; transform: translateY(-.6cqw) rotate(0deg) scale(1.45); filter: drop-shadow(.6cqw 1.6cqw 1.2cqw rgba(40,20,5,.38)); outline: none; }
+.item:active { transform: translateY(-.3cqw) rotate(0deg) scale(1.38); transition-duration: 90ms; }
+.item b { position: absolute; left: 50%; bottom: -.5cqw; transform: translateX(-50%) rotate(calc(var(--r, 0deg) * -1 - 1deg)); background: var(--tape); color: #F4F1EA; font: 900 .78cqw/1 var(--h), system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: .45em .7em .38em; border-radius: 2px; white-space: nowrap; box-shadow: 0 2px 3px rgba(0,0,0,.35); transition: transform 260ms var(--ease); }
+.item:hover b, .item:focus-visible b { transform: translateX(-50%) rotate(0deg) scale(.82); }
 
-/* Countdown on the generated stopwatch's blank screen. */
-.lcd { position: absolute; left: 76.8%; top: 79.8%; width: 5.2%; height: 5.3%; display: grid; place-items: center; font: 800 .95cqw/1 var(--b), system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .02em; color: rgba(27,34,48,.82); z-index: 1; }
+/* Stopwatch: hours and minutes at desk size; hover lifts it to read the seconds. */
+.watch { position: absolute; left: 65.6%; top: 60.2%; width: 2.5%; height: 2.4%; z-index: 3; display: grid; place-items: center; cursor: default; transition: transform 260ms var(--ease); transform-origin: 50% 80%; }
+.watch span { font: 800 .62cqw/1 var(--b), system-ui, sans-serif; font-variant-numeric: tabular-nums; color: rgba(27,34,48,.85); white-space: nowrap; }
+.watch .s { display: none; }
+.watch:hover { transform: scale(3.2) translateY(-.6cqw); }
+.watch:hover .s { display: inline; }
+.watch::before { content: ''; position: absolute; inset: -1.6cqw -1cqw -2.4cqw; }
+.watch .c { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: .25; } }
 
-/* Clipboard: the generated plain ink board (job 5e82726c) with the layer on top,
-   as on style.html. Inside, cqw is the clipboard's. */
-.clipart { position: absolute; left: 36.9%; top: 7.6%; width: 24%; z-index: 2; container-type: inline-size; }
+/* Clipboard: the generated plain ink board (job 5e82726c) with the layer on top. Inside, cqw is the clipboard's. */
+.clipart { position: absolute; left: 34.75%; top: 6.8%; width: 19.5%; z-index: 2; container-type: inline-size; }
 .clipart > .cb { filter: drop-shadow(.6cqw 1.2cqw 1.4cqw rgba(40,20,5,.35)); }
 .clipart .cb img { display: block; width: 100%; height: auto; }
 .sheet { position: absolute; left: 13.5%; top: 15.9%; width: 72.9%; height: 74%; }
@@ -51,32 +84,34 @@ body { font: 500 15px/1.4 var(--b), system-ui, sans-serif; color: var(--ink); }
 .head .eyebrow { white-space: nowrap; overflow: hidden; display: flex; justify-content: space-between; gap: 1em; font: 800 2.5cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .78; }
 .head h4 { margin: 2.2cqw 0 1.2cqw; font-size: 6.4cqw; line-height: 1; white-space: nowrap; overflow: hidden; }
 .head .sub { margin: 0; font: 500 2.9cqw/1.3 var(--b), system-ui, sans-serif; opacity: .78; }
-.head .btn { margin-top: auto; width: 100%; font-size: 4.2cqw; line-height: 1; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: var(--att); border: 0; border-radius: 1cqw; padding: .5em 1em .45em; cursor: pointer; box-shadow: 0 0 0 .5cqw var(--paper), 0 1.4cqw 0 .5cqw var(--att-deep); }
+.btn { width: 100%; font-size: 4.2cqw; line-height: 1; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: var(--att); border: 0; border-radius: 1cqw; padding: .5em 1em .45em; cursor: pointer; box-shadow: 0 0 0 .5cqw var(--paper), 0 1.4cqw 0 .5cqw var(--att-deep); transition: transform 90ms var(--ease), box-shadow 90ms var(--ease); }
+.btn:hover { box-shadow: 0 0 0 .5cqw var(--paper), 0 1.8cqw 0 .5cqw var(--att-deep); transform: translateY(-.3cqw); }
+.btn:active { transform: translateY(.8cqw); box-shadow: 0 0 0 .5cqw var(--paper), 0 .4cqw 0 .5cqw var(--att-deep); }
 .tasks { list-style: none; margin: 0; padding: 0; }
-.tasks li { position: absolute; left: 19.2%; width: 61.6%; height: 4.8%; display: flex; align-items: center; gap: 2.4cqw; padding: 0 2.4cqw; font: 700 3.7cqw/1.1 var(--b), system-ui, sans-serif; background: var(--paper); color: var(--ink); border-radius: .5cqw; }
-.box { width: 5cqw; height: 5cqw; flex: none; border: .45cqw solid var(--ink); border-radius: .6cqw; display: grid; place-items: center; }
-
-/* Done state, as on style.html: biro ticks and strikes, then the valuation written
-   in and ringed in white marker. Yellow leaves the clipboard for the Next flag. */
-.tasks li { cursor: pointer; user-select: none; }
+.tasks li { position: absolute; left: 19.2%; width: 61.6%; height: 4.8%; display: flex; align-items: center; gap: 2.4cqw; padding: 0 2.4cqw; font: 700 3.7cqw/1.1 var(--b), system-ui, sans-serif; background: var(--paper); color: var(--ink); border-radius: .5cqw; cursor: pointer; user-select: none; }
 .tasks li.done { color: var(--muted); }
+.box { width: 5cqw; height: 5cqw; flex: none; border: .45cqw solid var(--ink); border-radius: .6cqw; display: grid; place-items: center; }
 .biro { stroke: var(--biro); fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .box svg { width: 5cqw; height: 5cqw; overflow: visible; }
-.box svg path { stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 320ms cubic-bezier(.2,.8,.2,1); }
+.box svg path { stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 320ms var(--ease); }
 .tasks li.done .box svg path { stroke-dashoffset: 0; }
 .nm { position: relative; white-space: nowrap; }
-.nm svg { position: absolute; left: -3px; top: 50%; width: calc(100% + 6px); height: .5em; transform: translateY(-40%); overflow: visible; clip-path: inset(0 100% 0 0); transition: clip-path 260ms cubic-bezier(.2,.8,.2,1) 160ms; }
+.nm svg { position: absolute; left: -3px; top: 50%; width: calc(100% + 6px); height: .5em; transform: translateY(-40%); overflow: visible; clip-path: inset(0 100% 0 0); transition: clip-path 260ms var(--ease) 160ms; }
 .nm svg path { stroke-width: 2.4; vector-effect: non-scaling-stroke; }
 .tasks li.done .nm svg { clip-path: inset(0 0 0 0); }
 .go { margin-top: auto; display: flex; justify-content: center; }
-.result { position: relative; display: flex; align-items: baseline; gap: 2cqw; padding: 0 3cqw; color: var(--paper); font: 900 8cqw/1 var(--h), system-ui, sans-serif; font-variant-numeric: tabular-nums; animation: inkin 480ms cubic-bezier(.2,.8,.2,1) both; }
+.result { position: relative; display: flex; align-items: baseline; gap: 2cqw; padding: 0 3cqw; color: var(--paper); font: 900 8cqw/1 var(--h), system-ui, sans-serif; font-variant-numeric: tabular-nums; animation: inkin 480ms var(--ease) both; }
 .result small { white-space: nowrap; opacity: .78; font: 800 2.3cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 .result svg { position: absolute; left: -8px; top: -10px; width: calc(100% + 16px); height: calc(100% + 22px); overflow: visible; }
-.result svg path { stroke: var(--paper); stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 620ms 260ms cubic-bezier(.2,.8,.2,1) forwards; }
+.result svg path { stroke: var(--paper); stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 620ms 260ms var(--ease) forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes inkin { from { opacity: 0; transform: translateY(4px); } }
 .flag { margin-left: .5em; font: 800 .8em/1 var(--b), system-ui, sans-serif; letter-spacing: .08em; background: var(--att); color: var(--ink); padding: .3em .45em; border-radius: 2px; box-shadow: 0 0 0 .15cqw var(--paper); }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: 1ms !important; animation-delay: 0ms !important; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
+  .steam, #dust { display: none; }
+}
 </style>
 </head>
 <body>
@@ -116,21 +151,30 @@ body { font: 500 15px/1.4 var(--b), system-ui, sans-serif; color: var(--ink); }
 </svg>
 <div class="bar"><span id="wm"></span><nav><a href="#">Log in</a><a href="#">Menu</a></nav></div>
 <div class="stage"><div class="scene" id="scene">
-  <img class="art" src="img/mvp/plate.png" alt="">
+  <div class="layer" style="--d:4">
+    <img class="art" src="img/mvp/plate2.png" alt="">
+    <img class="olise" src="img/mvp/olise-grain.png" alt="">
+    <img class="prop sway" src="img/mvp/pennant-ink.png" alt="" style="left:15.6%;top:10%;width:3.2%;animation-delay:-2s">
+    <div class="sun"></div>
+    <div class="glow"></div>
+    <div class="steam"><i></i><i></i><i></i></div>
+    <canvas id="dust"></canvas>
+  </div>
+  <div class="layer board" id="board" style="--d:7"></div>
 </div></div>
 <script>
 const WM = `<span class="wm H" style="color:#FBF6EA"><span style="color:#F5AF3E">F<svg class="oo" aria-label="oo" style="--frame:#F5AF3E;--lens:#FBF6EA;--pupil:#19212A"><use href="#oob"/></svg>tball</span>Scouted</span>`;
 document.getElementById('wm').innerHTML = WM;
 
-// [name, image, left %, top %, width %, tilt]
+// [name, image, left %, top %, width %, tilt, sways]
 const ITEMS = [
-  ['Spoofed', 'spoofed', 21.5, 11, 10.5, -2],
-  ['Chain', 'chain', 20, 30.5, 12.5, 1.5],
-  ['Odd Man Out', 'oddman', 20.5, 51.5, 13, -1],
-  ['Pitch Pin', 'pitchpin', 66.2, 11, 8.5, 1.5],
-  ['Season Line', 'seasonline', 63.5, 35.5, 6.5, -1],
-  ['Pecking Order', 'pecking', 73.5, 45.5, 3.6, -1.5],
-  ['Rondo', 'rondo', 12.6, 52, 6.4, 2],
+  ['Spoofed', 'spoofed', 21.6, 10.5, 5.6, -2],
+  ['Chain', 'chain', 27.6, 12.5, 6.2, 1.5],
+  ['Odd Man Out', 'oddman', 22, 32, 6.6, -1],
+  ['Pitch Pin', 'pitchpin', 55.4, 10, 4.4, 1.5],
+  ['Pecking Order', 'pecking', 63.8, 13, 2.1, -1.5],
+  ['Season Line', 'seasonline', 56.7, 32, 3.6, -1],
+  ['Rondo', 'rondo', 63, 32.5, 4.6, 1, true],
 ];
 const TASKS = ['Check the rumours', 'Trace the link', 'Log the shot', 'Find the mole', 'Line them up', 'Read the season'];
 const TOPS = [48.4, 54.8, 61.2, 67.6, 74.0, 80.4];
@@ -138,9 +182,9 @@ const TICK = '<svg viewBox="0 0 22 22"><path class="biro" pathLength="1" d="M4.2
 const STRIKE = '<svg viewBox="0 0 100 10" preserveAspectRatio="none"><path class="biro" pathLength="1" d="M1 6.2C18 4.4 31 7.1 49 5.2S81 4.1 99 5.6"/></svg>';
 const RING = '<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path pathLength="1" fill="none" stroke-linecap="round" d="M58 4C30 1 6 9 4 27s20 30 50 29 44-12 42-29C94 9 70 2 44 6"/></svg>';
 const eyebrow = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
-document.getElementById('scene').insertAdjacentHTML('beforeend',
-  ITEMS.map(([n, f, l, t, w, r]) => `<a class="item" href="#" style="left:${l}%;top:${t}%;width:${w}%;--r:${r}deg"><img src="img/mvp/${f}.png" alt=""><b>${n}</b></a>`).join('') +
-  `<div class="lcd" id="lcd" aria-label="Time until the next daily"></div>
+document.getElementById('board').innerHTML =
+  ITEMS.map(([n, f, l, t, w, r, s]) => `<a class="item" href="#" style="left:${l}%;top:${t}%;width:${w}%;--r:${r}deg"><img class="${s ? 'sway' : ''}" src="img/mvp/${f}.png" alt=""><b>${n}</b></a>`).join('') +
+  `<div class="watch" aria-label="Time until the next daily"><span id="lcd"></span></div>
   <div class="clipart"><div class="cb"><img src="img/round3/clipboard-ink-plain-cut.png" alt=""></div>
     <div class="sheet"><svg viewBox="0 0 500 753" preserveAspectRatio="none" aria-hidden="true"><rect x="16" y="40" width="468" height="697" fill="none" stroke="var(--mark)" stroke-width="1.6"/><path d="M16 62A22 22 0 0 0 38 40M462 40A22 22 0 0 0 484 62M484 715A22 22 0 0 0 462 737M38 737A22 22 0 0 0 16 715" fill="none" stroke="var(--mark)" stroke-width="1.6"/><path d="M16 388.5H30M484 388.5H470" stroke="var(--mark)" stroke-width="1.6"/></svg></div>
     <div class="head"><div class="eyebrow" id="eyebrow"></div>
@@ -148,7 +192,7 @@ document.getElementById('scene').insertAdjacentHTML('beforeend',
       <p class="sub" id="sub"></p>
       <div class="go" id="go"></div></div>
     <ol class="tasks" id="tasks">${TASKS.map((t, i) => `<li style="top:${TOPS[i]}%"><i class="box">${TICK}</i><span class="nm">${t}${STRIKE}</span></li>`).join('')}</ol>
-  </div>`);
+  </div>`;
 
 // Dev: click a task to tick it (the real run ticks it on return); ?done opens finished.
 const tasks = [...document.querySelectorAll('#tasks li')];
@@ -171,11 +215,10 @@ const pad = (n) => String(n).padStart(2, '0');
 function tick() {
   const now = new Date(), next = new Date(now); next.setHours(24, 0, 0, 0);
   const s = Math.floor((next - now) / 1000);
-  lcd.textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
+  lcd.innerHTML = `${pad(Math.floor(s / 3600))}<span class="c">:</span>${pad(Math.floor(s / 60) % 60)}<span class="s">:${pad(s % 60)}</span>`;
 }
 tick(); setInterval(tick, 1000);
 
-// Shrink the clipboard title to its box, never grow it.
 function fit() {
   for (const el of [document.getElementById('title'), document.getElementById('eyebrow')]) {
     el.style.fontSize = '';
@@ -185,6 +228,41 @@ function fit() {
 }
 sync();
 document.fonts.ready.then(fit); addEventListener('resize', fit);
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Parallax: the board floats a few px over the room as the pointer moves.
+if (!still) addEventListener('pointermove', (e) => {
+  const s = document.getElementById('scene').style;
+  s.setProperty('--px', (e.clientX / innerWidth * 2 - 1).toFixed(3));
+  s.setProperty('--py', (e.clientY / innerHeight * 2 - 1).toFixed(3));
+});
+
+// Dust in the sunlight: a few dozen motes drifting through the window's beam.
+// ponytail: plain 2D canvas, ~40 dots; a sprite pass if it ever shows in a profile.
+const cv = document.getElementById('dust'), cx = cv.getContext('2d');
+let motes = [];
+function size() {
+  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  cv.width = r.width * dpr; cv.height = r.height * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  motes = Array.from({ length: 42 }, () => ({ x: Math.random() * r.width * .55, y: Math.random() * r.height * .8, r: .6 + Math.random() * 1.4, vx: .04 + Math.random() * .12, vy: -.02 + Math.random() * .08, p: Math.random() * 6.28 }));
+}
+function draw(t) {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  cx.clearRect(0, 0, w, h);
+  for (const m of motes) {
+    m.x += m.vx; m.y += m.vy + Math.sin(t / 1800 + m.p) * .05;
+    if (m.x > w * .6 || m.y > h * .85) { m.x = Math.random() * w * .15; m.y = Math.random() * h * .6; }
+    // Only bright inside the diagonal beam from the window (upper left).
+    const beam = Math.max(0, 1 - Math.abs((m.y / h) - (m.x / w) * .9 - .05) * 4);
+    const a = beam * (.35 + .35 * Math.sin(t / 900 + m.p));
+    if (a <= .02) continue;
+    cx.fillStyle = `rgba(255,236,200,${a.toFixed(3)})`;
+    cx.beginPath(); cx.arc(m.x, m.y, m.r, 0, 6.283); cx.fill();
+  }
+  requestAnimationFrame(draw);
+}
+if (!still) { size(); addEventListener('resize', size); requestAnimationFrame(draw); }
 </script>
 </body>
 </html>

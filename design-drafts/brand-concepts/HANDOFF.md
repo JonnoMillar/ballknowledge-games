@@ -197,6 +197,34 @@ plate); no phone layout, items are not links yet; the
 window view is still the plate's own (the separate photo layer is not
 done). Next: phone plate, then the seven in-game backgrounds at low.
 
+### Hub MVP v2 (2026-11-23)
+
+Jonno on v1: not warm or wholesome, plain, hovers too weak, wants it zoomed
+out for more stuff (Olise drawing, a shirt on the chair), blinds and grass
+look like AI slop, Rondo not on the board, and wants micro-movements so the
+page feels alive. v2 answers all of it (low 1k, 1.0 credit):
+- Plate v2 `8ab94a78-fe7b-46bf-92b1-532c25c69620` (`img/mvp/plate2.png`):
+  wider, golden late-afternoon light, desk lamp, rug, plants, shelf with a
+  plain trophy, chair with a plain ink shirt, blinds pulled up and the view
+  drawn flat in the room's style. Board x 20.7 to 68.3%, y 8 to 54.3%; empty
+  frame opening x 73.9 to 80.7%, y 17.2 to 36.7%; stopwatch screen x 65.6 to
+  68.1%, y 60.2 to 62.6%; mug top 32.1%, 58.9%; lamp bulb 29.2%, 48.1%.
+  Warmth came back as orange cork: the trade against "less orange".
+- Props: ink pennant `e848f399` (sways, by the window), cream pennant
+  `4644d42a` (unused yet), Rondo bib flat on cork `90cb2cec` (now on the
+  board, sways). Olise grain portrait (job `b93a41fe`, real kit logos) sits
+  in the frame.
+- Hover: the item lifts off its pin, straightens, scales 1.45 and the rest
+  of the board dims. The stopwatch shows HH:MM at desk size (its screen is
+  only 2.5% wide now); hover lifts it to read the seconds.
+- Live layer (all stops for reduced motion): a warm soft-light sun wash that
+  dims for a passing cloud every 23 s, a lamp glow pulse, about 40 dust
+  motes drifting in the window beam (canvas), steam off the mug, pennant and
+  bib sway, a blinking colon, pointer parallax (room 4 px, board 7 px).
+  Further options, not built: plants and the shirt as cut-outs that sway;
+  clouds drifting in the window as their own layer; a generated
+  image-to-video loop as a cinemagraph (costs more, may warp lines).
+
 ## Fold-in from the other hub sessions (read 2026-11-20, not merged)
 
 - **hub-greybox** (`claude/hub-greybox-acfacc`, `layout.html`/`layout.md`,
