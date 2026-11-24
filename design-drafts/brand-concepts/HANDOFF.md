@@ -225,6 +225,56 @@ page feels alive. v2 answers all of it (low 1k, 1.0 credit):
   clouds drifting in the window as their own layer; a generated
   image-to-video loop as a cinemagraph (costs more, may warp lines).
 
+### Arrange tools (2026-11-24)
+
+`hub.html` has a dev toolbar, bottom left. Scroll zooms about the pointer,
+dragging empty space pans, and − / + / Fit set the zoom. **Arrange** lets
+Jonno drag any board item, the clipboard, the stopwatch, the Olise frame and
+the pennant, and resize one from its corner handle or by scrolling over it.
+Arrow keys nudge (Shift for 1%). Changes persist in that browser only
+(localStorage `hub2:*`). **Copy layout** copies JSON in plate % (the units
+ITEMS uses) to bake into the file. **Reset** goes back to the file. A hub v1
+viewing copy, `hub-v1.html`, is pulled from commit 1aa1a68 and not committed.
+
+### Known problems and plan (2026-11-24)
+
+Measured at 1440x900 on v2:
+- Small text: task rows 11.5 px, the sub-line 9 px, tape labels 12.5 px,
+  stopwatch 10 px (readable only on hover). The clipboard is 19.5% of the
+  plate wide; it needs to be bigger or the scene needs to zoom in on the board.
+- Soft art: the plate is 1344 px wide but drawn at 1600 px (3200 device px
+  on a 2x screen). Every piece is low 1k. Shipped plates need 4k, items 2k.
+- Scale mismatch: Pecking Order is 34 px wide next to Odd Man Out at about
+  105 px. Spoofed and Chain crowd the top-left corner, the board's right
+  half is mostly empty, and the stopwatch overlay is 2.5% wide.
+- Crop: at 64% zoom the plate holds more room (the full window, the full
+  shelf) than the 1440x900 crop shows. The camera framing is a choice that is
+  still open.
+- Orange cork is back (warmth was traded against "less orange"), unresolved.
+- Cream pennant `4644d42a` generated but unused.
+- Carried from v1, not rechecked on v2: wide-window crop (1920x900).
+Not built: phone layout and phone plate; items as links; hub-to-game
+transition (hub-zoom unmerged, reveal not chosen); the hub in the Next app
+wired to `src/lib/run`; the daily run's restyle; the seven in-game
+backgrounds; Pecking Order is on the board but `games/tunnel` is not on main.
+Open for Jonno: the hub-greybox questions (log in, labels, a button after all
+done, menu contents, rest days) and the multiplayer game's name.
+
+Plan, highest player impact first:
+1. Jonno arranges with the tools; Claude bakes the copied layout into ITEMS
+   and the CSS, then fixes text sizes against it.
+2. Phone layout: a phone plate concept (low 0.25), the clipboard first and
+   the board items second.
+3. Items become links, plus the hub-to-game transition (pick the reveal).
+4. Build the hub in the Next app as `/`, wired to the real daily run state;
+   restyle the run's screens from the `style.html` tokens.
+5. The seven in-game backgrounds (low, 1.75 credits), shown behind real game
+   screens.
+6. Once the layout is locked: 4k plate and 2k items at high (about 3.25 for
+   the plate plus 2 per item; ask first). Generating these before the layout
+   is locked wastes credits.
+7. Polish last: more live layers, the 16 px favicon, the mates' 5-second test.
+
 ## Fold-in from the other hub sessions (read 2026-11-20, not merged)
 
 - **hub-greybox** (`claude/hub-greybox-acfacc`, `layout.html`/`layout.md`,

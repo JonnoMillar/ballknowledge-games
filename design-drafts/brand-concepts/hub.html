@@ -55,20 +55,20 @@ body { font: 500 15px/1.4 var(--b), system-ui, sans-serif; color: var(--ink); }
 
 /* Board items: generated cut-outs. Hover lifts the item off its pin, straightens it,
    grows it and dims the rest of the board, so the choice is obvious. */
-.board:has(.item:hover) .item:not(:hover), .board:has(.item:focus-visible) .item:not(:focus-visible) { filter: brightness(.86) saturate(.85) drop-shadow(.2cqw .35cqw .4cqw rgba(40,20,5,.25)); }
+body:not(.arr) .board:has(.item:hover) .item:not(:hover), body:not(.arr) .board:has(.item:focus-visible) .item:not(:focus-visible) { filter: brightness(.86) saturate(.85) drop-shadow(.2cqw .35cqw .4cqw rgba(40,20,5,.25)); }
 .item { position: absolute; display: block; z-index: 1; text-decoration: none; transform: rotate(var(--r, 0deg)); transform-origin: 50% 8%; transition: transform 260ms var(--ease), filter 260ms var(--ease); filter: drop-shadow(.2cqw .35cqw .4cqw rgba(40,20,5,.3)); }
 .item img { display: block; width: 100%; height: auto; }
-.item:hover, .item:focus-visible { z-index: 4; transform: translateY(-.6cqw) rotate(0deg) scale(1.45); filter: drop-shadow(.6cqw 1.6cqw 1.2cqw rgba(40,20,5,.38)); outline: none; }
-.item:active { transform: translateY(-.3cqw) rotate(0deg) scale(1.38); transition-duration: 90ms; }
+body:not(.arr) .item:hover, body:not(.arr) .item:focus-visible { z-index: 4; transform: translateY(-.6cqw) rotate(0deg) scale(1.45); filter: drop-shadow(.6cqw 1.6cqw 1.2cqw rgba(40,20,5,.38)); outline: none; }
+body:not(.arr) .item:active { transform: translateY(-.3cqw) rotate(0deg) scale(1.38); transition-duration: 90ms; }
 .item b { position: absolute; left: 50%; bottom: -.5cqw; transform: translateX(-50%) rotate(calc(var(--r, 0deg) * -1 - 1deg)); background: var(--tape); color: #F4F1EA; font: 900 .78cqw/1 var(--h), system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: .45em .7em .38em; border-radius: 2px; white-space: nowrap; box-shadow: 0 2px 3px rgba(0,0,0,.35); transition: transform 260ms var(--ease); }
-.item:hover b, .item:focus-visible b { transform: translateX(-50%) rotate(0deg) scale(.82); }
+body:not(.arr) .item:hover b, body:not(.arr) .item:focus-visible b { transform: translateX(-50%) rotate(0deg) scale(.82); }
 
 /* Stopwatch: hours and minutes at desk size; hover lifts it to read the seconds. */
 .watch { position: absolute; left: 65.6%; top: 60.2%; width: 2.5%; height: 2.4%; z-index: 3; display: grid; place-items: center; cursor: default; transition: transform 260ms var(--ease); transform-origin: 50% 80%; }
 .watch span { font: 800 .62cqw/1 var(--b), system-ui, sans-serif; font-variant-numeric: tabular-nums; color: rgba(27,34,48,.85); white-space: nowrap; }
 .watch .s { display: none; }
-.watch:hover { transform: scale(3.2) translateY(-.6cqw); }
-.watch:hover .s { display: inline; }
+body:not(.arr) .watch:hover { transform: scale(3.2) translateY(-.6cqw); }
+body:not(.arr) .watch:hover .s { display: inline; }
 .watch::before { content: ''; position: absolute; inset: -1.6cqw -1cqw -2.4cqw; }
 .watch .c { animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: .25; } }
@@ -107,6 +107,22 @@ body { font: 500 15px/1.4 var(--b), system-ui, sans-serif; color: var(--ink); }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes inkin { from { opacity: 0; transform: translateY(4px); } }
 .flag { margin-left: .5em; font: 800 .8em/1 var(--b), system-ui, sans-serif; letter-spacing: .08em; background: var(--att); color: var(--ink); padding: .3em .45em; border-radius: 2px; box-shadow: 0 0 0 .15cqw var(--paper); }
+
+/* ---- Dev tools: camera (zoom and pan the crop) and Arrange (move and resize objects). ---- */
+.cam { position: absolute; inset: 0; transform-origin: 0 0; }
+.stage { cursor: grab; touch-action: none; }
+.stage.panning { cursor: grabbing; }
+.stage img { -webkit-user-drag: none; user-select: none; }
+.arr .board { pointer-events: none; }
+.arr [data-k] { pointer-events: auto; cursor: move; }
+.arr [data-k]:hover { outline: 1px dashed rgba(251,246,234,.7); outline-offset: 2px; }
+.arr [data-k].sel { outline: 2px dashed var(--paper); outline-offset: 3px; }
+.rz { position: absolute; z-index: 7; width: 16px; height: 16px; margin: -8px 0 0 -8px; background: var(--paper); border: 3px solid var(--ink); border-radius: 3px; cursor: nwse-resize; display: none; }
+.tool { position: fixed; left: 16px; bottom: 16px; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: calc(100vw - 32px); padding: 6px; background: var(--ink); color: var(--paper); border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.3); font: 700 12px/1 var(--b), system-ui, sans-serif; }
+.tool button { font: inherit; color: var(--ink); background: var(--paper); border: 0; border-radius: 5px; padding: 8px 10px; cursor: pointer; }
+.tool button[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 2px var(--paper); }
+.tool #zl { min-width: 3.4em; text-align: center; font-variant-numeric: tabular-nums; }
+.tool #hint { padding: 0 6px; opacity: .75; font-weight: 500; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
@@ -150,18 +166,23 @@ body { font: 500 15px/1.4 var(--b), system-ui, sans-serif; color: var(--ink); }
   </symbol>
 </svg>
 <div class="bar"><span id="wm"></span><nav><a href="#">Log in</a><a href="#">Menu</a></nav></div>
-<div class="stage"><div class="scene" id="scene">
+<div class="stage" id="stage"><i class="rz" id="rz"></i><div class="cam" id="cam"><div class="scene" id="scene">
   <div class="layer" style="--d:4">
     <img class="art" src="img/mvp/plate2.png" alt="">
-    <img class="olise" src="img/mvp/olise-grain.png" alt="">
-    <img class="prop sway" src="img/mvp/pennant-ink.png" alt="" style="left:15.6%;top:10%;width:3.2%;animation-delay:-2s">
+    <img class="olise" data-k="Olise" src="img/mvp/olise-grain.png" alt="">
+    <img class="prop sway" data-k="Pennant" src="img/mvp/pennant-ink.png" alt="" style="left:15.6%;top:10%;width:3.2%;animation-delay:-2s">
     <div class="sun"></div>
     <div class="glow"></div>
     <div class="steam"><i></i><i></i><i></i></div>
     <canvas id="dust"></canvas>
   </div>
   <div class="layer board" id="board" style="--d:7"></div>
-</div></div>
+</div></div></div>
+<div class="tool" id="tool">
+  <button data-z="out" aria-label="Zoom out">−</button><span id="zl">100%</span><button data-z="in" aria-label="Zoom in">+</button><button data-z="fit">Fit</button>
+  <button id="arrange" aria-pressed="false">Arrange</button><button id="copy">Copy layout</button><button id="reset">Reset</button>
+  <span id="hint"></span>
+</div>
 <script>
 const WM = `<span class="wm H" style="color:#FBF6EA"><span style="color:#F5AF3E">F<svg class="oo" aria-label="oo" style="--frame:#F5AF3E;--lens:#FBF6EA;--pupil:#19212A"><use href="#oob"/></svg>tball</span>Scouted</span>`;
 document.getElementById('wm').innerHTML = WM;
@@ -183,9 +204,9 @@ const STRIKE = '<svg viewBox="0 0 100 10" preserveAspectRatio="none"><path class
 const RING = '<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path pathLength="1" fill="none" stroke-linecap="round" d="M58 4C30 1 6 9 4 27s20 30 50 29 44-12 42-29C94 9 70 2 44 6"/></svg>';
 const eyebrow = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
 document.getElementById('board').innerHTML =
-  ITEMS.map(([n, f, l, t, w, r, s]) => `<a class="item" href="#" style="left:${l}%;top:${t}%;width:${w}%;--r:${r}deg"><img class="${s ? 'sway' : ''}" src="img/mvp/${f}.png" alt=""><b>${n}</b></a>`).join('') +
-  `<div class="watch" aria-label="Time until the next daily"><span id="lcd"></span></div>
-  <div class="clipart"><div class="cb"><img src="img/round3/clipboard-ink-plain-cut.png" alt=""></div>
+  ITEMS.map(([n, f, l, t, w, r, s]) => `<a class="item" data-k="${n}" href="#" style="left:${l}%;top:${t}%;width:${w}%;--r:${r}deg"><img class="${s ? 'sway' : ''}" src="img/mvp/${f}.png" alt=""><b>${n}</b></a>`).join('') +
+  `<div class="watch" data-k="Stopwatch" aria-label="Time until the next daily"><span id="lcd"></span></div>
+  <div class="clipart" data-k="Clipboard"><div class="cb"><img src="img/round3/clipboard-ink-plain-cut.png" alt=""></div>
     <div class="sheet"><svg viewBox="0 0 500 753" preserveAspectRatio="none" aria-hidden="true"><rect x="16" y="40" width="468" height="697" fill="none" stroke="var(--mark)" stroke-width="1.6"/><path d="M16 62A22 22 0 0 0 38 40M462 40A22 22 0 0 0 484 62M484 715A22 22 0 0 0 462 737M38 737A22 22 0 0 0 16 715" fill="none" stroke="var(--mark)" stroke-width="1.6"/><path d="M16 388.5H30M484 388.5H470" stroke="var(--mark)" stroke-width="1.6"/></svg></div>
     <div class="head"><div class="eyebrow" id="eyebrow"></div>
       <h4 class="H" id="title"></h4>
@@ -234,6 +255,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Parallax: the board floats a few px over the room as the pointer moves.
 if (!still) addEventListener('pointermove', (e) => {
   const s = document.getElementById('scene').style;
+  if (arrange) return s.setProperty('--px', 0), s.setProperty('--py', 0); // exact positions while arranging
   s.setProperty('--px', (e.clientX / innerWidth * 2 - 1).toFixed(3));
   s.setProperty('--py', (e.clientY / innerHeight * 2 - 1).toFixed(3));
 });
@@ -243,7 +265,7 @@ if (!still) addEventListener('pointermove', (e) => {
 const cv = document.getElementById('dust'), cx = cv.getContext('2d');
 let motes = [];
 function size() {
-  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  const r = { width: cv.clientWidth, height: cv.clientHeight }, dpr = devicePixelRatio || 1; // layout size, not the zoomed one
   cv.width = r.width * dpr; cv.height = r.height * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   motes = Array.from({ length: 42 }, () => ({ x: Math.random() * r.width * .55, y: Math.random() * r.height * .8, r: .6 + Math.random() * 1.4, vx: .04 + Math.random() * .12, vy: -.02 + Math.random() * .08, p: Math.random() * 6.28 }));
 }
@@ -263,6 +285,115 @@ function draw(t) {
   requestAnimationFrame(draw);
 }
 if (!still) { size(); addEventListener('resize', size); requestAnimationFrame(draw); }
+
+// ---- Dev: camera and Arrange. Positions are % of the plate, the same units as ITEMS. ----
+// Camera: scroll zooms about the pointer, drag empty space pans. Arrange: drag an object,
+// resize from its corner handle or by scrolling over it, arrows nudge (Shift for bigger steps).
+// Both persist in this browser only; "Copy layout" gives the numbers to bake into the file.
+const stage = document.getElementById('stage'), cam = document.getElementById('cam'), scene = document.getElementById('scene');
+const rz = document.getElementById('rz'), zl = document.getElementById('zl'), hint = document.getElementById('hint'), arrBtn = document.getElementById('arrange');
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem('hub2:' + k)); } catch { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem('hub2:' + k) : localStorage.setItem('hub2:' + k, JSON.stringify(v)); } catch {} },
+};
+const objs = [...document.querySelectorAll('[data-k]')];
+const HAS_H = new Set(['Olise', 'Stopwatch']); // the rest keep their image's aspect
+const r2 = (n) => Math.round(n * 100) / 100;
+const read = (el) => {
+  const W = scene.offsetWidth, H = scene.offsetHeight, o = { l: r2(el.offsetLeft / W * 100), t: r2(el.offsetTop / H * 100), w: r2(el.offsetWidth / W * 100) };
+  if (HAS_H.has(el.dataset.k)) o.h = r2(el.offsetHeight / H * 100);
+  return o;
+};
+const write = (el, o) => { el.style.left = o.l + '%'; el.style.top = o.t + '%'; el.style.width = o.w + '%'; if (o.h != null) el.style.height = o.h + '%'; };
+const DEFAULTS = Object.fromEntries(objs.map((el) => [el.dataset.k, read(el)]));
+let layout = { ...DEFAULTS, ...(store.get('layout') || {}) };
+objs.forEach((el) => write(el, layout[el.dataset.k]));
+
+let view = store.get('view') || { x: 0, y: 0, z: 1 }, arrange = false, sel = null, drag = null;
+function applyView() {
+  cam.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
+  zl.textContent = Math.round(view.z * 100) + '%';
+  store.set('view', view); place();
+}
+function zoomAt(px, py, f) {
+  const z = Math.min(4, Math.max(.3, view.z * f)); f = z / view.z;
+  view.x = px - (px - view.x) * f; view.y = py - (py - view.y) * f; view.z = z; applyView();
+}
+function place() {
+  if (!arrange || !sel) return (rz.style.display = 'none');
+  const r = sel.getBoundingClientRect();
+  Object.assign(rz.style, { display: 'block', left: r.right + 'px', top: r.bottom + 'px' });
+}
+function select(el) { sel?.classList.remove('sel'); sel = el; sel?.classList.add('sel'); place(); }
+function save() { if (sel) layout[sel.dataset.k] = read(sel); store.set('layout', layout); }
+function resize(el, f) {
+  const o = layout[el.dataset.k], n = { ...o, w: r2(Math.max(.5, o.w * f)) };
+  if (o.h != null) n.h = r2(o.h * n.w / o.w);
+  write(el, n); layout[el.dataset.k] = n; place();
+}
+function setHint() { hint.textContent = arrange ? 'Drag to move · corner or scroll to resize · arrows nudge' : 'Scroll to zoom · drag to pan'; }
+
+stage.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  const el = arrange && e.target.closest('[data-k]');
+  const p = { x0: e.clientX, y0: e.clientY };
+  if (e.target === rz) { const o = layout[sel.dataset.k]; drag = { ...p, mode: 'size', o, r: sel.getBoundingClientRect() }; }
+  else if (el) { select(el); drag = { ...p, mode: 'move', o: layout[el.dataset.k] }; }
+  else if (arrange || !e.target.closest('a, button, li, .watch')) { select(null); drag = { ...p, mode: 'pan', vx: view.x, vy: view.y }; stage.classList.add('panning'); }
+  else return;
+  e.preventDefault(); stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  if (drag.mode === 'pan') { view.x = drag.vx + dx; view.y = drag.vy + dy; return applyView(); }
+  if (drag.mode === 'move') {
+    const s = scene.getBoundingClientRect(), o = { ...drag.o, l: r2(drag.o.l + dx / s.width * 100), t: r2(drag.o.t + dy / s.height * 100) };
+    write(sel, o); layout[sel.dataset.k] = o; return place();
+  }
+  layout[sel.dataset.k] = drag.o; resize(sel, Math.max(.1, (e.clientX - drag.r.left) / drag.r.width));
+});
+stage.addEventListener('pointerup', () => { if (drag && drag.mode !== 'pan') save(); drag = null; stage.classList.remove('panning'); });
+stage.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const f = Math.exp(-e.deltaY * .0015);
+  if (arrange && sel && e.target.closest('[data-k]') === sel) { resize(sel, f); save(); }
+  else zoomAt(e.clientX, e.clientY, f);
+}, { passive: false });
+// While arranging, clicks never open games or tick tasks.
+document.addEventListener('click', (e) => { if (arrange && e.target.closest('.stage')) { e.preventDefault(); e.stopPropagation(); } }, true);
+addEventListener('keydown', (e) => {
+  if (!arrange || !sel) return;
+  if (e.key === 'Escape') return select(null);
+  const step = e.shiftKey ? 1 : .1, d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+  if (!d) return;
+  e.preventDefault();
+  const o = layout[sel.dataset.k], n = { ...o, l: r2(o.l + d[0]), t: r2(o.t + d[1]) };
+  write(sel, n); layout[sel.dataset.k] = n; store.set('layout', layout); place();
+});
+
+document.getElementById('tool').addEventListener('click', (e) => {
+  const z = e.target.dataset.z;
+  if (z === 'fit') { view = { x: 0, y: 0, z: 1 }; applyView(); }
+  else if (z) zoomAt(innerWidth / 2, innerHeight / 2, z === 'in' ? 1.25 : .8);
+});
+arrBtn.addEventListener('click', () => {
+  arrange = !arrange; document.body.classList.toggle('arr', arrange);
+  arrBtn.setAttribute('aria-pressed', arrange); arrBtn.textContent = arrange ? 'Done arranging' : 'Arrange';
+  if (!arrange) select(null); setHint();
+});
+document.getElementById('copy').addEventListener('click', async (e) => {
+  const txt = JSON.stringify({ view: { x: Math.round(view.x), y: Math.round(view.y), z: r2(view.z), window: [innerWidth, innerHeight] }, layout }, null, 1);
+  console.log(txt);
+  try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Copy failed (see console)'; }
+  setTimeout(() => (e.target.textContent = 'Copy layout'), 1400);
+});
+document.getElementById('reset').addEventListener('click', () => {
+  layout = { ...DEFAULTS }; objs.forEach((el) => write(el, layout[el.dataset.k]));
+  view = { x: 0, y: 0, z: 1 }; store.set('layout', null); applyView(); store.set('view', null);
+});
+addEventListener('resize', place);
+setHint(); applyView();
 </script>
 </body>
 </html>
