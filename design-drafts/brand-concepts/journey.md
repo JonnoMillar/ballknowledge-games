@@ -35,8 +35,15 @@ worktree; 4321 is held by another worktree):
 - 2026-11-24: worried the board gets overcomplicated; the run's hero must be
   more prominent with room for its figure; the curve must be on it; it must
   be a real object. Answered in section 4 (round 2); the object is his pick.
-- Open: the hero object (A price tag, B report folder, C ink card); the
-  bottom-row swap; generating the kit concept (0.25) and the items.
+- 2026-11-24: the price tag is out ("looks awful"). Back to the clipboard,
+  unless the folder opens into the valuation and the distribution graph as
+  two separate documents on hover or click. Both are live in `journey.html`
+  (Hero button), round 3 below.
+- 2026-11-24: prefers the games either side of the hero rather than above and
+  below it, or both shown to decide. Both are live (Layout button: Sides,
+  Ring), Sides is the default.
+- Open: clipboard or folder; Sides or Ring; generating the kit concept (0.25)
+  and the items.
 
 ## 1. The idea in one paragraph
 
@@ -225,6 +232,49 @@ The proposal keeps his top row (Spoofed, Chain, Pitch Pin) and loops the
 bottom row the other way: Odd Man Out bottom right, Pecking Order bottom
 middle, Season Line bottom left. The hero's eyelet faces games 1 and 6, so
 the string leaves it and comes back on the same side.
+
+### Round 3 (2026-11-24): clipboard or folder, games either side
+
+**Layout, Sides (default):** three games down the left (1 Spoofed, 2 Chain,
+3 Pitch Pin), three up the right (4 Odd Man Out, 5 Pecking Order, 6 Season
+Line), the hero tall in the middle column. The string is tied at the hero's
+top, runs down the left, under the hero, up the right and back: one loop,
+behind the paper where it passes an item. The middle column has the board's
+full height, which is what a portrait object (clipboard, folder) needs.
+**Ring** (round 2) is kept for comparison: with one game above and one below,
+a portrait hero gets about 20% of the board's height, so the clipboard shrinks
+back to the weak size Jonno disliked.
+
+| Sides layout | Pin spot (x, y, w) |
+|---|---|
+| 1 Spoofed | 22, 10.5, 12 |
+| 2 Chain | 22, 20, 12 |
+| 3 Pitch Pin | 22, 34.5, 12 |
+| 4 Odd Man Out | 55, 39, 12 |
+| 5 Pecking Order | 55, 26, 12 |
+| 6 Season Line | 55, 10, 12 |
+| Hero, clipboard | box 35.5, 9.4, 18 wide, 44.6 tall (the clipboard is about 16% wide) |
+| Hero, folder | box 35.5, 19, 18 wide, 34 tall (room above for the documents) |
+
+**Hero, clipboard:** the generated plain ink clipboard (job `5e82726c`) with
+its touchline marks. Before and mid-run: date and number, "Today's
+assignment", the six task rows (biro ticks as they are done) and the one
+yellow Start or Continue. Done: the rows give way to the report: "Valued at",
+£37.0m big and ringed in white, the transfer line ("About what Newcastle paid
+for Harvey Barnes"), the curve with your mark, "Top 18% on our scale". No new
+art needed.
+
+**Hero, folder (placeholder shape):** a manila folder with an ink label on
+its front (date, "Today's assignment", Start or Continue). Done: the label
+reads "Today's report"; on the report zoom-out two paper documents slide out
+and fan: the valuation (ringed in biro, the transfer line) and the curve
+("On our scale", "Top 18%"). After that it opens on hover or click. Needs
+generated art: the folder (blank, with a front pocket) and one blank paper
+sheet, reused for both documents. Manila on orange cork is low contrast; the
+art should use a darker kraft or ink folder.
+
+Jonno wrote "two purple separate documents": read as paper documents. Purple
+would be a second attention colour beside the yellow, so it is not used.
 
 ## 5. The camera
 
