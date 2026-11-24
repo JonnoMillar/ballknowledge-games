@@ -275,6 +275,26 @@ Plan, highest player impact first:
    is locked wastes credits.
 7. Polish last: more live layers, the 16 px favicon, the mates' 5-second test.
 
+### Round after v2: who does what (2026-11-24)
+
+Jonno arranged the board (layout baked, Rondo parked, Olise uncropped, the
+default camera is his framing). His other notes went into `next-gen.md`, the
+brief for the next high-quality generation. Nothing is generated until he
+approves the whole brief. Work in flight:
+- **board-journey** (Opus, branch from main + this branch): each game's board
+  item looks like its real screen; the run zooms board to game and back out
+  to a full-board report; in-game spaces replace the seven location
+  backgrounds; how the board signposts the run instead of a giant clipboard.
+  Feeds the item specs into `next-gen.md`.
+- **logo-motion** (Opus): a "thinking" load-in animation for the mark, in
+  code; logo-in-scene options. Feeds one brief line.
+- **live-hub** (Sonnet): v2 ported to the Next app at `/hub`, wired to the
+  real run, art in `public/hub/`, deployed after checks. `/` stays Chain.
+- **Loop research** (Sonnet subagent): `loop-research.md`, how to make a
+  perfectly looping, subtle living scene.
+This session keeps `hub.html`, this file and `next-gen.md`, and folds each
+report into the brief.
+
 ## Fold-in from the other hub sessions (read 2026-11-20, not merged)
 
 - **hub-greybox** (`claude/hub-greybox-acfacc`, `layout.html`/`layout.md`,
