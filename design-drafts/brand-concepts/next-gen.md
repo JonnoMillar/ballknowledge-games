@@ -53,9 +53,28 @@ session, approved by Jonno, before any generation.
 ## Live loop: from the loop research
 
 A very subtle living scene: clouds drifting, blinds stirring in a breeze,
-the light breathing. It must loop perfectly. Method, cost and risks come from
-the loop research (`loop-research.md`). It is generated only after the plate
-v3 is locked, because the video is made from the final plate.
+the light breathing. It must loop perfectly. Research done
+(`loop-research.md`, 2026-11-24). The recommendation is a masked cinemagraph,
+mostly in code, over the 4k still. A seamless cloud strip that drifts loops
+perfectly by construction and costs nothing; the light is a blend overlay;
+the blinds and a leaf get a sub-degree sway. AI video comes only as a fallback
+for whatever code can't fake: a small masked clip with the same first and
+last frame, crossfaded at the seam, never full-frame. Full-frame video warps
+ink lines and shifts colour at the loop point. Ping-pong makes clouds
+visibly reverse.
+
+What this means for the plate v3 prompt:
+- **The window view is its own layer.** Generate the room with the window
+  glass empty (or as a clean, separate mask), and the sky and clouds as a
+  separate wide strip that tiles seamlessly left to right. The flat
+  room-style view stays in v3's style.
+- **The blinds and one plant are separate cut-outs** (transparent PNG, 2k),
+  so they can sway on their own. Their spots on the plate stay empty or are
+  painted plain behind them.
+- **The light shaft is painted soft** so a code overlay can make it breathe
+  without visible edges.
+Unverified before any spend: Higgsfield's price per video clip, and which of
+its video models expose an end-frame slot.
 
 ## Open decisions for Jonno
 
