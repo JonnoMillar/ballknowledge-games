@@ -45,7 +45,49 @@ svg text { font: 700 7px var(--b), system-ui, sans-serif; fill: var(--ink); }
 svg text.bt { fill: var(--biro); font: 800 9px var(--b), system-ui, sans-serif; }
 svg text.lab { font: 800 5.5px var(--b), system-ui, sans-serif; letter-spacing: .06em; fill: var(--muted); }
 svg .pin { fill: #2E2A26; }
-@media (max-width: 900px) { section { grid-template-columns: 1fr; } }
+nav.jump { display: flex; gap: 16px; margin-top: 12px; font: 800 12px/1 var(--b), system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+/* Hero options and the in-game kit: code mocks of layout and space only. The real objects are generated. */
+.wide { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.cork { background: #D99A55 radial-gradient(rgba(120,60,10,.18) 1px, transparent 1.4px) 0 0 / 7px 7px; border-radius: 6px; padding: 26px 18px; display: grid; gap: 26px; justify-items: center; }
+.opt h3 { margin: 0 0 8px; font-size: 20px; line-height: 1; }
+.opt p { margin: 8px 0 0; font-size: 14px; }
+.ph { outline: 2px dashed rgba(27,34,48,.45); outline-offset: 3px; }
+.tag { position: relative; width: 320px; aspect-ratio: 1.5; background: var(--ink); color: var(--paper); clip-path: polygon(15% 0, 100% 0, 100% 100%, 15% 100%, 0 80%, 0 20%); padding: 20px 22px 18px 70px; display: flex; flex-direction: column; filter: drop-shadow(0 8px 10px rgba(40,20,5,.35)); }
+.tag::before { content: ''; position: absolute; left: 22px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: #D99A55; box-shadow: 0 0 0 5px #B98B3A, 0 0 0 7px #7A5A20; }
+.eb2 { font: 800 10px/1 var(--b), system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
+.t2 { margin-top: 8px; font-size: 22px; white-space: nowrap; line-height: 1; }
+.s2 { margin-top: 6px; font-size: 13px; opacity: .8; }
+.go2 { margin-top: auto; align-self: flex-start; font: 900 15px/1 var(--h), system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: #F5AF3E; border-radius: 6px; padding: 10px 18px 8px; box-shadow: 0 0 0 2px var(--paper), 0 5px 0 2px #A8680F; }
+.fig { position: relative; display: inline-block; margin-top: 4px; font-size: 44px; line-height: 1; }
+.fig svg { position: absolute; left: -8%; top: -8%; width: 116%; height: 120%; overflow: visible; }
+.fig svg path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.curve { display: block; width: 100%; height: 42px; margin-top: 8px; overflow: visible; }
+.top { font: 800 11px/1 var(--b), system-ui, sans-serif; letter-spacing: .06em; margin-top: 5px; }
+.folder { position: relative; width: 320px; aspect-ratio: 1.3; }
+.folder .back { position: absolute; inset: 8% 0 0; background: #D4B06E; border-radius: 4px; }
+.folder .back::before { content: ''; position: absolute; left: 6%; top: -9%; width: 34%; height: 12%; background: #D4B06E; border-radius: 4px 4px 0 0; }
+.folder .sheet { position: absolute; left: 7%; right: 7%; top: 0; bottom: 18%; background: #FBF6EA; padding: 16px 18px; box-shadow: 0 2px 6px rgba(0,0,0,.18); display: flex; flex-direction: column; color: var(--ink); }
+.folder .front { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: #E0BE7E; border-radius: 0 0 4px 4px; box-shadow: 0 -2px 4px rgba(0,0,0,.12); }
+.folder, .ink { filter: drop-shadow(0 8px 10px rgba(40,20,5,.35)); }
+.ink { width: 320px; aspect-ratio: 1.45; background: var(--ink); color: var(--paper); border-radius: 8px; padding: 20px 24px; display: flex; flex-direction: column; border: 3px dashed rgba(251,246,234,.3); }
+.verdict.rec::before { content: '▸ '; }
+.kit { grid-column: 1 / -1; display: grid; grid-template-columns: 220px 1fr 1.2fr; gap: 22px; align-items: center; padding: 14px 0; border-top: 1px dashed var(--line); }
+.kit .nowc { background: #F1ECE2; border-radius: 6px; padding: 14px; display: grid; place-items: center; }
+.kit .nowc img { max-width: 100%; display: block; }
+.print { position: relative; width: 150px; background: #F7F1E2; padding: 8px 8px 0; box-shadow: 0 6px 10px rgba(40,20,5,.3); transform: rotate(-1.6deg); }
+.print img { width: 100%; display: block; }
+.print b { display: block; padding: 7px 2px 9px; font: 900 15px/1 var(--h), system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); }
+.tape { position: absolute; left: 50%; top: -10px; width: 64px; height: 20px; margin-left: -32px; background: rgba(240,232,212,.75); transform: rotate(3deg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.board2 { width: 260px; aspect-ratio: 1.15; background: #2F5E57; border: 7px solid #EEE7D8; border-radius: 6px; position: relative; box-shadow: 0 6px 10px rgba(40,20,5,.3); }
+.mag { position: absolute; transform: translateX(-50%); background: #F4EEDF; border-radius: 4px; padding: 5px 8px 4px; font: 900 12px/1 var(--h), system-ui, sans-serif; text-transform: uppercase; color: var(--ink); box-shadow: 0 2px 0 #B8AE98, 0 3px 5px rgba(0,0,0,.35); white-space: nowrap; }
+.mag small { display: block; font: 700 8px/1 var(--b), system-ui, sans-serif; text-transform: none; opacity: .7; margin-bottom: 2px; }
+.ticket { position: relative; width: 104px; background: #EFE4CC; padding: 10px 10px 12px; text-align: center; box-shadow: 0 4px 7px rgba(40,20,5,.3); transform: rotate(1.4deg); }
+.ticket::before { content: ''; position: absolute; left: 50%; top: 6px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #D99A55; }
+.ticket .yr { font: 900 16px/1 var(--h), system-ui, sans-serif; margin: 6px 0 6px; }
+.ticket img { width: 54px; display: block; margin: 0 auto; mix-blend-mode: multiply; }
+.ticket b { display: block; margin-top: 6px; font: 900 12px/1 var(--h), system-ui, sans-serif; text-transform: uppercase; }
+.kit ul { margin: 0; padding-left: 18px; font-size: 14px; }
+@media (max-width: 900px) { section, .wide, .kit { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -57,8 +99,72 @@ svg .pin { fill: #2E2A26; }
     <span><svg width="26" height="14"><rect class="code" x="1" y="1" width="24" height="12"/></svg> code (live content: photos, badges, flags, names, lines)</span>
     <span><svg width="40" height="14"><text class="bt" x="0" y="11">biro</text></svg> the result, written on the item when the task is done</span>
   </div>
+  <nav class="jump"><a href="#hero">Today's run object</a><a href="#kit">In-game kit</a><a href="#spoofed">The six items</a></nav>
 </header>
 <main>
+
+<section id="hero">
+  <h2 class="H">Today's run: the object at the centre <small>pick one</small></h2>
+  <p style="grid-column: 1 / -1; margin: 0; max-width: 980px;">The run's hero sits in the middle of the board, about one and a half times an item's width. It is where the run starts (the one yellow button), where the string is tied, and where the result lands: the valuation, big, then the curve with your mark and "Top 18% on our scale" (below the top half: "Your best this month: £52.4m", no percentage, as the run spec says). Top: before the run. Bottom: done. Code mocks for size and layout only; the object itself would be generated blank.</p>
+  <div class="wide">
+    <div class="opt">
+      <h3 class="H">A · Price tag</h3>
+      <div class="cork">
+        <div class="tag ph"><div class="eb2">Tue 24 Nov · #67</div><div class="t2 H">Today’s assignment</div><div class="s2">6 games · about 6 min</div><div class="go2">Start</div></div>
+        <div class="tag ph"><div class="eb2">Report · Tue 24 Nov</div><div class="eb2" style="margin-top:8px">Valued at</div><div class="fig H">£37.0m<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M58 4C30 1 6 9 4 27s20 30 50 29 44-12 42-29C94 9 70 2 44 6"/></svg></div><svg class="curve" data-c="cream"></svg><div class="top">Top 18% on our scale</div></div>
+      </div>
+      <p><b>An ink shipping tag with a brass eyelet, and the run's string is tied through it.</b> "£100m price tag" is how fans already talk about a player's value, so the object says what the result is. Ink on cork is the strongest contrast on the board without using yellow. The string starts at the eyelet, loops round the six games and comes back to it.</p>
+      <div class="verdict rec">Recommended</div>
+    </div>
+    <div class="opt">
+      <h3 class="H">B · Report folder</h3>
+      <div class="cork">
+        <div class="folder ph"><div class="back"></div><div class="sheet"><div class="eb2">Tue 24 Nov · #67</div><div class="t2 H">Today’s assignment</div><div class="s2">6 games · about 6 min</div><div class="go2" style="margin-top:14px">Start</div></div><div class="front"></div></div>
+        <div class="folder ph"><div class="back"></div><div class="sheet" style="color:#23408E"><div class="eb2" style="color:var(--ink)">Report · Tue 24 Nov</div><div class="fig H" style="font-size:38px;margin-top:10px">£37.0m<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M58 4C30 1 6 9 4 27s20 30 50 29 44-12 42-29C94 9 70 2 44 6"/></svg></div><svg class="curve" data-c="ink" style="height:34px"></svg></div><div class="front"></div></div>
+      </div>
+      <p><b>A manila folder with the report sheet sticking out</b>, the figure written on it in biro. Reads as "the scouting report", but manila on orange cork is the weakest contrast here, and the front of the folder hides the bottom third, so the curve gets squeezed.</p>
+      <div class="verdict">Weaker on the board</div>
+    </div>
+    <div class="opt">
+      <h3 class="H">C · Ink card (now)</h3>
+      <div class="cork">
+        <div class="ink ph"><div class="eb2">Tue 24 Nov · #67</div><div class="t2 H">Today’s assignment</div><div class="s2">6 games · about 6 min</div><div class="go2">Start</div></div>
+        <div class="ink ph"><div class="eb2">Report · Tue 24 Nov</div><div class="fig H" style="margin-top:8px">£37.0m<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M58 4C30 1 6 9 4 27s20 30 50 29 44-12 42-29C94 9 70 2 44 6"/></svg></div><svg class="curve" data-c="cream"></svg><div class="top">Top 18% on our scale</div></div>
+      </div>
+      <p><b>The plain ink card from the first prototype, at the new size.</b> Clear and roomy, but it is just a card: nothing about it says valuation or scouting, and the string has nothing physical to tie to.</p>
+      <div class="verdict">Fine, but says nothing</div>
+    </div>
+  </div>
+</section>
+
+<section id="kit">
+  <h2 class="H">In-game kit: the pieces games are built from <small>so the UI looks pinned to the board</small></h2>
+  <p style="grid-column: 1 / -1; margin: 0; max-width: 980px;">Today each game's own UI is white rounded cards on a flat screen, so up close it stops looking like the board (Odd Man Out's teal pitch and its white name cards stick out most). The fix is a small kit of generated blank pieces, reused across every game: a player's photo and name, a badge, a name always sit on something that could be pinned to cork. Photos, badges, flags and names stay code. Left: today. Middle: the piece. Right: where it goes.</p>
+  <div class="kit">
+    <div class="nowc"><img src="journey-shots/card-now.jpg" alt="Today's player card" style="width:120px"></div>
+    <div class="cork" style="grid-auto-flow:column;justify-content:center"><div class="print ph"><span class="tape"></span><img src="journey-shots/photo-cucurella.jpg" alt=""><b>Cucurella</b></div><div class="print ph" style="transform:rotate(1.8deg)"><span class="tape" style="transform:rotate(-4deg)"></span><img src="journey-shots/photo-buffon.jpg" alt=""><b>Buffon</b></div></div>
+    <ul><li><b>Player print:</b> a photo print with a cream border, a wider bottom strip for the name, a strip of tape at the top. One blank print, 2k, reused for every player photo.</li><li><b>Used by:</b> Spoofed (the player), Chain (the two players), Pecking Order (the five), the run's find.</li><li><b>Code:</b> the checked photo (same pipeline as now), the name in Valley Sans, the tilt (small, random per card).</li></ul>
+  </div>
+  <div class="kit">
+    <div class="nowc"><img src="journey-shots/magnet-now.jpg" alt="Today's Odd Man Out name card" style="width:110px"></div>
+    <div class="cork" style="justify-items:center"><div class="board2 ph">
+      <span class="mag" style="left:32%;top:12%"><small>Cristiano</small>Ronaldo</span><span class="mag" style="left:70%;top:12%">Nani</span>
+      <span class="mag" style="left:20%;top:40%"><small>João</small>Mário</span><span class="mag" style="left:50%;top:40%"><small>Adrien</small>Silva</span><span class="mag" style="left:80%;top:40%"><small>Renato</small>Sanches</span>
+      <span class="mag" style="left:50%;top:68%"><small>William</small>Carvalho</span></div></div>
+    <ul><li><b>Name magnet:</b> a blank cream magnet strip with a little thickness. Eleven per XI, on the tactics board item.</li><li><b>Used by:</b> Find the mole (and Odd Man Out's own game).</li><li><b>Code:</b> the names, the formation, the tap and the ring. The board's teal is the art's, not a CSS gradient.</li></ul>
+  </div>
+  <div class="kit">
+    <div class="nowc"><img src="journey-shots/ticket-now.jpg" alt="Today's club card" style="width:100px"></div>
+    <div class="cork" style="justify-items:center"><div class="ticket ph"><div class="yr">2022</div><img src="journey-shots/badge-everton.jpg" alt=""><b>Everton</b></div></div>
+    <ul><li><b>Club ticket:</b> a small card-stock ticket with a punched hole for its pin.</li><li><b>Used by:</b> Spoofed's career strip, Chain's club card, Season Line's answer.</li><li><b>Code:</b> the real ClubBadge, the year, the club name.</li></ul>
+  </div>
+  <div class="kit">
+    <div class="nowc" style="font-size:13px;color:var(--muted)">White panels, rounded inputs</div>
+    <div class="cork" style="justify-items:center;font-size:13px">index card · map pin</div>
+    <ul><li><b>Index card</b> (blank, plain): Pitch Pin's clue, Odd Man Out's scoreline, Season Line's hints.</li><li><b>Map pin</b> (one sprite): Pitch Pin's throws and their marks.</li><li><b>Buttons and the guess box stay code</b>, restyled from <code>style.html</code>: the one yellow button, ink on cream inputs.</li></ul>
+  </div>
+  <p style="grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--muted);">Five blank pieces. Cost if generated at high 2k: about 2 credits each, 10 in all; a low 1k concept of all five on one sheet first is 0.25. Nothing is generated until you say so.</p>
+</section>
 
 <section id="spoofed">
   <h2 class="H">1 · Spoofed <small>Check the rumours</small></h2>
@@ -199,5 +305,19 @@ svg .pin { fill: #2E2A26; }
   </div>
 </section>
 </main>
+<script>
+// The run's curve (docs/daily-run.md "Top X%"): our scale's normal distribution, mean 60, sd 15,
+// no axis numbers, the player's mark at R 74 (£37.0m, top 18%). Shape and marker, never hue.
+document.querySelectorAll('svg.curve').forEach((s) => {
+  const W = 200, H = 40, R = 74, bell = (x) => Math.exp(-((x - 60) ** 2) / (2 * 15 * 15));
+  const X = (r) => (r - 15) / 90 * W, pts = [];
+  for (let r = 15; r <= 105; r += 2) pts.push(`${X(r).toFixed(1)},${(H - 4 - bell(r) * (H - 8)).toFixed(1)}`);
+  const c = s.dataset.c === 'ink' ? '#1B2230' : '#FBF6EA', mark = s.dataset.c === 'ink' ? '#23408E' : '#FBF6EA', mx = X(R), my = H - 4 - bell(R) * (H - 8);
+  s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.setAttribute('preserveAspectRatio', 'none');
+  s.innerHTML = `<path d="M0,${H - 4} L${pts.join(' L')} L${W},${H - 4}Z" fill="${c}" fill-opacity=".14"/><path d="M${pts.join(' L')}" fill="none" stroke="${c}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+    <line x1="0" x2="${W}" y1="${H - 4}" y2="${H - 4}" stroke="${c}" stroke-opacity=".4" vector-effect="non-scaling-stroke"/>
+    <line x1="${mx}" x2="${mx}" y1="${my - 5}" y2="${H - 4}" stroke="${mark}" stroke-width="2.4" vector-effect="non-scaling-stroke"/><circle cx="${mx}" cy="${my}" r="3.4" fill="${mark}"/>`;
+});
+</script>
 </body>
 </html>

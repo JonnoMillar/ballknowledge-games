@@ -26,7 +26,6 @@ body { font: 500 15px/1.4 var(--b), system-ui, sans-serif; color: var(--ink); }
    of field instead of an upscaled 1k image, and the calm centre stays calm. */
 #soft { opacity: 0; } /* img/mvp/plate2-soft.jpg: plate2 blurred 2.2 px, saturation .9 (PIL, journey.md); a CSS blur here stalled the first frames */
 #thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-#thread .ahead { stroke: rgba(60,45,30,.32); stroke-width: 1.6; fill: none; }
 #thread .walk { stroke: #2E2A26; stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 #thread .pinhead { fill: #2E2A26; }
 
@@ -40,31 +39,28 @@ body.playing .item.flat .ph i, body.playing .item.flat .surf { opacity: 0; trans
 .surf { position: absolute; inset: 7% 5% 6%; }
 .surf img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(1) contrast(.9); opacity: .32; mix-blend-mode: multiply; }
 .ph i { position: absolute; left: 3%; bottom: 2.5%; font: 800 2.4cqw/1 var(--b), system-ui, sans-serif; font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: rgba(27,34,48,.5); }
-/* The numbered paper tag at the pin, where the thread wraps. */
-.tag { position: absolute; left: 50%; top: -3.2cqw; transform: translateX(-50%); display: flex; align-items: center; gap: 1.2cqw; padding: .9cqw 1.6cqw; background: var(--paper); border-radius: .5cqw; box-shadow: 0 .4cqw .8cqw rgba(0,0,0,.25); font: 900 3.6cqw/1 var(--h), system-ui, sans-serif; white-space: nowrap; }
-.tag svg { width: 3.4cqw; height: 3.4cqw; overflow: visible; display: none; }
-.item.done .tag svg { display: block; }
-.biro { stroke: var(--biro); fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.tag svg path { stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.item.done .tag svg path { animation: draw 380ms var(--ease) forwards; }
-.flag { display: none; margin-left: .4cqw; font: 800 2.6cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; background: var(--att); color: var(--ink); padding: .6cqw .9cqw; border-radius: .4cqw; }
-.item.next .flag { display: inline-block; }
-body.ingame .item .flag { display: none; }
 /* The result, written on the item in biro once the task is done. */
 .res { position: absolute; right: 4%; bottom: 5%; padding: .4cqw 1.2cqw; color: var(--biro); font: 800 5.4cqw/1 var(--b), system-ui, sans-serif; white-space: nowrap; transform: rotate(-1.5deg); clip-path: inset(0 100% 0 0); background: rgba(251,246,234,.82); border-radius: .6cqw; }
 .item.done .res { clip-path: inset(0 0 0 0); transition: clip-path 620ms var(--ease) 120ms; }
 .item.done .surf img { opacity: .2; }
 
-/* Today's card: replaces the clipboard as the start and end of the thread (ink, small). */
-.card { position: absolute; container-type: inline-size; aspect-ratio: 1.45; filter: drop-shadow(0 6px 8px rgba(40,20,5,.35)); }
-.card .ci { position: absolute; inset: 0; background: var(--ink); color: var(--paper); border-radius: 1.4cqw; padding: 7cqw 8cqw; display: flex; flex-direction: column; justify-content: center; border: 1.2cqw dashed rgba(251,246,234,.3); }
-.card .eb { font: 800 6cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .75; white-space: nowrap; }
-.card .t { margin-top: 4cqw; font-size: 10.5cqw; line-height: 1; white-space: nowrap; }
-.card .v { margin-top: 6cqw; font-size: 15cqw; line-height: 1; white-space: nowrap; }
-.card .v small { display: block; font: 800 5.4cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .78; margin-bottom: 2cqw; }
-.card .vv { position: relative; display: inline-block; }
-.card .vv svg { position: absolute; left: -8%; top: -12%; width: 116%; height: 130%; overflow: visible; }
-.card .vv svg path { stroke: var(--paper); stroke-width: 2.4; vector-effect: non-scaling-stroke; fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 700ms 300ms var(--ease) forwards; }
+/* The hero: an ink price tag (placeholder shape) at the board's centre. The run's string is tied
+   through its eyelet; it holds the one yellow button before and during the run, and the result after. */
+.hero { position: absolute; container-type: inline-size; aspect-ratio: 1.55; filter: drop-shadow(0 8px 10px rgba(40,20,5,.38)); }
+.hero .ci { position: absolute; inset: 0; background: var(--ink); color: var(--paper); clip-path: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 80%, 0 20%); padding: 7cqw 7cqw 6.5cqw 21cqw; display: flex; flex-direction: column; }
+.hero .ci::after { content: ''; position: absolute; inset: 2.5cqw 2.5cqw 2.5cqw 15cqw; border: .5cqw dashed rgba(251,246,234,.22); pointer-events: none; }
+.hero .eye { position: absolute; left: 6cqw; top: 50%; width: 7cqw; height: 7cqw; margin-top: -3.5cqw; border-radius: 50%; background: #C98F4E; box-shadow: 0 0 0 1.6cqw #B98B3A, 0 0 0 2.2cqw #6E5020; }
+.hero .eb { font: 800 3.4cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .75; white-space: nowrap; }
+.hero .t { margin-top: 3cqw; font-size: 6.6cqw; line-height: 1; white-space: nowrap; }
+.hero .s { margin-top: 2.4cqw; font: 500 4.2cqw/1.2 var(--b), system-ui, sans-serif; opacity: .8; }
+.hero .go { margin-top: auto; align-self: flex-start; font: 900 5.4cqw/1 var(--h), system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: var(--att); border: 0; border-radius: 1.6cqw; padding: 2.6cqw 5cqw 2.2cqw; cursor: pointer; box-shadow: 0 0 0 .7cqw var(--paper), 0 1.6cqw 0 .7cqw var(--att-deep); }
+.hero .go:active { transform: translateY(1cqw); box-shadow: 0 0 0 .7cqw var(--paper), 0 .5cqw 0 .7cqw var(--att-deep); }
+.hero small { display: block; margin-top: 3.6cqw; font: 800 3.4cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .78; }
+.hero .fig { position: relative; display: inline-block; align-self: flex-start; margin-top: 2cqw; font-size: 15cqw; line-height: 1; white-space: nowrap; }
+.hero .fig svg { position: absolute; left: -7%; top: -10%; width: 114%; height: 124%; overflow: visible; }
+.hero .fig svg path { stroke: var(--paper); stroke-width: 2.4; /* no non-scaling-stroke: it breaks the pathLength dash, the ring drew half */ fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 700ms 300ms var(--ease) forwards; }
+.hero .curve { display: block; width: 100%; height: 11cqw; margin-top: auto; overflow: visible; }
+.hero .top { margin-top: 1.6cqw; font: 800 3.4cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .05em; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
 /* In-game layer: screen space, laid over the landed item's surface (crisp, never scaled). */
@@ -96,7 +92,7 @@ body.playing #finish { display: block; }
 .tool button[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 2px var(--paper); }
 .tool .sep { width: 1px; align-self: stretch; background: rgba(251,246,234,.25); margin: 0 3px; }
 .tool #say { padding: 0 6px; opacity: .8; font-weight: 500; }
-@media (prefers-reduced-motion: reduce) { .item, .res, #ui, #hud { transition-duration: 1ms !important; } .tag svg path, .card .vv svg path { animation-duration: 1ms !important; } }
+@media (prefers-reduced-motion: reduce) { .item, .res, #ui, #hud { transition-duration: 1ms !important; } .hero .fig svg path { animation-duration: 1ms !important; } }
 </style>
 </head>
 <body>
@@ -128,21 +124,21 @@ const TASKS = [
   { id: 'order', name: 'Line them up', game: 'Pecking Order', rule: 'Put them in order.', art: 'Five-card rack', aspect: 1.95, res: '4 of 5 in line' },
   { id: 'season', name: 'Read the season', game: 'Season Line', rule: 'Name the club. Then the season.', art: 'Graph-paper chart + cards', aspect: 1.55, res: 'Spurs · 16/17' },
 ];
-// Proposed: a loop. Top row left to right, bottom row right to left, today's card in the middle.
-const PROPOSED = { spoofed: [22.6, 13.2, 12.8], step: [38.1, 11.4, 12.8], pin: [53.6, 10.6, 12.8], mole: [53.6, 36.2, 12.8], order: [38.1, 40.4, 12.8], season: [22.6, 36.6, 12.8], card: [41.5, 25.8, 6.2], rondo: [60.5, 26.6, 5.5] };
+// Proposed (round 2): a loop round the hero. Top row left to right, bottom row right to left; the hero,
+// half as wide again as an item, in the middle, its eyelet facing games 1 and 6.
+const PROPOSED = { spoofed: [22.2, 11, 11.5], step: [38.95, 9.6, 11.5], pin: [55.2, 10, 11.5], mole: [55.2, 36, 11.5], order: [38.95, 42.3, 11.5], season: [22.2, 37.5, 11.5], hero: [36.7, 22.6, 16] }; // Rondo (parked) returns off the loop, beside the board, not on it: fewer things on the cork
 // Jonno's arrangement in hub.html ITEMS (2026-11-24), same spots, items at a common width, to show the path it makes.
-const ARRANGED = { spoofed: [20.95, 9.6, 9], step: [31.29, 9.02, 9], pin: [55.37, 9.94, 9], mole: [26.48, 25.2, 9], order: [59.3, 25.43, 9], season: [56.08, 34.5, 9], card: [40.5, 18, 7] };
+const ARRANGED = { spoofed: [20.95, 9.6, 9], step: [31.29, 9.02, 9], pin: [55.37, 9.94, 9], mole: [26.48, 25.2, 9], order: [59.3, 25.43, 9], season: [56.08, 34.5, 9], hero: [38.71, 15.03, 14.96] };
 const FRAME = { x0: 4.35, x1: 89.1, y0: 0, y1: 70.8 }; // hub.html's default camera
 const CORK = { x0: 20.7, x1: 68.3, y0: 8, y1: 54.3 };  // plate2's board, for the report view
 const W = 2000, H = W * 9 / 16; // world units: the plate at 2000 px wide
-const TICK = '<svg viewBox="0 0 22 22"><path class="biro" pathLength="1" d="M4.2 11.6c1.4 1.1 2.6 2.6 3.8 4.6 2.1-4.4 5.2-8.3 10.4-12.2"/></svg>';
 const RING = '<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path pathLength="1" d="M58 4C30 1 6 9 4 27s20 30 50 29 44-12 42-29C94 9 70 2 44 6"/></svg>';
 
 // ---------- Build the board ----------
 const $ = (s) => document.querySelector(s);
 const world = $('#world'), vp = $('#vp'), soft = $('#soft'), ui = $('#ui');
 world.style.width = W + 'px'; world.style.height = H + 'px';
-let L = PROPOSED, els = [], card, segs = [];
+let L = PROPOSED, els = [], hero, segs = [];
 const tilt = [-1.6, 1.2, -0.8, 1.4, -1.0, 1.1];
 function build() {
   const box = $('#items');
@@ -150,24 +146,22 @@ function build() {
     const [x, y, w] = L[t.id], h = w * W / t.aspect / H;
     return `<div class="item" data-i="${i}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--r:${tilt[i]}deg">
       <div class="ph"><div class="surf"><img src="journey-shots/crop-${t.id}.jpg" alt=""></div><i>Placeholder · art: ${t.art}</i></div>
-      <span class="tag">${i + 1}${TICK}<span class="flag">${i ? 'Next' : 'Start'}</span></span>
       <span class="res">${t.res}</span></div>`;
-  }).join('') + `<div class="card" style="left:${L.card[0]}%;top:${L.card[1]}%;width:${L.card[2]}%"><div class="ci"><div class="eb">Tue 24 Nov · #67</div><div class="t H">Today’s assignment</div><div class="v H" id="val"><small>6 tasks · about 6 min</small></div></div></div>`
-    + (L.rondo ? `<div class="item" style="left:${L.rondo[0]}%;top:${L.rondo[1]}%;width:${L.rondo[2]}%;height:${L.rondo[2] * W / 1.2 / H}%;--r:2deg;cursor:default"><div class="ph"><i style="font-size:5cqw">Free pin: Rondo returns here</i></div></div>` : '');
-  els = [...box.querySelectorAll('.item[data-i]')]; card = box.querySelector('.card');
+  }).join('') + `<div class="hero" style="left:${L.hero[0]}%;top:${L.hero[1]}%;width:${L.hero[2]}%"><div class="ci" id="heroc"></div><i class="eye"></i></div>`;
+  els = [...box.querySelectorAll('.item[data-i]')]; hero = box.querySelector('.hero');
   els.forEach((el) => el.addEventListener('click', () => { const i = +el.dataset.i; if (!busy && !inGame && i === nextIdx()) enter(i); }));
-  // The thread: today's card, the six pins in order, back to the card. Pins sit at each item's top centre.
+  // The thread: tied at the hero's eyelet, round the six pins in order, back to the eyelet. Pins sit at each item's top centre.
   const pin = (x, y, w) => [(x + w / 2) / 100 * W, y / 100 * H];
-  const P = [pin(...L.card), ...TASKS.map((t) => pin(...L[t.id])), pin(...L.card)];
-  P[0][0] -= 18; P[7][0] += 18; // two pins on the card
+  const [hx, hy, hw] = L.hero, eye = [(hx + hw * .095) / 100 * W, hy / 100 * H + hw / 100 * W / 1.55 / 2];
+  const P = [eye, ...TASKS.map((t) => pin(...L[t.id])), eye];
   let svg = '';
   segs = [];
   for (let k = 0; k < 7; k++) {
     const [ax, ay] = P[k], [bx, by] = P[k + 1], d = Math.hypot(bx - ax, by - ay);
     const path = `M${ax} ${ay}Q${(ax + bx) / 2} ${(ay + by) / 2 + d * .14} ${bx} ${by}`; // the string sags between pins
-    svg += `<path class="ahead" d="${path}"/><path class="walk" pathLength="1" d="${path}"/>`;
+    svg += `<path class="walk" pathLength="1" d="${path}"/>`; // no string ahead: it appears as you walk it
   }
-  svg += P.map(([x, y]) => `<circle class="pinhead" cx="${x}" cy="${y}" r="4.5"/>`).join('');
+  svg += P.slice(1, 7).map(([x, y]) => `<circle class="pinhead" cx="${x}" cy="${y}" r="4.5"/>`).join('');
   $('#thread').setAttribute('viewBox', `0 0 ${W} ${H}`);
   $('#thread').innerHTML = svg;
   segs = [...document.querySelectorAll('#thread .walk')];
@@ -178,12 +172,22 @@ let done = new Set(), inGame = false, busy = false, at = 'board', anim = null;
 const nextIdx = () => { for (let i = 0; i < 6; i++) if (!done.has(i)) return i; return 6; };
 function paint() {
   els.forEach((el, i) => { el.classList.toggle('done', done.has(i)); el.classList.toggle('next', !inGame && i === nextIdx() && at !== 'report'); });
-  // Segment k leads to item k (the last one back to the card): walked once you have been there.
+  // Segment k leads to item k (the last one back to the hero): walked once you have been there.
   segs.forEach((s, k) => { s.style.strokeDashoffset = (k < 6 ? done.has(k) || (inGame && at === k) : at === 'report') ? 0 : 1; });
-  const v = $('#val');
-  if (at === 'report') v.innerHTML = `<small>Valued at</small><span class="vv">£37.0m${RING}</span>`;
-  else v.innerHTML = `<small>${done.size ? done.size + ' of 6 done' : '6 tasks · about 6 min'}</small>`;
-  card.querySelector('.t').textContent = at === 'report' ? 'Today’s report' : 'Today’s assignment';
+  const c = $('#heroc');
+  if (at === 'report') { c.innerHTML = `<div class="eb">Report · Tue 24 Nov · #67</div><small>Valued at</small><div class="fig H">£37.0m${RING}</div><svg class="curve"></svg><div class="top">Top 18% on our scale</div>`; curve(c.querySelector('.curve')); return; }
+  c.innerHTML = `<div class="eb">Tue 24 Nov · #67</div><div class="t H">Today’s assignment</div><div class="s">${done.size ? done.size + ' of 6 done' : '6 games · about 6 min'}</div>`
+    + (inGame || done.size === 6 ? '' : `<button class="go" id="heroGo">${done.size ? 'Continue' : 'Start'}</button>`);
+  $('#heroGo')?.addEventListener('click', (e) => { e.stopPropagation(); if (!busy) enter(nextIdx()); });
+}
+// The run's curve (docs/daily-run.md "Top X%"): our scale's bell, mean 60, sd 15, no axis numbers, your mark at R 74.
+// Below the top half the line under it reads "Your best report this month: £52.4m" instead of a percentage.
+function curve(s) {
+  const W = 200, Hc = 40, R = 74, bell = (x) => Math.exp(-((x - 60) ** 2) / 450), X = (r) => (r - 15) / 90 * W, pts = [];
+  for (let r = 15; r <= 105; r += 2) pts.push(`${X(r).toFixed(1)},${(Hc - 3 - bell(r) * (Hc - 8)).toFixed(1)}`);
+  const mx = X(R), my = Hc - 3 - bell(R) * (Hc - 8);
+  s.setAttribute('viewBox', `0 0 ${W} ${Hc}`); s.setAttribute('preserveAspectRatio', 'none');
+  s.innerHTML = `<path d="M0,${Hc - 3} L${pts.join(' L')} L${W},${Hc - 3}Z" fill="#FBF6EA" fill-opacity=".14"/><path d="M${pts.join(' L')}" fill="none" stroke="#FBF6EA" stroke-width="1.5" vector-effect="non-scaling-stroke"/><line x1="0" x2="${W}" y1="${Hc - 3}" y2="${Hc - 3}" stroke="#FBF6EA" stroke-opacity=".4" vector-effect="non-scaling-stroke"/><line x1="${mx}" x2="${mx}" y1="${my - 5}" y2="${Hc - 3}" stroke="#FBF6EA" stroke-width="2.4" vector-effect="non-scaling-stroke"/><circle cx="${mx}" cy="${my}" r="3.6" fill="#FBF6EA"/>`;
 }
 
 // ---------- Camera ----------
@@ -280,7 +284,7 @@ function finish() {
   done.add(i); paint();
   const nb = $('#next'); nb.hidden = false;
   nb.textContent = i < 5 ? `Next: ${TASKS[i + 1].name}` : 'File the report';
-  say('Done: the result is written on the item in biro, and its tag is ticked.');
+  say('Done: the result is written on the item in biro.');
 }
 async function next() {
   if (busy) return;
@@ -294,7 +298,7 @@ async function report() {
   const seg = segs[6];
   await fly('report', [[seg, walkKf]]);
   seg.style.strokeDashoffset = 0; at = 'report'; paint();
-  say('The report: every task’s result on its item, the string walked, the valuation on today’s card.');
+  say('The report: every task’s result on its item, the string walked, the valuation, curve and Top 18% on the hero tag.');
 }
 async function toBoard() {
   if (busy) return;
@@ -311,7 +315,7 @@ function jump(k) { // set the run to just before k (done before it), then move t
   if (busy) return;
   if (anim) anim.finish();
   ui.classList.remove('on'); els.forEach((e) => e.classList.remove('flat'));
-  if (k === 'board') { done = new Set(); inGame = false; document.body.classList.remove('ingame', 'playing'); at = 'board'; paint(); return fly('board').then(() => say('Board: the next game is lifted and carries the one yellow flag.')); }
+  if (k === 'board') { done = new Set(); inGame = false; document.body.classList.remove('ingame', 'playing'); at = 'board'; paint(); return fly('board').then(() => say('Board: Start on the hero tag is the one yellow thing; the first game is lifted.')); }
   if (k === 'report') { done = new Set([0, 1, 2, 3, 4, 5]); at = 5; inGame = true; paint(); return report(); }
   done = new Set([...Array(k).keys()]); at = k ? k - 1 : 'board'; inGame = false; paint();
   return enter(k);
@@ -335,7 +339,7 @@ addEventListener('resize', () => { if (anim) anim.finish(); setView(viewFor(at))
 // URL: ?go=report (or board, 1..6) opens on that step, for links.
 build(); setView(boardView()); paint();
 const g = new URLSearchParams(location.search).get('go');
-if (g) jump(g === 'board' || g === 'report' ? g : +g - 1); else say('Click the lifted item (or 1 to 6, Play all). A tap during a move skips it.');
+if (g) jump(g === 'board' || g === 'report' ? g : +g - 1); else say('Press Start on the hero tag (or 1 to 6, Play all). A tap during a move skips it.');
 </script>
 </body>
 </html>

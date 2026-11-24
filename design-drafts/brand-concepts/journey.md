@@ -26,6 +26,18 @@ worktree; 4321 is held by another worktree):
   shot from `/run` on the dev server 2026-11-24, and the game panels cropped
   from them (`crop-<task>.jpg`), which the prototype lays on the items.
 
+## Decisions (Jonno)
+
+- 2026-11-24: the six proposed items approved ("I think I approve your 6").
+- 2026-11-24: the games' own UI must be remade to look pinned to the board
+  (Odd Man Out's card sticks out most); a new player photo card that blends
+  in. Answered by the kit, section 3a.
+- 2026-11-24: worried the board gets overcomplicated; the run's hero must be
+  more prominent with room for its figure; the curve must be on it; it must
+  be a real object. Answered in section 4 (round 2); the object is his pick.
+- Open: the hero object (A price tag, B report folder, C ink card); the
+  bottom-row swap; generating the kit concept (0.25) and the items.
+
 ## 1. The idea in one paragraph
 
 The hub and the run are one place. The run starts on the board, the camera
@@ -33,7 +45,7 @@ flies into the first item, and the game is played on that item: its surface is
 the game's panel, the cork around it is the background. When the task is done
 its result is written on the item in biro and the camera moves along a string
 to the next item. After the sixth, the camera pulls back to the whole board:
-six items, six results, and the valuation on today's card. Every move is one
+six items, six results, and the valuation on the hero in the middle. Every move is one
 continuous camera path, so there is never a cut.
 
 ## 2. The board items (one per game, in run order)
@@ -68,13 +80,17 @@ Rondo stays parked; a free pin spot is kept for it (spec below).
 - **No string on Chain.** The run's string is the only string on the board,
   so the path is never read as part of a game. Chain's links are the dotted
   lines of its real screen, in code.
-- **One width.** All six play surfaces are the same width on the board (12.8%
-  of the plate), so every zoom in is the same size of move (about 5x at
+- **One width.** All six play surfaces are the same width on the board (11.5%
+  of the plate), so every zoom in is the same size of move (about 5.5x at
   1440x900). Heights follow each game's layout.
 - **Resolution.** A landed item is about 1,100 px wide on a laptop (2,200
   device px on a 2x screen), so items at 2k are exactly enough. The plate is
   shown soft on purpose when zoomed (section 3), so 4k is plenty for it.
-- **At most one edge prop per item**, on its border, never on its surface.
+- **No edge props** (round 2, for a calmer board): the item is the object
+  and nothing else. Its pin is part of its art.
+- **Built from the kit** (section 3a): wherever a game shows a player photo,
+  a badge or a name, it sits on a kit piece, so the game still looks pinned
+  to cork up close.
 
 ### Per-item spec (feeds `next-gen.md`; the brand session owns that file)
 
@@ -83,19 +99,22 @@ in `hub.html` (plate v2 coordinates; re-measure on plate v3). Aspect is the
 whole object's width over height. All tilt within 2 degrees; the item
 straightens as the camera arrives.
 
-| Item | Pin spot (x, y, w) | Aspect | Art (generated, blank) | Code (live) | Done (biro) | Edge prop |
-|---|---|---|---|---|---|---|
-| 1 Spoofed: back-page strip | 22.6, 13.2, 12.8 | 2.9 | torn back-page strip, grey unreadable column texture top and bottom, blank halftone photo box, clear middle band | checked photo, four club cards with years and real ClubBadges, arrows, hint line | the fake move struck through, "Spotted 2 of 2" | correction slip under a corner |
-| 2 Chain: three photos | 38.1, 11.4, 12.8 | 1.75 | kraft card strip, three blank instant-photo frames in a row | player photo, club card with real badge, dotted links, captions | the name on the middle caption, the grade | none |
-| 3 Pitch Pin: pad and clue card | 53.6, 10.6, 12.8 | 1.6 | plain pad sheet (unmarked), blank index card pinned left | pitch lines (the game's SVG), clue text | three map pins at the throws (one generated pin sprite, reused), "Best 1.4 m" | pencil along the bottom edge |
-| 4 Odd Man Out: tactics board | 53.6, 36.2, 12.8 | 1.5 | magnetic tactics board, dark teal, faint markings, white frame; blank card | eleven name magnets, real flags, scoreline, competition | the mole's magnet ringed, "Mole on 1st tap" | a spare blank magnet |
-| 5 Pecking Order: five-card rack | 38.1, 40.4, 12.8 | 1.95 | five blank player cards on a narrow wooden ledge | Pecking Order's cards (checked photos, names), "youngest" and "oldest" | each value under its card, tick on an ink disc or cross on a ring, "4 of 5 in line" | none |
-| 6 Season Line: chart sheet | 22.6, 36.6, 12.8 | 1.55 | plain cream ledger sheet, two blank cards clipped right | grid, axes, season line, hints, guesses | real club badge pinned on, club and season | paper clip on top |
-| Today's card | 41.5, 25.8, 6.2 | 1.45 | a small ink card (or code, see section 4) | date, number, progress, valuation | "Valued at £37.0m", ringed | none |
-| Free pin (Rondo) | 60.5, 26.6, 5.5 | 1.2 | nothing yet (the bib returns here) | none | none | none |
+| Item | Pin spot (x, y, w) | Aspect | Art (generated, blank) | Code (live) | Done (biro) |
+|---|---|---|---|---|---|
+| 1 Spoofed: back-page strip | 22.2, 11, 11.5 | 2.9 | torn back-page strip, grey unreadable column texture top and bottom, blank halftone photo box, clear middle band | player print (kit) with the checked photo, four club tickets (kit) with years and real ClubBadges, arrows, hint line | the fake move struck through, "Spotted 2 of 2" |
+| 2 Chain: three photos | 38.95, 9.6, 11.5 | 1.75 | kraft card strip, three blank instant-photo frames in a row | player print, club ticket, dotted links, captions | the name on the middle caption, the grade |
+| 3 Pitch Pin: pad and clue card | 55.2, 10, 11.5 | 1.6 | plain pad sheet (unmarked), blank index card pinned left | pitch lines (the game's SVG), clue text | three map pins (kit) at the throws, "Best 1.4 m" |
+| 4 Odd Man Out: tactics board | 55.2, 36, 11.5 | 1.5 | magnetic tactics board, dark teal, faint markings, white frame; blank index card | eleven name magnets (kit), real flags, scoreline, competition | the mole's magnet ringed, "Mole on 1st tap" |
+| 5 Pecking Order: five-card rack | 38.95, 42.3, 11.5 | 1.95 | five blank player prints standing on a narrow wooden ledge | photos and names on the prints, "youngest" and "oldest" | each value under its card, tick on an ink disc or cross on a ring, "4 of 5 in line" |
+| 6 Season Line: chart sheet | 22.2, 37.5, 11.5 | 1.55 | plain cream ledger sheet, two blank index cards clipped right | grid, axes, season line, hints, guesses | a club ticket with the real badge pinned on, club and season |
+| Hero: today's assignment | 36.7, 22.6, 16 | 1.55 | an ink price tag with a brass eyelet (if Jonno picks A, section 4) | date and number, progress, the yellow Start or Continue, the valuation, the curve, "Top 18% on our scale" | "£37.0m" ringed in white |
+
+Rondo (parked) returns beside the board, not on the loop (round 2: fewer
+things on the cork). The first draft's free pin in the right column is gone:
+the string between games 3 and 4 runs through it.
 
 Board size: plate v2's cork is x 20.7 to 68.3%, y 8 to 54.3%. The six items
-fill it in two rows of three with today's card in the middle.
+ring the hero: left and right columns of two, one above and one below it.
 
 Results shown in the prototype are samples, not real scoring.
 
@@ -106,10 +125,9 @@ When a game is on screen, what surrounds it is the board:
 - **Centre (calm):** the item's own surface, which is the game's panel. The
   live UI is laid over it in screen space, so it is crisp and the same layout
   as the game today, restyled later from `style.html`.
-- **Middle ring:** the item's own border: its torn edge, pin, numbered tag,
-  and at most one edge prop.
-- **Edges (detail):** the cork, in soft focus, the string leaving the tag
-  toward the next item (it shows where you go next), and the edges of the
+- **Middle ring:** the item's own border: its torn edge and its pin.
+- **Edges (detail):** the cork, in soft focus, the string coming in from the
+  last pin (it shows where you go next), and the edges of the
   neighbouring items. The prototype fades in a pre-blurred copy of the plate
   as the camera closes in: it reads as depth of field, keeps the centre calm,
   and hides that a 1k (or 4k) plate is upscaled about 5x.
@@ -124,8 +142,7 @@ what survives:
   balance; the golden light from the top left (now the plate's own light, the
   same everywhere); no strong yellow in art; never people, faces, lettering,
   crests, logos, balls or stamps; real badges and flags placed in code.
-- Survives as the item: Spoofed's sports desk (the back-page strip and its
-  correction slip), Chain's case wall (the photos; its string becomes the
+- Survives as the item: Spoofed's sports desk (the back-page strip), Chain's case wall (the photos; its string becomes the
   run's string), Season Line's archive of yearbooks (the ledger sheet torn
   from one).
 - Dropped: the club museum corridor (Odd Man Out), the seat in the stand
@@ -136,43 +153,78 @@ what survives:
   not spent. The cost moves to the six items at 2k (about 2 each at high) and
   the plate v3 at 4k, both already in `next-gen.md`.
 
-## 4. The run's signpost (instead of the big clipboard)
+## 3a. The in-game kit (round 2)
 
-The clipboard at full size dominated the board; shrunk, it was weak. Proposed:
+Jonno (2026-11-24): some of the games' own UI must be remade to match the
+pinned-to-cork look. Odd Man Out's card sticks out most; a new player photo
+card is needed that looks normal in the world, as if pinned to the board.
 
-- **The string is the order.** One twine string runs from today's card,
-  around the six pins in run order, and back to the card: a single loop with
-  no crossings. Strings walked so far are darker and thicker; strings ahead
-  are pale and thin (lightness and width, never hue). The camera travels along
-  the string between games, and the next stretch is walked on the camera's
-  clock.
-- **Numbered paper tags** at each pin (1 to 6, in Valley Sans) carry the
-  order; a biro tick lands on a tag when its task is done.
-- **The next item is lifted:** off the cork, straightened, a deeper shadow.
-  It alone carries the one yellow thing on the board: a "Start" (first) or
-  "Next" flag on its tag. In a game, the flag hides and the yellow moves to the
-  Next button, so yellow is never in two places.
-- **Today's card replaces the clipboard:** a small ink card in the middle of
-  the board: date and number, then progress ("2 of 6 done"), then "Today's
-  report, valued at £37.0m", ringed in white. The six task names leave the
-  board (the tags and the items say it; the name is on the in-game note).
-- **Before the run:** card 1 lifted with Start; click it (or the card) to go.
-  **Mid-run back on the board:** the next item is lifted with Next, the walked
-  string shows how far you got.
+Today each game's UI is white rounded cards on a flat screen, so up close it
+stops looking like the board. The fix is a small kit of generated blank
+pieces, reused by every game. Photos, badges, flags and names stay code. Mocks
+on `journey-items.html#kit`.
 
-The card is small enough to be code (an ink box and type, like the hub's
-tape labels), or a generated ink card if code looks cheap at size; the brand
-rule says physical objects come from art, so the default is a generated blank
-ink card. Considered and rejected: a clipboard at about 55% (duplicates the
-board, still competes); numbered pins without a string (the order across two
-rows is unclear).
+| Piece | What it is | Used by |
+|---|---|---|
+| Player print | photo print, cream border, wider bottom strip for the name, a strip of tape at the top | Spoofed, Chain, Pecking Order, the run's find |
+| Name magnet | blank cream magnet strip with a little thickness | Find the mole (and Odd Man Out's own game) |
+| Club ticket | small card-stock ticket with a punched hole for its pin | Spoofed's career, Chain's club card, Season Line's answer |
+| Index card | plain blank card | Pitch Pin's clue, the mole's scoreline, Season Line's hints |
+| Map pin | one pin sprite | Pitch Pin's throws and marks |
 
-**Layout:** this needs the order to flow. Jonno's arrangement in `hub.html`
-puts Odd Man Out bottom left and Season Line bottom right, which makes the
-run's string cross the board twice (toggle "Jonno's layout" in the
-prototype). The proposal keeps his top row (Spoofed and Chain top left, Pitch
-Pin top right) and swaps the bottom row so the run loops: Odd Man Out bottom
-right, Pecking Order bottom middle, Season Line bottom left.
+Buttons and the guess box stay code, restyled from `style.html` (the one
+yellow button, ink on cream inputs). Odd Man Out's teal comes from the tactics
+board art, never a CSS gradient. Cost if generated: about 2 credits each at
+high 2k (10 in all); a low 1k concept of all five on one sheet first is 0.25.
+Nothing is generated without Jonno's OK.
+
+## 4. The run's signpost: the hero (round 2)
+
+Round 1 replaced the big clipboard with a small ink card plus numbered tags,
+item flags and a string drawn all the way round. Jonno (2026-11-24): worried
+it overcomplicates the board ("people get overwhelmed easily"); the hero card
+about the daily run must be more prominent and eye-catching, with more room
+for its final figure; the distribution curve has to be somewhere; and it needs
+to be a real physical object.
+
+**The hero** sits in the middle of the board, half as wide again as an item
+(16% of the plate against 11.5%). It is the one place to look:
+- **Before:** "Today's assignment", the date and number, "6 games · about 6
+  min", and the one yellow button, **Start**.
+- **Mid-run, back on the board:** "2 of 6 done" and **Continue**.
+- **Done:** "Valued at", the figure big and ringed, the curve with your mark,
+  and "Top 18% on our scale" (below the top half: "Your best report this
+  month: £52.4m", no percentage, as `docs/daily-run.md` "Top X%" says). The
+  curve is our scale's bell (mean 60, sd 15), no axis numbers, the mark is a
+  line and a dot: shape, never hue.
+
+**What it is (pick on `journey-items.html#hero`):**
+- **A, price tag (recommended):** an ink shipping tag with a brass eyelet,
+  and the run's string is tied through the eyelet. "£100m price tag" is how
+  fans already talk about a player's value, so the object says what the result
+  is. Ink on cork is the strongest contrast on the board without yellow.
+- B, report folder: a manila folder with the report sheet sticking out. Reads
+  as a report, but manila on orange cork is the weakest contrast, and the
+  folder's front squeezes the curve.
+- C, the plain ink card at the new size: clear, says nothing.
+
+**Cuts for a calmer board:**
+- No numbered tags and no flags on items. The yellow lives on the hero only
+  (Start, Continue), and in a game on the Next button.
+- No string ahead of you. The string appears as you walk it (the camera
+  travels along it), so the board before the run is just the hero and six
+  items, the same count of things as hub v2. At the end the whole loop shows.
+- The next game is still lifted off the cork (no flag), so "where next" reads
+  without words.
+- No edge props, no Rondo spot on the board.
+
+**Layout:** the order has to flow round the hero. Jonno's arrangement in
+`hub.html` puts Odd Man Out bottom left and Season Line bottom right, which
+makes the string cross the board twice ("Jonno's layout" in the prototype).
+The proposal keeps his top row (Spoofed, Chain, Pitch Pin) and loops the
+bottom row the other way: Odd Man Out bottom right, Pecking Order bottom
+middle, Season Line bottom left. The hero's eyelet faces games 1 and 6, so
+the string leaves it and comes back on the same side.
 
 ## 5. The camera
 
@@ -240,7 +292,7 @@ As built in `journey.html`:
 - **Lamp:** on plate v2 the lamp head sits over the bottom-left item
   (Season Line). Plate v3 already removes or moves it.
 - **Hub tape labels** (game names under items) are not in the prototype. They
-  can stay for playing a game on its own; in the run, the tags and the note
+  can stay for playing a game on its own; in the run, the hero and the note
   carry the task.
 - Not built in the app: the hub, the camera, each RunTask restyled onto its
   item.
