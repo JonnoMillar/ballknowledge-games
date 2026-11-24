@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board items review</title>
+<link rel="icon" href="img/fs-icon/fs-icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&family=Onest:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Board items for the daily run, one per game: the real run screen, the item on the hub today,
+   and the proposed item (a layout sketch; nothing generated). Spec and reasons: journey.md. */
+:root { --ink: #1B2230; --paper: #FBF6EA; --muted: #5E574D; --biro: #23408E; --line: rgba(27,34,48,.14); --h: 'Valley Sans'; --b: 'Onest'; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 15px/1.5 var(--b), system-ui, sans-serif; }
+.H { font-family: var(--h), system-ui, sans-serif; font-weight: 900; }
+header { padding: 28px 32px 8px; max-width: 1400px; margin: 0 auto; }
+header h1 { margin: 0; font-size: 34px; line-height: 1; }
+header p { max-width: 900px; margin: 10px 0 0; color: var(--muted); }
+header a { color: var(--ink); font-weight: 700; }
+.key { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; font-size: 13px; color: var(--muted); align-items: center; }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.key i { display: inline-block; width: 26px; height: 14px; }
+main { max-width: 1400px; margin: 0 auto; padding: 8px 32px 60px; }
+section { display: grid; grid-template-columns: 1.05fr .55fr 1.4fr; gap: 22px; padding: 26px 0; border-top: 1px solid var(--line); align-items: start; }
+section h2 { grid-column: 1 / -1; margin: 0; display: flex; align-items: baseline; gap: 12px; font-size: 26px; line-height: 1; }
+section h2 small { font: 700 13px/1 var(--b), system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+figure { margin: 0; }
+figcaption { margin-top: 6px; font: 800 11px/1.3 var(--b), system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.shot img { width: 100%; display: block; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.now { background: #EFE5CF; border-radius: 6px; display: grid; place-items: center; aspect-ratio: 1; padding: 10px; }
+.now img { max-width: 100%; max-height: 100%; display: block; }
+.pro svg { width: 100%; height: auto; display: block; background: #E7C9A0; border-radius: 6px; }
+.pro ul { margin: 10px 0 0; padding-left: 18px; font-size: 14px; }
+.pro li { margin: 3px 0; }
+.pro b { font-weight: 800; }
+.verdict { font: 800 12px/1 var(--b), system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; padding: 4px 0; }
+/* Sketch marks: ART is a solid outline on paper, CODE is a dashed outline with a label (shape, not hue). */
+svg .art { fill: #F6EEDC; stroke: var(--ink); stroke-width: 1.4; }
+svg .art2 { fill: #2F5E57; stroke: var(--ink); stroke-width: 1.4; }
+svg .code { fill: rgba(251,246,234,.55); stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 2.5; }
+svg .bi { fill: none; stroke: var(--biro); stroke-width: 1.6; stroke-linecap: round; }
+svg text { font: 700 7px var(--b), system-ui, sans-serif; fill: var(--ink); }
+svg text.bt { fill: var(--biro); font: 800 9px var(--b), system-ui, sans-serif; }
+svg text.lab { font: 800 5.5px var(--b), system-ui, sans-serif; letter-spacing: .06em; fill: var(--muted); }
+svg .pin { fill: #2E2A26; }
+@media (max-width: 900px) { section { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 class="H">Board items, one per game</h1>
+  <p>Each item must look like its game's real run screen, because the run zooms from the board into the item and the game is played on it (<a href="journey.html">journey.html</a>, the camera). Left: the real run screen today (1440×900, from <code>/run</code>). Middle: the item on the hub now (<code>img/mvp</code>, low 1k). Right: the proposed item, a layout sketch, in run order. Nothing here is generated.</p>
+  <div class="key">
+    <span><svg width="26" height="14"><rect class="art" x="1" y="1" width="24" height="12"/></svg> art (generated, blank)</span>
+    <span><svg width="26" height="14"><rect class="code" x="1" y="1" width="24" height="12"/></svg> code (live content: photos, badges, flags, names, lines)</span>
+    <span><svg width="40" height="14"><text class="bt" x="0" y="11">biro</text></svg> the result, written on the item when the task is done</span>
+  </div>
+</header>
+<main>
+
+<section id="spoofed">
+  <h2 class="H">1 · Spoofed <small>Check the rumours</small></h2>
+  <figure class="shot"><img src="journey-shots/run-1-spoofed.jpg" alt="Spoofed run screen"><figcaption>Real: player photo, four club cards with years, joined by arrows</figcaption></figure>
+  <figure class="now"><img src="img/mvp/spoofed.png" alt=""><figcaption>Now: a newspaper page</figcaption></figure>
+  <figure class="pro">
+    <svg viewBox="0 0 300 120"><path class="art" d="M14 18 L286 14 L284 104 L272 101 L258 106 L240 102 L16 106 Z"/>
+      <rect class="art" x="22" y="22" width="256" height="6" style="fill:#D8CFBE"/>
+      <rect class="code" x="26" y="36" width="44" height="56"/><text class="lab" x="31" y="66">photo</text>
+      <g><rect class="code" x="92" y="44" width="36" height="40"/><rect class="code" x="138" y="44" width="36" height="40"/><rect class="code" x="184" y="44" width="36" height="40"/><rect class="code" x="230" y="44" width="36" height="40"/>
+      <text class="lab" x="97" y="66">badge</text><text class="lab" x="143" y="66">badge</text><text class="lab" x="189" y="66">badge</text><text class="lab" x="235" y="66">badge</text></g>
+      <path class="bi" d="M140 66 L172 62"/><text class="bt" x="200" y="100">Spotted 2 of 2</text><circle class="pin" cx="150" cy="16" r="3"/></svg>
+    <figcaption>Proposed: back-page strip</figcaption>
+    <ul>
+      <li><b>Object:</b> a torn strip from a newspaper's back page, landscape (about 2.9:1). Unreadable grey column texture at the top and bottom edges, one blank halftone photo box left, a clear band across the middle.</li>
+      <li><b>Code:</b> the photo (checked cut-out), four club cards with years and real ClubBadges, the arrows, the hint line.</li>
+      <li><b>Done:</b> the fake move struck through in biro, "Spotted 2 of 2".</li>
+      <li><b>Edge prop:</b> a paper correction slip tucked under one corner.</li>
+    </ul>
+    <div class="verdict">Close to today's; the career band is the change</div>
+  </figure>
+</section>
+
+<section id="step">
+  <h2 class="H">2 · Chain <small>Trace the link</small></h2>
+  <figure class="shot"><img src="journey-shots/run-2-step.jpg" alt="Steps run screen"><figcaption>Real: three portrait cards in a row (player, blank, club), a dotted line between</figcaption></figure>
+  <figure class="now"><img src="img/mvp/chain.png" alt=""><figcaption>Now: two instant photos and red string</figcaption></figure>
+  <figure class="pro">
+    <svg viewBox="0 0 300 120"><rect class="art" x="18" y="14" width="264" height="94" style="fill:#D9C3A0"/>
+      <rect class="art" x="40" y="22" width="56" height="70"/><rect class="art" x="122" y="22" width="56" height="70"/><rect class="art" x="204" y="22" width="56" height="70"/>
+      <rect class="code" x="45" y="27" width="46" height="48"/><text class="lab" x="52" y="54">photo</text>
+      <rect class="code" x="209" y="27" width="46" height="48"/><text class="lab" x="216" y="54">badge</text>
+      <path class="code" d="M96 52 H122 M178 52 H204" style="fill:none"/>
+      <text class="bt" x="128" y="88">Totti</text><text class="bt" x="190" y="104">Sharp</text><circle class="pin" cx="150" cy="16" r="3"/></svg>
+    <figcaption>Proposed: three photos, one blank</figcaption>
+    <ul>
+      <li><b>Object:</b> a strip of kraft card with three blank instant-photo frames glued in a row, the middle one empty (the gap).</li>
+      <li><b>Code:</b> the player photo, the club card with its real badge, the dotted links (as on the real screen), the caption names.</li>
+      <li><b>No string on this item:</b> the run's own string is the only string on the board, so the path never reads as part of a game.</li>
+      <li><b>Done:</b> the player's name written in biro on the middle photo's caption, the grade beside it.</li>
+    </ul>
+    <div class="verdict">Replace: three in a row, not two at an angle</div>
+  </figure>
+</section>
+
+<section id="pin">
+  <h2 class="H">3 · Pitch Pin <small>Log the shot</small></h2>
+  <figure class="shot"><img src="journey-shots/run-3-pin.jpg" alt="Pitch Pin run screen"><figcaption>Real: a clue card left, the attacking half of a pitch right, goal at the top</figcaption></figure>
+  <figure class="now"><img src="img/mvp/pitchpin.png" alt=""><figcaption>Now: a whole pitch, portrait</figcaption></figure>
+  <figure class="pro">
+    <svg viewBox="0 0 300 120"><rect class="art" x="112" y="12" width="168" height="98"/>
+      <rect class="code" x="120" y="18" width="152" height="86" style="fill:none"/><rect class="code" x="160" y="18" width="72" height="26" style="fill:none"/><path class="code" d="M176 104 A20 20 0 0 1 216 104" style="fill:none"/>
+      <rect class="art" x="20" y="22" width="84" height="54" transform="rotate(-2 62 49)"/><rect class="code" x="26" y="28" width="72" height="42" transform="rotate(-2 62 49)"/><text class="lab" x="40" y="52">clue card</text>
+      <circle class="pin" cx="182" cy="56" r="3.2"/><circle class="pin" cx="205" cy="38" r="3.2"/><circle class="pin" cx="214" cy="70" r="3.2"/>
+      <text class="bt" x="40" y="100">Best 1.4 m</text><circle class="pin" cx="196" cy="14" r="3"/><circle class="pin" cx="62" cy="20" r="3"/></svg>
+    <figcaption>Proposed: pitch pad and clue card</figcaption>
+    <ul>
+      <li><b>Object:</b> a sheet torn off a scouting pad, plain and unmarked, landscape; a small blank index card pinned to its left.</li>
+      <li><b>Code:</b> the pitch lines (the throw is measured against them, so they must be the game's own SVG), the clue text on the card.</li>
+      <li><b>Done:</b> the three throws as small map pins on the pad (one generated pin sprite, reused), "Best 1.4 m" in biro.</li>
+      <li><b>Edge prop:</b> a pencil lying along the pad's bottom edge.</li>
+    </ul>
+    <div class="verdict">Replace: half pitch, landscape, with the clue card</div>
+  </figure>
+</section>
+
+<section id="mole">
+  <h2 class="H">4 · Odd Man Out <small>Find the mole</small></h2>
+  <figure class="shot"><img src="journey-shots/run-4-mole.jpg" alt="Find the mole run screen"><figcaption>Real: an XI as name cards on a teal pitch, the scoreline beside it</figcaption></figure>
+  <figure class="now"><img src="img/mvp/oddman.png" alt=""><figcaption>Now: five shirts, one ringed</figcaption></figure>
+  <figure class="pro">
+    <svg viewBox="0 0 300 120"><rect class="art2" x="30" y="10" width="120" height="100" rx="5"/>
+      <g><rect class="code" x="58" y="22" width="22" height="9"/><rect class="code" x="100" y="22" width="22" height="9"/><rect class="code" x="46" y="42" width="22" height="9"/><rect class="code" x="79" y="42" width="22" height="9"/><rect class="code" x="112" y="42" width="22" height="9"/><rect class="code" x="79" y="60" width="22" height="9"/><rect class="code" x="38" y="78" width="22" height="9"/><rect class="code" x="64" y="78" width="22" height="9"/><rect class="code" x="94" y="78" width="22" height="9"/><rect class="code" x="120" y="78" width="22" height="9"/><rect class="code" x="79" y="96" width="22" height="9"/></g>
+      <ellipse class="bi" cx="90" cy="46.5" rx="16" ry="9"/>
+      <rect class="art" x="168" y="22" width="104" height="44" transform="rotate(1.5 220 44)"/><rect class="code" x="176" y="30" width="88" height="28" transform="rotate(1.5 220 44)"/><text class="lab" x="190" y="47">flags · 1–0 · final</text>
+      <text class="bt" x="172" y="94">Mole on 1st tap</text><circle class="pin" cx="220" cy="22" r="3"/></svg>
+    <figcaption>Proposed: tactics board and score card</figcaption>
+    <ul>
+      <li><b>Object:</b> a small magnetic tactics board, portrait, dark teal surface with faint pitch markings and a white frame; a blank card pinned beside it.</li>
+      <li><b>Code:</b> the eleven name magnets (the formation changes daily), the real flags, the scoreline and competition.</li>
+      <li><b>Done:</b> the mole's magnet ringed in biro, "Mole on 1st tap".</li>
+      <li><b>Edge prop:</b> one spare blank magnet on the frame.</li>
+    </ul>
+    <div class="verdict">Replace: today's shirts don't look like the game</div>
+  </figure>
+</section>
+
+<section id="order">
+  <h2 class="H">5 · Pecking Order <small>Line them up</small></h2>
+  <figure class="shot"><img src="journey-shots/run-5-order.jpg" alt="Line them up run screen"><figcaption>Real: five player cards in a row, youngest to oldest</figcaption></figure>
+  <figure class="now"><img src="img/mvp/pecking.png" alt=""><figcaption>Now: a tall strip of discs</figcaption></figure>
+  <figure class="pro">
+    <svg viewBox="0 0 300 120"><rect class="art" x="14" y="80" width="272" height="12" style="fill:#B9864F"/>
+      <g><rect class="art" x="24" y="24" width="46" height="60"/><rect class="art" x="78" y="24" width="46" height="60"/><rect class="art" x="132" y="24" width="46" height="60"/><rect class="art" x="186" y="24" width="46" height="60"/><rect class="art" x="240" y="24" width="46" height="60"/>
+      <rect class="code" x="28" y="28" width="38" height="40"/><rect class="code" x="82" y="28" width="38" height="40"/><rect class="code" x="136" y="28" width="38" height="40"/><rect class="code" x="190" y="28" width="38" height="40"/><rect class="code" x="244" y="28" width="38" height="40"/></g>
+      <text class="lab" x="16" y="104">youngest</text><text class="lab" x="258" y="104">oldest</text>
+      <text class="bt" x="110" y="112">4 of 5 in line</text><circle class="pin" cx="150" cy="16" r="3"/></svg>
+    <figcaption>Proposed: five-card rack</figcaption>
+    <ul>
+      <li><b>Object:</b> five blank player cards standing in a row on a narrow wooden ledge fixed to the cork, landscape (about 2:1).</li>
+      <li><b>Code:</b> Pecking Order's real cards (checked photos, names), the "youngest" and "oldest" ends, the club line.</li>
+      <li><b>Done:</b> each card's value written under it, a tick on an ink disc or a cross on a ring per card (shape, not colour), "4 of 5 in line".</li>
+    </ul>
+    <div class="verdict">Replace: a row of five, like the screen</div>
+  </figure>
+</section>
+
+<section id="season">
+  <h2 class="H">6 · Season Line <small>Read the season</small></h2>
+  <figure class="shot"><img src="journey-shots/run-6-season.jpg" alt="Read the season run screen"><figcaption>Real: a 38-game position line on a grid, hint cards and guesses beside it</figcaption></figure>
+  <figure class="now"><img src="img/mvp/seasonline.png" alt=""><figcaption>Now: a league table</figcaption></figure>
+  <figure class="pro">
+    <svg viewBox="0 0 300 120"><rect class="art" x="18" y="10" width="170" height="100"/>
+      <rect class="code" x="30" y="18" width="150" height="82" style="fill:none"/><path class="code" d="M30 38 H180 M30 58 H180 M30 78 H180 M68 18 V100 M105 18 V100 M143 18 V100" style="fill:none;stroke-dasharray:1 3"/>
+      <path d="M30 24 L50 24 L56 34 L62 22 L74 28 L96 28 L110 40 L130 36 L150 42 L178 40" style="fill:none;stroke:var(--ink);stroke-width:1.8"/>
+      <rect class="art" x="202" y="18" width="38" height="40" transform="rotate(-2 221 38)"/><rect class="art" x="246" y="20" width="38" height="40" transform="rotate(2 265 40)"/><text class="lab" x="206" y="72">hint cards</text>
+      <rect class="code" x="214" y="80" width="18" height="18"/><text class="bt" x="238" y="94">Spurs</text><text class="bt" x="238" y="106">16/17</text><circle class="pin" cx="103" cy="12" r="3"/></svg>
+    <figcaption>Proposed: a chart sheet and two hint cards</figcaption>
+    <ul>
+      <li><b>Object:</b> a sheet of plain cream ledger paper torn from a yearbook, landscape; two small blank cards clipped to its right.</li>
+      <li><b>Code:</b> the grid, axes and the season line (its geometry is data, so the art can't print it), the hints, the guesses.</li>
+      <li><b>Done:</b> the club's real badge pinned to the sheet, club and season written in biro.</li>
+      <li><b>Edge prop:</b> a paper clip on the top edge.</li>
+    </ul>
+    <div class="verdict">Replace: a line chart, not a table</div>
+  </figure>
+</section>
+
+<section id="rules">
+  <h2 class="H">Rules for all six</h2>
+  <div style="grid-column: 1 / -1; columns: 2; column-gap: 40px; font-size: 14px;">
+    <p><b>Straight on.</b> Each item is generated flat to camera with an axis-aligned play surface, so the code layer sits on it exactly. The surface rectangle is measured after generation (as the clipboard sheet was: x 13.5 to 86.4%).</p>
+    <p><b>Blank surfaces.</b> No lettering, numbers, crests, faces, balls or stamps in the art. Anything with coordinates (pitch lines, chart grid, formation) is code, so the game's maths and the picture never disagree.</p>
+    <p><b>No spoilers on the board.</b> Before its turn an item shows only the empty layout (blank cards, empty boxes, the pitch lines). The day's content develops onto it as the camera lands, and the clock starts once it is in.</p>
+    <p><b>One width.</b> All six play surfaces are the same width on the board (12.8% of the plate), so every zoom in is the same size of move (about 5× at 1440×900).</p>
+    <p><b>Resolution.</b> A landed item is about 1,100 px wide on a laptop, 2,200 device px on a 2× screen: items at 2k are exactly enough. The plate behind is shown soft on purpose (depth of field), so 4k is plenty for it.</p>
+    <p><b>One edge prop at most</b>, on the object's border, never on its surface: it is what is left of the old seven location backgrounds.</p>
+  </div>
+</section>
+</main>
+</body>
+</html>

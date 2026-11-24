@@ -33,6 +33,18 @@
         "design-drafts/brand-concepts"
       ],
       "port": 4321
+    },
+    {
+      "name": "brand-concepts-journey",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4340",
+        "--directory",
+        "design-drafts/brand-concepts"
+      ],
+      "port": 4340
     }
   ]
 }
