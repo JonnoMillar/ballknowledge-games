@@ -44,8 +44,9 @@ body.playing .item.flat .ph i, body.playing .item.flat .surf { opacity: 0; trans
 .item.done .res { clip-path: inset(0 0 0 0); transition: clip-path 620ms var(--ease) 120ms; }
 .item.done .surf img { opacity: .2; }
 
-/* The hero (round 3): today's assignment at the board's centre, as the generated clipboard or a
-   folder (placeholder) that opens into two paper documents. The string is tied at its top. */
+/* The hero (round 4, Jonno's pick): today's assignment on the generated ink clipboard at the board's
+   centre. No task list (the games round it say that); the report and the curve get the sheet. The string
+   is tied at the clip. */
 .hero { position: absolute; }
 .hobj { position: absolute; inset: 0; container-type: inline-size; color: var(--paper); }
 .hobj .eb { font: 800 3.2cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .75; white-space: nowrap; }
@@ -65,28 +66,12 @@ body.playing .item.flat .ph i, body.playing .item.flat .surf { opacity: 0; trans
 .clip .sheet { position: absolute; left: 13.5%; top: 15.9%; width: 72.9%; height: 74%; }
 .clip .sheet > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .clip .in { position: absolute; inset: 0; padding: 9cqw 7cqw 7cqw; display: flex; flex-direction: column; }
-.clip ol { list-style: none; margin: 4cqw 0 4cqw; padding: 0; display: grid; gap: 1.5cqw; }
-.clip li { display: flex; align-items: center; gap: 2cqw; padding: 1.5cqw 2cqw; background: var(--paper); color: var(--ink); border-radius: .5cqw; font: 700 3.3cqw/1.1 var(--b), system-ui, sans-serif; white-space: nowrap; }
-.clip li.done { color: var(--muted); }
-.clip li i { width: 3.6cqw; height: 3.6cqw; flex: none; border: .4cqw solid var(--ink); border-radius: .5cqw; display: grid; place-items: center; }
-.clip li svg { width: 3.6cqw; height: 3.6cqw; overflow: visible; display: none; }
-.clip li.done svg { display: block; }
-.clip li svg path { stroke: var(--biro); stroke-width: 3; fill: none; stroke-linecap: round; }
-.clip .curve { height: 30cqw; margin-top: auto; }
-/* Folder (placeholder shape): manila, a cream label on the front; when done, two paper documents
-   slide out and fan, the valuation and the curve. Opens on landing, then on hover or click. */
-.folder .fb { position: absolute; inset: 5% 0 0; background: #CFA862; border-radius: 1.6cqw; box-shadow: 0 8px 10px rgba(40,20,5,.35); }
-.folder .fb::before { content: ''; position: absolute; left: 7%; top: -5%; width: 36%; height: 7%; background: #CFA862; border-radius: 1.6cqw 1.6cqw 0 0; }
-.folder .ff { position: absolute; inset: 24% 0 0; background: #DDB873; border-radius: 1.6cqw; box-shadow: 0 -.6cqw 1.4cqw rgba(60,30,5,.18); z-index: 2; outline: .6cqw dashed rgba(27,34,48,.35); outline-offset: -2.4cqw; }
-.folder .label { position: absolute; left: 9%; right: 9%; top: 9%; bottom: 9%; background: var(--ink); border-radius: 1cqw; padding: 6cqw 6cqw 5cqw; display: flex; flex-direction: column; }
-.folder .doc { position: absolute; left: 14%; width: 72%; top: 1%; height: 78%; background: var(--paper); color: var(--ink); border-radius: .6cqw; padding: 6cqw 6cqw; display: flex; flex-direction: column; box-shadow: 0 .6cqw 1.6cqw rgba(40,20,5,.3); z-index: 1; transition: transform 640ms var(--ease); }
-.folder .doc .fig svg path { color: var(--biro); }
-.folder .d2 .curve { height: 30cqw; margin-top: auto; }
-.hero.open .folder .doc { z-index: 3; }
-.hero.open .folder .d1, .hero.isdone .folder:hover .d1 { transform: translate(-37%, -20%) rotate(-4deg); z-index: 4; }
-
-.hero.open .folder .d2, .hero.isdone .folder:hover .d2 { transform: translate(37%, -10%) rotate(4deg); z-index: 3; }
-.hero.isdone .folder { cursor: pointer; }
+.clip .t { font-size: 9cqw; line-height: .95; white-space: normal; margin-top: 4cqw; }
+.clip .s { margin-top: 4cqw; font-size: 4.2cqw; }
+.clip .scale { margin-top: auto; padding-top: 5cqw; border-top: .3cqw solid rgba(251,246,234,.25); display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.clip .scale small { margin-top: 0; }
+.clip .curve { flex: 1; min-height: 22cqw; margin-top: 3cqw; }
+.clip .topx { margin-top: 2.6cqw; font: 900 7.4cqw/1 var(--h), system-ui, sans-serif; letter-spacing: 0; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
 /* In-game layer: screen space, laid over the landed item's surface (crisp, never scaled). */
@@ -118,7 +103,7 @@ body.playing #finish { display: block; }
 .tool button[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 2px var(--paper); }
 .tool .sep { width: 1px; align-self: stretch; background: rgba(251,246,234,.25); margin: 0 3px; }
 .tool #say { padding: 0 6px; opacity: .8; font-weight: 500; }
-@media (prefers-reduced-motion: reduce) { .item, .res, #ui, #hud { transition-duration: 1ms !important; } .fig svg path { animation-duration: 1ms !important; } .folder .doc { transition-duration: 1ms !important; } }
+@media (prefers-reduced-motion: reduce) { .item, .res, #ui, #hud { transition-duration: 1ms !important; } .fig svg path { animation-duration: 1ms !important; } }
 </style>
 </head>
 <body>
@@ -136,7 +121,7 @@ body.playing #finish { display: block; }
 <div class="tool" id="tool">
   <button data-go="board">Board</button><button data-go="0">1</button><button data-go="1">2</button><button data-go="2">3</button><button data-go="3">4</button><button data-go="4">5</button><button data-go="5">6</button><button data-go="report">Report</button>
   <span class="sep"></span><button id="auto">Play all</button><button id="reset">Reset</button>
-  <span class="sep"></span><button id="speed" aria-pressed="false">Slow-mo</button><button id="motion" aria-pressed="false">Reduced motion</button><button id="lay">Layout: Sides</button><button id="hm">Hero: Clipboard</button>
+  <span class="sep"></span><button id="speed" aria-pressed="false">Slow-mo</button><button id="motion" aria-pressed="false">Reduced motion</button><button id="lay">Layout: Sides</button>
   <span id="say"></span>
 </div>
 <script>
@@ -150,24 +135,23 @@ const TASKS = [
   { id: 'order', name: 'Line them up', game: 'Pecking Order', rule: 'Put them in order.', art: 'Five-card rack', aspect: 1.95, res: '4 of 5 in line' },
   { id: 'season', name: 'Read the season', game: 'Season Line', rule: 'Name the club. Then the season.', art: 'Graph-paper chart + cards', aspect: 1.55, res: 'Spurs · 16/17' },
 ];
-// Layouts. Items: [x, y, w] plate %. hero: per object, the box [x, y, w, h] it is fitted into (top-aligned).
+// Layouts. Items: [x, y, w] plate %. hero: the box [x, y, w, h] the clipboard is fitted into (top-aligned).
 // Rondo (parked) returns beside the board, off the loop. The loop never crosses itself.
 const LAYOUTS = {
   // Round 3 (Jonno: games either side of the centre): three down the left (1, 2, 3), three up the right (4, 5, 6).
   sides: { name: 'Sides', spoofed: [22, 10.5, 12], step: [22, 20, 12], pin: [22, 34.5, 12], mole: [55, 39, 12], order: [55, 26, 12], season: [55, 10, 12],
-    hero: { clip: [35.5, 9.4, 18, 44.6], folder: [35.5, 19, 18, 34] } },
+    hero: [35.5, 9.4, 18, 44.6] },
   // Round 2: a ring, one game above and one below the centre.
   ring: { name: 'Ring', spoofed: [22.2, 11, 11.5], step: [38.95, 9.6, 11.5], pin: [55.2, 10, 11.5], mole: [55.2, 36, 11.5], order: [38.95, 42.3, 11.5], season: [22.2, 37.5, 11.5],
-    hero: { clip: [36.7, 21.8, 16, 20], folder: [36.7, 21.8, 16, 20] } },
+    hero: [36.7, 21.8, 16, 20] },
   // Jonno's arrangement in hub.html ITEMS (2026-11-24), items at a common width, to show the path it makes.
   arranged: { name: 'Jonno’s', spoofed: [20.95, 9.6, 9], step: [31.29, 9.02, 9], pin: [55.37, 9.94, 9], mole: [26.48, 25.2, 9], order: [59.3, 25.43, 9], season: [56.08, 34.5, 9],
-    hero: { clip: [38.71, 13, 14.96, 41], folder: [38.71, 15.03, 14.96, 34] } },
+    hero: [38.71, 13, 14.96, 41] },
 };
-const HEROES = { clip: { name: 'Clipboard', a: 688 / 1024 }, folder: { name: 'Folder', a: .78 } };
+const CLIP_A = 688 / 1024; // the clipboard art's aspect
 const Q = new URLSearchParams(location.search);
-let LK = LAYOUTS[Q.get('lay')] ? Q.get('lay') : 'sides', HM = HEROES[Q.get('hero')] ? Q.get('hero') : 'clip';
+let LK = LAYOUTS[Q.get('lay')] ? Q.get('lay') : 'sides';
 const MARKS = '<svg viewBox="0 0 500 753" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(251,246,234,.55)" stroke-width="1.6" vector-effect="non-scaling-stroke"><rect x="16" y="40" width="468" height="697"/><path d="M16 62A22 22 0 0 0 38 40M462 40A22 22 0 0 0 484 62M484 715A22 22 0 0 0 462 737M38 737A22 22 0 0 0 16 715M16 388.5H30M484 388.5H470"/></g></svg>';
-const TICK = '<svg viewBox="0 0 22 22"><path d="M4.2 11.6c1.4 1.1 2.6 2.6 3.8 4.6 2.1-4.4 5.2-8.3 10.4-12.2"/></svg>';
 const FRAME = { x0: 4.35, x1: 89.1, y0: 0, y1: 70.8 }; // hub.html's default camera
 const CORK = { x0: 20.7, x1: 68.3, y0: 8, y1: 54.3 };  // plate2's board, for the report view
 const W = 2000, H = W * 9 / 16; // world units: the plate at 2000 px wide
@@ -186,14 +170,13 @@ function build() {
     return `<div class="item" data-i="${i}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--r:${tilt[i]}deg">
       <div class="ph"><div class="surf"><img src="journey-shots/crop-${t.id}.jpg" alt=""></div><i>Placeholder · art: ${t.art}</i></div>
       <span class="res">${t.res}</span></div>`;
-  }).join('') + `<div class="hero" id="hero"><div class="hobj ${HM}" id="heroc"></div></div>`;
+  }).join('') + `<div class="hero" id="hero"><div class="hobj clip" id="heroc"></div></div>`;
   els = [...box.querySelectorAll('.item[data-i]')]; hero = box.querySelector('.hero');
   els.forEach((el) => el.addEventListener('click', () => { const i = +el.dataset.i; if (!busy && !inGame && i === nextIdx()) enter(i); }));
   // The hero keeps its object's aspect, fitted into the layout's box, top-aligned (world px).
-  const [bx0, by0, bw0, bh0] = L.hero[HM], a = HEROES[HM].a, bw = bw0 / 100 * W, bh = bh0 / 100 * H, ow = Math.min(bw, bh * a);
+  const [bx0, by0, bw0, bh0] = L.hero, a = CLIP_A, bw = bw0 / 100 * W, bh = bh0 / 100 * H, ow = Math.min(bw, bh * a);
   const hl = bx0 / 100 * W + (bw - ow) / 2, ht = by0 / 100 * H;
   Object.assign(hero.style, { left: hl + 'px', top: ht + 'px', width: ow + 'px', height: ow / a + 'px' });
-  hero.addEventListener('click', () => { if (at === 'report') hero.classList.toggle('open'); });
   // The thread: tied at the hero's top, round the six pins in order, back to it. Pins sit at each item's top centre;
   // the string runs behind the paper.
   const pin = (x, y, w) => [(x + w / 2) / 100 * W, y / 100 * H];
@@ -220,22 +203,15 @@ function paint() {
   // Segment k leads to item k (the last one back to the hero): walked once you have been there.
   segs.forEach((s, k) => { s.style.strokeDashoffset = (k < 6 ? done.has(k) || (inGame && at === k) : at === 'report') ? 0 : 1; });
   const c = $('#heroc'), rep = at === 'report';
-  hero.classList.toggle('isdone', rep);
-  const head = `<div class="eb">Tue 24 Nov · #67</div><div class="t H">Today’s assignment</div><div class="s">${done.size ? done.size + ' of 6 done' : '6 games · about 6 min'}</div>`;
+  // Before and mid-run: the title, how far you are, the one yellow button. Done: the report fills the sheet,
+  // the valuation on top and our scale's curve below it with room (below the top half, "Your best report
+  // this month: £52.4m" replaces "Top 18%").
   const btn = inGame || done.size === 6 ? '' : `<button class="go" id="heroGo">${done.size ? 'Continue' : 'Start'}</button>`;
-  const value = `<small>Valued at</small><div class="fig H">£37.0m${RING}</div><div class="tr">About what Newcastle paid for Harvey Barnes</div>`;
-  const scale = `<svg class="curve"></svg><div class="topx">Top 18% on our scale</div>`;
-  if (HM === 'clip') {
-    const rows = `<ol>${TASKS.map((t, i) => `<li class="${done.has(i) ? 'done' : ''}"><i>${TICK}</i>${t.name}</li>`).join('')}</ol>`;
-    c.innerHTML = `<img src="img/round3/clipboard-ink-plain-cut.png" alt=""><div class="sheet">${MARKS}<div class="in">${rep
-      ? `<div class="eb">Report · Tue 24 Nov · #67</div>${value}${scale}` : head + rows + btn}</div></div>`;
-  } else {
-    c.innerHTML = `<div class="fb"></div>
-      <div class="doc d2">${rep ? `<div class="eb">On our scale</div>${scale}` : ''}</div>
-      <div class="doc d1">${rep ? `<div class="eb">Report · Tue 24 Nov</div>${value}` : ''}</div>
-      <div class="ff"><div class="label">${rep ? `<div class="eb">Tue 24 Nov · #67</div><div class="t H">Today’s report</div><div class="s">Open it</div>` : head + btn}</div></div>`;
-  }
-  c.querySelectorAll('.curve').forEach((s) => curve(s, HM === 'folder' ? '#1B2230' : '#FBF6EA', HM === 'folder' ? '#23408E' : '#FBF6EA'));
+  c.innerHTML = `<img src="img/round3/clipboard-ink-plain-cut.png" alt=""><div class="sheet">${MARKS}<div class="in">${rep
+    ? `<div class="eb">Report · Tue 24 Nov · #67</div><small>Valued at</small><div class="fig H">£37.0m${RING}</div><div class="tr">About what Newcastle paid for Harvey Barnes</div>
+       <div class="scale"><small>On our scale</small><svg class="curve"></svg><div class="topx">Top 18%</div></div>`
+    : `<div class="eb">Tue 24 Nov · #67</div><div class="t H">Today’s assignment</div><div class="s">${done.size ? done.size + ' of 6 done' : '6 games · about 6 min'}</div><div class="s" style="margin-top:1.6cqw">4-day streak</div>${btn}`}</div></div>`;
+  c.querySelectorAll('.curve').forEach((s) => curve(s));
   $('#heroGo')?.addEventListener('click', (e) => { e.stopPropagation(); if (!busy) enter(nextIdx()); });
 }
 // The run's curve (docs/daily-run.md "Top X%"): our scale's bell, mean 60, sd 15, no axis numbers, your mark at R 74.
@@ -356,8 +332,7 @@ async function report() {
   const seg = segs[6];
   await fly('report', [[seg, walkKf]]);
   seg.style.strokeDashoffset = 0; at = 'report'; paint();
-  if (HM === 'folder') setTimeout(() => hero.classList.add('open'), 350); // the two documents slide out once; then hover or click
-  say(HM === 'folder' ? 'The report: the folder opens into the valuation and the curve; hover or click it to tuck them back.' : 'The report: every result on its item, the string walked, the valuation and the curve on the clipboard.');
+  say('The report: every result on its item, the string walked, the valuation and the curve on the clipboard.');
 }
 async function toBoard() {
   if (busy) return;
@@ -374,7 +349,7 @@ function jump(k) { // set the run to just before k (done before it), then move t
   if (busy) return;
   if (anim) anim.finish();
   ui.classList.remove('on'); els.forEach((e) => e.classList.remove('flat'));
-  if (k === 'board') { done = new Set(); inGame = false; document.body.classList.remove('ingame', 'playing'); at = 'board'; paint(); return fly('board').then(() => say('Board: Start on the hero is the one yellow thing; the first game is lifted.')); }
+  if (k === 'board') { done = new Set(); inGame = false; document.body.classList.remove('ingame', 'playing'); at = 'board'; paint(); return fly('board').then(() => say('Board: Start on the clipboard is the one yellow thing; the first game is lifted.')); }
   if (k === 'report') { done = new Set([0, 1, 2, 3, 4, 5]); at = 5; inGame = true; paint(); return report(); }
   done = new Set([...Array(k).keys()]); at = k ? k - 1 : 'board'; inGame = false; paint();
   return enter(k);
@@ -389,26 +364,25 @@ $('#auto').onclick = async () => {
   await report(); playing = false;
 };
 $('#reset').onclick = () => { done = new Set(); at = 'board'; inGame = false; document.body.classList.remove('ingame', 'playing'); ui.classList.remove('on'); build(); setView(boardView()); paint(); say(''); };
-$('#lay').textContent = 'Layout: ' + L.name; $('#hm').textContent = 'Hero: ' + HEROES[HM].name;
+$('#lay').textContent = 'Layout: ' + L.name;
 const tog = (b, v) => b.setAttribute('aria-pressed', v);
 $('#speed').onclick = (e) => tog(e.target, slow = !slow);
 $('#motion').onclick = (e) => tog(e.target, reduced = !reduced);
 function rebuild() {
   if (busy) return;
-  L = LAYOUTS[LK]; build(); paint(); if (at === 'report' && HM === 'folder') hero.classList.add('open');
+  L = LAYOUTS[LK]; build(); paint();
   setView(viewFor(at)); if (inGame && document.body.classList.contains('playing')) showUI(at);
-  $('#lay').textContent = 'Layout: ' + L.name; $('#hm').textContent = 'Hero: ' + HEROES[HM].name;
-  history.replaceState(null, '', `?lay=${LK}&hero=${HM}`);
+  $('#lay').textContent = 'Layout: ' + L.name;
+  history.replaceState(null, '', `?lay=${LK}`);
 }
 $('#lay').onclick = () => { const k = Object.keys(LAYOUTS); LK = k[(k.indexOf(LK) + 1) % k.length]; rebuild();
   say({ sides: 'Sides: three games down the left, three up the right, the hero tall in the middle.', ring: 'Ring: one game above and one below the hero; a clipboard has no height there.', arranged: 'Jonno’s arrangement: the run’s string crosses the board twice.' }[LK]); };
-$('#hm').onclick = () => { HM = HM === 'clip' ? 'folder' : 'clip'; rebuild(); };
 tog($('#motion'), reduced);
 addEventListener('resize', () => { if (anim) anim.finish(); setView(viewFor(at)); if (inGame && document.body.classList.contains('playing')) showUI(at); });
 // URL: ?go=report (or board, 1..6) opens on that step, for links.
 build(); setView(boardView()); paint();
 const g = Q.get('go');
-if (g) jump(g === 'board' || g === 'report' ? g : +g - 1); else say('Press Start on the hero (or 1 to 6, Play all). Layout and Hero switch what you compare.');
+if (g) jump(g === 'board' || g === 'report' ? g : +g - 1); else say('Press Start on the clipboard (or 1 to 6, Play all). Layout switches Sides and Ring.');
 </script>
 </body>
 </html>

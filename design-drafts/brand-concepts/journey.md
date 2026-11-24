@@ -42,8 +42,11 @@ worktree; 4321 is held by another worktree):
 - 2026-11-24: prefers the games either side of the hero rather than above and
   below it, or both shown to decide. Both are live (Layout button: Sides,
   Ring), Sides is the default.
-- Open: clipboard or folder; Sides or Ring; generating the kit concept (0.25)
-  and the items.
+- 2026-11-24: **clipboard** picked. Drop the checkbox list (the games round
+  it show the tasks); fit the distribution curve in without cramping. Done in
+  round 4; the folder option is removed from the prototype.
+- Open: Sides or Ring (Sides is the default, as he leaned); generating the
+  kit concept (0.25) and the items.
 
 ## 1. The idea in one paragraph
 
@@ -114,7 +117,7 @@ straightens as the camera arrives.
 | 4 Odd Man Out: tactics board | 55.2, 36, 11.5 | 1.5 | magnetic tactics board, dark teal, faint markings, white frame; blank index card | eleven name magnets (kit), real flags, scoreline, competition | the mole's magnet ringed, "Mole on 1st tap" |
 | 5 Pecking Order: five-card rack | 38.95, 42.3, 11.5 | 1.95 | five blank player prints standing on a narrow wooden ledge | photos and names on the prints, "youngest" and "oldest" | each value under its card, tick on an ink disc or cross on a ring, "4 of 5 in line" |
 | 6 Season Line: chart sheet | 22.2, 37.5, 11.5 | 1.55 | plain cream ledger sheet, two blank index cards clipped right | grid, axes, season line, hints, guesses | a club ticket with the real badge pinned on, club and season |
-| Hero: today's assignment | 36.7, 22.6, 16 | 1.55 | an ink price tag with a brass eyelet (if Jonno picks A, section 4) | date and number, progress, the yellow Start or Continue, the valuation, the curve, "Top 18% on our scale" | "£37.0m" ringed in white |
+| Hero: today's assignment | Sides: box 35.5, 9.4, 18 x 44.6 | 0.67 | the existing ink clipboard (job `5e82726c`) | date and number, progress, streak, the yellow Start or Continue; done: the valuation, transfer line, curve, "Top 18%" | "£37.0m" ringed in white |
 
 Rondo (parked) returns beside the board, not on the loop (round 2: fewer
 things on the cork). The first draft's free pin in the right column is gone:
@@ -205,7 +208,7 @@ to be a real physical object.
   curve is our scale's bell (mean 60, sd 15), no axis numbers, the mark is a
   line and a dot: shape, never hue.
 
-**What it is (pick on `journey-items.html#hero`):**
+**What it is (round 2 options; superseded, the clipboard won in round 4):**
 - **A, price tag (recommended):** an ink shipping tag with a brass eyelet,
   and the run's string is tied through the eyelet. "£100m price tag" is how
   fans already talk about a player's value, so the object says what the result
@@ -254,27 +257,24 @@ back to the weak size Jonno disliked.
 | 5 Pecking Order | 55, 26, 12 |
 | 6 Season Line | 55, 10, 12 |
 | Hero, clipboard | box 35.5, 9.4, 18 wide, 44.6 tall (the clipboard is about 16% wide) |
-| Hero, folder | box 35.5, 19, 18 wide, 34 tall (room above for the documents) |
 
-**Hero, clipboard:** the generated plain ink clipboard (job `5e82726c`) with
-its touchline marks. Before and mid-run: date and number, "Today's
-assignment", the six task rows (biro ticks as they are done) and the one
-yellow Start or Continue. Done: the rows give way to the report: "Valued at",
-£37.0m big and ringed in white, the transfer line ("About what Newcastle paid
-for Harvey Barnes"), the curve with your mark, "Top 18% on our scale". No new
-art needed.
+**Hero, clipboard (picked, round 4):** the generated plain ink clipboard
+(job `5e82726c`, already made) with its touchline marks; no new art. No task
+list: the games round it show the tasks.
+- **Before:** date and number, "Today's assignment" large over two lines,
+  "6 games · about 6 min", the streak, and the one yellow **Start** at the
+  bottom.
+- **Mid-run:** "2 of 6 done", **Continue**.
+- **Done:** the report fills the sheet. Top half: "Valued at", **£37.0m**
+  big and ringed in white, the transfer line ("About what Newcastle paid for
+  Harvey Barnes"). A thin rule, then the bottom half: "On our scale", the
+  curve (it takes all the space left, about 170 px tall at 1440x900 in the
+  report view), and "Top 18%" large. Below the top half: "Your best report
+  this month: £52.4m" in its place, no percentage.
 
-**Hero, folder (placeholder shape):** a manila folder with an ink label on
-its front (date, "Today's assignment", Start or Continue). Done: the label
-reads "Today's report"; on the report zoom-out two paper documents slide out
-and fan: the valuation (ringed in biro, the transfer line) and the curve
-("On our scale", "Top 18%"). After that it opens on hover or click. Needs
-generated art: the folder (blank, with a front pocket) and one blank paper
-sheet, reused for both documents. Manila on orange cork is low contrast; the
-art should use a darker kraft or ink folder.
-
-Jonno wrote "two purple separate documents": read as paper documents. Purple
-would be a second attention colour beside the yellow, so it is not used.
+The folder (round 3) was shown and not taken. Jonno wrote "two purple
+separate documents" for it: read as paper; purple would have been a second
+attention colour.
 
 ## 5. The camera
 
