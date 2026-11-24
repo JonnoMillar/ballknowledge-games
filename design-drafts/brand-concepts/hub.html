@@ -51,7 +51,7 @@ body { font: 500 15px/1.4 var(--b), system-ui, sans-serif; color: var(--ink); }
 
 /* Wall props in the scene (not links). */
 .prop { position: absolute; display: block; pointer-events: none; filter: drop-shadow(.2cqw .5cqw .5cqw rgba(60,30,5,.28)); }
-.olise { position: absolute; left: 73.9%; top: 17.2%; width: 6.8%; height: 19.5%; object-fit: cover; object-position: 78% 40%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.olise { position: absolute; left: 73.58%; top: 14.57%; width: 8.52%; height: 24.51%; object-fit: cover; object-position: 97% 50%; /* subject sits at x 65-96% of the image */ box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
 
 /* Board items: generated cut-outs. Hover lifts the item off its pin, straightens it,
    grows it and dims the rest of the board, so the choice is obvious. */
@@ -64,7 +64,7 @@ body:not(.arr) .item:active { transform: translateY(-.3cqw) rotate(0deg) scale(1
 body:not(.arr) .item:hover b, body:not(.arr) .item:focus-visible b { transform: translateX(-50%) rotate(0deg) scale(.82); }
 
 /* Stopwatch: hours and minutes at desk size; hover lifts it to read the seconds. */
-.watch { position: absolute; left: 65.6%; top: 60.2%; width: 2.5%; height: 2.4%; z-index: 3; display: grid; place-items: center; cursor: default; transition: transform 260ms var(--ease); transform-origin: 50% 80%; }
+.watch { position: absolute; left: 65.58%; top: 60.12%; width: 2.47%; height: 2.43%; z-index: 3; display: grid; place-items: center; cursor: default; transition: transform 260ms var(--ease); transform-origin: 50% 80%; }
 .watch span { font: 800 .62cqw/1 var(--b), system-ui, sans-serif; font-variant-numeric: tabular-nums; color: rgba(27,34,48,.85); white-space: nowrap; }
 .watch .s { display: none; }
 body:not(.arr) .watch:hover { transform: scale(3.2) translateY(-.6cqw); }
@@ -74,7 +74,7 @@ body:not(.arr) .watch:hover .s { display: inline; }
 @keyframes blink { 50% { opacity: .25; } }
 
 /* Clipboard: the generated plain ink board (job 5e82726c) with the layer on top. Inside, cqw is the clipboard's. */
-.clipart { position: absolute; left: 34.75%; top: 6.8%; width: 19.5%; z-index: 2; container-type: inline-size; }
+.clipart { position: absolute; left: 38.71%; top: 15.03%; width: 14.96%; z-index: 2; container-type: inline-size; }
 .clipart > .cb { filter: drop-shadow(.6cqw 1.2cqw 1.4cqw rgba(40,20,5,.35)); }
 .clipart .cb img { display: block; width: 100%; height: auto; }
 .sheet { position: absolute; left: 13.5%; top: 15.9%; width: 72.9%; height: 74%; }
@@ -187,16 +187,18 @@ body:not(.arr) .watch:hover .s { display: inline; }
 const WM = `<span class="wm H" style="color:#FBF6EA"><span style="color:#F5AF3E">F<svg class="oo" aria-label="oo" style="--frame:#F5AF3E;--lens:#FBF6EA;--pupil:#19212A"><use href="#oob"/></svg>tball</span>Scouted</span>`;
 document.getElementById('wm').innerHTML = WM;
 
-// [name, image, left %, top %, width %, tilt, sways]
+// [name, image, left %, top %, width %, tilt, sways]. Layout from Jonno's Arrange pass, 2026-11-24.
+// Rondo is parked off the board for now (was ['Rondo', 'rondo', 68.71, 48.9, 4.62, 1, true]).
 const ITEMS = [
-  ['Spoofed', 'spoofed', 21.6, 10.5, 5.6, -2],
-  ['Chain', 'chain', 27.6, 12.5, 6.2, 1.5],
-  ['Odd Man Out', 'oddman', 22, 32, 6.6, -1],
-  ['Pitch Pin', 'pitchpin', 55.4, 10, 4.4, 1.5],
-  ['Pecking Order', 'pecking', 63.8, 13, 2.1, -1.5],
-  ['Season Line', 'seasonline', 56.7, 32, 3.6, -1],
-  ['Rondo', 'rondo', 63, 32.5, 4.6, 1, true],
+  ['Spoofed', 'spoofed', 20.95, 9.6, 7.81, -2],
+  ['Chain', 'chain', 31.29, 9.02, 8, 1.5],
+  ['Odd Man Out', 'oddman', 26.48, 25.2, 9.17, -1],
+  ['Pitch Pin', 'pitchpin', 55.37, 9.94, 7.16, 1.5],
+  ['Pecking Order', 'pecking', 65, 25.43, 2.8, -1.5],
+  ['Season Line', 'seasonline', 56.08, 30.64, 6.57, -1],
 ];
+// Default camera: the plate area Jonno framed (x 4.4-89.1%, y 0-70.8%), covering the window below the bar.
+const FRAME = { x0: 4.35, x1: 89.1, y0: 0, y1: 70.8 }, BAR = 56;
 const TASKS = ['Check the rumours', 'Trace the link', 'Log the shot', 'Find the mole', 'Line them up', 'Read the season'];
 const TOPS = [48.4, 54.8, 61.2, 67.6, 74.0, 80.4];
 const TICK = '<svg viewBox="0 0 22 22"><path class="biro" pathLength="1" d="M4.2 11.6c1.4 1.1 2.6 2.6 3.8 4.6 2.1-4.4 5.2-8.3 10.4-12.2"/></svg>';
@@ -309,11 +311,17 @@ const DEFAULTS = Object.fromEntries(objs.map((el) => [el.dataset.k, read(el)]));
 let layout = { ...DEFAULTS, ...(store.get('layout') || {}) };
 objs.forEach((el) => write(el, layout[el.dataset.k]));
 
-let view = store.get('view') || { x: 0, y: 0, z: 1 }, arrange = false, sel = null, drag = null;
-function applyView() {
+function framed() {
+  const W = scene.offsetWidth, H = scene.offsetHeight, w = W * (FRAME.x1 - FRAME.x0) / 100, h = H * (FRAME.y1 - FRAME.y0) / 100;
+  const z = Math.max(innerWidth / w, (innerHeight - BAR) / h);
+  return { x: (innerWidth - w * z) / 2 - W * FRAME.x0 / 100 * z, y: BAR - H * FRAME.y0 / 100 * z, z };
+}
+let view = store.get('view') || framed(), arrange = false, sel = null, drag = null;
+// keep = false: the default framing, not saved, so it keeps following the window size.
+function applyView(keep = true) {
   cam.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
   zl.textContent = Math.round(view.z * 100) + '%';
-  store.set('view', view); place();
+  store.set('view', keep ? view : null); place();
 }
 function zoomAt(px, py, f) {
   const z = Math.min(4, Math.max(.3, view.z * f)); f = z / view.z;
@@ -374,7 +382,7 @@ addEventListener('keydown', (e) => {
 
 document.getElementById('tool').addEventListener('click', (e) => {
   const z = e.target.dataset.z;
-  if (z === 'fit') { view = { x: 0, y: 0, z: 1 }; applyView(); }
+  if (z === 'fit') { view = framed(); applyView(false); }
   else if (z) zoomAt(innerWidth / 2, innerHeight / 2, z === 'in' ? 1.25 : .8);
 });
 arrBtn.addEventListener('click', () => {
@@ -390,10 +398,11 @@ document.getElementById('copy').addEventListener('click', async (e) => {
 });
 document.getElementById('reset').addEventListener('click', () => {
   layout = { ...DEFAULTS }; objs.forEach((el) => write(el, layout[el.dataset.k]));
-  view = { x: 0, y: 0, z: 1 }; store.set('layout', null); applyView(); store.set('view', null);
+  view = framed(); store.set('layout', null); applyView(false);
 });
-addEventListener('resize', place);
-setHint(); applyView();
+// Until someone pans or zooms, the default framing follows the window size.
+addEventListener('resize', () => { if (store.get('view')) place(); else { view = framed(); applyView(false); } });
+setHint(); applyView(!!store.get('view'));
 </script>
 </body>
 </html>
