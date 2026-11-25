@@ -51,8 +51,17 @@ worktree; 4321 is held by another worktree):
   paper stage plus a smaller card beside it for the answer. The live hub's
   colours work, with ink as the accent in most places: continue that without
   forcing or overloading it. Done in round 5, below; items and kit follow it.
+- 2026-11-25 (later): Pecking Order still did not say "rearrange": it needs a
+  symbol for it, and a hover animation. Every game gets a hover preview of how
+  it is played. Show the full scene as a working hub MVP: regenerate the room
+  without the lamp in the way, a smaller clipboard, the Olise grain print (blue
+  France kit) in the right wall frame. The stopwatch hangs from a corner of the
+  board, face on; the desk becomes a low unit (you have to reach the board);
+  a footballer bobblehead (Suarez suggested), a recognisable shirt, binoculars
+  on the windowsill, blinds that match the light. Games stay fake play. Done in
+  round 6, below.
 - Open: Sides or Ring (Sides is the default, as he leaned); generating the
-  kit concept (0.25) and the items.
+  kit finals and the items.
 
 ## 1. The idea in one paragraph
 
@@ -334,6 +343,37 @@ not say "rearrange"; Chain is good if the middle clearly differs.
   counters in formation at all times, so it reads as a tactics board from
   across the room; each counter's name label appears in play. Kit: counters
   (cream discs, ink ring) replace the blank name magnets.
+
+### Round 6 (2026-11-25): the hub MVP
+
+`journey.html` now opens on the whole room, not a crop of the board, so it
+reads as the hub with the daily run on it.
+
+- **Plate v3** `img/mvp/plate3.jpg` (GPT Image 2.6, high, 2k, an edit of
+  plate v2, job `fb053865-2c31-4af2-91ed-c6a0b2565dc1`, 2 credits). The lamp is
+  gone; the desk is a low sideboard, so the board is reachable; on it a
+  bobblehead in a sky-blue number 9 shirt (Uruguay colours, a generic cartoon
+  face, no likeness), a mug, a notebook and a matchday programme. A shirt in
+  blue and garnet stripes (no badge) hangs on the chair; binoculars on the
+  windowsill; a wooden Venetian blind whose slats match the light stripes; the
+  stopwatch hangs by its cord from the board's top-right corner, face on. The
+  board sits where it did in v2 (cork x 20.6-68.25%, y 8-53.5%).
+- **Olise print**: the grain illustration in the blue France kit
+  (`design-drafts/brand-concepts/img/olise-grain-test.png` in the main
+  checkout) is composited into the frame's mat window (x 1987-2168,
+  y 259-562 of the 2688 px plate), fitted whole and warmed a little toward the
+  room light; the soft plate is rebuilt from it, so the print blurs with the
+  room during the camera move.
+- **Clipboard** 12% of the plate wide (was about 17%), centred on the cork.
+  The right column moved in to x 54.2% to clear the stopwatch.
+- **Pecking Order's sign**: an ink token with two opposed arrows, pinned above
+  the prints, always visible (board and play). It replaces the faint arc.
+- **Hover previews** (board only, not on done games, not in play, off with
+  reduced motion): Spoofed strikes a line through one ticket; Chain flips the
+  question print; Pitch Pin drops a pin onto the sheet with a ripple; Odd Man
+  Out lifts one counter; Pecking Order swaps the second and fourth prints;
+  Season Line draws its line over the blank sheet. Each loops while hovered.
+  Touch has no hover; the phone version needs a different cue (open).
 
 ## 5. The camera
 
