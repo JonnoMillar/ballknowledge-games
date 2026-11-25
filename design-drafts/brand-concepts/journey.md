@@ -322,6 +322,19 @@ games need a sheet: pad, tactics board, ledger. That is fewer generations than
 round 1 asked for. The board's plate keeps its cork clear around the cork
 games.
 
+**Round 5b (Jonno, 2026-11-25):** Odd Man Out looked bad; Pecking Order did
+not say "rearrange"; Chain is good if the middle clearly differs.
+- Chain: the gap is an ink print with a large cream "?" in its photo window,
+  between two cream pieces (lightness and a mark, not hue). Kit: add a
+  "question print" (the print in ink).
+- Pecking Order: on the board the five prints sit out of line (staggered,
+  tilted) with an ink swap arrow over two of them; when the camera lands they
+  drop into a straight row (motion in place) and the arrow goes.
+- Odd Man Out: the tactics board now carries its markings and eleven round
+  counters in formation at all times, so it reads as a tactics board from
+  across the room; each counter's name label appears in play. Kit: counters
+  (cream discs, ink ring) replace the blank name magnets.
+
 ## 5. The camera
 
 As built in `journey.html`:

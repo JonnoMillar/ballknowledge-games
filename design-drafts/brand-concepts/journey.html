@@ -73,8 +73,20 @@ body.playing .item.flat .live { opacity: 1; }
 .inkc .hint span { flex: 1; border: .2cqw solid rgba(251,246,234,.55); border-radius: .5cqw; padding: .9cqw 1cqw; font: 800 1.05cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
 .stg { background: var(--paper); }
 .stg svg, .tboard svg { position: absolute; }
-.tboard { background: #1F5D55; border: 1.1cqw solid var(--paper); }
-.mag { border-radius: .5cqw; box-shadow: 0 .3cqw .6cqw rgba(0,0,0,.4); }
+.tboard { background: #1B4F49; border: 1.1cqw solid var(--paper); }
+/* Odd Man Out: round counters on the tactics board (always there, so it reads as a tactics board from across
+   the room); each one's name label is live. */
+.disc { position: absolute; width: 3.4cqw; height: 3.4cqw; margin: -1.7cqw 0 0 -1.7cqw; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 .55cqw var(--paper), inset 0 0 0 .8cqw var(--ink), 0 .3cqw .5cqw rgba(0,0,0,.45); }
+.mag { border-radius: .4cqw; box-shadow: 0 .25cqw .5cqw rgba(0,0,0,.4); }
+/* Chain: the gap is an ink print with a question mark, unlike the cream ones either side. */
+.print.qp { background: var(--ink); color: var(--paper); }
+.print.qp .phb { background: #2B3446; display: grid; place-items: center; }
+.print.qp .phb b { font: 900 14cqw/1 var(--h), system-ui, sans-serif; color: var(--paper); }
+/* Pecking Order: on the board the prints sit out of line (they need sorting); in play they drop into a row. */
+.jum { transition: transform 520ms var(--ease); }
+body.playing .item.flat .jum { transform: none !important; }
+.bo { transition: opacity 260ms var(--ease); }
+body.playing .item.flat .bo { opacity: 0; }
 .mgt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; text-align: center; }
 .mgt small { font-weight: 500; font-family: var(--b), system-ui, sans-serif; color: var(--muted); }
 .mgt b { font-family: var(--h), system-ui, sans-serif; font-weight: 900; text-transform: uppercase; }
@@ -183,15 +195,15 @@ const LAYOUTS = {
 // ---------- Pieces and stages ----------
 // Item width = 100cqw, height = 100 / aspect cqw. Cork games: loose pieces only. Sheet games: a paper stage and a
 // smaller ink answer card. Blank pieces are the art; `.live` things are code and show once the camera lands.
-const P = (x, y, w, h, inner = '', cls = '') => `<div class="pc ${cls}" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;height:${h}cqw">${inner}</div>`;
+const P = (x, y, w, h, inner = '', cls = '', st = '') => `<div class="pc ${cls}" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;height:${h}cqw;${st}">${inner}</div>`;
 const PIN = '<span class="pn"></span>';
-const print = (x, y, w, img, name, q = false) => P(x, y, w, w * 1.28, `${PIN}<div class="phb">${img ? `<img class="live" src="journey-shots/${img}" alt="">` : ''}</div><b class="nm live${q ? ' q' : ''}" style="font-size:${q ? w * .06 : w * .085}cqw">${name}</b>`, 'print');
+const print = (x, y, w, img, name, q = false, cls = '', st = '') => P(x, y, w, w * 1.28, `${PIN}<div class="phb">${img ? `<img class="live" src="journey-shots/${img}" alt="">` : q ? '<b>?</b>' : ''}</div><b class="nm live${q ? ' q' : ''}" style="font-size:${q ? w * .06 : w * .085}cqw">${name}</b>`, 'print' + (q ? ' qp' : '') + (cls ? ' ' + cls : ''), st);
 const ticket = (x, y, w, h, yr, badge, name) => P(x, y, w, h, `${PIN}<div class="tk live">${yr ? `<i style="font-size:${w * .11}cqw">${yr}</i>` : ''}<img src="journey-shots/${badge}" alt="" ${badge === 'b-roma.jpg' ? 'style="border-radius:50%"' : ''}><b style="font-size:${w * .075}cqw">${name}</b></div>`, 'ticket');
 const note = (x, y, w, h, txt, fs) => P(x, y, w, h, `<span style="font-size:${fs}cqw">${txt}</span>`, 'note live');
 const abtn = (x, y, w, h, txt, fs) => P(x, y, w, h, `<span style="font-size:${fs}cqw">${txt}</span>`, 'abtn live');
 const ARROW = (x, y, w) => `<svg class="arr live" style="left:${x}cqw;top:${y}cqw;width:${w}cqw" viewBox="0 0 30 12"><path d="M1 6H26M20 1.5L26 6L20 10.5" fill="none" stroke="#1B2230" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const DOTS = (x, y, w) => `<svg class="dots live" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;height:1cqw" viewBox="0 0 100 4"><path d="M2 2H98" stroke="#1B2230" stroke-width="3.2" stroke-dasharray="0.1 7" stroke-linecap="round"/></svg>`;
-const mag = (x, y, first, last) => P(x - 6, y - 2.7, 12, 5.4, `<span class="mgt live">${first ? `<small style="font-size:1cqw">${first}</small>` : ''}<b style="font-size:1.55cqw">${last}</b></span>`, 'mag');
+const mag = (x, y, first, last) => `<span class="disc" style="left:${x}cqw;top:${y - 1.6}cqw"></span>` + P(x - 6, y + .6, 12, 3.6, `<span class="mgt"><b style="font-size:1.45cqw">${last}</b></span>`, 'mag live');
 const PITCH = '<svg class="live" style="left:2.5cqw;top:4.2cqw;width:59cqw;height:47.2cqw" viewBox="396 59 568 454"><g fill="none" stroke="#1B2230" stroke-opacity=".7" stroke-width="2"><rect x="650" y="59" width="61" height="16"/><rect x="396" y="75" width="568" height="438"/><rect x="512" y="75" width="337" height="138"/><rect x="603" y="75" width="154" height="47"/><path d="M615 213A68 68 0 0 0 745 213"/><path d="M603 513A77 77 0 0 1 757 513"/></g><circle cx="680" cy="166" r="2.5" fill="#1B2230"/><circle cx="680" cy="513" r="2.5" fill="#1B2230"/></svg>';
 function chartSvg() {
   const pos = [1,1,1,1,1,1,2,1,1,1,1,1,3,1,3,1,3,3,3,3,3,2,2,2,2,4,4,4,4,4,4,4,3,3,4,4,4,4];
@@ -217,13 +229,14 @@ const STAGES = {
   pin: () => P(36, 0, 64, 55.6, PIN + PITCH, 'stg')
     + P(0, 2.4, 33.5, 42, `${PIN}<div class="prog live"><i class="on"></i><i></i><i></i></div><span class="ey live">Premier League 2016/17</span><span class="big live">Pedro</span><span class="tx live" style="font-weight:800">Chelsea v Tottenham, 26 November 2016</span><span class="tx live">In the 44th minute, to make it 1–1.</span><span class="tx live" style="color:rgba(251,246,234,.7);font-size:1.2cqw">Tap the pitch, drag to adjust.</span><span class="btnin live">Throw</span>`, 'inkc'),
   // 4 Odd Man Out (sheet + card, h 66.7): a tactics board with name magnets, an ink score card.
-  mole: () => P(0, 0, 62, 66.7, `<svg class="live" style="left:0;top:0;width:62cqw;height:66.7cqw" viewBox="0 0 62 66.7"><g fill="none" stroke="#FBF6EA" stroke-opacity=".3" stroke-width=".3"><path d="M19 0A12 12 0 0 0 43 0"/><rect x="8" y="52" width="46" height="14.7"/><rect x="21" y="60.5" width="20" height="6.2"/></g></svg><img class="live" src="journey-shots/pt.svg" alt="" style="position:absolute;left:26.5cqw;top:1.5cqw;width:9cqw;border-radius:.4cqw">`, 'tboard')
+  mole: () => P(0, 0, 62, 66.7, `<svg style="left:-1.1cqw;top:-1.1cqw;width:62cqw;height:66.7cqw" viewBox="0 0 62 66.7"><g fill="none" stroke="#FBF6EA" stroke-opacity=".38" stroke-width=".32"><path d="M19 1.1A12 12 0 0 0 43 1.1"/><circle cx="31" cy="1.1" r=".6" fill="#FBF6EA"/><rect x="11" y="51" width="40" height="14.6"/><rect x="21.5" y="60" width="19" height="5.6"/><path d="M24.5 51A7 7 0 0 0 37.5 51"/></g></svg><img class="live" src="journey-shots/pt.svg" alt="" style="position:absolute;left:26.5cqw;top:1.5cqw;width:9cqw;border-radius:.4cqw">`, 'tboard')
     + [[31, 59, 'Rui', 'Patrício'], [11, 49, 'Raphaël', 'Guerreiro'], [24.5, 49, 'José', 'Fonte'], [37.5, 49, 'Ricardo', 'Costa'], [51, 49, 'Cédric', 'Soares'], [31, 37, 'William', 'Carvalho'],
         [17, 26, 'João', 'Mário'], [31, 26, 'Adrien', 'Silva'], [45, 26, 'Renato', 'Sanches'], [22, 13.5, 'Cristiano', 'Ronaldo'], [40, 13.5, '', 'Nani']].map((m) => mag(...m)).join('')
     + P(64, 0, 36, 40, `${PIN}<span class="ey live">XI 1 of 2</span><span class="tx live">Tap the one who didn’t start.</span><div class="row live"><img src="journey-shots/pt.svg" alt="">Portugal<em>1</em></div><div class="row live"><img src="journey-shots/fr.svg" alt="">France<em>0</em></div><span class="ey live" style="text-transform:none;letter-spacing:.02em;color:rgba(251,246,234,.7)">Euro final 2016 · 4-1-3-2</span><span class="btnin live">That’s the mole</span>`, 'inkc'),
   // 5 Pecking Order (cork, h 51.3): five prints in a row, a direction strip, a hint, one button.
   order: () => note(1.5, 0.6, 38, 4.4, 'Five who played for Chelsea · Age, 1 of 2', 1.4)
-    + [['p-cucurella.jpg', 'Marc Cucurella'], ['p-werner.jpg', 'Timo Werner'], ['p-delap.jpg', 'Liam Delap'], ['p-falcao.jpg', 'Radamel Falcao'], ['p-alonso.jpg', 'Marcos Alonso']].map(([im, n], k) => print(1.5 + k * 19.7, 8.5, 18, im, n)).join('')
+    + [['p-cucurella.jpg', 'Marc Cucurella'], ['p-werner.jpg', 'Timo Werner'], ['p-delap.jpg', 'Liam Delap'], ['p-falcao.jpg', 'Radamel Falcao'], ['p-alonso.jpg', 'Marcos Alonso']].map(([im, n], k) => print(1.5 + k * 19.7, 8.5, 18, im, n, false, 'jum', `transform:translateY(${[2.4, -1.6, 1.2, -2.2, .6][k]}cqw) rotate(${[-4, 3, -2, 4.5, -2.5][k]}deg)`)).join('')
+    + `<svg class="bo" style="position:absolute;left:30cqw;top:-.5cqw;width:40cqw;height:7cqw;overflow:visible" viewBox="0 0 40 7"><path d="M2 6.2C9 -1 31 -1 38 6.2M2 6.2l.3-2.6M2 6.2l2.5-.8M38 6.2l-.3-2.6M38 6.2l-2.5-.8" fill="none" stroke="#1B2230" stroke-width=".55" stroke-linecap="round"/></svg>`
     + P(1.5, 33.2, 97, 4, `<span style="display:flex;align-items:center;gap:1.4cqw;padding:0 1.4cqw;width:100%;font:800 1.1cqw/1 var(--b);letter-spacing:.12em;text-transform:uppercase">Youngest<i style="flex:1;border-top:.2cqw solid #1B2230"></i>Oldest →</span>`, 'note live')
     + note(28, 39.4, 44, 4.4, 'Drag them into order, or tap two to swap.', 1.5) + abtn(40, 45, 20, 5.4, 'Lock in', 2),
   // 6 Season Line (sheet + card, h 64.5): a chart sheet, an ink answer card.
