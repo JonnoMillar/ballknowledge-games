@@ -45,6 +45,12 @@ worktree; 4321 is held by another worktree):
 - 2026-11-24: **clipboard** picked. Drop the checkbox list (the games round
   it show the tasks); fit the distribution curve in without cramping. Done in
   round 4; the folder option is removed from the prototype.
+- 2026-11-25: the games must not each be a white sheet on the cork. Where no
+  background is needed (Spoofed, Chain, Pecking Order) they are played
+  directly on the cork; the others (Pitch Pin, Odd Man Out, Season Line) get a
+  paper stage plus a smaller card beside it for the answer. The live hub's
+  colours work, with ink as the accent in most places: continue that without
+  forcing or overloading it. Done in round 5, below; items and kit follow it.
 - Open: Sides or Ring (Sides is the default, as he leaned); generating the
   kit concept (0.25) and the items.
 
@@ -66,7 +72,7 @@ the zoom lands on the game. The review, with real screenshots, is on
 
 | # | Task (game) | Real run screen | Proposed item | Today's item |
 |---|---|---|---|---|
-| 1 | Check the rumours (Spoofed) | photo, four club cards with years, arrows | **Back-page strip**: a torn landscape strip of a newspaper back page, a blank photo box left, a clear band for the career | newspaper page: close, keep the idea |
+| 1 | Check the rumours (Spoofed) | photo, four club cards with years, arrows | (superseded by round 5: on the cork) **Back-page strip**: a torn landscape strip of a newspaper back page, a blank photo box left, a clear band for the career | newspaper page: close, keep the idea |
 | 2 | Trace the link (Chain) | three portrait cards in a row (player, blank, club), dotted links | **Three photos, one blank**: kraft card strip with three blank instant-photo frames in a row | two photos at an angle with string: replace |
 | 3 | Log the shot (Pitch Pin) | clue card left, attacking half of a pitch right | **Pitch pad and clue card**: a plain scouting-pad sheet, landscape, a blank index card pinned at its left | whole pitch, portrait: replace |
 | 4 | Find the mole (Odd Man Out) | XI as name cards on a teal pitch, scoreline beside | **Tactics board and score card**: small magnetic tactics board, portrait, dark teal, white frame; blank card beside | five shirts, one ringed: replace |
@@ -111,12 +117,12 @@ straightens as the camera arrives.
 
 | Item | Pin spot (x, y, w) | Aspect | Art (generated, blank) | Code (live) | Done (biro) |
 |---|---|---|---|---|---|
-| 1 Spoofed: back-page strip | 22.2, 11, 11.5 | 2.9 | torn back-page strip, grey unreadable column texture top and bottom, blank halftone photo box, clear middle band | player print (kit) with the checked photo, four club tickets (kit) with years and real ClubBadges, arrows, hint line | the fake move struck through, "Spotted 2 of 2" |
-| 2 Chain: three photos | 38.95, 9.6, 11.5 | 1.75 | kraft card strip, three blank instant-photo frames in a row | player print, club ticket, dotted links, captions | the name on the middle caption, the grade |
-| 3 Pitch Pin: pad and clue card | 55.2, 10, 11.5 | 1.6 | plain pad sheet (unmarked), blank index card pinned left | pitch lines (the game's SVG), clue text | three map pins (kit) at the throws, "Best 1.4 m" |
-| 4 Odd Man Out: tactics board | 55.2, 36, 11.5 | 1.5 | magnetic tactics board, dark teal, faint markings, white frame; blank index card | eleven name magnets (kit), real flags, scoreline, competition | the mole's magnet ringed, "Mole on 1st tap" |
-| 5 Pecking Order: five-card rack | 38.95, 42.3, 11.5 | 1.95 | five blank player prints standing on a narrow wooden ledge | photos and names on the prints, "youngest" and "oldest" | each value under its card, tick on an ink disc or cross on a ring, "4 of 5 in line" |
-| 6 Season Line: chart sheet | 22.2, 37.5, 11.5 | 1.55 | plain cream ledger sheet, two blank index cards clipped right | grid, axes, season line, hints, guesses | a club ticket with the real badge pinned on, club and season |
+| 1 Spoofed (cork) | 22.2, 11, 11.5 | 2.6 | no sheet: one blank player print and four blank club tickets, loose on the cork | the print's photo and name, tickets' years, real ClubBadges and names, arrows, a hint card | the fake ticket struck through, "Spotted 2 of 2" |
+| 2 Chain (cork) | 38.95, 9.6, 11.5 | 1.75 | no sheet: two blank prints and a blank club ticket, loose | player photo and name, the "Who?" caption, real badge, dotted links, clue card, ink button | the name on the middle print, the grade |
+| 3 Pitch Pin (stage + card) | 55.2, 10, 11.5 | 1.8 | a plain paper pad sheet (stage, right), a blank ink index card (answer, left) | pitch lines (SVG), clue text, progress, ink Throw button | three map pins (kit) at the throws, "Best 1.4 m" |
+| 4 Odd Man Out (stage + card) | 55.2, 36, 11.5 | 1.5 | the tactics board (stage, left: teal, white frame, blank magnets), a blank ink score card (answer, right) | name magnets' text, real flags, scoreline, competition, ink button | the mole's magnet ringed, "Mole on 1st tap" |
+| 5 Pecking Order (cork) | 38.95, 42.3, 11.5 | 1.95 | no sheet, no ledge: five blank player prints loose in a row | photos and names, the question label, a youngest-to-oldest strip, hint, ink Lock in | each value under its print, tick on an ink disc or cross on a ring, "4 of 5 in line" |
+| 6 Season Line (stage + card) | 22.2, 37.5, 11.5 | 1.55 | a plain cream ledger sheet (stage, left), a blank ink answer card (right) | grid, axes, season line, hints, club picker, guesses | a club ticket with the real badge pinned on, club and season |
 | Hero: today's assignment | Sides: box 35.5, 9.4, 18 x 44.6 | 0.67 | the existing ink clipboard (job `5e82726c`) | date and number, progress, streak, the yellow Start or Continue; done: the valuation, transfer line, curve, "Top 18%" | "£37.0m" ringed in white |
 
 Rondo (parked) returns beside the board, not on the loop (round 2: fewer
@@ -275,6 +281,46 @@ list: the games round it show the tasks.
 The folder (round 3) was shown and not taken. Jonno wrote "two purple
 separate documents" for it: read as paper; purple would have been a second
 attention colour.
+
+### Round 5 (2026-11-25): games on the cork, stage plus answer card
+
+Jonno saw each game played on a white sheet. The white came from the games'
+own panels (white rounded cards on a flat screen), laid over the item. Now
+the item is the game, drawn the way it is played, and what it needs is the
+only paper on it.
+
+**Two kinds of game**
+- **On the cork** (no background needed): Spoofed, Chain, Pecking Order. Loose
+  kit pieces (player prints, club tickets) pinned straight to the cork. The
+  hint is a small cream card and the one action an ink button. Nothing else.
+  Before play the item is just blank pieces (a print and four tickets), so
+  the board stays quiet and nothing is spoiled.
+- **Stage plus answer card** (the game needs a surface): Pitch Pin (pad sheet,
+  pitch lines), Odd Man Out (tactics board with magnets), Season Line (ledger
+  sheet, chart). The stage is large paper; beside it a smaller ink card holds
+  the answer part (clue and Throw; score and "That's the mole"; the hint
+  cards, club picker and guesses).
+
+**Colour rule (carried from the live hub):** cream paper is what you read; ink
+is what you act on. Answer cards and every game button are ink with cream
+text, so ink is the accent in most places without a new colour; yellow stays
+on the clipboard's Start and the run's Next, nowhere else. Selected and done
+states use lightness, outline or a tick, never hue alone.
+
+**Prototype:** `journey.html` now builds each game as pieces inside the item
+(no overlay layer). Blank pieces are placeholder shapes for the generated kit
+(print, ticket, magnet, index card, pad and ledger sheets, tactics board,
+pin). Photos, badges, flags, names, pitch lines, the chart and all text are
+live and fade in when the camera lands; they leave when the task is done and
+the biro result stays. Photo, badge and flag files are real (cropped from the
+real run screens, `journey-shots/p-*`, `b-*`, `pt.svg`, `fr.svg`).
+
+**What changes in the spec:** the per-item art column above. Cork games need
+no new item art at all beyond the kit (so Spoofed's back-page strip, Chain's
+kraft strip and Pecking Order's ledge are dropped); only the three stage
+games need a sheet: pad, tactics board, ledger. That is fewer generations than
+round 1 asked for. The board's plate keeps its cork clear around the cork
+games.
 
 ## 5. The camera
 

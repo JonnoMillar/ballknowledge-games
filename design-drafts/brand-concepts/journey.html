@@ -30,19 +30,55 @@ body { font: 500 15px/1.4 var(--b), system-ui, sans-serif; color: var(--ink); }
 #thread .pinhead { fill: #2E2A26; }
 
 /* Board items. Positions are % of the plate (like ITEMS in hub.html). */
-.item { position: absolute; container-type: inline-size; transform: rotate(var(--r)); transform-origin: 50% 0; transition: transform 500ms var(--ease), filter 400ms var(--ease); filter: drop-shadow(0 3px 4px rgba(40,20,5,.3)); cursor: pointer; }
+.item { position: absolute; container-type: inline-size; transform: rotate(var(--r)); transform-origin: 50% 0; transition: transform 500ms var(--ease), filter 400ms var(--ease); cursor: pointer; }
 .item.flat { transform: rotate(0deg); }
 .item.next { transform: rotate(0deg) translateY(-6px) scale(1.04); filter: drop-shadow(0 14px 12px rgba(40,20,5,.38)); }
-/* In play the placeholder steps back under the live screen. */
-body.playing .item.flat .ph i, body.playing .item.flat .surf { opacity: 0; transition: opacity 260ms; }
-.ph { position: absolute; inset: 0; background: #F3EAD6; border: .5cqw dashed rgba(27,34,48,.35); border-radius: .6cqw; overflow: hidden; }
-.surf { position: absolute; inset: 7% 5% 6%; }
-.surf img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(1) contrast(.9); opacity: .32; mix-blend-mode: multiply; }
-.ph i { position: absolute; left: 3%; bottom: 2.5%; font: 800 2.4cqw/1 var(--b), system-ui, sans-serif; font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: rgba(27,34,48,.5); }
 /* The result, written on the item in biro once the task is done. */
 .res { position: absolute; right: 4%; bottom: 5%; padding: .4cqw 1.2cqw; color: var(--biro); font: 800 5.4cqw/1 var(--b), system-ui, sans-serif; white-space: nowrap; transform: rotate(-1.5deg); clip-path: inset(0 100% 0 0); background: rgba(251,246,234,.82); border-radius: .6cqw; }
 .item.done .res { clip-path: inset(0 0 0 0); transition: clip-path 620ms var(--ease) 120ms; }
-.item.done .surf img { opacity: .2; }
+
+/* Round 5 (Jonno, 2026-11-25): a game that needs no background is played straight on the cork (Spoofed,
+   Chain, Pecking Order: loose pieces, no sheet); the others get a paper STAGE and a smaller answer card
+   beside it (Pitch Pin, Odd Man Out, Season Line). Paper (cream) is what you read, ink is what you act on:
+   answer cards and buttons are ink, the one yellow stays on the hero. Every piece is a PLACEHOLDER for
+   generated blank art (print, ticket, magnet, index card, sheet, tactics board); photos, badges, flags,
+   names, lines, text are live and appear when the camera lands. */
+.pc { position: absolute; background: var(--paper); border-radius: .6cqw; box-shadow: 0 .45cqw .9cqw rgba(40,20,5,.4); }
+.pn { position: absolute; left: 50%; top: -.7cqw; width: 1.7cqw; height: 1.7cqw; margin-left: -.85cqw; border-radius: 50%; background: #C9C4B8; box-shadow: 0 .3cqw .5cqw rgba(0,0,0,.45), inset -.2cqw -.2cqw .3cqw rgba(0,0,0,.25); }
+.live { opacity: 0; transition: opacity 260ms var(--ease); }
+body.playing .item.flat .live { opacity: 1; }
+.print .phb { position: absolute; left: 6%; right: 6%; top: 5.5%; bottom: 24%; background: #D9CFB8; overflow: hidden; }
+.print .phb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.print .nm { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; display: grid; place-items: center; font-family: var(--h), system-ui, sans-serif; font-weight: 900; text-transform: uppercase; line-height: 1; }
+.print .nm.q { font: 500 1.3cqw/1 var(--b), system-ui, sans-serif; text-transform: none; }
+.tk { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5cqw; font-family: var(--h), system-ui, sans-serif; font-weight: 900; text-transform: uppercase; text-align: center; line-height: 1; }
+.tk i { font-style: normal; align-self: flex-start; margin-left: 9%; }
+.tk img { width: 56%; height: auto; max-height: 52%; object-fit: contain; }
+.note { display: grid; place-items: center; text-align: center; font-weight: 700; color: var(--ink); padding: 0 1cqw; }
+.abtn { display: grid; place-items: center; background: var(--ink); color: var(--paper); font-family: var(--h), system-ui, sans-serif; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; border-radius: .7cqw; box-shadow: 0 .35cqw .8cqw rgba(40,20,5,.4); }
+.inkc { background: var(--ink); color: var(--paper); padding: 2.2cqw; display: flex; flex-direction: column; gap: 1.1cqw; }
+.inkc .ey { font: 800 1.05cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: rgba(251,246,234,.75); }
+.inkc .tx { font: 500 1.45cqw/1.25 var(--b), system-ui, sans-serif; }
+.inkc .big { font: 900 4.2cqw/1 var(--h), system-ui, sans-serif; text-transform: uppercase; }
+.inkc .btnin { margin-top: auto; display: grid; place-items: center; background: var(--paper); color: var(--ink); font: 900 1.9cqw/1 var(--h), system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; border-radius: .6cqw; padding: 1.4cqw 1cqw 1.2cqw; }
+.inkc .prog { display: flex; gap: .6cqw; }
+.inkc .prog i { width: 3cqw; height: .8cqw; border: .2cqw solid var(--paper); }
+.inkc .prog i.on { background: var(--paper); }
+.inkc .row { display: flex; align-items: center; gap: .9cqw; font: 800 1.5cqw/1 var(--b), system-ui, sans-serif; }
+.inkc .row img { width: 2.6cqw; height: auto; display: block; }
+.inkc .row em { margin-left: auto; font: 900 2.6cqw/1 var(--h), system-ui, sans-serif; font-style: normal; }
+.inkc .slot { height: 3.2cqw; border: .2cqw dashed rgba(251,246,234,.5); border-radius: .5cqw; padding: .9cqw 1cqw 0; font: 800 1.1cqw/1 var(--b), system-ui, sans-serif; color: rgba(251,246,234,.8); }
+.inkc .sel { background: var(--paper); color: var(--ink); border-radius: .6cqw; padding: 1.1cqw 1.2cqw; font: 700 1.4cqw/1 var(--b), system-ui, sans-serif; display: flex; justify-content: space-between; }
+.inkc .hint { display: flex; gap: .8cqw; }
+.inkc .hint span { flex: 1; border: .2cqw solid rgba(251,246,234,.55); border-radius: .5cqw; padding: .9cqw 1cqw; font: 800 1.05cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.stg { background: var(--paper); }
+.stg svg, .tboard svg { position: absolute; }
+.tboard { background: #1F5D55; border: 1.1cqw solid var(--paper); }
+.mag { border-radius: .5cqw; box-shadow: 0 .3cqw .6cqw rgba(0,0,0,.4); }
+.mgt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; text-align: center; }
+.mgt small { font-weight: 500; font-family: var(--b), system-ui, sans-serif; color: var(--muted); }
+.mgt b { font-family: var(--h), system-ui, sans-serif; font-weight: 900; text-transform: uppercase; }
+.arr, .dots { position: absolute; overflow: visible; }
 
 /* The hero (round 4, Jonno's pick): today's assignment on the generated ink clipboard at the board's
    centre. No task list (the games round it say that); the report and the curve get the sheet. The string
@@ -74,10 +110,6 @@ body.playing .item.flat .ph i, body.playing .item.flat .surf { opacity: 0; trans
 .clip .topx { margin-top: 2.6cqw; font: 900 7.4cqw/1 var(--h), system-ui, sans-serif; letter-spacing: 0; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
-/* In-game layer: screen space, laid over the landed item's surface (crisp, never scaled). */
-#ui { position: fixed; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 260ms var(--ease); }
-#ui.on { opacity: 1; }
-#ui img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; display: block; }
 #hud { position: fixed; left: 0; right: 0; top: 0; z-index: 4; display: flex; align-items: flex-start; gap: 16px; padding: 14px 20px; pointer-events: none; opacity: 0; transform: translateY(-8px); transition: opacity 240ms var(--ease), transform 240ms var(--ease); }
 body.ingame #hud { opacity: 1; transform: none; }
 #hud .note { pointer-events: auto; background: var(--paper); border-radius: 8px; padding: 10px 14px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.28); min-width: 340px; }
@@ -103,7 +135,7 @@ body.playing #finish { display: block; }
 .tool button[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 2px var(--paper); }
 .tool .sep { width: 1px; align-self: stretch; background: rgba(251,246,234,.25); margin: 0 3px; }
 .tool #say { padding: 0 6px; opacity: .8; font-weight: 500; }
-@media (prefers-reduced-motion: reduce) { .item, .res, #ui, #hud { transition-duration: 1ms !important; } .fig svg path { animation-duration: 1ms !important; } }
+@media (prefers-reduced-motion: reduce) { .item, .res, .live, #hud { transition-duration: 1ms !important; } .fig svg path { animation-duration: 1ms !important; } }
 </style>
 </head>
 <body>
@@ -113,7 +145,6 @@ body.playing #finish { display: block; }
   <svg id="thread" aria-hidden="true"></svg>
   <div id="items"></div>
 </div></div>
-<div id="ui"><img alt=""></div>
 <div id="hud"><div class="note"><div class="eb" id="heb"></div><div class="rule" id="hrule"></div><div class="clock"><b id="clock"></b></div></div>
   <div class="acts"><button class="btn plain" id="toBoard">Board</button><button class="btn go" id="next" hidden></button></div></div>
 <button class="btn" id="finish">Finish task (dev)</button>
@@ -128,12 +159,12 @@ body.playing #finish { display: block; }
 // ---------- Data ----------
 // Plate %: x, y = top-left, w = width. aspect = width / height of the item. Run order is fixed.
 const TASKS = [
-  { id: 'spoofed', name: 'Check the rumours', game: 'Spoofed', rule: 'One move in each career never happened. Find it.', art: 'Back-page strip', aspect: 2.9, res: 'Spotted 2 of 2' },
-  { id: 'step', name: 'Trace the link', game: 'Chain', rule: 'Name a player who fits the gap.', art: 'Three photos, one blank', aspect: 1.75, res: 'Totti · Sharp' },
-  { id: 'pin', name: 'Log the shot', game: 'Pitch Pin', rule: 'Pin where each goal was struck from.', art: 'Pitch pad + clue card', aspect: 1.6, res: 'Best 1.4 m' },
-  { id: 'mole', name: 'Find the mole', game: 'Odd Man Out', rule: "One name in each XI didn't start. Find it.", art: 'Tactics board + score card', aspect: 1.5, res: 'Mole on 1st tap' },
-  { id: 'order', name: 'Line them up', game: 'Pecking Order', rule: 'Put them in order.', art: 'Five-card rack', aspect: 1.95, res: '4 of 5 in line' },
-  { id: 'season', name: 'Read the season', game: 'Season Line', rule: 'Name the club. Then the season.', art: 'Graph-paper chart + cards', aspect: 1.55, res: 'Spurs · 16/17' },
+  { id: 'spoofed', name: 'Check the rumours', game: 'Spoofed', rule: 'One move in each career never happened. Find it.', art: 'Cork: print and four tickets', aspect: 2.6, cork: true, res: 'Spotted 2 of 2' },
+  { id: 'step', name: 'Trace the link', game: 'Chain', rule: 'Name a player who fits the gap.', art: 'Cork: two prints and a ticket', aspect: 1.75, cork: true, res: 'Totti · Sharp' },
+  { id: 'pin', name: 'Log the shot', game: 'Pitch Pin', rule: 'Pin where each goal was struck from.', art: 'Pitch sheet and clue card', aspect: 1.8, res: 'Best 1.4 m' },
+  { id: 'mole', name: 'Find the mole', game: 'Odd Man Out', rule: "One name in each XI didn't start. Find it.", art: 'Tactics board and score card', aspect: 1.5, res: 'Mole on 1st tap' },
+  { id: 'order', name: 'Line them up', game: 'Pecking Order', rule: 'Put them in order.', art: 'Cork: five prints', aspect: 1.95, cork: true, res: '4 of 5 in line' },
+  { id: 'season', name: 'Read the season', game: 'Season Line', rule: 'Name the club. Then the season.', art: 'Chart sheet and answer card', aspect: 1.55, res: 'Spurs · 16/17' },
 ];
 // Layouts. Items: [x, y, w] plate %. hero: the box [x, y, w, h] the clipboard is fitted into (top-aligned).
 // Rondo (parked) returns beside the board, off the loop. The loop never crosses itself.
@@ -148,6 +179,57 @@ const LAYOUTS = {
   arranged: { name: 'Jonno’s', spoofed: [20.95, 9.6, 9], step: [31.29, 9.02, 9], pin: [55.37, 9.94, 9], mole: [26.48, 25.2, 9], order: [59.3, 25.43, 9], season: [56.08, 34.5, 9],
     hero: [38.71, 13, 14.96, 41] },
 };
+
+// ---------- Pieces and stages ----------
+// Item width = 100cqw, height = 100 / aspect cqw. Cork games: loose pieces only. Sheet games: a paper stage and a
+// smaller ink answer card. Blank pieces are the art; `.live` things are code and show once the camera lands.
+const P = (x, y, w, h, inner = '', cls = '') => `<div class="pc ${cls}" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;height:${h}cqw">${inner}</div>`;
+const PIN = '<span class="pn"></span>';
+const print = (x, y, w, img, name, q = false) => P(x, y, w, w * 1.28, `${PIN}<div class="phb">${img ? `<img class="live" src="journey-shots/${img}" alt="">` : ''}</div><b class="nm live${q ? ' q' : ''}" style="font-size:${q ? w * .06 : w * .085}cqw">${name}</b>`, 'print');
+const ticket = (x, y, w, h, yr, badge, name) => P(x, y, w, h, `${PIN}<div class="tk live">${yr ? `<i style="font-size:${w * .11}cqw">${yr}</i>` : ''}<img src="journey-shots/${badge}" alt="" ${badge === 'b-roma.jpg' ? 'style="border-radius:50%"' : ''}><b style="font-size:${w * .075}cqw">${name}</b></div>`, 'ticket');
+const note = (x, y, w, h, txt, fs) => P(x, y, w, h, `<span style="font-size:${fs}cqw">${txt}</span>`, 'note live');
+const abtn = (x, y, w, h, txt, fs) => P(x, y, w, h, `<span style="font-size:${fs}cqw">${txt}</span>`, 'abtn live');
+const ARROW = (x, y, w) => `<svg class="arr live" style="left:${x}cqw;top:${y}cqw;width:${w}cqw" viewBox="0 0 30 12"><path d="M1 6H26M20 1.5L26 6L20 10.5" fill="none" stroke="#1B2230" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const DOTS = (x, y, w) => `<svg class="dots live" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;height:1cqw" viewBox="0 0 100 4"><path d="M2 2H98" stroke="#1B2230" stroke-width="3.2" stroke-dasharray="0.1 7" stroke-linecap="round"/></svg>`;
+const mag = (x, y, first, last) => P(x - 6, y - 2.7, 12, 5.4, `<span class="mgt live">${first ? `<small style="font-size:1cqw">${first}</small>` : ''}<b style="font-size:1.55cqw">${last}</b></span>`, 'mag');
+const PITCH = '<svg class="live" style="left:2.5cqw;top:4.2cqw;width:59cqw;height:47.2cqw" viewBox="396 59 568 454"><g fill="none" stroke="#1B2230" stroke-opacity=".7" stroke-width="2"><rect x="650" y="59" width="61" height="16"/><rect x="396" y="75" width="568" height="438"/><rect x="512" y="75" width="337" height="138"/><rect x="603" y="75" width="154" height="47"/><path d="M615 213A68 68 0 0 0 745 213"/><path d="M603 513A77 77 0 0 1 757 513"/></g><circle cx="680" cy="166" r="2.5" fill="#1B2230"/><circle cx="680" cy="513" r="2.5" fill="#1B2230"/></svg>';
+function chartSvg() {
+  const pos = [1,1,1,1,1,1,2,1,1,1,1,1,3,1,3,1,3,3,3,3,3,2,2,2,2,4,4,4,4,4,4,4,3,3,4,4,4,4];
+  const X = (g) => 44 + (g - 1) / 37 * 306, Y = (q) => 20 + (q - 1) / 19 * 320;
+  let g = '';
+  for (let q = 1; q <= 20; q++) g += `<line x1="44" x2="350" y1="${Y(q)}" y2="${Y(q)}"/>`;
+  for (let k = 1; k <= 38; k += 2) g += `<line y1="20" y2="340" x1="${X(k)}" x2="${X(k)}"/>`;
+  const lab = [1, 5, 10, 15, 20].map((q) => `<text x="34" y="${Y(q) + 4}" text-anchor="end">${q}</text>`).join('') + [1, 5, 10, 15, 20, 25, 30, 35, 38].map((k) => `<text x="${X(k)}" y="358" text-anchor="middle">${k}</text>`).join('');
+  const pts = pos.map((q, k) => `${X(k + 1)},${Y(q)}`).join(' ');
+  return `<svg class="live" style="left:3cqw;top:3cqw;width:57cqw;height:58.5cqw" viewBox="0 0 380 390"><g stroke="#1B2230" stroke-opacity=".14" stroke-width="1">${g}</g><g font-family="Onest, system-ui, sans-serif" font-size="11" font-weight="700" fill="#5E574D">${lab}<text x="205" y="378" text-anchor="middle" letter-spacing="2">GAMES</text><text transform="translate(10 180) rotate(-90)" text-anchor="middle" letter-spacing="2">POSITION</text></g><polyline points="${pts}" fill="none" stroke="#1B2230" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(38) + 10}" cy="${Y(4)}" r="11" fill="#1B2230"/><text x="${X(38) + 10}" y="${Y(4) + 5}" text-anchor="middle" font-family="Valley Sans, sans-serif" font-weight="900" font-size="15" fill="#FBF6EA">?</text></svg>`;
+}
+const STAGES = {
+  // 1 Spoofed (cork, h 38.5): the player's print, four career tickets, a hint card.
+  spoofed: () => print(1.5, 3.5, 17, 'p-onana.jpg', 'Onana')
+    + [['2020', 'b-hsv.jpg', 'Hamburger SV'], ['2021', 'b-frankfurt.jpg', 'Frankfurt'], ['2022', 'b-everton.jpg', 'Everton'], ['2024', 'b-villa.jpg', 'Aston Villa']].map(([y, b, n], k) => ticket(25 + k * 19, 4, 15, 22, y, b, n)).join('')
+    + [0, 1, 2].map((k) => ARROW(40.3 + k * 19, 13.5, 3.4)).join('')
+    + note(27, 31.3, 46, 5.4, 'One of these moves never happened.', 1.7),
+  // 2 Chain (cork, h 57.1): two prints and a club ticket, dotted links, the clue, one button.
+  step: () => print(2, 4, 28, 'photo-buffon.jpg', 'Buffon') + print(36, 4, 28, '', 'Who?', true) + ticket(70, 4, 28, 35.8, '', 'b-roma.jpg', 'Roma')
+    + DOTS(30.2, 21.5, 5.6) + DOTS(64.2, 21.5, 5.6)
+    + note(8, 43.2, 84, 6, 'Played for one of <b>Buffon’s</b> clubs and for <b>Roma</b>', 1.9) + abtn(33, 51.4, 34, 5.6, 'Name a player', 2.2),
+  // 3 Pitch Pin (sheet + card, h 55.6): a plain pitch sheet, an ink clue card.
+  pin: () => P(36, 0, 64, 55.6, PIN + PITCH, 'stg')
+    + P(0, 2.4, 33.5, 42, `${PIN}<div class="prog live"><i class="on"></i><i></i><i></i></div><span class="ey live">Premier League 2016/17</span><span class="big live">Pedro</span><span class="tx live" style="font-weight:800">Chelsea v Tottenham, 26 November 2016</span><span class="tx live">In the 44th minute, to make it 1–1.</span><span class="tx live" style="color:rgba(251,246,234,.7);font-size:1.2cqw">Tap the pitch, drag to adjust.</span><span class="btnin live">Throw</span>`, 'inkc'),
+  // 4 Odd Man Out (sheet + card, h 66.7): a tactics board with name magnets, an ink score card.
+  mole: () => P(0, 0, 62, 66.7, `<svg class="live" style="left:0;top:0;width:62cqw;height:66.7cqw" viewBox="0 0 62 66.7"><g fill="none" stroke="#FBF6EA" stroke-opacity=".3" stroke-width=".3"><path d="M19 0A12 12 0 0 0 43 0"/><rect x="8" y="52" width="46" height="14.7"/><rect x="21" y="60.5" width="20" height="6.2"/></g></svg><img class="live" src="journey-shots/pt.svg" alt="" style="position:absolute;left:26.5cqw;top:1.5cqw;width:9cqw;border-radius:.4cqw">`, 'tboard')
+    + [[31, 59, 'Rui', 'Patrício'], [11, 49, 'Raphaël', 'Guerreiro'], [24.5, 49, 'José', 'Fonte'], [37.5, 49, 'Ricardo', 'Costa'], [51, 49, 'Cédric', 'Soares'], [31, 37, 'William', 'Carvalho'],
+        [17, 26, 'João', 'Mário'], [31, 26, 'Adrien', 'Silva'], [45, 26, 'Renato', 'Sanches'], [22, 13.5, 'Cristiano', 'Ronaldo'], [40, 13.5, '', 'Nani']].map((m) => mag(...m)).join('')
+    + P(64, 0, 36, 40, `${PIN}<span class="ey live">XI 1 of 2</span><span class="tx live">Tap the one who didn’t start.</span><div class="row live"><img src="journey-shots/pt.svg" alt="">Portugal<em>1</em></div><div class="row live"><img src="journey-shots/fr.svg" alt="">France<em>0</em></div><span class="ey live" style="text-transform:none;letter-spacing:.02em;color:rgba(251,246,234,.7)">Euro final 2016 · 4-1-3-2</span><span class="btnin live">That’s the mole</span>`, 'inkc'),
+  // 5 Pecking Order (cork, h 51.3): five prints in a row, a direction strip, a hint, one button.
+  order: () => note(1.5, 0.6, 38, 4.4, 'Five who played for Chelsea · Age, 1 of 2', 1.4)
+    + [['p-cucurella.jpg', 'Marc Cucurella'], ['p-werner.jpg', 'Timo Werner'], ['p-delap.jpg', 'Liam Delap'], ['p-falcao.jpg', 'Radamel Falcao'], ['p-alonso.jpg', 'Marcos Alonso']].map(([im, n], k) => print(1.5 + k * 19.7, 8.5, 18, im, n)).join('')
+    + P(1.5, 33.2, 97, 4, `<span style="display:flex;align-items:center;gap:1.4cqw;padding:0 1.4cqw;width:100%;font:800 1.1cqw/1 var(--b);letter-spacing:.12em;text-transform:uppercase">Youngest<i style="flex:1;border-top:.2cqw solid #1B2230"></i>Oldest →</span>`, 'note live')
+    + note(28, 39.4, 44, 4.4, 'Drag them into order, or tap two to swap.', 1.5) + abtn(40, 45, 20, 5.4, 'Lock in', 2),
+  // 6 Season Line (sheet + card, h 64.5): a chart sheet, an ink answer card.
+  season: () => P(0, 0, 63, 64.5, PIN + chartSvg(), 'stg')
+    + P(65, 2, 35, 58, `${PIN}<span class="ey live">Between <b>2015/16</b> and <b>2019/20</b></span><div class="hint live"><span>Squad</span><span>Top scorer</span></div><div class="sel live"><span>Club</span><span>▾</span></div><span class="btnin live" style="margin-top:0">Guess</span><div class="slot live">1</div><div class="slot live">2</div><div class="slot live">3</div>`, 'inkc'),
+};
 const CLIP_A = 688 / 1024; // the clipboard art's aspect
 const Q = new URLSearchParams(location.search);
 let LK = LAYOUTS[Q.get('lay')] ? Q.get('lay') : 'sides';
@@ -159,7 +241,7 @@ const RING = '<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path pathLen
 
 // ---------- Build the board ----------
 const $ = (s) => document.querySelector(s);
-const world = $('#world'), vp = $('#vp'), soft = $('#soft'), ui = $('#ui');
+const world = $('#world'), vp = $('#vp'), soft = $('#soft');
 world.style.width = W + 'px'; world.style.height = H + 'px';
 let L = LAYOUTS[LK], els = [], hero, segs = [];
 const tilt = [-1.6, 1.2, -0.8, 1.4, -1.0, 1.1];
@@ -168,8 +250,7 @@ function build() {
   box.innerHTML = TASKS.map((t, i) => {
     const [x, y, w] = L[t.id], h = w * W / t.aspect / H;
     return `<div class="item" data-i="${i}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--r:${tilt[i]}deg">
-      <div class="ph"><div class="surf"><img src="journey-shots/crop-${t.id}.jpg" alt=""></div><i>Placeholder · art: ${t.art}</i></div>
-      <span class="res">${t.res}</span></div>`;
+      ${STAGES[t.id]()}<span class="res">${t.res}</span></div>`;
   }).join('') + `<div class="hero" id="hero"><div class="hobj clip" id="heroc"></div></div>`;
   els = [...box.querySelectorAll('.item[data-i]')]; hero = box.querySelector('.hero');
   els.forEach((el) => el.addEventListener('click', () => { const i = +el.dataset.i; if (!busy && !inGame && i === nextIdx()) enter(i); }));
@@ -301,20 +382,14 @@ async function enter(i) {
   const seg = segs[i]; // walk the string from the last pin to this one, on the camera's clock
   await fly(i, +seg.style.strokeDashoffset === 0 ? [] : [[seg, walkKf]]);
   seg.style.strokeDashoffset = 0;
-  showUI(i); document.body.classList.add('playing');
+  document.body.classList.add('playing');
   void $('#clock').offsetWidth; $('#clock').className = 'run';
-  say(`In game: ${t.game}. The board around it is the background.`);
-}
-function showUI(i) {
-  const r = els[i].querySelector('.surf').getBoundingClientRect();
-  Object.assign(ui.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-  ui.querySelector('img').src = `journey-shots/crop-${TASKS[i].id}.jpg`;
-  ui.classList.add('on');
+  say(`In game: ${t.game}. ${t.cork ? 'Played straight on the cork.' : 'A paper stage and a smaller answer card.'}`);
 }
 function finish() {
   const i = at; if (typeof i !== 'number' || done.has(i)) return;
   document.body.classList.remove('playing'); $('#clock').classList.add('stop');
-  ui.classList.remove('on');
+ 
   done.add(i); paint();
   const nb = $('#next'); nb.hidden = false;
   nb.textContent = i < 5 ? `Next: ${TASKS[i + 1].name}` : 'File the report';
@@ -327,7 +402,7 @@ async function next() {
   report();
 }
 async function report() {
-  inGame = false; document.body.classList.remove('ingame', 'playing'); ui.classList.remove('on');
+  inGame = false; document.body.classList.remove('ingame', 'playing');
   els.forEach((e) => e.classList.remove('flat'));
   const seg = segs[6];
   await fly('report', [[seg, walkKf]]);
@@ -336,7 +411,7 @@ async function report() {
 }
 async function toBoard() {
   if (busy) return;
-  inGame = false; document.body.classList.remove('ingame', 'playing'); ui.classList.remove('on');
+  inGame = false; document.body.classList.remove('ingame', 'playing');
   els.forEach((e) => e.classList.remove('flat'));
   if (typeof at === 'number' && !done.has(at)) say('Back on the board mid-task: the item stays lifted, the clock would hold.');
   await fly('board'); paint();
@@ -348,7 +423,7 @@ const say = (s) => ($('#say').textContent = s);
 function jump(k) { // set the run to just before k (done before it), then move there from wherever the camera is
   if (busy) return;
   if (anim) anim.finish();
-  ui.classList.remove('on'); els.forEach((e) => e.classList.remove('flat'));
+  els.forEach((e) => e.classList.remove('flat'));
   if (k === 'board') { done = new Set(); inGame = false; document.body.classList.remove('ingame', 'playing'); at = 'board'; paint(); return fly('board').then(() => say('Board: Start on the clipboard is the one yellow thing; the first game is lifted.')); }
   if (k === 'report') { done = new Set([0, 1, 2, 3, 4, 5]); at = 5; inGame = true; paint(); return report(); }
   done = new Set([...Array(k).keys()]); at = k ? k - 1 : 'board'; inGame = false; paint();
@@ -363,7 +438,7 @@ $('#auto').onclick = async () => {
   for (let i = 0; i < 6; i++) { await enter(i); await wait(1400); finish(); await wait(1100); els[i].classList.remove('flat'); }
   await report(); playing = false;
 };
-$('#reset').onclick = () => { done = new Set(); at = 'board'; inGame = false; document.body.classList.remove('ingame', 'playing'); ui.classList.remove('on'); build(); setView(boardView()); paint(); say(''); };
+$('#reset').onclick = () => { done = new Set(); at = 'board'; inGame = false; document.body.classList.remove('ingame', 'playing'); build(); setView(boardView()); paint(); say(''); };
 $('#lay').textContent = 'Layout: ' + L.name;
 const tog = (b, v) => b.setAttribute('aria-pressed', v);
 $('#speed').onclick = (e) => tog(e.target, slow = !slow);
@@ -371,14 +446,14 @@ $('#motion').onclick = (e) => tog(e.target, reduced = !reduced);
 function rebuild() {
   if (busy) return;
   L = LAYOUTS[LK]; build(); paint();
-  setView(viewFor(at)); if (inGame && document.body.classList.contains('playing')) showUI(at);
+  setView(viewFor(at));
   $('#lay').textContent = 'Layout: ' + L.name;
   history.replaceState(null, '', `?lay=${LK}`);
 }
 $('#lay').onclick = () => { const k = Object.keys(LAYOUTS); LK = k[(k.indexOf(LK) + 1) % k.length]; rebuild();
   say({ sides: 'Sides: three games down the left, three up the right, the hero tall in the middle.', ring: 'Ring: one game above and one below the hero; a clipboard has no height there.', arranged: 'Jonno’s arrangement: the run’s string crosses the board twice.' }[LK]); };
 tog($('#motion'), reduced);
-addEventListener('resize', () => { if (anim) anim.finish(); setView(viewFor(at)); if (inGame && document.body.classList.contains('playing')) showUI(at); });
+addEventListener('resize', () => { if (anim) anim.finish(); setView(viewFor(at)); });
 // URL: ?go=report (or board, 1..6) opens on that step, for links.
 build(); setView(boardView()); paint();
 const g = Q.get('go');
