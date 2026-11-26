@@ -445,3 +445,21 @@ As built in `journey.html`:
   carry the task.
 - Not built in the app: the hub, the camera, each RunTask restyled onto its
   item.
+
+### Round 7 (2026-11-26): generated objects on the board
+
+Jonno: the round 6 pieces were CSS stand-ins and looked it. From across the
+room each game is now its generated object from hub.html (`img/mvp/spoofed`,
+`chain`, `pitchpin`, `oddman`, `pecking`, `seasonline`), centred on its play
+box (13% of the plate tall, Pecking Order 13.5%). The play pieces show only
+in play: when the camera lands the object fades and the pieces fade in where
+it was. The ⇄ token and the CSS hover loops are gone.
+
+Hover previews now move the real object: Spoofed gets a biro ring round the
+false line; Chain's prints sway on their string; Pitch Pin's pin sends out a
+ripple; Odd Man Out's odd shirt gets a ring; Pecking Order swaps its second
+and fourth discs (cut from `pecking.png` into `pecking-d2.png`,
+`pecking-d4.png` over a filled `pecking-base.png`, made locally with PIL);
+Season Line's marker climbs two rows of the table. The play pieces are still
+CSS stand-ins until the kit is generated; the cork still softens at full zoom
+(tiled high-resolution texture planned).
