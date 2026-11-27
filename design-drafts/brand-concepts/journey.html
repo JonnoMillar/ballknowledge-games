@@ -115,6 +115,25 @@ body:not(.ingame):not(.rm) .item:not(.done):hover .gc { transform: translateX(va
 body:not(.ingame):not(.rm) .item:not(.done):hover .gtick path { stroke-dashoffset: 0; transition-delay: 700ms; }
 .gq { transition: transform 500ms var(--ease); }
 body:not(.ingame):not(.rm) .item:not(.done):hover .gq { transform: translateY(-2cqw) rotate(-3deg) scale(1.04); }
+/* Sheet 2 pieces. Pitch Pin: the pin drops onto the half pitch (hover; stays in play as the tap marker). Odd Man
+   Out: biro ring and cross on the mole; caption strip names in play. Season Line: the hand line on the board gives
+   way to the clean sheet and the real line draws (hover and play). */
+.pdrop { position: absolute; left: 29%; top: 30%; width: 6.5%; margin-left: -3.25%; opacity: 0; transform: translateY(-40%); transition: opacity 200ms, transform 450ms cubic-bezier(.3,1.5,.5,1); filter: drop-shadow(.25cqw .5cqw .3cqw rgba(0,0,0,.4)); }
+body.playing .item.flat .pdrop, body:not(.ingame):not(.rm) .item:not(.done):hover .pdrop { opacity: 1; transform: none; }
+.ov.tp .biro { stroke-width: 14; transition: stroke-dashoffset 600ms var(--ease); }
+.ov.tp .x { transition-delay: 500ms; }
+body:not(.ingame):not(.rm) .item:not(.done):hover .ov.tp .biro { stroke-dashoffset: 0; }
+.cap { position: absolute; left: 3.4%; top: 86%; width: 93.2%; height: 10.3%; display: flex; flex-direction: column; justify-content: center; gap: .3cqw; padding: 0 1.4cqw; font: italic 600 1.45cqw/1 var(--b), system-ui, sans-serif; color: var(--biro); white-space: nowrap; }
+.gclean, .sl { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gclean { opacity: 0; transition: opacity 300ms var(--ease); }
+.sl { overflow: visible; }
+.sl polyline { fill: none; stroke: var(--biro); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s var(--ease) 250ms; }
+.sl circle, .sl text { opacity: 0; transition: opacity 250ms 1.5s; }
+.sl circle { fill: var(--ink); }
+.sl text { fill: var(--paper); font: 900 24px/1 var(--h), sans-serif; text-anchor: middle; }
+body.playing .item.flat .gclean, body:not(.ingame):not(.rm) .item:not(.done):hover .gclean { opacity: 1; }
+body.playing .item.flat .sl polyline, body:not(.ingame):not(.rm) .item:not(.done):hover .sl polyline { stroke-dashoffset: 0; }
+body.playing .item.flat .sl circle, body.playing .item.flat .sl text, body:not(.ingame):not(.rm) .item:not(.done):hover .sl :is(circle, text) { opacity: 1; }
 .ov { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; }
 .ov .biro { stroke: var(--biro); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .ov .rip { stroke: var(--ink); stroke-width: 7; opacity: 0; transform-box: fill-box; transform-origin: center; }
@@ -238,9 +257,6 @@ const LAYOUTS = {
 // plate %, hover overlay]. Overlays are drawn in the image's own pixels.
 const OBJ = {
   spoofed: ['spoofed.png', 867 / 861, 13, '<svg class="ov" viewBox="0 0 867 861"><ellipse class="biro" pathLength="1" cx="560" cy="398" rx="150" ry="52" transform="rotate(-3 560 398)"/></svg>'],
-  pin: ['pitchpin.png', 697 / 911, 13, '<svg class="ov" viewBox="0 0 697 911"><circle class="rip" cx="468" cy="332" r="60"/></svg>'],
-  mole: ['oddman.png', 977 / 625, 13, '<svg class="ov" viewBox="0 0 977 625"><ellipse class="rip" cx="653" cy="350" rx="80" ry="118"/></svg>'],
-  season: ['seasonline.png', 540 / 986, 13, '<svg class="ov" viewBox="0 0 540 986"><rect class="row" x="20" y="521" width="486" height="54" rx="6"/></svg>'],
 };
 const objRect = (id, box) => { // plate %: centred on the play box
   const [x, y, w] = box, bh = w * W / TASKS.find((t) => t.id === id).aspect / H, [, a, oh] = OBJ[id], ow = oh * a * H / W;
@@ -253,6 +269,17 @@ const gprint = (x, y, w, file, inner = '', name = '', cls = '', st = '') => `<di
 const gcard = (x, y, w, k, img, name, st = '') => `<div class="gp gc" data-k="${k}" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;${st}"><img class="gpi" src="img/pieces/card-${k + 1}.png" alt=""><div class="gw" style="left:8.8%;top:7.3%;width:82.4%;height:67.2%"><img class="live" src="journey-shots/${img}" alt=""></div><b class="gn gb live" style="font-size:${w * .072}cqw;top:80.8%;height:14.6%">${name}</b>${PINH(w * .2)}</div>`;
 const gstring = (ax, ay, bx, by) => { const len = Math.hypot(bx - ax, by - ay), ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
   return `<img class="gstr" src="img/pieces/string.png" alt="" style="left:${ax}cqw;top:${ay - .7}cqw;width:${len}cqw;height:1.4cqw;transform:rotate(${ang}deg)">`; };
+// Sheet 2 (job 41eb720a): half pitch, graph paper, team photo. One pin at the top centre; inner content is drawn in
+// the piece's own pixels (viewBox = the cut-out's size) so it lands on the art.
+const gsheet = (x, y, w, file, inner = '', cls = '') => `<div class="gp ${cls}" style="left:${x}cqw;top:${y}cqw;width:${w}cqw"><img class="gpi" src="img/pieces/${file}.png" alt="">${inner}${PINH(w * .09)}</div>`;
+// Thread anchors for items whose pieces do not span the box: item cqw (x, y) of the piece's pin.
+const ANCH = { pin: [68, 3.4], mole: [31, .4], season: [28, 1.4] };
+function seasonLine() { // Spurs 2016/17, a position per game, on the clean sheet's grid (x 37-581, one 32 px row per place from y 41)
+  const pos = [1,1,1,1,1,1,2,1,1,1,1,1,3,1,3,1,3,3,3,3,3,2,2,2,2,4,4,4,4,4,4,4,3,3,4,4,4,4];
+  const X = (g) => 37 + (g - .5) * 544 / 38, Y = (q) => 41 + (q - .5) * 32;
+  const pts = pos.map((q, k) => `${X(k + 1).toFixed(1)},${Y(q)}`).join(' ');
+  return `<svg class="sl" viewBox="0 0 615 954"><polyline pathLength="1" points="${pts}"/><circle cx="${X(38) + 22}" cy="${Y(4)}" r="17"/><text x="${X(38) + 22}" y="${Y(4) + 7}">?</text></svg>`;
+}
 const P = (x, y, w, h, inner = '', cls = '', st = '') => `<div class="pc ${cls}" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;height:${h}cqw;${st}">${inner}</div>`;
 const PIN = '<span class="pn"></span>';
 const print = (x, y, w, img, name, q = false, cls = '', st = '') => P(x, y, w, w * 1.28, `${PIN}<div class="phb">${img ? `<img class="live" src="journey-shots/${img}" alt="">` : q ? '<b>?</b>' : ''}</div><b class="nm live${q ? ' q' : ''}" style="font-size:${q ? w * .06 : w * .085}cqw">${name}</b>`, 'print' + (q ? ' qp' : '') + (cls ? ' ' + cls : ''), st);
@@ -261,18 +288,6 @@ const note = (x, y, w, h, txt, fs) => P(x, y, w, h, `<span style="font-size:${fs
 const abtn = (x, y, w, h, txt, fs) => P(x, y, w, h, `<span style="font-size:${fs}cqw">${txt}</span>`, 'abtn live');
 const ARROW = (x, y, w) => `<svg class="arr live" style="left:${x}cqw;top:${y}cqw;width:${w}cqw" viewBox="0 0 30 12"><path d="M1 6H26M20 1.5L26 6L20 10.5" fill="none" stroke="#1B2230" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const DOTS = (x, y, w) => `<svg class="dots live" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;height:1cqw" viewBox="0 0 100 4"><path d="M2 2H98" stroke="#1B2230" stroke-width="3.2" stroke-dasharray="0.1 7" stroke-linecap="round"/></svg>`;
-const mag = (x, y, first, last) => `<span class="disc" style="left:${x}cqw;top:${y - 1.6}cqw"></span>` + P(x - 6, y + .6, 12, 3.6, `<span class="mgt"><b style="font-size:1.45cqw">${last}</b></span>`, 'mag live');
-const PITCH = '<svg class="live" style="left:2.5cqw;top:4.2cqw;width:59cqw;height:47.2cqw" viewBox="396 59 568 454"><g fill="none" stroke="#1B2230" stroke-opacity=".7" stroke-width="2"><rect x="650" y="59" width="61" height="16"/><rect x="396" y="75" width="568" height="438"/><rect x="512" y="75" width="337" height="138"/><rect x="603" y="75" width="154" height="47"/><path d="M615 213A68 68 0 0 0 745 213"/><path d="M603 513A77 77 0 0 1 757 513"/></g><circle cx="680" cy="166" r="2.5" fill="#1B2230"/><circle cx="680" cy="513" r="2.5" fill="#1B2230"/></svg>';
-function chartSvg() {
-  const pos = [1,1,1,1,1,1,2,1,1,1,1,1,3,1,3,1,3,3,3,3,3,2,2,2,2,4,4,4,4,4,4,4,3,3,4,4,4,4];
-  const X = (g) => 44 + (g - 1) / 37 * 306, Y = (q) => 20 + (q - 1) / 19 * 320;
-  let g = '';
-  for (let q = 1; q <= 20; q++) g += `<line x1="44" x2="350" y1="${Y(q)}" y2="${Y(q)}"/>`;
-  for (let k = 1; k <= 38; k += 2) g += `<line y1="20" y2="340" x1="${X(k)}" x2="${X(k)}"/>`;
-  const lab = [1, 5, 10, 15, 20].map((q) => `<text x="34" y="${Y(q) + 4}" text-anchor="end">${q}</text>`).join('') + [1, 5, 10, 15, 20, 25, 30, 35, 38].map((k) => `<text x="${X(k)}" y="358" text-anchor="middle">${k}</text>`).join('');
-  const pts = pos.map((q, k) => `${X(k + 1)},${Y(q)}`).join(' ');
-  return `<svg class="live" style="left:3cqw;top:3cqw;width:57cqw;height:58.5cqw" viewBox="0 0 380 390"><g stroke="#1B2230" stroke-opacity=".14" stroke-width="1">${g}</g><g font-family="Onest, system-ui, sans-serif" font-size="11" font-weight="700" fill="#5E574D">${lab}<text x="205" y="378" text-anchor="middle" letter-spacing="2">GAMES</text><text transform="translate(10 180) rotate(-90)" text-anchor="middle" letter-spacing="2">POSITION</text></g><polyline points="${pts}" fill="none" stroke="#1B2230" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(38) + 10}" cy="${Y(4)}" r="11" fill="#1B2230"/><text x="${X(38) + 10}" y="${Y(4) + 5}" text-anchor="middle" font-family="Valley Sans, sans-serif" font-weight="900" font-size="15" fill="#FBF6EA">?</text></svg>`;
-}
 const ORDER_START = [3, 0, 4, 1, 2]; // board scramble: card k sits in slot ORDER_START[k]; sorted is slot k
 const ORDER_JIG = [[1.4, -3], [-1, 2.5], [1.8, -2], [-1.4, 3.5], [.6, -1.5]];
 const STAGES = {
@@ -288,12 +303,13 @@ const STAGES = {
     + gprint(70, 4.4, 28, 'print-blank', '<img class="gbadge" src="journey-shots/b-roma.jpg" alt="">', 'Roma', '', 'transform:rotate(1.5deg)')
     + note(8, 43.2, 84, 6, 'Played for one of <b>Buffon’s</b> clubs and for <b>Roma</b>', 1.9) + abtn(33, 51.4, 34, 5.6, 'Name a player', 2.2),
   // 3 Pitch Pin (sheet + card, h 55.6): a plain pitch sheet, an ink clue card.
-  pin: () => P(36, 0, 64, 55.6, PIN + PITCH, 'stg')
+  pin: () => gsheet(37, 3, 62, 'halfpitch', '<img class="pdrop" src="img/pieces/pin.png" alt="">')
     + P(0, 2.4, 33.5, 42, `${PIN}<div class="prog live"><i class="on"></i><i></i><i></i></div><span class="ey live">Premier League 2016/17</span><span class="big live">Pedro</span><span class="tx live" style="font-weight:800">Chelsea v Tottenham, 26 November 2016</span><span class="tx live">In the 44th minute, to make it 1–1.</span><span class="tx live" style="color:rgba(251,246,234,.7);font-size:1.2cqw">Tap the pitch, drag to adjust.</span><span class="btnin live">Throw</span>`, 'inkc'),
   // 4 Odd Man Out (sheet + card, h 66.7): a tactics board with name magnets, an ink score card.
-  mole: () => P(0, 0, 62, 66.7, `<svg style="left:-1.1cqw;top:-1.1cqw;width:62cqw;height:66.7cqw" viewBox="0 0 62 66.7"><g fill="none" stroke="#FBF6EA" stroke-opacity=".38" stroke-width=".32"><path d="M19 1.1A12 12 0 0 0 43 1.1"/><circle cx="31" cy="1.1" r=".6" fill="#FBF6EA"/><rect x="11" y="51" width="40" height="14.6"/><rect x="21.5" y="60" width="19" height="5.6"/><path d="M24.5 51A7 7 0 0 0 37.5 51"/></g></svg><img class="live" src="journey-shots/pt.svg" alt="" style="position:absolute;left:26.5cqw;top:1.5cqw;width:9cqw;border-radius:.4cqw">`, 'tboard')
-    + [[31, 59, 'Rui', 'Patrício'], [11, 49, 'Raphaël', 'Guerreiro'], [24.5, 49, 'José', 'Fonte'], [37.5, 49, 'Ricardo', 'Costa'], [51, 49, 'Cédric', 'Soares'], [31, 37, 'William', 'Carvalho'],
-        [17, 26, 'João', 'Mário'], [31, 26, 'Adrien', 'Silva'], [45, 26, 'Renato', 'Sanches'], [22, 13.5, 'Cristiano', 'Ronaldo'], [40, 13.5, '', 'Nani']].map((m) => mag(...m)).join('')
+  // Team photo (back row of six, front row of five); the names go on its caption strip in play. The biro ring and
+  // cross on the mole are code (hover preview on the board).
+  mole: () => gsheet(0, .5, 62, 'teamphoto', '<svg class="ov tp" viewBox="0 0 928 735"><ellipse class="biro" pathLength="1" cx="600" cy="352" rx="58" ry="70" transform="rotate(-6 600 352)"/><path class="biro x" pathLength="1" d="M664 292L712 340M712 292L664 340"/></svg>'
+      + '<div class="cap live"><span>Back: Patrício · Fonte · Carvalho · Silva · Ronaldo · Nani</span><span>Front: Guerreiro · Cédric · Mário · Costa · Sanches</span></div>')
     + P(64, 0, 36, 40, `${PIN}<span class="ey live">XI 1 of 2</span><span class="tx live">Tap the one who didn’t start.</span><div class="row live"><img src="journey-shots/pt.svg" alt="">Portugal<em>1</em></div><div class="row live"><img src="journey-shots/fr.svg" alt="">France<em>0</em></div><span class="ey live" style="text-transform:none;letter-spacing:.02em;color:rgba(251,246,234,.7)">Euro final 2016 · 4-1-3-2</span><span class="btnin live">That’s the mole</span>`, 'inkc'),
   // 5 Pecking Order (cork, h 51.3): five prints in a row, a direction strip, a hint, one button.
   order: () => note(1.5, 0.6, 38, 4.4, 'Five who played for Chelsea · Age, 1 of 2', 1.4)
@@ -305,7 +321,7 @@ const STAGES = {
     + P(1.5, 35.6, 97, 4, `<span style="display:flex;align-items:center;gap:1.4cqw;padding:0 1.4cqw;width:100%;font:800 1.1cqw/1 var(--b);letter-spacing:.12em;text-transform:uppercase">Youngest<i style="flex:1;border-top:.2cqw solid #1B2230"></i>Oldest →</span>`, 'note live')
     + note(28, 40.6, 44, 4.2, 'Drag them into order, or tap two to swap.', 1.5) + abtn(40, 45.6, 20, 5, 'Lock in', 2),
   // 6 Season Line (sheet + card, h 64.5): a chart sheet, an ink answer card.
-  season: () => P(0, 0, 63, 64.5, PIN + chartSvg(), 'stg')
+  season: () => gsheet(8, 1, 40, 'graph', '<img class="gclean" src="img/pieces/graph-clean.png" alt="">' + seasonLine())
     + P(65, 2, 35, 58, `${PIN}<span class="ey live">Between <b>2015/16</b> and <b>2019/20</b></span><div class="hint live"><span>Squad</span><span>Top scorer</span></div><div class="sel live"><span>Club</span><span>▾</span></div><span class="btnin live" style="margin-top:0">Guess</span><div class="slot live">1</div><div class="slot live">2</div><div class="slot live">3</div>`, 'inkc'),
 };
 const CLIP_A = 688 / 1024; // the clipboard art's aspect
@@ -343,7 +359,7 @@ function build() {
   Object.assign(hero.style, { left: hl + 'px', top: ht + 'px', width: ow + 'px', height: ow / a + 'px' });
   // The thread: tied at the hero's top, round the six pins in order, back to it. Pins sit at each item's top centre;
   // the string runs behind the paper.
-  const pin = (id) => { if (!OBJ[id]) { const [x, y, w] = L[id]; return [(x + w / 2) / 100 * W, (y + 1) / 100 * H]; } const r = objRect(id, L[id]); return [(r.x + r.w / 2) / 100 * W, (r.y + r.h * .03) / 100 * H]; };
+  const pin = (id) => { if (!OBJ[id]) { const [x, y, w] = L[id], [ax, ay] = ANCH[id] || [50, 1 / w * 100 * H / W]; return [(x + w * ax / 100) / 100 * W, (y + w * ay / 100 * W / H) / 100 * H]; } const r = objRect(id, L[id]); return [(r.x + r.w / 2) / 100 * W, (r.y + r.h * .03) / 100 * H]; };
   const tie = [hl + ow / 2, ht + ow / a * .035];
   const P = [tie, ...TASKS.map((t) => pin(t.id)), tie];
   let svg = '';

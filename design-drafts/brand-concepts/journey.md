@@ -488,3 +488,32 @@ straighten in place, the real photos fill the windows and the names sit on the
 coloured bands (cream text with a dark shadow so it reads on every band). Both
 boxes are wider in the Sides layout (Chain 14%, Pecking Order 13.6%) so the
 pieces read from across the room.
+
+### Sheet 2 of generated pieces (2026-11-27)
+
+GPT Image 2.6, high, 2k, transparent background, plate v3 as the style
+reference; job `41eb720a-12ca-485c-8b8a-29af2a14162f`, 2 credits (Jonno's go
+typed in the generating session). Three cut-outs in `img/pieces/` (alpha
+labels with scipy; the sheet's faint glow below alpha 64 dropped):
+`halfpitch.png` (half pitch drawn on old card, goal on the left),
+`graph.png` (graph paper with a hand-drawn biro line) and `graph-clean.png`
+(the same sheet with the line removed by copying clean grid rows over it), and
+`teamphoto.png` (sepia team photo, six standing arm in arm, five kneeling,
+soft faces, blank caption strip at y 86-96%).
+
+**Wired in:** Pitch Pin, Odd Man Out and Season Line in `journey.html` are now
+built from these pieces, like Chain and Pecking Order (their old `img/mvp`
+board objects are gone; only Spoofed keeps one). The ink answer cards still
+appear only in play.
+- Pitch Pin: the half pitch on the board; hover drops the sheet 1 pin onto it,
+  and in play the pin stays as the tap marker. The pitch lines are the
+  generated art, not code, so a real tap-to-metres mapping needs them measured
+  (or a code pitch drawn over a blank sheet).
+- Odd Man Out: the team photo; hover draws a biro ring and cross on one front
+  row player; in play the Portugal names (Euro 2016 final, Costa the mole) go
+  on the caption strip in biro.
+- Season Line: the board shows the hand line; on hover and in play the clean
+  sheet fades in and the real Spurs 2016/17 line draws in biro, one grid row
+  per league place, with the ink "?" at its end. Places 1-4 only use the top
+  of the sheet (real data).
+- Thread pins for these three sit on the piece's own pin (`ANCH` in item cqw).
