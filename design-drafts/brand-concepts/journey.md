@@ -476,3 +476,15 @@ and two demos on the cork: Trace the Link (string stretched pin to pin, the real
 Roma badge in the blank window) and Pecking Order (scrambled row; hover or tap
 sorts it and a biro tick draws). Not yet in `journey.html`. The age bars
 Jonno described are not made yet: they need their own generated piece.
+
+**Wired in (2026-11-27):** Chain and Pecking Order in `journey.html` are now
+built from the sheet 1 pieces, with no separate board object: the same pieces
+sit on the board and in play. Chain: silhouette print, ink "?" print and the
+blank print with the real Roma badge, strung pin to pin; in play Buffon's photo
+fills the silhouette window and the names appear on the bottom strips; hover
+lifts the "?" card. Pecking Order: five cards scrambled and tilted on the
+board; hover slides them into order and a biro tick draws; in play they
+straighten in place, the real photos fill the windows and the names sit on the
+coloured bands (cream text with a dark shadow so it reads on every band). Both
+boxes are wider in the Sides layout (Chain 14%, Pecking Order 13.6%) so the
+pieces read from across the room.
