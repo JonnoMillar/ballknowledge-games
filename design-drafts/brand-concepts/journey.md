@@ -463,3 +463,16 @@ and fourth discs (cut from `pecking.png` into `pecking-d2.png`,
 Season Line's marker climbs two rows of the table. The play pieces are still
 CSS stand-ins until the kit is generated; the cork still softens at full zoom
 (tiled high-resolution texture planned).
+
+### Sheet 1 of generated pieces (2026-11-27)
+
+GPT Image 2.6, high, 2k, transparent background, plate v3 as the style
+reference; job `e77b87b6-f497-44ac-95bf-32aec23538a0`, 2 credits (Jonno's go in
+chat). Ten separate cut-outs in `img/pieces/` (cut by alpha with scipy):
+silhouette print, ink "?" print, blank print, red pin (plus `pin-head.png`,
+head only, for pins seen front-on), red string, five silhouette cards with
+different poses and bottom bands. `journey-items.html#pieces` shows the sheet
+and two demos on the cork: Trace the Link (string stretched pin to pin, the real
+Roma badge in the blank window) and Pecking Order (scrambled row; hover or tap
+sorts it and a biro tick draws). Not yet in `journey.html`. The age bars
+Jonno described are not made yet: they need their own generated piece.
