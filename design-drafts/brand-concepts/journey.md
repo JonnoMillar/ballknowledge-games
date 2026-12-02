@@ -535,3 +535,47 @@ appear only in play.
 - Still open: Pecking Order age bars (need Jonno's description, then a
   generated piece), cork tile for full zoom (generation), Spoofed hover could
   use a dedicated piece if Jonno wants one.
+
+### Jonno's feedback, 2026-12-02 (to do, in this order)
+
+1. **Badges:** the `journey-shots/b-*.jpg` crests are low quality on white.
+   Use the real transparent crests the site already ships:
+   `public/badges/<Wikidata Q>.png` (main checkout, gitignored, 4,632 files;
+   `crestPath()` in `src/lib/clubs.ts`). Ids: Everton Q5794 (others: look up
+   the `q` in `data/careers.json` stints). Copy the few needed into
+   `img/badges/`.
+2. **Tighter, more immersive in-game view:** camera frames the game closer;
+   drop or rethink the blurred plate (`#soft`), which he finds off-putting
+   (e.g. dim and vignette the cork instead of blurring).
+3. **Odd Man Out play:** the team photo is only the cover. In play it peels
+   back (page-turn) to a sheet underneath: the XI as names in a formation,
+   written by hand in pencil or biro (not magnets, not faces). Card stays.
+4. **Pecking Order:** hovering the gaps between cards glitches the hover (the
+   item loses :hover between pieces; give the item a hit area or keep hover on
+   the whole box). Each card needs a distinct chest-up silhouette (hair, build,
+   collar): needs a generated sheet (quote first).
+5. **Odd Man Out hover:** the X lands outside the ring; put it inside.
+6. **Pitch Pin hover:** pin pushes into the paper, then quick score rings pop
+   round it and highlight how close it was (fast).
+7. **Hover spill:** at scale 1.45 hovered games overlap neighbours and spill
+   off the cork. Size each game's hover so it never overlaps another game;
+   decide one rule for the cork edge (keep inside the frame is the default).
+8. **Start button:** much stronger hierarchy and pull towards Start on the
+   clipboard; a subtle, normal-looking attract motion (a slow sheen or breathe,
+   reduced-motion safe).
+9. **Later:** bobblehead bobs when clicked (only if it can look good).
+
+Still open from before: cork tile (quoted 2 credits, waiting on his yes),
+Pecking age bars (need his description).
+
+### How far from the website (2026-12-02)
+
+`journey.html` is a static design draft. To ship: port it to a Next route
+(the hub is `app/page.tsx`; the run is `app/run/` with `RunRoute.tsx`), with
+the scene, camera and pieces as components; serve plate and pieces from
+`public/` (now gitignored in `img/`, so they must be committed or uploaded);
+replace each game's mock stage with the real game component restyled onto its
+pieces (six games); real daily data from the daily-run work; phone layout (no
+hover on touch); then the usual checks and merge. Rough order: fix the list
+above in the draft (1 session), then the port of hub + camera (1-2 sessions),
+then games one by one.
