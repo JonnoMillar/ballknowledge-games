@@ -517,3 +517,21 @@ appear only in play.
   per league place, with the ink "?" at its end. Places 1-4 only use the top
   of the sheet (real data).
 - Thread pins for these three sit on the piece's own pin (`ANCH` in item cqw).
+
+### All six games from pieces, hub hover (2026-12-02)
+
+- **Spoofed** is now built from sheet 1 pieces too: Onana on the silhouette
+  print, his four moves on blank prints (badge in the window, year top left,
+  club on the strip) strung pin to pin. Hover crosses out the false move
+  (Frankfurt) in biro. Sides box widened to 14.5% so the five prints read from
+  across the room. The old `img/mvp` board objects (OBJ table, overlays,
+  ticket and arrow helpers) are gone.
+- **Hover as in hub.html:** the game lifts off its pin, straightens and grows
+  (scale 1.45), the rest of the board and the clipboard dim; the per-game
+  preview plays on top.
+- **Run string in play:** hidden while a game is played, so it no longer
+  crosses Pecking Order's layout (or any other). Dev "Finish task" moved to the
+  bottom right, off the games' own buttons.
+- Still open: Pecking Order age bars (need Jonno's description, then a
+  generated piece), cork tile for full zoom (generation), Spoofed hover could
+  use a dedicated piece if Jonno wants one.
