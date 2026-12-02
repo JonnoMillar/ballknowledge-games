@@ -7,7 +7,7 @@
 <link rel="icon" href="img/fs-icon/fs-icon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&family=Onest:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&family=Onest:wght@500;700;800&family=Reenie+Beanie&display=swap" rel="stylesheet">
 <style>
 /* Board journey (2026-11-24): the daily run played around the cork board. One camera
    (translate + scale on #world), van Wijk-Nuij smooth zoom-and-pan between views, run
@@ -22,9 +22,9 @@ body { font: 500 15px/1.4 var(--b), system-ui, sans-serif; color: var(--ink); }
 #vp { position: fixed; inset: 0; overflow: hidden; }
 #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 #world > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
-/* Pre-blurred copy of the plate, faded in as the camera closes in: the cork reads as depth
-   of field instead of an upscaled 1k image, and the calm centre stays calm. */
-#soft { opacity: 0; } /* img/mvp/plate3-soft.jpg: plate3 at 1344 px blurred 2.2 px, saturation .9 (PIL, journey.md); a CSS blur here stalled the first frames */
+/* In play the room around the game darkens to a vignette as the camera closes in (Jonno 2026-12-02: the blurred
+   plate was off-putting). Screen space, so it frames whatever the camera lands on. */
+#vig { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 62% 64% at 50% 55%, rgba(18,10,3,0) 58%, rgba(18,10,3,.38) 82%, rgba(18,10,3,.72) 100%); }
 #thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 300ms var(--ease); }
 /* In play the run string steps back so it never crosses a game's own pieces and buttons. */
 body.playing #thread { opacity: 0; }
@@ -35,8 +35,10 @@ body.playing #thread { opacity: 0; }
 .item { position: absolute; container-type: inline-size; transform: rotate(var(--r)); transform-origin: 50% 0; transition: transform 500ms var(--ease), filter 400ms var(--ease); cursor: pointer; }
 .item.flat { transform: rotate(0deg); }
 /* Hover (as hub.html): the game lifts off its pin, straightens and grows; the rest of the board dims. */
-body:not(.ingame) .item:not(.done):hover { z-index: 4; transform: translateY(-10px) rotate(0deg) scale(1.45); filter: drop-shadow(0 18px 14px rgba(40,20,5,.32)); transition-duration: 260ms; }
-body:not(.ingame) .item:not(.done):active { transform: translateY(-5px) rotate(0deg) scale(1.38); transition-duration: 90ms; }
+/* Each game's hover is fitted at build (fitHover): as big as 1.45 allows without covering another game or the clipboard, kept
+   inside the cork's frame, shifted towards free space. */
+body:not(.ingame) .item:not(.done):hover { z-index: 4; transform: translate(var(--hx, 0px), var(--hy, -10px)) rotate(0deg) scale(var(--hs, 1.45)); filter: drop-shadow(0 18px 14px rgba(40,20,5,.32)); transition-duration: 260ms; }
+body:not(.ingame) .item:not(.done):active { transform: translate(var(--hx, 0px), var(--hy, -5px)) rotate(0deg) scale(calc(var(--hs, 1.45) * .96)); transition-duration: 90ms; }
 body:not(.ingame) #items:has(.item:not(.done):hover) .item:not(:hover), body:not(.ingame) #items:has(.item:not(.done):hover) .hero { filter: brightness(.86) saturate(.85); }
 .hero { transition: filter 260ms var(--ease); }
 .item.next { transform: rotate(0deg) translateY(-6px) scale(1.04); filter: drop-shadow(0 14px 12px rgba(40,20,5,.38)); }
@@ -97,6 +99,9 @@ body.playing .item.flat .live { opacity: 1; }
 /* Board objects: the generated object stands for the game until you play it; then it fades and the pieces
    fade in where it was. The box is only hit where the object is. */
 .item { pointer-events: none; }
+/* The hit area spans the game's pieces (measured at build), so moving between pieces never drops the hover. */
+.hit { position: absolute; pointer-events: auto; }
+body.playing .hit { pointer-events: none; }
 body.playing .item.flat { pointer-events: auto; }
 .item > .pc, .item > .disc, .item > svg { opacity: 0; transition: opacity 260ms var(--ease); }
 body.playing .item.flat > .pc, body.playing .item.flat > .disc, body.playing .item.flat > svg { opacity: 1; }
@@ -105,7 +110,7 @@ body.playing .item.flat > .pc, body.playing .item.flat > .disc, body.playing .it
 .gp .gpi { display: block; width: 100%; }
 .gw { position: absolute; overflow: hidden; display: grid; place-items: center; }
 .gw img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.gw .gbadge { width: 62%; height: auto; border-radius: 50%; }
+.gw .gbadge { width: 62%; height: 74%; object-fit: contain; filter: drop-shadow(0 .15cqw .2cqw rgba(0,0,0,.25)); } /* real transparent crests from public/badges (img/badges) */
 .gn { position: absolute; left: 6%; right: 6%; display: grid; place-items: center; text-align: center; font-family: var(--h), system-ui, sans-serif; font-weight: 900; text-transform: uppercase; line-height: 1; color: var(--ink); }
 .gn.gb { color: var(--paper); text-shadow: 0 0 .5cqw rgba(0,0,0,.75), 0 .15cqw .2cqw rgba(0,0,0,.8); }
 .pinh { position: absolute; left: 50%; filter: drop-shadow(.2cqw .4cqw .3cqw rgba(0,0,0,.4)); }
@@ -113,7 +118,7 @@ body.playing .item.flat > .pc, body.playing .item.flat > .disc, body.playing .it
 .gc { transform: var(--jig); }
 body.playing .item.flat .gc { transform: none; }
 .gtick { position: absolute; left: 88cqw; top: -3.2cqw; width: 9cqw; overflow: visible; }
-.gtick path { fill: none; stroke: var(--biro); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 350ms var(--ease); }
+.gtick path { fill: none; stroke: var(--biro); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.02; transition: stroke-dashoffset 350ms var(--ease); }
 body:not(.ingame):not(.rm) .item:not(.done):hover .gc { transform: translateX(var(--sx)); }
 body:not(.ingame):not(.rm) .item:not(.done):hover .gtick path { stroke-dashoffset: 0; transition-delay: 700ms; }
 .gq { transition: transform 500ms var(--ease); }
@@ -124,16 +129,32 @@ body:not(.ingame):not(.rm) .item:not(.done):hover .gq { transform: translateY(-2
 .yr { position: absolute; z-index: 1; left: 5%; top: 4%; font: 800 1.5cqw/1 var(--b), system-ui, sans-serif; color: var(--muted); }
 .ov.fk .biro { stroke-width: 7; transition: stroke-dashoffset 500ms var(--ease) 250ms; }
 body:not(.ingame):not(.rm) .item:not(.done):hover .ov.fk .biro { stroke-dashoffset: 0; }
-.pdrop { position: absolute; left: 29%; top: 30%; width: 6.5%; margin-left: -3.25%; opacity: 0; transform: translateY(-40%); transition: opacity 200ms, transform 450ms cubic-bezier(.3,1.5,.5,1); filter: drop-shadow(.25cqw .5cqw .3cqw rgba(0,0,0,.4)); }
-body.playing .item.flat .pdrop, body:not(.ingame):not(.rm) .item:not(.done):hover .pdrop { opacity: 1; transform: none; }
+.pdrop { position: absolute; left: 40.5%; top: 43.6%; width: 6.5%; margin-left: -3.25%; opacity: 0; transform: translateY(-40%); transform-origin: 50% 100%; filter: drop-shadow(.25cqw .5cqw .3cqw rgba(0,0,0,.4)); } /* tip at (395, 450) of the 975 x 755 sheet */
+body.playing .item.flat .pdrop { opacity: 1; transform: none; }
+/* Pitch Pin hover (Jonno 2026-12-02): the pin lands and pushes into the paper, then score rings pop round it fast and the
+   one that holds the real spot is marked: how close it was. */
+body:not(.ingame):not(.rm) .item:not(.done):hover .pdrop { opacity: 1; transform: none; animation: pinpush 380ms cubic-bezier(.3,0,.3,1); }
+@keyframes pinpush { 0% { opacity: 0; transform: translateY(-40%); } 50% { opacity: 1; transform: none; } 68% { transform: translateY(2.5%) scaleY(.92); } 100% { transform: none; } }
+.ov .rg { stroke: var(--ink); stroke-width: 4; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.3); transition: opacity 120ms, transform 1ms 120ms; }
+.ov .rg.hl { fill: var(--biro); fill-opacity: .2; stroke: var(--biro); stroke-width: 7; }
+.ov .spot { stroke: var(--biro); stroke-width: 6; stroke-linecap: round; opacity: 0; transition: opacity 120ms; }
+body:not(.ingame):not(.rm) .item:not(.done):hover .ov .rg { opacity: .75; transform: none; transition: opacity 120ms var(--d), transform 260ms cubic-bezier(.3,1.5,.5,1) var(--d); }
+body:not(.ingame):not(.rm) .item:not(.done):hover .ov .rg.hl { opacity: 1; }
+body:not(.ingame):not(.rm) .item:not(.done):hover .ov .spot { opacity: 1; transition-delay: 600ms; }
 .ov.tp .biro { stroke-width: 14; transition: stroke-dashoffset 600ms var(--ease); }
 .ov.tp .x { transition-delay: 500ms; }
 body:not(.ingame):not(.rm) .item:not(.done):hover .ov.tp .biro { stroke-dashoffset: 0; }
-.cap { position: absolute; left: 3.4%; top: 86%; width: 93.2%; height: 10.3%; display: flex; flex-direction: column; justify-content: center; gap: .3cqw; padding: 0 1.4cqw; font: italic 600 1.45cqw/1 var(--b), system-ui, sans-serif; color: var(--biro); white-space: nowrap; }
+/* Odd Man Out in play (Jonno 2026-12-02): the team photo is only the cover. It lifts up off its top pin and away,
+   and the XI is underneath, written in biro on the half-pitch card in its formation. */
+.cover { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 50% 1.5%; backface-visibility: hidden; transition: transform 850ms cubic-bezier(.55,0,.35,1); }
+.cover > img { display: block; width: 100%; }
+body.playing .item.flat .cover { transform: perspective(1600px) rotateX(178deg); }
+.xi { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.xi text { fill: var(--biro); stroke: var(--biro); stroke-width: .8; font: 400 50px/1 'Reenie Beanie', cursive; text-anchor: middle; }
 .gclean, .sl { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gclean { opacity: 0; transition: opacity 300ms var(--ease); }
 .sl { overflow: visible; }
-.sl polyline { fill: none; stroke: var(--biro); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s var(--ease) 250ms; }
+.sl polyline { fill: none; stroke: var(--biro); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.02; transition: stroke-dashoffset 1.4s var(--ease) 250ms; }
 .sl circle, .sl text { opacity: 0; transition: opacity 250ms 1.5s; }
 .sl circle { fill: var(--ink); }
 .sl text { fill: var(--paper); font: 900 24px/1 var(--h), sans-serif; text-anchor: middle; }
@@ -141,10 +162,11 @@ body.playing .item.flat .gclean, body:not(.ingame):not(.rm) .item:not(.done):hov
 body.playing .item.flat .sl polyline, body:not(.ingame):not(.rm) .item:not(.done):hover .sl polyline { stroke-dashoffset: 0; }
 body.playing .item.flat .sl circle, body.playing .item.flat .sl text, body:not(.ingame):not(.rm) .item:not(.done):hover .sl :is(circle, text) { opacity: 1; }
 .ov { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; }
-.ov .biro { stroke: var(--biro); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ov .biro { stroke: var(--biro); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.02; }
 .ov .rip { stroke: var(--ink); stroke-width: 7; opacity: 0; transform-box: fill-box; transform-origin: center; }
 .ov .row { stroke: var(--ink); stroke-width: 6; opacity: 0; }
-/* Hover previews: how each game is played, on the real object. Spoofed rings the false line, Chain's prints
+/* Undrawn biro sits at dashoffset 1.02 on a 1 2 dash, so no round cap dot shows at the line's start.
+   Hover previews: how each game is played, on the real object. Spoofed rings the false line, Chain's prints
    sway on their string, Pitch Pin's pin lands, Odd Man Out marks the odd shirt, Pecking Order swaps two discs,
    Season Line's marker climbs the table. Off in play, on done games and with reduced motion. */
 
@@ -156,7 +178,15 @@ body.playing .item.flat .sl circle, body.playing .item.flat .sl text, body:not(.
 .hobj .eb { font: 800 3.2cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .75; white-space: nowrap; }
 .hobj .t { margin-top: 2.6cqw; font-size: 6cqw; line-height: 1; white-space: nowrap; }
 .hobj .s { margin-top: 2cqw; font: 500 3.6cqw/1.2 var(--b), system-ui, sans-serif; opacity: .8; }
-.hobj .go { margin-top: auto; align-self: stretch; font: 900 5.2cqw/1 var(--h), system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: var(--att); border: 0; border-radius: 1.4cqw; padding: 2.6cqw 4cqw 2.2cqw; cursor: pointer; box-shadow: 0 0 0 .7cqw var(--paper), 0 1.4cqw 0 .7cqw var(--att-deep); }
+.hobj .go { position: relative; overflow: hidden; margin-top: auto; align-self: stretch; font: 900 5.2cqw/1 var(--h), system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: var(--att); border: 0; border-radius: 1.4cqw; padding: 2.6cqw 4cqw 2.2cqw; cursor: pointer; box-shadow: 0 0 0 .7cqw var(--paper), 0 1.4cqw 0 .7cqw var(--att-deep); }
+/* Start pulls the eye (Jonno 2026-12-02): the biggest thing on the sheet, the rest quieter, and a slow sheen crosses it now
+   and then. Off with reduced motion. */
+.clip .go { font-size: 10cqw; padding: 6.2cqw 4cqw 5.4cqw; border-radius: 2.2cqw; box-shadow: 0 0 0 1cqw var(--paper), 0 2.2cqw 0 1cqw var(--att-deep), 0 3.4cqw 5cqw 1cqw rgba(0,0,0,.45); transition: transform 160ms var(--ease); }
+.clip .go:hover { transform: translateY(-.8cqw); }
+.clip .go::after { content: ''; position: absolute; inset: -10% auto -10% 0; width: 38%; background: linear-gradient(100deg, transparent, rgba(255,250,235,.7) 50%, transparent); transform: translateX(-120%) skewX(-18deg); animation: sheen 4.2s 1.2s ease-in-out infinite; }
+@keyframes sheen { 0%, 62% { transform: translateX(-120%) skewX(-18deg); } 90%, 100% { transform: translateX(330%) skewX(-18deg); } }
+body.rm .clip .go::after { animation: none; display: none; }
+.clip:has(.go) .s { opacity: .62; }
 .hobj .go:active { transform: translateY(1cqw); box-shadow: 0 0 0 .7cqw var(--paper), 0 .4cqw 0 .7cqw var(--att-deep); }
 .hobj small { display: block; margin-top: 3.4cqw; font: 800 3.2cqw/1 var(--b), system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .78; }
 .fig { position: relative; display: inline-block; align-self: flex-start; margin-top: 2.4cqw; font-size: 15cqw; line-height: 1; white-space: nowrap; }
@@ -203,16 +233,16 @@ body.playing #finish { display: block; }
 .tool button[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 2px var(--paper); }
 .tool .sep { width: 1px; align-self: stretch; background: rgba(251,246,234,.25); margin: 0 3px; }
 .tool #say { padding: 0 6px; opacity: .8; font-weight: 500; }
-@media (prefers-reduced-motion: reduce) { .item, .res, .live, #hud { transition-duration: 1ms !important; } .fig svg path { animation-duration: 1ms !important; } }
+@media (prefers-reduced-motion: reduce) { .clip .go::after { display: none; } .item, .res, .live, #hud, .cover { transition-duration: 1ms !important; } .fig svg path { animation-duration: 1ms !important; } }
 </style>
 </head>
 <body>
 <div id="vp"><div id="world">
   <img src="img/mvp/plate3.jpg" alt="">
-  <img id="soft" src="img/mvp/plate3-soft.jpg" alt="">
   <svg id="thread" aria-hidden="true"></svg>
   <div id="items"></div>
 </div></div>
+<div id="vig"></div>
 <div id="hud"><div class="note"><div class="eb" id="heb"></div><div class="rule" id="hrule"></div><div class="clock"><b id="clock"></b></div></div>
   <div class="acts"><button class="btn plain" id="toBoard">Board</button><button class="btn go" id="next" hidden></button></div></div>
 <button class="btn" id="finish">Finish task (dev)</button>
@@ -269,6 +299,12 @@ function seasonLine() { // Spurs 2016/17, a position per game, on the clean shee
   const pts = pos.map((q, k) => `${X(k + 1).toFixed(1)},${Y(q)}`).join(' ');
   return `<svg class="sl" viewBox="0 0 615 954"><polyline pathLength="1" points="${pts}"/><circle cx="${X(38) + 22}" cy="${Y(4)}" r="17"/><text x="${X(38) + 22}" y="${Y(4) + 7}">?</text></svg>`;
 }
+function xiSheet() { // Portugal, Euro 2016 final, as the card says (4-1-3-2), on the half pitch's lines (975 x 755; goal on the left)
+  const XI = [['Patrício', 225, 222], ['Guerreiro', 420, 140], ['Fonte', 420, 290], ['Costa', 420, 486], ['Cédric', 420, 636],
+    ['Carvalho', 500, 392], ['Mário', 615, 180], ['Silva', 652, 392], ['Sanches', 615, 604], ['Ronaldo', 775, 186], ['Nani', 775, 600]]; // clear of the lines
+  const tilt = [-3, 2, -2, 3, -1, 2, -3, 1, -2, 2, -3];
+  return `<svg class="xi live" viewBox="0 0 975 755">${XI.map(([n, x, y], k) => `<text x="${x}" y="${y}" transform="rotate(${tilt[k]} ${x} ${y})">${n}</text>`).join('')}</svg>`;
+}
 const P = (x, y, w, h, inner = '', cls = '', st = '') => `<div class="pc ${cls}" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;height:${h}cqw;${st}">${inner}</div>`;
 const PIN = '<span class="pn"></span>';
 const note = (x, y, w, h, txt, fs) => P(x, y, w, h, `<span style="font-size:${fs}cqw">${txt}</span>`, 'note live');
@@ -279,23 +315,24 @@ const STAGES = {
   // 1 Spoofed (cork, h 38.5): the player's print, four career tickets, a hint card.
   spoofed: () => [0, 1, 2].map((k) => gstring(31.25 + k * 19.4, 5.2, 50.65 + k * 19.4, 5.2)).join('')
     + gprint(1, 3.6, 18, 'print-sil', '<img class="live" src="journey-shots/p-onana.jpg" alt="">', 'Onana', '', 'transform:rotate(-2deg)')
-    + [['2020', 'b-hsv.jpg', 'Hamburger SV'], ['2021', 'b-frankfurt.jpg', 'Frankfurt'], ['2022', 'b-everton.jpg', 'Everton'], ['2024', 'b-villa.jpg', 'Aston Villa']].map(([y, b, n], k) =>
-      gprint(23 + k * 19.4, 5, 16.5, 'print-blank', `<img class="gbadge" src="journey-shots/${b}" alt="" style="border-radius:0"><i class="yr live">${y}</i>${k === 1 ? '<svg class="ov fk" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="biro" pathLength="1" d="M14 14L86 86M86 14L14 86"/></svg>' : ''}`, n, '', `transform:rotate(${[1.2, -1, 1.6, -1.4][k]}deg)`)).join('')
+    + [['2020', 'hsv', 'Hamburger SV'], ['2021', 'frankfurt', 'Frankfurt'], ['2022', 'everton', 'Everton'], ['2024', 'villa', 'Aston Villa']].map(([y, b, n], k) =>
+      gprint(23 + k * 19.4, 5, 16.5, 'print-blank', `<img class="gbadge" src="img/badges/${b}.png" alt=""><i class="yr live">${y}</i>${k === 1 ? '<svg class="ov fk" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="biro" pathLength="1" d="M14 14L86 86M86 14L14 86"/></svg>' : ''}`, n, '', `transform:rotate(${[1.2, -1, 1.6, -1.4][k]}deg)`)).join('')
     + note(27, 31.3, 46, 5.4, 'One of these moves never happened.', 1.7),
   // 2 Chain (cork, h 57.1): two prints and a club ticket, dotted links, the clue, one button.
   step: () => gstring(16, 4.2, 50, 3.4) + gstring(50, 3.4, 84, 4.6)
     + gprint(2, 4, 28, 'print-sil', '<img class="live" src="journey-shots/photo-buffon.jpg" alt="">', 'Buffon', '', 'transform:rotate(-2deg)')
     + gprint(36, 3.2, 28, 'print-q', '', '', 'gq')
-    + gprint(70, 4.4, 28, 'print-blank', '<img class="gbadge" src="journey-shots/b-roma.jpg" alt="">', 'Roma', '', 'transform:rotate(1.5deg)')
+    + gprint(70, 4.4, 28, 'print-blank', '<img class="gbadge" src="img/badges/roma.png" alt="">', 'Roma', '', 'transform:rotate(1.5deg)')
     + note(8, 43.2, 84, 6, 'Played for one of <b>Buffon’s</b> clubs and for <b>Roma</b>', 1.9) + abtn(33, 51.4, 34, 5.6, 'Name a player', 2.2),
   // 3 Pitch Pin (sheet + card, h 55.6): a plain pitch sheet, an ink clue card.
-  pin: () => gsheet(37, 3, 62, 'halfpitch', '<img class="pdrop" src="img/pieces/pin.png" alt="">')
+  pin: () => gsheet(37, 3, 62, 'halfpitch', '<svg class="ov" viewBox="0 0 975 755"><circle class="rg" cx="395" cy="450" r="150" style="--d:480ms"/><circle class="rg" cx="395" cy="450" r="92" style="--d:420ms"/><circle class="rg hl" cx="395" cy="450" r="44" style="--d:360ms"/><path class="spot" d="M368 460l18 18m0-18l-18 18"/></svg><img class="pdrop" src="img/pieces/pin.png" alt="">')
     + P(0, 2.4, 33.5, 42, `${PIN}<div class="prog live"><i class="on"></i><i></i><i></i></div><span class="ey live">Premier League 2016/17</span><span class="big live">Pedro</span><span class="tx live" style="font-weight:800">Chelsea v Tottenham, 26 November 2016</span><span class="tx live">In the 44th minute, to make it 1–1.</span><span class="tx live" style="color:rgba(251,246,234,.7);font-size:1.2cqw">Tap the pitch, drag to adjust.</span><span class="btnin live">Throw</span>`, 'inkc'),
   // 4 Odd Man Out (sheet + card, h 66.7): a tactics board with name magnets, an ink score card.
   // Team photo (back row of six, front row of five); the names go on its caption strip in play. The biro ring and
   // cross on the mole are code (hover preview on the board).
-  mole: () => gsheet(0, .5, 62, 'teamphoto', '<svg class="ov tp" viewBox="0 0 928 735"><ellipse class="biro" pathLength="1" cx="600" cy="352" rx="58" ry="70" transform="rotate(-6 600 352)"/><path class="biro x" pathLength="1" d="M664 292L712 340M712 292L664 340"/></svg>'
-      + '<div class="cap live"><span>Back: Patrício · Fonte · Carvalho · Silva · Ronaldo · Nani</span><span>Front: Guerreiro · Cédric · Mário · Costa · Sanches</span></div>')
+  mole: () => `<div class="gp" style="left:0;top:.5cqw;width:62cqw"><img class="gpi" src="img/pieces/halfpitch.png" alt="">${xiSheet()}`
+      + '<div class="cover"><img src="img/pieces/teamphoto.png" alt=""><svg class="ov tp" viewBox="0 0 928 735"><ellipse class="biro" pathLength="1" cx="600" cy="352" rx="58" ry="70" transform="rotate(-6 600 352)"/><path class="biro x" pathLength="1" d="M578 330L622 374M622 330L578 374"/></svg></div>'
+      + `${PINH(62 * .09)}</div>`
     + P(64, 0, 36, 40, `${PIN}<span class="ey live">XI 1 of 2</span><span class="tx live">Tap the one who didn’t start.</span><div class="row live"><img src="journey-shots/pt.svg" alt="">Portugal<em>1</em></div><div class="row live"><img src="journey-shots/fr.svg" alt="">France<em>0</em></div><span class="ey live" style="text-transform:none;letter-spacing:.02em;color:rgba(251,246,234,.7)">Euro final 2016 · 4-1-3-2</span><span class="btnin live">That’s the mole</span>`, 'inkc'),
   // 5 Pecking Order (cork, h 51.3): five prints in a row, a direction strip, a hint, one button.
   order: () => note(1.5, 0.6, 38, 4.4, 'Five who played for Chelsea · Age, 1 of 2', 1.4)
@@ -321,7 +358,7 @@ const RING = '<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path pathLen
 
 // ---------- Build the board ----------
 const $ = (s) => document.querySelector(s);
-const world = $('#world'), vp = $('#vp'), soft = $('#soft');
+const world = $('#world'), vp = $('#vp'), soft = $('#vig');
 world.style.width = W + 'px'; world.style.height = H + 'px';
 let L = LAYOUTS[LK], els = [], hero, segs = [];
 const tilt = [-1.6, 1.2, -0.8, 1.4, -1.0, 1.1];
@@ -354,6 +391,48 @@ function build() {
   $('#thread').setAttribute('viewBox', `0 0 ${W} ${H}`);
   $('#thread').innerHTML = svg;
   segs = [...document.querySelectorAll('#thread .walk')];
+  fitHover();
+}
+// Hit area and hover fit. Each game's visible extent = the union of its generated pieces (world px, untransformed layout).
+// Its hover scale is the largest up to 1.45 whose box, centred on the game or nudged into free space, stays inside the
+// cork (inset 0.6%) and clear of every other game and the clipboard (0.5% gap).
+function fitHover() {
+  const ext = els.map((el) => {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    el.querySelectorAll(':scope > .gp').forEach((g) => { x0 = Math.min(x0, g.offsetLeft); y0 = Math.min(y0, g.offsetTop); x1 = Math.max(x1, g.offsetLeft + g.offsetWidth); y1 = Math.max(y1, g.offsetTop + g.offsetHeight); });
+    const hit = document.createElement('div'); hit.className = 'hit';
+    Object.assign(hit.style, { left: x0 + 'px', top: y0 + 'px', width: x1 - x0 + 'px', height: y1 - y0 + 'px' });
+    el.prepend(hit);
+    return [el.offsetLeft + x0, el.offsetTop + y0, el.offsetLeft + x1, el.offsetTop + y1];
+  });
+  const h = hero, boxes = [...ext, [h.offsetLeft, h.offsetTop, h.offsetLeft + h.offsetWidth, h.offsetTop + h.offsetHeight],
+    [.665 * W, .245 * H, .705 * W, .365 * H]]; // the stopwatch body (plate art) hangs into the cork's right edge
+  const ins = .006 * W, gap = .005 * W, F = [CORK.x0 / 100 * W + ins, CORK.y0 / 100 * H + ins, CORK.x1 / 100 * W - ins, CORK.y1 / 100 * H - ins];
+  const hits = (a, b) => a[0] < b[2] + gap && b[0] < a[2] + gap && a[1] < b[3] + gap && b[1] < a[3] + gap;
+  const cands = [];
+  for (const dx of [0, -.5, .5, -1, 1, -2, 2]) for (const dy of [0, -.5, .5, -1, 1, -2, 2]) cands.push([dx, dy]);
+  cands.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+  els.forEach((el, i) => {
+    const [x0, y0, x1, y1] = ext[i], w = x1 - x0, hh = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const ox = el.offsetLeft + el.offsetWidth / 2, oy = el.offsetTop; // the item's transform-origin (50% 0), world px
+    let best = null;
+    for (let sc = 1.45; sc >= 1 && !best; sc -= .01) {
+      const sw = w * sc, sh = hh * sc;
+      for (const [dx, dy] of cands) {
+        let L = cx - sw / 2 + dx * (sw - w) / 2, T = cy - sh / 2 + dy * (sh - hh) / 2;
+        L = Math.min(Math.max(L, F[0]), F[2] - sw); T = Math.min(Math.max(T, F[1]), F[3] - sh);
+        const r = [L, T, L + sw, T + sh];
+        if (r[0] < F[0] - 1 || r[2] > F[2] + 1 || r[1] < F[1] - 1 || r[3] > F[3] + 1) continue;
+        if (boxes.some((b, k) => k !== i && hits(r, b))) continue;
+        best = { sc, L, T }; break;
+      }
+    }
+    if (!best) best = { sc: 1, L: x0, T: y0 };
+    // Scaling about (ox, oy) puts the pieces' top-left at ox + (x0 - ox) * sc; translate the rest of the way.
+    el.style.setProperty('--hs', best.sc.toFixed(3));
+    el.style.setProperty('--hx', (best.L - (ox + (x0 - ox) * best.sc)).toFixed(1) + 'px');
+    el.style.setProperty('--hy', (best.T - (oy + (y0 - oy) * best.sc)).toFixed(1) + 'px');
+  });
 }
 
 // ---------- State ----------
@@ -399,12 +478,12 @@ function fitView(x0, y0, rw, rh, top, m, bot = 0) { // contain a world rect betw
 }
 function itemView(i) {
   const [x, y, w] = L[TASKS[i].id], rw = w / 100 * W, rh = rw / TASKS[i].aspect;
-  return fitView(x / 100 * W, y / 100 * H, rw, rh, HUD, Math.max(36, vw() * .06));
+  return fitView(x / 100 * W, y / 100 * H, rw, rh, HUD, Math.max(16, vw() * .02)); // tight: the game fills the screen
 }
 const reportView = () => fitView(CORK.x0 / 100 * W, CORK.y0 / 100 * H, (CORK.x1 - CORK.x0) / 100 * W, (CORK.y1 - CORK.y0) / 100 * H, 0, 16, 56); // 56: the dev bar
 const viewFor = (k) => k === 'board' ? boardView() : k === 'report' ? reportView() : itemView(k);
 const xf = ([cx, cy, w]) => { const s = vw() / w; return `translate(${vw() / 2 - cx * s}px, ${vh() / 2 - cy * s}px) scale(${s})`; };
-const softOf = ([, , w]) => { const r = boardView()[2] / w; return Math.min(.9, Math.max(0, (r - 1.8) / 2.2)); };
+const softOf = ([, , w]) => { const r = boardView()[2] / w; return Math.min(1, Math.max(0, (r - 1.8) / 2.2)); };
 let cur = null;
 function setView(v) { cur = v; world.style.transform = xf(v); soft.style.opacity = softOf(v); }
 

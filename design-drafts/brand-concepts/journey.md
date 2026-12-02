@@ -568,6 +568,44 @@ appear only in play.
 Still open from before: cork tile (quoted 2 credits, waiting on his yes),
 Pecking age bars (need his description).
 
+### Feedback items 1-8 done (2026-12-02, later)
+
+1. **Badges:** the five crests are the site's transparent ones, copied from
+   `public/badges/<Q>.png` into `img/badges/` (gitignored like the rest of
+   `img/`): HSV Q51974, Frankfurt Q38245, Everton Q5794, Villa Q18711, Roma
+   Q2739. They are 120 px, the size the site ships, so they soften a little at
+   full zoom.
+2. **In-game view:** the blurred plate is gone. The camera frames the game
+   with a 2% margin, and a screen-space vignette (`#vig`) darkens the room
+   round it as the camera closes in.
+3. **Odd Man Out:** the team photo is the cover. In play it lifts up off its
+   top pin and away (rotateX about the pin line, 850 ms); underneath, the XI
+   is written in biro (Reenie Beanie) on the half-pitch card in its 4-1-3-2,
+   clear of the lines. The ink card stays. The caption strip is gone.
+4. **Pecking Order hover:** each game has a hit area over its pieces'
+   bounding box (`.hit`, measured at build), so the gaps keep the hover.
+   Distinct silhouettes still need a generated sheet: quoted 2 credits
+   (GPT Image 2.6 high 2k transparent, `quote:Xe8YShboPsbj7QJfQP93Xg`, quoted
+   without the plate v3 style reference; re-quote with it).
+5. **Odd Man Out hover:** the X sits inside the ring.
+6. **Pitch Pin hover:** the pin lands and pushes into the paper (380 ms),
+   three ink score rings pop round it, the inner ring (the one holding the
+   real spot) fills in biro and a small biro X marks the spot. The pin moved
+   to just outside the box (tip at 395, 450 of the sheet).
+7. **Hover spill:** one rule, `fitHover()`. Each game's hover scale is the
+   largest up to 1.45 whose box (centred, or nudged into free space) stays
+   inside the cork frame and clear of every other game, the clipboard and
+   the stopwatch. Result in Sides: Spoofed 1.19, Chain 1.24, Pitch Pin 1.45,
+   Odd Man Out 1.45, Pecking Order 1.14, Season Line 1.14. The tight ones are
+   tight because the layout is tight; more room means spacing the layout.
+8. **Start:** the biggest thing on the sheet (10cqw type, deeper button,
+   cast shadow), the lines above it quieter, a slow sheen every 4.2 s (none
+   with reduced motion), a small lift on hover.
+- Also: undrawn biro lines no longer leave a round-cap dot at their start.
+
+Not done: 9 (bobblehead), Pecking silhouettes sheet and cork tile (both
+need Jonno's typed yes), Pecking age bars (need his description).
+
 ### How far from the website (2026-12-02)
 
 `journey.html` is a static design draft. To ship: port it to a Next route
