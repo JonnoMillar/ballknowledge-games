@@ -35,7 +35,16 @@ hover, fades on a real move with a biro tick); the fake peels off as before;
 pips, the status note (with the clock bar on top) and picks on cream notes;
 the Next button ink. Known: the trail centres itself in its width, so on a
 3-column career the player's print sits apart from the moves (fixing it needs
-the trail's width from markup). Next: Chain.
+the trail's width from markup).
+
+Jonno, 2026-12-03, on Spoofed: background too blurred (fixed: `.jy-grain`, the
+cork tile at screen resolution, overlay, while a skinned game plays); more
+difference between club cards and the player, not picture cards; arrows
+between clubs that belong to the board. Options on the dev page
+`/journey/skins` (`games/journey/skins-preview.css`): A ink ticket + marker
+arrows, B crest sticker + paper tag + string arrows, C index card (year in
+biro) + marker arrows, D ink ticket + string arrows. Waiting on his pick; the
+chosen one moves into journey.css and the preview file goes. Then Chain.
 
 Approach (recommended): keep each game's logic; skin it from the board. Start
 with CSS scoped under `.jy-panel` over the RunTask's own classes, dropping the

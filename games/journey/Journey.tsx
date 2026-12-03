@@ -185,7 +185,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   const after = playing !== null ? list[playing + 1] : undefined;
 
   return (
-    <div className={`jy ${inGame !== null ? 'is-ingame' : ''} ${playing !== null ? 'is-playing' : ''}`}>
+    <div className={`jy ${inGame !== null ? 'is-ingame' : ''} ${playing !== null ? 'is-playing' : ''} ${skinned ? 'is-skin' : ''}`}>
       <div className="jy-vp" ref={vpRef}>
         <div className="jy-scene" ref={worldRef} style={{ width: W, height: H }}>
           <img className="jy-plate" src={`${A}plate.webp`} alt="" draggable={false} />
@@ -217,6 +217,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
         </div>
       </div>
       <div className="jy-vig" ref={vigRef} />
+      <div className="jy-grain" style={{ backgroundImage: `url(${A}cork-detail.webp)` }} aria-hidden />
 
       <header className="jy-hud" aria-live="polite">
         {cur ? (

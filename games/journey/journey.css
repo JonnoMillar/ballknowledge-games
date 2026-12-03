@@ -1,7 +1,9 @@
 /* The daily run round the cork board (games/journey). Board CSS is scoped under .jy-scene so it never reaches the
    real games' markup in the panel. Ported from design-drafts/brand-concepts/journey.html. */
-.jy { --ink: #1B2230; --paper: #FBF6EA; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --biro: #23408E; --ease: cubic-bezier(.2,.8,.2,1);
-  --h: 'Valley Sans', system-ui, sans-serif; --b: var(--font-onest), 'Onest', system-ui, sans-serif;
+/* .jy-prev: the dev preview of skins (app/journey/skins) shares the tokens. */
+.jy, .jy-prev { --ink: #1B2230; --paper: #FBF6EA; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --biro: #23408E; --ease: cubic-bezier(.2,.8,.2,1);
+  --h: 'Valley Sans', system-ui, sans-serif; --b: var(--font-onest), 'Onest', system-ui, sans-serif; --hand: 'Reenie Beanie', cursive; }
+.jy {
   position: fixed; inset: 0; overflow: hidden; background: var(--ink); color: var(--ink); font: 500 15px/1.4 var(--b); }
 .jy .H { font-family: var(--h); font-weight: 900; }
 .jy-vp { position: absolute; inset: 0; overflow: hidden; }
@@ -147,6 +149,9 @@
 /* ---------- Skins: a game played on its own pieces, not on the paper sheet ----------
    CSS over the game's own RunTask classes, scoped to .jy-skin-<id>. The board item gives way (fades) to the live pieces;
    the panel is laid out at SKIN_W and zoomed to fit (Journey.tsx). Ink = what you act on, cream = what you read. */
+/* Close in, the plate is magnified ~3.5x and goes soft: a cork grain at screen resolution sits over it while a skinned game plays. */
+.jy-grain { position: absolute; inset: 0; z-index: 1; pointer-events: none; background-size: 420px auto; mix-blend-mode: overlay; opacity: 0; transition: opacity 500ms var(--ease); }
+.jy.is-skin .jy-grain { opacity: .9; }
 .jy-panel--skin { background: none; box-shadow: none; padding: 18px 0 0; max-height: none; overflow: visible; border-radius: 0; }
 .jy.is-playing .jy-scene .item.flat.skinned { opacity: 0; }
 .jy-panel--skin .lobby-play { background: var(--ink); color: var(--paper); font-family: var(--h); font-weight: 900; letter-spacing: .08em; border-radius: 7px; box-shadow: 0 2px 0 #0b0f16, 0 6px 14px rgba(20,10,0,.35); }
