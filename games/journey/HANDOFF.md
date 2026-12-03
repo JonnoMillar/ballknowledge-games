@@ -47,7 +47,10 @@ the CSS `d` property, small in Safari). The pick is a red marker cross
 stroke by stroke by a clip-path polygon keyframe; faint on hover, faded with a
 biro tick on a real move. The ruled lines are CSS gradients (flagged against
 "physical objects from art"; he chose C anyway). `/journey/skins` (dev) shows
-the skin in its states without playing; add each new skin there. Next: Chain.
+the skin in its states without playing; add each new skin there. On the board
+(zoomed out), Spoofed's four clubs and Chain's Roma are the same index card with
+the crest only (`gindex` in `board.ts`), and the hover preview's pick is the
+marker cross (a try-out Jonno asked for, 2026-12-03). Next: Chain.
 
 Approach (recommended): keep each game's logic; skin it from the board. Start
 with CSS scoped under `.jy-panel` over the RunTask's own classes, dropping the

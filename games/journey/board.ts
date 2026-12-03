@@ -73,6 +73,10 @@ const gstring = (ax: number, ay: number, bx: number, by: number) => {
 const gsheet = (x: number, y: number, w: number, file: string, inner = '') =>
   `<div class="gp" style="left:${x}cqw;top:${y}cqw;width:${w}cqw"><img class="gpi" src="${A}${file}.webp" alt="">${inner}${PINH(w * 0.09)}</div>`;
 const badge = (b: string) => `<img class="gbadge" src="${A}badge-${b}.webp" alt="">`;
+/** A club as it is in play (the Spoofed skin): a pinned ruled index card, here with only the crest on it. */
+const gindex = (x: number, y: number, w: number, b: string, inner = '', st = '') =>
+  `<div class="gp gidx" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;${st}"><img class="gbadge" src="${A}badge-${b}.webp" alt="">${inner}${PINH(w * 0.2)}</div>`;
+const MARKER_X = `<img class="ov mx" src="${A}marker-x.svg" alt="">`;
 
 function seasonLine(): string { // Spurs 2016/17 on the clean sheet's grid (x 37-581, one 32 px row per place from y 41)
   const pos = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 3, 1, 3, 1, 3, 3, 3, 3, 3, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 3, 3, 4, 4, 4, 4];
@@ -87,13 +91,12 @@ const ORDER_JIG = [[1.4, -3], [-1, 2.5], [1.8, -2], [-1.4, 3.5], [0.6, -1.5]] as
 export const PIECES: Record<TaskId, () => string> = {
   spoofed: () => [0, 1, 2].map((k) => gstring(31.25 + k * 19.4, 5.2, 50.65 + k * 19.4, 5.2)).join('')
     + gprint(1, 3.6, 18, 'print-sil', '', '', 'transform:rotate(-2deg)')
-    + ['hsv', 'frankfurt', 'everton', 'villa'].map((b, k) => gprint(23 + k * 19.4, 5, 16.5, 'print-blank',
-      badge(b) + (k === 1 ? '<svg class="ov fk" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="biro" pathLength="1" d="M14 14L86 86M86 14L14 86"/></svg>' : ''),
-      '', `transform:rotate(${[1.2, -1, 1.6, -1.4][k]}deg)`)).join(''),
+    + ['hsv', 'frankfurt', 'everton', 'villa'].map((b, k) => gindex(23 + k * 19.4, 5, 16.5, b, k === 1 ? MARKER_X : '',
+      `transform:rotate(${[1.2, -1, 1.6, -1.4][k]}deg)`)).join(''),
   step: () => gstring(16, 4.2, 50, 3.4) + gstring(50, 3.4, 84, 4.6)
     + gprint(2, 4, 28, 'print-sil', '', '', 'transform:rotate(-2deg)')
     + gprint(36, 3.2, 28, 'print-q', '', 'gq')
-    + gprint(70, 4.4, 28, 'print-blank', badge('roma'), '', 'transform:rotate(1.5deg)'),
+    + gindex(70, 4.4, 28, 'roma', '', 'transform:rotate(1.5deg)'),
   pin: () => gsheet(37, 3, 62, 'halfpitch', '<svg class="ov" viewBox="0 0 975 755"><circle class="rg" cx="395" cy="450" r="150" style="--d:480ms"/><circle class="rg" cx="395" cy="450" r="92" style="--d:420ms"/><circle class="rg hl" cx="395" cy="450" r="44" style="--d:360ms"/><path class="spot" d="M368 460l18 18m0-18l-18 18"/></svg>'
     + `<img class="pdrop" src="${A}pin.webp" alt="">`),
   mole: () => gsheet(0, 0.5, 62, 'teamphoto', '<svg class="ov tp" viewBox="0 0 928 735"><ellipse class="biro" pathLength="1" cx="600" cy="352" rx="58" ry="70" transform="rotate(-6 600 352)"/><path class="biro x" pathLength="1" d="M578 330L622 374M622 330L578 374"/></svg>'),
