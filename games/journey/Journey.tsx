@@ -18,6 +18,10 @@ import { Clipboard } from './Clipboard';
  */
 type Fit = { hit: [number, number, number, number]; hs: number; hx: number; hy: number };
 const LEAVE_MS = 360;
+/** Games restyled onto their own pieces (journey.css, "Skins"): no paper sheet, the board item gives way to the live pieces. */
+const SKINNED: ReadonlySet<TaskId> = new Set(['spoofed']);
+/** A skinned game lays out at this width, then is zoomed to fill the space under the HUD (never past MAX_ZOOM). */
+const SKIN_W = 960, MAX_ZOOM = 1.8;
 
 export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, ComponentType<RunTaskProps>>> }) {
   const list = RUN_TASKS.filter((t) => tasks[t.id]);
@@ -33,6 +37,8 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   const vpRef = useRef<HTMLDivElement>(null), worldRef = useRef<HTMLDivElement>(null), vigRef = useRef<HTMLDivElement>(null), threadRef = useRef<SVGSVGElement>(null);
   const cam = useRef<Camera | null>(null);
   const busy = useRef(false);
+  const panelRef = useRef<HTMLElement>(null);
+  const [zoom, setZoom] = useState(1);
 
   // The day and the run so far; ?reveal=74 previews the report at that R without touching the record (dev).
   useEffect(() => {
@@ -54,6 +60,22 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
     addEventListener('resize', onResize);
     return () => removeEventListener('resize', onResize);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A skinned game fills the space it has: its natural size (laid out at SKIN_W, unzoomed) against the wrap's.
+  const skinned = playing !== null && SKINNED.has(order[playing]!);
+  useLayoutEffect(() => {
+    const el = panelRef.current;
+    if (!skinned || !el) { setZoom(1); return; }
+    const wrap = el.parentElement!;
+    const fit = () => {
+      const h = el.scrollHeight, aw = wrap.clientWidth, ah = wrap.clientHeight;
+      if (h > 0) setZoom(Math.min(MAX_ZOOM, aw / SKIN_W, ah / h));
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(el); ro.observe(wrap);
+    fit();
+    return () => ro.disconnect();
+  }, [skinned, playing]);
 
   // The string: walked up to the games done (and the one being played); the last leg once the report is filed.
   const segs = useCallback(() => [...(threadRef.current?.querySelectorAll<SVGPathElement>('.walk') ?? [])], []);
@@ -175,7 +197,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
           <div className="jy-items">
             {list.map((t, i) => {
               const [x, y, w] = ITEMS[t.id].box, f = fits[t.id], r = run.results[t.id];
-              const cls = ['item', done(i) ? 'done' : '', i === nextIdx && inGame === null && !atReport ? 'next' : '', inGame === i ? 'flat' : ''].join(' ');
+              const cls = ['item', SKINNED.has(t.id) ? 'skinned' : '', done(i) ? 'done' : '', i === nextIdx && inGame === null && !atReport ? 'next' : '', inGame === i ? 'flat' : ''].join(' ');
               const st = { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${(w * W) / ITEMS[t.id].aspect / H}%`, '--r': `${ITEMS[t.id].tilt}deg`,
                 ...(f ? { '--hs': f.hs.toFixed(3), '--hx': `${f.hx.toFixed(1)}px`, '--hy': `${f.hy.toFixed(1)}px` } : {}) } as CSSProperties;
               return (
@@ -208,8 +230,9 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
 
       {Task && playing !== null && date ? (
         <div className="jy-panel-wrap">
-          <section className={`jy-panel run ${leaving ? 'is-leaving' : ''}`} key={order[playing]}>
-            <img className="jy-panel__pin" src={`${A}pin-head.webp`} alt="" />
+          <section ref={panelRef} className={`jy-panel run ${skinned ? `jy-panel--skin jy-skin-${order[playing]}` : ''} ${leaving ? 'is-leaving' : ''}`} key={order[playing]}
+            style={skinned ? ({ width: SKIN_W, zoom } as CSSProperties) : undefined}>
+            {skinned ? null : <img className="jy-panel__pin" src={`${A}pin-head.webp`} alt="" />}
             <Task date={date} def={list[playing]!} next={after ? `Next: ${after.name}` : 'File the report'} onDone={(res) => file(playing, list[playing]!, res)} />
           </section>
         </div>

@@ -23,6 +23,20 @@ The task: each game still plays as its `/run` screen on a plain paper sheet
   the window (x 7.5-92.5%, y 6.2-73%), name on the band (y 79.8-96%).
 - Season Line: the real line drawn in biro on `graph-clean`, ink answer card.
 
+Done so far: **Spoofed** (2026-12-03). `SKINNED` in `Journey.tsx` lists the
+restyled games: their panel drops the paper sheet, the board item fades out
+under it, and the panel lays out at `SKIN_W` (960) and is CSS-zoomed to fill
+the space under the HUD (max 1.8; 1.47 at 1440x900, 1.3 at 1280x720). The skin
+itself is CSS in `journey.css` ("Skins") over the RunTask's own classes:
+player print = `.sticker` on `print-sil`; moves = `.tcard` on `print-blank`
+(year, crest, club on the strip, pin via `::before`); the trail's route moved
+up to the pins as red string; the pick a biro cross (`.tcard::after`, faint on
+hover, fades on a real move with a biro tick); the fake peels off as before;
+pips, the status note (with the clock bar on top) and picks on cream notes;
+the Next button ink. Known: the trail centres itself in its width, so on a
+3-column career the player's print sits apart from the moves (fixing it needs
+the trail's width from markup). Next: Chain.
+
 Approach (recommended): keep each game's logic; skin it from the board. Start
 with CSS scoped under `.jy-panel` over the RunTask's own classes, dropping the
 paper sheet for that game, and only fork markup where CSS can't reach. Order by
@@ -76,7 +90,7 @@ the per-game piece mock-ups; this is the playable MVP).
 
 ## Not done
 
-- The games are the real `/run` components on a paper sheet, not yet restyled
-  onto their own pieces (the draft's look). Next step, one game at a time.
+- Five games are still the real `/run` components on a paper sheet (Spoofed
+  is restyled onto its pieces). Next step, one game at a time.
 - Phone: no hover; the board view and panel work but are not designed.
 - Pecking Order age bars, bobblehead bob, the site linking `/journey`.
