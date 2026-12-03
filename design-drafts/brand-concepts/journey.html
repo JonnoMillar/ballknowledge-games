@@ -24,7 +24,7 @@ body { font: 500 15px/1.4 var(--b), system-ui, sans-serif; color: var(--ink); }
 #world > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 /* In play the room around the game darkens to a vignette as the camera closes in (Jonno 2026-12-02: the blurred
    plate was off-putting). Screen space, so it frames whatever the camera lands on. */
-#vig { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 62% 64% at 50% 55%, rgba(18,10,3,0) 58%, rgba(18,10,3,.38) 82%, rgba(18,10,3,.72) 100%); }
+#vig { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 62% 64% at 50% 55%, rgba(18,10,3,0) 64%, rgba(18,10,3,.2) 86%, rgba(18,10,3,.42) 100%); }
 #thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 300ms var(--ease); }
 /* In play the run string steps back so it never crosses a game's own pieces and buttons. */
 body.playing #thread { opacity: 0; }
@@ -300,7 +300,7 @@ function seasonLine() { // Spurs 2016/17, a position per game, on the clean shee
   return `<svg class="sl" viewBox="0 0 615 954"><polyline pathLength="1" points="${pts}"/><circle cx="${X(38) + 22}" cy="${Y(4)}" r="17"/><text x="${X(38) + 22}" y="${Y(4) + 7}">?</text></svg>`;
 }
 function xiSheet() { // Portugal, Euro 2016 final, as the card says (4-1-3-2), on the half pitch's lines (975 x 755; goal on the left)
-  const XI = [['Patrício', 225, 222], ['Guerreiro', 420, 140], ['Fonte', 420, 290], ['Costa', 420, 486], ['Cédric', 420, 636],
+  const XI = [['Patrício', 228, 424], ['Guerreiro', 420, 140], ['Fonte', 420, 290], ['Costa', 420, 486], ['Cédric', 420, 636],
     ['Carvalho', 500, 392], ['Mário', 615, 180], ['Silva', 652, 392], ['Sanches', 615, 604], ['Ronaldo', 775, 186], ['Nani', 775, 600]]; // clear of the lines
   const tilt = [-3, 2, -2, 3, -1, 2, -3, 1, -2, 2, -3];
   return `<svg class="xi live" viewBox="0 0 975 755">${XI.map(([n, x, y], k) => `<text x="${x}" y="${y}" transform="rotate(${tilt[k]} ${x} ${y})">${n}</text>`).join('')}</svg>`;

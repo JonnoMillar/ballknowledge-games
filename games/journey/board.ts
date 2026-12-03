@@ -1,0 +1,105 @@
+import type { TaskId } from '../../src/lib/run/tasks';
+
+/**
+ * The board: where each game sits on the plate, and the generated pieces it is
+ * built from (design-drafts/brand-concepts/journey.md, "Sides" layout). Pieces
+ * are art, laid out in the item's own cqw (item width = 100cqw), so the markup
+ * is plain strings. Mock content here (Onana's moves, the Roma badge, the Spurs
+ * line) is decoration for the hover previews; the real game plays in the panel.
+ */
+export const A = '/journey/';
+
+/** The world: the plate at 2000 px wide, 16:9. */
+export const W = 2000;
+export const H = (W * 9) / 16;
+
+/** Board items in run order: plate % [x, y, w], width / height of the item, its tilt at rest. */
+export const ITEMS: Record<TaskId, { box: readonly [number, number, number]; aspect: number; tilt: number }> = {
+  spoofed: { box: [21, 11.2, 14.5], aspect: 2.6, tilt: -1.6 },
+  step: { box: [21.2, 22.4, 14], aspect: 1.75, tilt: 1.2 },
+  pin: { box: [22, 37.6, 12], aspect: 1.8, tilt: -0.8 },
+  mole: { box: [54.2, 36.4, 12], aspect: 1.5, tilt: 1.4 },
+  order: { box: [52.6, 23.3, 13.6], aspect: 1.95, tilt: -1 },
+  season: { box: [54.2, 8.6, 12], aspect: 1.55, tilt: 1.1 },
+};
+/** The box the clipboard is fitted into, top-aligned: plate % [x, y, w, h]. */
+export const HERO_BOX = [38.4, 14.9, 12, 40] as const;
+export const CLIP_A = 688 / 1024;
+/** The whole room for the board view; the cork for the report. */
+export const FRAME = { x0: 0, x1: 100, y0: 0, y1: 100 };
+export const CORK = { x0: 20.6, x1: 68.25, y0: 8, y1: 53.5 };
+/** The stopwatch body hangs into the cork's right edge (plate art): hover keeps clear of it. */
+export const STOPWATCH = [66.5, 24.5, 70.5, 36.5] as const;
+/** Thread anchors for items whose pieces do not span the box: item cqw (x, y) of the piece's pin. */
+const ANCH: Partial<Record<TaskId, readonly [number, number]>> = { spoofed: [10, 3.8], pin: [68, 3.4], mole: [31, 0.4], order: [49.9, 8.4], season: [28, 1.4] };
+
+/** Item box in world px. */
+export function itemRect(id: TaskId): [number, number, number, number] {
+  const [x, y, w] = ITEMS[id].box, rw = (w / 100) * W;
+  return [(x / 100) * W, (y / 100) * H, rw, rw / ITEMS[id].aspect];
+}
+/** The clipboard in world px: [left, top, width, height]. */
+export function heroRect(): [number, number, number, number] {
+  const [bx, by, bw0, bh0] = HERO_BOX, bw = (bw0 / 100) * W, bh = (bh0 / 100) * H, ow = Math.min(bw, bh * CLIP_A);
+  return [(bx / 100) * W + (bw - ow) / 2, (by / 100) * H, ow, ow / CLIP_A];
+}
+
+/** The run's string: tied at the clip, round the six pins in order, back to it. Seven sagging segments. */
+export function threadPaths(order: readonly TaskId[]): { segs: string[]; pins: [number, number][] } {
+  const [hl, ht, ow, oh] = heroRect();
+  const tie: [number, number] = [hl + ow / 2, ht + oh * 0.035];
+  const pin = (id: TaskId): [number, number] => {
+    const [x, y, w] = ITEMS[id].box, [ax, ay] = ANCH[id] ?? [50, (1 / w) * 100 * H / W];
+    return [((x + (w * ax) / 100) / 100) * W, ((y + ((w * ay) / 100) * W / H) / 100) * H];
+  };
+  const P = [tie, ...order.map(pin), tie];
+  const segs = P.slice(0, -1).map(([ax, ay], k) => {
+    const [bx, by] = P[k + 1]!, d = Math.hypot(bx - ax, by - ay);
+    return `M${ax} ${ay}Q${(ax + bx) / 2} ${(ay + by) / 2 + d * 0.14} ${bx} ${by}`;
+  });
+  return { segs, pins: P.slice(1, -1) };
+}
+
+// ---------- Pieces ----------
+const PINH = (w: number) => `<img class="pinh" src="${A}pin-head.webp" alt="" style="width:${w}cqw;margin-left:${-w / 2}cqw;top:${-w * 0.45}cqw">`;
+const gprint = (x: number, y: number, w: number, file: string, inner = '', cls = '', st = '') =>
+  `<div class="gp ${cls}" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;${st}"><img class="gpi" src="${A}${file}.webp" alt=""><div class="gw" style="left:9.4%;top:10.3%;width:81%;height:65%">${inner}</div>${PINH(w * 0.2)}</div>`;
+const gcard = (x: number, y: number, w: number, k: number, st: string) =>
+  `<div class="gp gc" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;${st}"><img class="gpi" src="${A}card-${k + 1}.webp" alt="">${PINH(w * 0.2)}</div>`;
+const gstring = (ax: number, ay: number, bx: number, by: number) => {
+  const len = Math.hypot(bx - ax, by - ay), ang = (Math.atan2(by - ay, bx - ax) * 180) / Math.PI;
+  return `<img class="gstr" src="${A}string.webp" alt="" style="left:${ax}cqw;top:${ay - 0.7}cqw;width:${len}cqw;height:1.4cqw;transform:rotate(${ang}deg)">`;
+};
+const gsheet = (x: number, y: number, w: number, file: string, inner = '') =>
+  `<div class="gp" style="left:${x}cqw;top:${y}cqw;width:${w}cqw"><img class="gpi" src="${A}${file}.webp" alt="">${inner}${PINH(w * 0.09)}</div>`;
+const badge = (b: string) => `<img class="gbadge" src="${A}badge-${b}.webp" alt="">`;
+
+function seasonLine(): string { // Spurs 2016/17 on the clean sheet's grid (x 37-581, one 32 px row per place from y 41)
+  const pos = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 3, 1, 3, 1, 3, 3, 3, 3, 3, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 3, 3, 4, 4, 4, 4];
+  const X = (g: number) => 37 + ((g - 0.5) * 544) / 38, Y = (q: number) => 41 + (q - 0.5) * 32;
+  const pts = pos.map((q, k) => `${X(k + 1).toFixed(1)},${Y(q)}`).join(' ');
+  return `<svg class="sl" viewBox="0 0 615 954"><polyline pathLength="1" points="${pts}"/><circle cx="${X(38) + 22}" cy="${Y(4)}" r="17"/><text x="${X(38) + 22}" y="${Y(4) + 7}">?</text></svg>`;
+}
+const ORDER_START = [3, 0, 4, 1, 2];
+const ORDER_JIG = [[1.4, -3], [-1, 2.5], [1.8, -2], [-1.4, 3.5], [0.6, -1.5]] as const;
+
+/** Each game's pieces as they sit on the board, with their hover preview. */
+export const PIECES: Record<TaskId, () => string> = {
+  spoofed: () => [0, 1, 2].map((k) => gstring(31.25 + k * 19.4, 5.2, 50.65 + k * 19.4, 5.2)).join('')
+    + gprint(1, 3.6, 18, 'print-sil', '', '', 'transform:rotate(-2deg)')
+    + ['hsv', 'frankfurt', 'everton', 'villa'].map((b, k) => gprint(23 + k * 19.4, 5, 16.5, 'print-blank',
+      badge(b) + (k === 1 ? '<svg class="ov fk" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="biro" pathLength="1" d="M14 14L86 86M86 14L14 86"/></svg>' : ''),
+      '', `transform:rotate(${[1.2, -1, 1.6, -1.4][k]}deg)`)).join(''),
+  step: () => gstring(16, 4.2, 50, 3.4) + gstring(50, 3.4, 84, 4.6)
+    + gprint(2, 4, 28, 'print-sil', '', '', 'transform:rotate(-2deg)')
+    + gprint(36, 3.2, 28, 'print-q', '', 'gq')
+    + gprint(70, 4.4, 28, 'print-blank', badge('roma'), '', 'transform:rotate(1.5deg)'),
+  pin: () => gsheet(37, 3, 62, 'halfpitch', '<svg class="ov" viewBox="0 0 975 755"><circle class="rg" cx="395" cy="450" r="150" style="--d:480ms"/><circle class="rg" cx="395" cy="450" r="92" style="--d:420ms"/><circle class="rg hl" cx="395" cy="450" r="44" style="--d:360ms"/><path class="spot" d="M368 460l18 18m0-18l-18 18"/></svg>'
+    + `<img class="pdrop" src="${A}pin.webp" alt="">`),
+  mole: () => gsheet(0, 0.5, 62, 'teamphoto', '<svg class="ov tp" viewBox="0 0 928 735"><ellipse class="biro" pathLength="1" cx="600" cy="352" rx="58" ry="70" transform="rotate(-6 600 352)"/><path class="biro x" pathLength="1" d="M578 330L622 374M622 330L578 374"/></svg>'),
+  order: () => [0, 1, 2, 3, 4].map((k) => {
+    const at = ORDER_START[k]!, [dy, r] = ORDER_JIG[k]!;
+    return gcard(1.5 + at * 19.7, 7.6, 18, k, `--sx:${(k - at) * 19.7}cqw;--jig:translateY(${dy}cqw) rotate(${r}deg)`);
+  }).join('') + '<svg class="gtick" viewBox="0 0 40 30"><path pathLength="1" d="M3 16L14 26L37 3"/></svg>',
+  season: () => gsheet(8, 1, 40, 'graph', `<img class="gclean" src="${A}graph-clean.webp" alt="">` + seasonLine()),
+};

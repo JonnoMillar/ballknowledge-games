@@ -617,3 +617,17 @@ pieces (six games); real daily data from the daily-run work; phone layout (no
 hover on touch); then the usual checks and merge. Rough order: fix the list
 above in the draft (1 session), then the port of hub + camera (1-2 sessions),
 then games one by one.
+
+### Playable MVP and sheet 3 (2026-12-03)
+
+- **Playable:** `/journey` in the Next app plays the real run on the board
+  (games/journey/HANDOFF.md). The draft stays the design reference.
+- **Sheet 3:** five silhouette cards, each a distinct chest-up player (curls,
+  bun, buzz cut, headband, side parting), same bands as sheet 1. GPT Image 2.6
+  high 2k transparent, job `fd90e334-08db-42cb-b4e0-9d75af34c3f6`, 2 credits,
+  on Jonno's go. Cut to `img/pieces/card3-*.png`; used by `/journey`.
+- **Cork tile:** seamless, job `e29b4fb0-c1a2-4883-9695-16797e57d93d`, 2
+  credits. Too flat and orange to use as colour, so it is high-passed to grey
+  (`img/pieces/cork-detail.png`) and laid over the plate's cork in soft-light:
+  crisp granules, the plate keeps its own colour and light.
+- Draft: the vignette is lighter, Patrício sits mid-pitch.

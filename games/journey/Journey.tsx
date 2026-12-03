@@ -1,0 +1,227 @@
+'use client';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react';
+import { dayNumber, localDate } from '../../src/lib/daily';
+import { markDone } from '../../src/lib/today';
+import { allRuns, loadRunDay, saveRunDay, streakDates, streakOf, type RunDay } from '../../src/lib/run/progress';
+import { markOf, MARK_WORD, runScore } from '../../src/lib/run/score';
+import { RUN_TASKS, type RunTaskDef, type RunTaskProps, type TaskId, type TaskResult } from '../../src/lib/run/tasks';
+import { A, CORK, FRAME, H, heroRect, itemRect, ITEMS, PIECES, STOPWATCH, threadPaths, W } from './board';
+import { createCamera, type Camera, type ViewKey } from './camera';
+import { Clipboard } from './Clipboard';
+
+/**
+ * The daily run played round the cork board (journey.md). The board is the
+ * hub: Start on the clipboard, the camera flies along the string to each game
+ * in turn, the game's real RunTask plays on a paper sheet pinned over its
+ * pieces, and the report is filed on the clipboard. The route hands in the
+ * RunTasks; this never imports a game.
+ */
+type Fit = { hit: [number, number, number, number]; hs: number; hx: number; hy: number };
+const LEAVE_MS = 360;
+
+export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, ComponentType<RunTaskProps>>> }) {
+  const list = RUN_TASKS.filter((t) => tasks[t.id]);
+  const order = list.map((t) => t.id);
+  const [date, setDate] = useState<string | null>(null);
+  const [run, setRun] = useState<RunDay>({ results: {} });
+  const [inGame, setInGame] = useState<number | null>(null); // the item the camera is on (lifted flat)
+  const [playing, setPlaying] = useState<number | null>(null); // the panel is up
+  const [leaving, setLeaving] = useState(false);
+  const [atReport, setAtReport] = useState(false);
+  const [reveal, setReveal] = useState<number | null>(null); // R to reveal on the clipboard (once per filing)
+  const [fits, setFits] = useState<Partial<Record<TaskId, Fit>>>({});
+  const vpRef = useRef<HTMLDivElement>(null), worldRef = useRef<HTMLDivElement>(null), vigRef = useRef<HTMLDivElement>(null), threadRef = useRef<SVGSVGElement>(null);
+  const cam = useRef<Camera | null>(null);
+  const busy = useRef(false);
+
+  // The day and the run so far; ?reveal=74 previews the report at that R without touching the record (dev).
+  useEffect(() => {
+    const d = localDate();
+    setDate(d);
+    setRun(loadRunDay(d));
+  }, []);
+
+  const done = (k: number) => !!run.results[order[k]!];
+  const nextIdx = order.findIndex((id) => !run.results[id]);
+  const finished = nextIdx === -1 && order.length > 0;
+  const score = run.score ?? (finished ? runScore(order.map((id) => run.results[id]!.score)) : 0);
+
+  // ---------- Camera ----------
+  useLayoutEffect(() => {
+    cam.current = createCamera({ vp: vpRef.current!, world: worldRef.current!, vig: vigRef.current!, frame: FRAME, cork: CORK, item: (i) => itemRect(order[i]!) });
+    cam.current.set('board');
+    const onResize = () => cam.current?.refit();
+    addEventListener('resize', onResize);
+    return () => removeEventListener('resize', onResize);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The string: walked up to the games done (and the one being played); the last leg once the report is filed.
+  const segs = useCallback(() => [...(threadRef.current?.querySelectorAll<SVGPathElement>('.walk') ?? [])], []);
+  useEffect(() => {
+    segs().forEach((s, k) => { s.style.strokeDashoffset = (k < order.length ? done(k) || inGame === k : atReport || finished) ? '0' : '1'; });
+  }); // every render: cheap, and keeps the string honest
+
+  // ---------- Hover fit (hub rule): each game grows up to 1.45 without covering another game, the clipboard or the stopwatch ----------
+  useLayoutEffect(() => {
+    const world = worldRef.current!;
+    const ext = order.map((id) => {
+      const el = world.querySelector<HTMLElement>(`.item[data-id="${id}"]`)!;
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      el.querySelectorAll<HTMLElement>('.gp').forEach((g) => { x0 = Math.min(x0, g.offsetLeft); y0 = Math.min(y0, g.offsetTop); x1 = Math.max(x1, g.offsetLeft + g.offsetWidth); y1 = Math.max(y1, g.offsetTop + g.offsetHeight); });
+      return { el, local: [x0, y0, x1 - x0, y1 - y0] as [number, number, number, number], box: [el.offsetLeft + x0, el.offsetTop + y0, el.offsetLeft + x1, el.offsetTop + y1] as [number, number, number, number] };
+    });
+    const [hl, ht, hw, hh] = heroRect();
+    const boxes: number[][] = [...ext.map((e) => e.box), [hl, ht, hl + hw, ht + hh], [STOPWATCH[0] / 100 * W, STOPWATCH[1] / 100 * H, STOPWATCH[2] / 100 * W, STOPWATCH[3] / 100 * H]];
+    const ins = 0.006 * W, gap = 0.005 * W, F = [CORK.x0 / 100 * W + ins, CORK.y0 / 100 * H + ins, CORK.x1 / 100 * W - ins, CORK.y1 / 100 * H - ins];
+    const hits = (a: number[], b: number[]) => a[0]! < b[2]! + gap && b[0]! < a[2]! + gap && a[1]! < b[3]! + gap && b[1]! < a[3]! + gap;
+    const cands: [number, number][] = [];
+    for (const dx of [0, -0.5, 0.5, -1, 1, -2, 2]) for (const dy of [0, -0.5, 0.5, -1, 1, -2, 2]) cands.push([dx, dy]);
+    cands.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+    const out: Partial<Record<TaskId, Fit>> = {};
+    ext.forEach(({ el, local, box }, i) => {
+      const [x0, y0, x1, y1] = box, w = x1 - x0, hgt = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      const ox = el.offsetLeft + el.offsetWidth / 2, oy = el.offsetTop;
+      let best: { sc: number; L: number; T: number } | null = null;
+      for (let sc = 1.45; sc >= 1 && !best; sc -= 0.01) {
+        const sw = w * sc, sh = hgt * sc;
+        for (const [dx, dy] of cands) {
+          let L = cx - sw / 2 + (dx * (sw - w)) / 2, T = cy - sh / 2 + (dy * (sh - hgt)) / 2;
+          L = Math.min(Math.max(L, F[0]!), F[2]! - sw); T = Math.min(Math.max(T, F[1]!), F[3]! - sh);
+          const r = [L, T, L + sw, T + sh];
+          if (r[0]! < F[0]! - 1 || r[2]! > F[2]! + 1 || r[1]! < F[1]! - 1 || r[3]! > F[3]! + 1) continue;
+          if (boxes.some((b, k) => k !== i && hits(r, b))) continue;
+          best = { sc, L, T }; break;
+        }
+      }
+      const b = best ?? { sc: 1, L: x0, T: y0 };
+      out[order[i]!] = { hit: local, hs: b.sc, hx: b.L - (ox + (x0 - ox) * b.sc), hy: b.T - (oy + (y0 - oy) * b.sc) };
+    });
+    setFits(out);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---------- The run ----------
+  async function enter(i: number) {
+    if (busy.current || !cam.current) return;
+    busy.current = true;
+    setAtReport(false);
+    setInGame(i);
+    const seg = segs()[i];
+    await cam.current.fly(i, seg && seg.style.strokeDashoffset !== '0' ? [seg] : []);
+    busy.current = false;
+    setPlaying(i);
+  }
+
+  function file(i: number, def: RunTaskDef, result: TaskResult) {
+    if (!date) return;
+    const cur = loadRunDay(date); // fresh: tasks keep their own mid-task state in the same record
+    const results = { ...cur.results, [def.id]: result };
+    const last = order.every((id) => results[id]);
+    const next: RunDay = last ? { ...cur, results, finishedOn: localDate(), score: runScore(order.map((id) => results[id]!.score)) } : { ...cur, results };
+    saveRunDay(date, next);
+    if (last) markDone('run', date);
+    setLeaving(true);
+    window.setTimeout(() => {
+      setRun(next); setLeaving(false); setPlaying(null);
+      if (!last) void enter(i + 1);
+      else void report(next.score!);
+    }, LEAVE_MS);
+  }
+
+  async function report(r: number) {
+    if (!cam.current) return;
+    busy.current = true;
+    setInGame(null);
+    await cam.current.fly('report', segs().slice(order.length, order.length + 1));
+    busy.current = false;
+    setAtReport(true);
+    setReveal(r);
+  }
+
+  async function toBoard() {
+    if (busy.current || !cam.current) return;
+    busy.current = true;
+    setPlaying(null); setInGame(null); setAtReport(false); setReveal(null);
+    await cam.current.fly('board');
+    busy.current = false;
+  }
+
+  // Dev: ?reveal=74 opens on the filed report at that R, played in full.
+  const revealed = useRef(false);
+  useEffect(() => {
+    const q = Number(new URLSearchParams(location.search).get('reveal'));
+    if (q > 0 && q <= 100 && !revealed.current) { revealed.current = true; window.setTimeout(() => void report(q), 400); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---------- Render ----------
+  const { segs: paths, pins } = threadPaths(order);
+  const [hl, ht, hw, hh] = heroRect();
+  const day = date ? dayNumber(date) : 0;
+  const label = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+  const streak = date ? streakOf(streakDates(allRuns()), date).current : 0;
+  const cur = playing !== null ? list[playing]! : inGame !== null ? list[inGame]! : null;
+  const Task = playing !== null ? tasks[order[playing]!]! : null;
+  const after = playing !== null ? list[playing + 1] : undefined;
+
+  return (
+    <div className={`jy ${inGame !== null ? 'is-ingame' : ''} ${playing !== null ? 'is-playing' : ''}`}>
+      <div className="jy-vp" ref={vpRef}>
+        <div className="jy-scene" ref={worldRef} style={{ width: W, height: H }}>
+          <img className="jy-plate" src={`${A}plate.webp`} alt="" draggable={false} />
+          <div className="jy-cork" style={{ left: `${CORK.x0}%`, top: `${CORK.y0}%`, width: `${CORK.x1 - CORK.x0}%`, height: `${CORK.y1 - CORK.y0}%`, backgroundImage: `url(${A}cork-detail.webp)` }} />
+          <svg className="jy-thread" ref={threadRef} viewBox={`0 0 ${W} ${H}`} aria-hidden>
+            {paths.map((d, k) => <path key={k} className="walk" pathLength={1} d={d} />)}
+            {pins.map(([x, y], k) => <circle key={k} className="pinhead" cx={x} cy={y} r={4.5} />)}
+          </svg>
+          <div className="jy-items">
+            {list.map((t, i) => {
+              const [x, y, w] = ITEMS[t.id].box, f = fits[t.id], r = run.results[t.id];
+              const cls = ['item', done(i) ? 'done' : '', i === nextIdx && inGame === null && !atReport ? 'next' : '', inGame === i ? 'flat' : ''].join(' ');
+              const st = { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${(w * W) / ITEMS[t.id].aspect / H}%`, '--r': `${ITEMS[t.id].tilt}deg`,
+                ...(f ? { '--hs': f.hs.toFixed(3), '--hx': `${f.hx.toFixed(1)}px`, '--hy': `${f.hy.toFixed(1)}px` } : {}) } as CSSProperties;
+              return (
+                <div key={t.id} className={cls} data-id={t.id} style={st} onClick={() => { if (i === nextIdx && inGame === null) void enter(i); }}
+                  role={i === nextIdx ? 'button' : undefined} aria-label={i === nextIdx ? `Play ${t.name}` : undefined}>
+                  {f ? <div className="hit" style={{ left: f.hit[0], top: f.hit[1], width: f.hit[2], height: f.hit[3] }} /> : null}
+                  <div className="pieces" dangerouslySetInnerHTML={{ __html: PIECES[t.id]() }} />
+                  {r && f ? <span className="res" style={{ left: f.hit[0] + f.hit[2], top: f.hit[1] + f.hit[3] }}>{MARK_WORD[markOf(r.score)]} · {Math.round(r.score)}</span> : null}
+                </div>
+              );
+            })}
+            <div className="hero" style={{ left: hl, top: ht, width: hw, height: hh }}>
+              <Clipboard date={label} day={day} doneCount={order.filter((id) => run.results[id]).length} total={order.length} streak={streak}
+                finished={finished} score={score} reveal={atReport ? reveal : null} onStart={() => nextIdx >= 0 && void enter(nextIdx)} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="jy-vig" ref={vigRef} />
+
+      <header className="jy-hud" aria-live="polite">
+        {cur ? (
+          <div className="jy-note">
+            <span className="jy-eb">{list.indexOf(cur) + 1} of {list.length} · {cur.name}</span>
+            <span className="jy-rule">{cur.rule}</span>
+          </div>
+        ) : <a className="jy-home" href="/">FootballScouted</a>}
+        {inGame !== null || atReport ? <button type="button" className="jy-board" onClick={() => void toBoard()}>Board</button> : null}
+      </header>
+
+      {Task && playing !== null && date ? (
+        <div className="jy-panel-wrap">
+          <section className={`jy-panel run ${leaving ? 'is-leaving' : ''}`} key={order[playing]}>
+            <img className="jy-panel__pin" src={`${A}pin-head.webp`} alt="" />
+            <Task date={date} def={list[playing]!} next={after ? `Next: ${after.name}` : 'File the report'} onDone={(res) => file(playing, list[playing]!, res)} />
+          </section>
+        </div>
+      ) : null}
+
+      {process.env.NODE_ENV !== 'production' ? (
+        <div className="jy-dev">
+          <button type="button" onClick={() => { if (date) { saveRunDay(date, { results: {} }); location.href = '/journey'; } }}>Reset today</button>
+          <button type="button" onClick={() => { location.href = '/journey?reveal=74'; }}>Reveal 74</button>
+          <button type="button" onClick={() => { location.href = '/journey?reveal=48'; }}>Reveal 48</button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
