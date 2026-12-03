@@ -217,6 +217,9 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
         </div>
       </div>
       <div className="jy-vig" ref={vigRef} />
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
+        <filter id="jy-rough"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.5" /></filter>
+      </svg>
       <div className="jy-grain" style={{ backgroundImage: `url(${A}cork-detail.webp)` }} aria-hidden />
 
       <header className="jy-hud" aria-live="polite">

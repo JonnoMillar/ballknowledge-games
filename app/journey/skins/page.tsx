@@ -10,7 +10,7 @@ const onest = Onest({ subsets: ['latin'], weight: ['500', '700', '800'], variabl
 
 export const metadata = { title: 'Journey skins', robots: { index: false } };
 
-/** Dev only: the board-journey skin options side by side, on today's real careers (games/journey/skins-preview.css). */
+/** Dev only: the board skins in their states, on today’s real careers (games/journey/skins-preview.css). */
 export default function SkinsPage() {
   if (process.env.NODE_ENV !== 'development') notFound();
   return (

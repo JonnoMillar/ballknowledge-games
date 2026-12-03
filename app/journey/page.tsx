@@ -22,7 +22,7 @@ export default function JourneyPage() {
   return (
     <div className={onest.variable}>
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&display=swap" precedence="default" />
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&family=Reenie+Beanie&display=swap" precedence="default" />
       <JourneyRoute />
     </div>
   );
