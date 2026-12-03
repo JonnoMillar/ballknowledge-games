@@ -1,5 +1,37 @@
 # Board journey (`/journey`): hand-over
 
+## RESUME HERE (2026-12-03): restyle the games onto their pieces
+
+Live on main (d7e9730): ballknowledge-games.vercel.app/journey. Branch
+`claude/board-journey-a12d02` (worktree `.claude/worktrees/board-journey-a12d02`)
+equals main plus nothing. Dev: launch config `recall-xi` (npm run dev, port 3000),
+`/journey`; the draft server is `brand-concepts-journey` (port 4340, `journey.html`).
+
+The task: each game still plays as its `/run` screen on a plain paper sheet
+(`.jy-panel`). Make it play ON its board pieces, like the draft
+(`design-drafts/brand-concepts/journey.html` STAGES, round 5 in `journey.md`):
+- Spoofed: player photo in `print-sil`, each move a `print-blank` (crest in the
+  window, year top left, club on the strip), strung pin to pin; the pick is a
+  biro cross.
+- Chain: two prints and the ink `print-q` gap, the clue as a note, one ink button.
+- Pitch Pin: tap the half pitch itself (`halfpitch`; its lines are art, so
+  measure them or draw a code pitch over a blank sheet before mapping taps to
+  metres), ink clue card beside it.
+- Odd Man Out: the team photo lifts off its pin, the XI written in biro on the
+  half pitch in formation (draft has it: `xiSheet()`, Reenie Beanie), ink card.
+- Pecking Order: the sheet-3 cards (`card-1..5`) as the tn-cards, live photo in
+  the window (x 7.5-92.5%, y 6.2-73%), name on the band (y 79.8-96%).
+- Season Line: the real line drawn in biro on `graph-clean`, ink answer card.
+
+Approach (recommended): keep each game's logic; skin it from the board. Start
+with CSS scoped under `.jy-panel` over the RunTask's own classes, dropping the
+paper sheet for that game, and only fork markup where CSS can't reach. Order by
+first impression: Spoofed, Chain, Pecking Order, Pitch Pin, Odd Man Out, Season
+Line. One game per stage gate: check in the browser, commit, show Jonno.
+Rules that bite: ink = what you act on, cream = what you read, yellow only
+Start; no hue-only state; real crests only (`ClubBadge`/`public/badges`);
+every screen change transitions (no teleports); one screen on a laptop.
+
 The daily run played round the scout's cork board. Design source:
 `design-drafts/brand-concepts/journey.html` and `journey.md` (the draft keeps
 the per-game piece mock-ups; this is the playable MVP).
