@@ -18,9 +18,9 @@ export default function JourneyDefs() {
       <pattern id="jy-pin-head" patternContentUnits="objectBoundingBox" width="1" height="1">
         <image href="/journey/pin-head.webp" width="1" height="1" preserveAspectRatio="none" />
       </pattern>
-      {/* Where it was struck from: a cross in biro, filling the ball's disc. */}
+      {/* Where it was struck from: a cross in biro, drawn by hand (biro-x.svg), filling the ball's disc. */}
       <pattern id="jy-spot" patternContentUnits="objectBoundingBox" width="1" height="1">
-        <path d="M.2 .2L.8 .8M.8 .2L.2 .8" fill="none" stroke="#23408E" strokeWidth=".14" strokeLinecap="round" />
+        <image href="/journey/biro-x.svg" width="1" height="1" />
       </pattern>
     </svg>
   );

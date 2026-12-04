@@ -90,7 +90,7 @@ Drag and tap-swap checked under the panel zoom (1.33 at 1440x900, 1.03 at
 while a skinned game plays (one peeked under Lock in). `Lines` is exported from
 `games/tunnel/run/RunTask.tsx` for the preview.
 
-**Pitch Pin** done (2026-12-04, not yet shown to Jonno). The art's printed
+**Pitch Pin** done (2026-12-04, shipped). The art's printed
 lines were not to scale (goal on the left, the half far too long), so
 `pitch-sheet.webp` is `halfpitch.webp` with its lines lifted out (each line
 pixel filled from nearby paper, crease pixels skipped), and the half is drawn
@@ -101,7 +101,8 @@ the sheet is the pitch's own paint (`#jy-pitch-sheet` in `Defs.tsx`, the one
 hidden SVG both pages use), the grass rect enlarged by CSS to the sheet and
 the `.pitch` masked to the sheet's outline, so the reveal's zoom moves paper
 and lines together inside it. Your throw fills with the pin head
-(`#jy-pin-head`), the true spot with a biro cross (`#jy-spot`), rings and the
+(`#jy-pin-head`), the true spot with a hand-drawn biro cross (`#jy-spot`,
+`biro-x.svg`; a plain vector X in a filled disc looked cheap), rings and the
 line in biro. The lines go through `<use>`, which skin selectors can't reach:
 `pin.css` now reads `--pitch-line` / `--pitch-line-w` (same defaults). The
 clue, progress, hint, Throw (cream on ink) and credit sit on one ink card.

@@ -430,11 +430,11 @@
 .jy-skin-pin .pitch { --pitch-line: #8d8056; --pitch-line-w: 3.4px; }
 .jy-skin-pin .pitch__pin { filter: drop-shadow(.5px 1.5px 1px rgba(0,0,0,.45)); }
 .jy-skin-pin .pitch__pin circle { r: 1.4px; fill: url(#jy-pin-head); stroke: none; }
-.jy-skin-pin .pitch__ball circle { r: 1.5px; fill: url(#jy-spot); stroke: none; }
+.jy-skin-pin .pitch__ball circle { r: 2px; fill: url(#jy-spot); stroke: none; }
 .jy-skin-pin .pitch__ball .pitch__balldot { display: none; }
 .jy-skin-pin .pitch__trail { stroke: var(--biro); stroke-width: 2.2; stroke-dasharray: 5 5; stroke-linecap: round; }
 .jy-skin-pin .pitch__ring { fill: none; stroke: var(--biro); }
 .jy-skin-pin .pitch__ring--outer { stroke-width: 1.6; stroke-opacity: .5; stroke-dasharray: 6 5; }
 .jy-skin-pin .pitch__ring--inner { stroke-width: 1.8; stroke-opacity: .7; }
-.jy-skin-pin .pitch__ring--bull { fill: var(--biro); fill-opacity: .16; stroke-width: 2.4; stroke-opacity: .9; }
+.jy-skin-pin .pitch__ring--bull { fill: none; stroke-width: 2; stroke-opacity: .85; }
 .jy-skin-pin .pitch__magground { fill: var(--paper); }
