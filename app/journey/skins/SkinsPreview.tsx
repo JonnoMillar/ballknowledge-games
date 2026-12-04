@@ -31,7 +31,7 @@ function SpoofedSkins() {
   return (
     <>
       <h1>Spoofed on the board</h1>
-      <Frame title="Picking" note="First move picked, real: the cross fades, a biro tick. Third being picked: the marker cross draws."
+      <Frame title="Picking" note="First move picked, real: the cross rubs out, “real” in biro. Third being picked: the marker cross draws."
         action={<button type="button" onClick={() => setTake((t) => t + 1)}>Replay the cross</button>}>
         <Stage key={take} r={a} picks={[{ index: 0, fake: false }]} pending={2} />
       </Frame>
