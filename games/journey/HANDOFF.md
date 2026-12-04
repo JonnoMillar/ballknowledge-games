@@ -19,6 +19,8 @@ The task: each game still plays as its `/run` screen on a plain paper sheet
   metres), ink clue card beside it.
 - Odd Man Out: the team photo lifts off its pin, the XI written in biro on the
   half pitch in formation (draft has it: `xiSheet()`, Reenie Beanie), ink card.
+  Draw the XI's half on `pitch-sheet.webp` with `pitchLines()` (board.ts), not
+  on `halfpitch.webp`, whose printed lines are not to scale.
 - Pecking Order: the sheet-3 cards (`card-1..5`) as the tn-cards, live photo in
   the window (x 7.5-92.5%, y 6.2-73%), name on the band (y 79.8-96%).
 - Season Line: the real line drawn in biro on `graph-clean`, ink answer card.
@@ -109,6 +111,17 @@ clue, progress, hint, Throw (cream on ink) and credit sit on one ink card.
 Taps and drags land under the pointer at zoom 1.47 (1440x900); 1.16 at
 1280x720. `Goals` is exported from `games/pin/run/RunTask.tsx` with a `seed`
 that keeps nothing, for the preview. Next: Odd Man Out.
+
+**Next session (Odd Man Out):** task id 'mole' is `games/bluff` (start from
+`games/bluff/run/RunTask.tsx` and `bluff.css`), add 'mole' to `SKINNED`, skin
+under `.jy-skin-mole` in `journey.css`, add a `MoleSkins` frame set to
+`app/journey/skins/SkinsPreview.tsx` (import the game's CSS in its page.tsx),
+check in Playwright at 1440x900 and 1280x720 (seed `run.progress.v1` results
+for the first four games to jump to it), commit, show Jonno, ship.
+Gotchas met so far: the in-app browser's screenshots are too low-res to judge
+detail (use Playwright); SVG drawn through `<use>` ignores skin selectors (go
+through custom properties); a `dvh` height in a game's CSS fights the panel's
+zoom (give the skin fixed sizes at SKIN_W).
 
 Approach (recommended): keep each game's logic; skin it from the board. Start
 with CSS scoped under `.jy-panel` over the RunTask's own classes, dropping the
