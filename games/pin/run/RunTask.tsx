@@ -15,7 +15,7 @@ import type { Answer, BoardView } from '../lib/types';
  * throws live in the run's record. A clock that runs out with no pin down
  * is a miss: the true spot is still shown.
  */
-type Thrown = { pin: Spot | null; answer: Answer };
+export type Thrown = { pin: Spot | null; answer: Answer };
 
 export default function PinRunTask({ date, def, next, onDone }: RunTaskProps) {
   const [board, setBoard] = useState<BoardView | null | undefined>(undefined);
@@ -38,9 +38,14 @@ export default function PinRunTask({ date, def, next, onDone }: RunTaskProps) {
 
 const scoreOf = (t: Thrown) => (t.pin ? points(t.answer.distance) : 0);
 
-function Goals({ board, date, clockMs, next, onDone }: { board: BoardView; date: string; clockMs: number; next: string; onDone: RunTaskProps['onDone'] }) {
+/**
+ * The goals, one throw each. `seed` (the board's skin preview, app/journey/skins) starts from given throws and keeps
+ * nothing, so a preview never touches the day's record.
+ */
+export function Goals({ board, date, clockMs, next, onDone, seed }: { board: BoardView; date: string; clockMs: number; next: string; onDone: RunTaskProps['onDone']; seed?: (Thrown | null)[] }) {
   const n = board.goals.length;
   const [throws, setThrows] = useState<(Thrown | null)[]>(() => {
+    if (seed) return seed;
     const saved = loadItems<(Thrown | null)[]>(date, 'pin');
     return saved?.length === n ? saved : Array<Thrown | null>(n).fill(null);
   });
@@ -65,7 +70,7 @@ function Goals({ board, date, clockMs, next, onDone }: { board: BoardView; date:
     if (!answer) return;
     setThrows((cur) => {
       const nextThrows = cur.map((t, k) => (k === i ? { pin: at, answer } : t));
-      saveItems(date, 'pin', nextThrows);
+      if (!seed) saveItems(date, 'pin', nextThrows);
       return nextThrows;
     });
     setPin(null);

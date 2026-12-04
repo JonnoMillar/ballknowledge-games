@@ -8,6 +8,7 @@ import { RUN_TASKS, type RunTaskDef, type RunTaskProps, type TaskId, type TaskRe
 import { A, CORK, FRAME, H, heroRect, itemRect, ITEMS, PIECES, STOPWATCH, threadPaths, W } from './board';
 import { createCamera, type Camera, type ViewKey } from './camera';
 import { Clipboard } from './Clipboard';
+import JourneyDefs from './Defs';
 
 /**
  * The daily run played round the cork board (journey.md). The board is the
@@ -19,7 +20,7 @@ import { Clipboard } from './Clipboard';
 type Fit = { hit: [number, number, number, number]; hs: number; hx: number; hy: number };
 const LEAVE_MS = 360;
 /** Games restyled onto their own pieces (journey.css, "Skins"): no paper sheet, the board item gives way to the live pieces. */
-const SKINNED: ReadonlySet<TaskId> = new Set(['spoofed', 'step', 'order']);
+const SKINNED: ReadonlySet<TaskId> = new Set(['spoofed', 'step', 'order', 'pin']);
 /** A skinned game lays out at this width, then is zoomed to fill the space under the HUD (never past MAX_ZOOM). */
 const SKIN_W = 960, MAX_ZOOM = 1.8;
 
@@ -217,9 +218,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
         </div>
       </div>
       <div className="jy-vig" ref={vigRef} />
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
-        <filter id="jy-rough"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.5" /></filter>
-      </svg>
+      <JourneyDefs />
       <div className="jy-grain" style={{ backgroundImage: `url(${A}cork-detail.webp)` }} aria-hidden />
 
       <header className="jy-hud" aria-live="polite">

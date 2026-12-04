@@ -55,9 +55,10 @@
 .pitch__svg { display: block; width: 100%; height: auto; }
 .pitch__svg--aim { touch-action: none; cursor: crosshair; }
 .pitch__grass { fill: var(--sticker); }
-.pitch__lines { fill: none; stroke: rgba(20, 18, 16, 0.55); stroke-width: 1.5; }
+/* The lines are drawn through <use>: a skin restyles them by these (custom properties reach into the use's copy). */
+.pitch__lines { fill: none; stroke: var(--pitch-line, rgba(20, 18, 16, 0.55)); stroke-width: var(--pitch-line-w, 1.5); }
 .pitch__lines *, .pitch__trail, .pitch__pin circle, .pitch__ball circle, .pitch__ring, .pitch__magring { vector-effect: non-scaling-stroke; }
-.pitch__dot { fill: rgba(20, 18, 16, 0.55); stroke: none; }
+.pitch__dot { fill: var(--pitch-line, rgba(20, 18, 16, 0.55)); stroke: none; }
 .pitch__pin circle { fill: var(--red); stroke: #fff; stroke-width: 2.4; }
 .pitch__num { font-family: var(--font-display), sans-serif; font-weight: 800; font-size: 1.7px; fill: #fff; text-anchor: middle; }
 .pitch__ball circle { fill: #fff; stroke: var(--ink); stroke-width: 2; }

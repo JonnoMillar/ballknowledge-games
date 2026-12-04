@@ -78,6 +78,18 @@ const gindex = (x: number, y: number, w: number, b: string, inner = '', st = '')
   `<div class="gp gidx" style="left:${x}cqw;top:${y}cqw;width:${w}cqw;${st}"><img class="gbadge" src="${A}badge-${b}.webp" alt="">${inner}${PINH(w * 0.2)}</div>`;
 const MARKER_X = `<img class="ov mx" src="${A}marker-x.svg" alt="">`;
 
+/** The blank pitch sheet (pitch-sheet.webp) in the Pitch Pin pitch's own metres: the box it covers round the field (x 0-68, y 0-52.5, goal at the top). */
+export const PITCH_SHEET = { x: -5.5, y: -5.337, w: 79, h: 61.174 } as const;
+
+/** The attacking half drawn to scale on the blank pitch sheet, as the Pitch Pin skin draws it (games/pin/components/Pitch.tsx `Lines`, in metres; the sheet's metre box is PITCH_SHEET). */
+function pitchLines(): string {
+  const k = 975 / PITCH_SHEET.w;
+  return `<g class="pl" transform="translate(${(-PITCH_SHEET.x * k).toFixed(2)} ${(-PITCH_SHEET.y * k).toFixed(2)}) scale(${k.toFixed(4)})">`
+    + '<rect x="0" y="0" width="68" height="52.5"/><rect x="30.34" y="-2" width="7.32" height="2"/><rect x="24.84" y="0" width="18.32" height="5.5"/>'
+    + '<rect x="13.84" y="0" width="40.32" height="16.5"/><path d="M26.69 16.5 A9.15 9.15 0 0 0 41.31 16.5"/><path d="M24.85 52.5 A9.15 9.15 0 0 1 43.15 52.5"/>'
+    + '<path d="M0 1 A1 1 0 0 0 1 0"/><path d="M67 0 A1 1 0 0 0 68 1"/><circle class="dot" cx="34" cy="11" r=".3"/><circle class="dot" cx="34" cy="52.5" r=".3"/></g>';
+}
+
 function seasonLine(): string { // Spurs 2016/17 on the clean sheet's grid (x 37-581, one 32 px row per place from y 41)
   const pos = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 3, 1, 3, 1, 3, 3, 3, 3, 3, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 3, 3, 4, 4, 4, 4];
   const X = (g: number) => 37 + ((g - 0.5) * 544) / 38, Y = (q: number) => 41 + (q - 0.5) * 32;
@@ -97,7 +109,7 @@ export const PIECES: Record<TaskId, () => string> = {
     + gprint(2, 4, 28, 'print-sil', '', '', 'transform:rotate(-2deg)')
     + gprint(36, 3.2, 28, 'print-q', '', 'gq')
     + gindex(70, 4.4, 28, 'roma', '', 'transform:rotate(1.5deg)'),
-  pin: () => gsheet(37, 3, 62, 'halfpitch', '<svg class="ov" viewBox="0 0 975 755"><circle class="rg" cx="395" cy="450" r="150" style="--d:480ms"/><circle class="rg" cx="395" cy="450" r="92" style="--d:420ms"/><circle class="rg hl" cx="395" cy="450" r="44" style="--d:360ms"/><path class="spot" d="M368 460l18 18m0-18l-18 18"/></svg>'
+  pin: () => gsheet(37, 3, 62, 'pitch-sheet', `<svg class="ov" viewBox="0 0 975 755">${pitchLines()}<circle class="rg" cx="438" cy="239" r="123" style="--d:480ms"/><circle class="rg" cx="438" cy="239" r="62" style="--d:420ms"/><circle class="rg hl" cx="438" cy="239" r="25" style="--d:360ms"/><path class="spot" d="M411 249l18 18m0-18l-18 18"/></svg>`
     + `<img class="pdrop" src="${A}pin.webp" alt="">`),
   mole: () => gsheet(0, 0.5, 62, 'teamphoto', '<svg class="ov tp" viewBox="0 0 928 735"><ellipse class="biro" pathLength="1" cx="600" cy="352" rx="58" ry="70" transform="rotate(-6 600 352)"/><path class="biro x" pathLength="1" d="M578 330L622 374M622 330L578 374"/></svg>'),
   order: () => [0, 1, 2, 3, 4].map((k) => {

@@ -77,7 +77,7 @@ Now the cross rubs out, the crest greys and "real" is written over it in biro
 board) got the prints' soft brown outline and a darker edge (`--card-edge`,
 `--card-r`) so they sit in the same world as the picture cards.
 
-**Pecking Order** done (2026-12-04, not yet shown to Jonno): CSS in
+**Pecking Order** done (2026-12-04, shipped): CSS in
 `journey.css` ("Pecking Order") over the tunnel RunTask's classes. Each player
 is a sheet-3 card by `data-p` (card-1..5, so a card keeps its band as it
 moves; ink name on the yellow band, cream on the rest), photo in the window,
@@ -88,7 +88,26 @@ card foot; right spot a biro tick, wrong spot a biro cross and a grey face.
 Drag and tap-swap checked under the panel zoom (1.33 at 1440x900, 1.03 at
 1280x720): the card stays under the pointer. Other items' biro results hide
 while a skinned game plays (one peeked under Lock in). `Lines` is exported from
-`games/tunnel/run/RunTask.tsx` for the preview. Next: Pitch Pin.
+`games/tunnel/run/RunTask.tsx` for the preview.
+
+**Pitch Pin** done (2026-12-04, not yet shown to Jonno). The art's printed
+lines were not to scale (goal on the left, the half far too long), so
+`pitch-sheet.webp` is `halfpitch.webp` with its lines lifted out (each line
+pixel filled from nearby paper, crease pixels skipped), and the half is drawn
+on it to scale, goal at the top, in the art's olive (#8d8056). The sheet's
+metre box is `PITCH_SHEET` (board.ts); the board item draws the same lines
+(`pitchLines()`) and its hover pin and rings moved onto a real spot. In play
+the sheet is the pitch's own paint (`#jy-pitch-sheet` in `Defs.tsx`, the one
+hidden SVG both pages use), the grass rect enlarged by CSS to the sheet and
+the `.pitch` masked to the sheet's outline, so the reveal's zoom moves paper
+and lines together inside it. Your throw fills with the pin head
+(`#jy-pin-head`), the true spot with a biro cross (`#jy-spot`), rings and the
+line in biro. The lines go through `<use>`, which skin selectors can't reach:
+`pin.css` now reads `--pitch-line` / `--pitch-line-w` (same defaults). The
+clue, progress, hint, Throw (cream on ink) and credit sit on one ink card.
+Taps and drags land under the pointer at zoom 1.47 (1440x900); 1.16 at
+1280x720. `Goals` is exported from `games/pin/run/RunTask.tsx` with a `seed`
+that keeps nothing, for the preview. Next: Odd Man Out.
 
 Approach (recommended): keep each game's logic; skin it from the board. Start
 with CSS scoped under `.jy-panel` over the RunTask's own classes, dropping the
@@ -143,7 +162,8 @@ the per-game piece mock-ups; this is the playable MVP).
 
 ## Not done
 
-- Three games are still the real `/run` components on a paper sheet (Spoofed,
-  Chain and Pecking Order are restyled onto their pieces). Next: Pitch Pin.
+- Two games are still the real `/run` components on a paper sheet (Spoofed,
+  Chain, Pecking Order and Pitch Pin are restyled onto their pieces). Next: Odd
+  Man Out.
 - Phone: no hover; the board view and panel work but are not designed.
 - Pecking Order age bars, bobblehead bob, the site linking `/journey`.

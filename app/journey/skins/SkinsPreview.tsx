@@ -10,14 +10,17 @@ import type { StepCard, StepDay, Verdict } from '../../../games/step/lib/types';
 import type { NameEntry } from '../../../src/lib/chain/client';
 import { Lines } from '../../../games/tunnel/run/RunTask';
 import type { RunOrderView } from '../../../games/tunnel/run/server';
+import { Goals, type Thrown } from '../../../games/pin/run/RunTask';
+import { SPOT, type Spot } from '../../../games/pin/lib/pitch';
+import type { Answer, BoardView } from '../../../games/pin/lib/types';
+import JourneyDefs from '../../../games/journey/Defs';
 
 /** The board skins (journey.css) in their states, on today's real days, without playing. */
 export default function SkinsPreview() {
   return (
     <main className="jy-prev">
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
-        <filter id="jy-rough"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.5" /></filter>
-      </svg>
+      <JourneyDefs />
+      <PinSkins />
       <OrderSkins />
       <ChainSkins />
       <SpoofedSkins />
@@ -52,6 +55,46 @@ function SpoofedSkins() {
  * Chain on today's real steps. The verdicts are made up from the day's own givens (a held card is today's other given,
  * graded Solid; a miss is that given as a wrong pick), so the states show without asking the server.
  */
+/**
+ * Pitch Pin on today's real goals. The throws are seeded (Goals keeps nothing when seeded, so the day's record is
+ * untouched); the answers come from the server, which holds no state. The aiming frame plays: tap, drag, Throw.
+ */
+function PinSkins() {
+  const [board, setBoard] = useState<BoardView | null>(null);
+  const [done, setDone] = useState<Thrown[] | null>(null);
+  const [late, setLate] = useState<Thrown[] | null>(null);
+  const [take, setTake] = useState(0); // remounts the reveal: replays the zoom
+  useEffect(() => {
+    const date = localDate();
+    fetch(`/api/pin/run?date=${date}`).then((r) => r.json() as Promise<BoardView>).then(async (b) => {
+      setBoard(b);
+      const ask = (slug: string, at: Spot) => fetch('/api/pin/throw', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ board: b.id, goal: slug, ...at }) }).then((r) => r.json() as Promise<Answer>);
+      const pins: Spot[] = [{ x: 28, y: 12 }, { x: 40, y: 20 }, { x: 31, y: 9 }];
+      const answers = await Promise.all(b.goals.map((g, i) => ask(g.slug, pins[i % 3]!)));
+      setDone(answers.map((answer, i) => ({ pin: pins[i % 3]!, answer })));
+      const last = await ask(b.goals.at(-1)!.slug, SPOT);
+      setLate(answers.map((answer, i) => (i === answers.length - 1 ? { pin: null, answer: last } : { pin: pins[i % 3]!, answer })));
+    }, () => {});
+  }, []);
+  if (!board) return <p style={{ padding: 24 }}>Loading today’s goals…</p>;
+  const frame = (seed: (Thrown | null)[], key: string) => (
+    <div className="jy-panel--skin jy-skin-pin">
+      <Goals key={key} board={board} date={localDate()} clockMs={600_000} next="Next game" onDone={() => {}} seed={seed} />
+    </div>
+  );
+  return (
+    <>
+      <h1>Pitch Pin on the board</h1>
+      <Frame title="Aiming" note="Tap the sheet, drag to adjust, Throw. Nothing is saved.">{frame(board.goals.map(() => null), 'aim')}</Frame>
+      <Frame title="Thrown" note="Last goal thrown: the zoom onto your pin and the biro cross, the rings, then back out."
+        action={<button type="button" onClick={() => setTake((t) => t + 1)}>Replay the reveal</button>}>
+        {done ? frame(done, `done${take}`) : <p>Asking the ref…</p>}
+      </Frame>
+      <Frame title="Out of time" note="No pin down: the spot is still shown, scored 0.">{late ? frame(late, 'late') : <p>Asking the ref…</p>}</Frame>
+    </>
+  );
+}
+
 /** Pecking Order on today's real five. Locked: the walk-out order as the player's line (both lines, so the second shows locked), its values from the server (it keeps nothing). */
 function OrderSkins() {
   const [open, setOpen] = useState<RunOrderView | null>(null);
