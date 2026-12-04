@@ -90,6 +90,13 @@ function pitchLines(): string {
     + '<path d="M0 1 A1 1 0 0 0 1 0"/><path d="M67 0 A1 1 0 0 0 68 1"/><circle class="dot" cx="34" cy="11" r=".3"/><circle class="dot" cx="34" cy="52.5" r=".3"/></g>';
 }
 
+/** Odd Man Out's sheet: the same half turned round (goal at the bottom, the XI attacking up), on the same blank sheet. */
+const xiLines = () => `<g transform="translate(0 755) scale(1 -1)">${pitchLines()}</g>`;
+/** The turned half as an image, for the Odd Man Out skin to lay over the sheet (journey.css `--jy-half`): the lines carry their own olive. */
+export const XI_LINES_URL = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 755"><style>.pl{fill:none;stroke:#8d8056;stroke-width:.42}.pl .dot{fill:#8d8056;stroke:none}</style>${xiLines()}</svg>`,
+)}")`;
+
 function seasonLine(): string { // Spurs 2016/17 on the clean sheet's grid (x 37-581, one 32 px row per place from y 41)
   const pos = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 3, 1, 3, 1, 3, 3, 3, 3, 3, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 3, 3, 4, 4, 4, 4];
   const X = (g: number) => 37 + ((g - 0.5) * 544) / 38, Y = (q: number) => 41 + (q - 0.5) * 32;
@@ -111,7 +118,9 @@ export const PIECES: Record<TaskId, () => string> = {
     + gindex(70, 4.4, 28, 'roma', '', 'transform:rotate(1.5deg)'),
   pin: () => gsheet(37, 3, 62, 'pitch-sheet', `<svg class="ov" viewBox="0 0 975 755">${pitchLines()}<circle class="rg" cx="438" cy="239" r="123" style="--d:480ms"/><circle class="rg" cx="438" cy="239" r="62" style="--d:420ms"/><circle class="rg hl" cx="438" cy="239" r="25" style="--d:360ms"/><path class="spot" d="M411 249l18 18m0-18l-18 18"/></svg>`
     + `<img class="pdrop" src="${A}pin.webp" alt="">`),
-  mole: () => gsheet(0, 0.5, 62, 'teamphoto', '<svg class="ov tp" viewBox="0 0 928 735"><ellipse class="biro" pathLength="1" cx="600" cy="352" rx="58" ry="70" transform="rotate(-6 600 352)"/><path class="biro x" pathLength="1" d="M578 330L622 374M622 330L578 374"/></svg>'),
+  // The team photo is the cover: in play it lifts off its pin (journey.css), the XI's sheet underneath.
+  mole: () => gsheet(0, 0.5, 62, 'pitch-sheet', `<svg class="ov" viewBox="0 0 975 755">${xiLines()}</svg>`
+    + `<div class="cover"><img src="${A}teamphoto.webp" alt=""><svg class="ov tp" viewBox="0 0 928 735"><ellipse class="biro" pathLength="1" cx="600" cy="352" rx="58" ry="70" transform="rotate(-6 600 352)"/><path class="biro x" pathLength="1" d="M578 330L622 374M622 330L578 374"/></svg></div>`),
   order: () => [0, 1, 2, 3, 4].map((k) => {
     const at = ORDER_START[k]!, [dy, r] = ORDER_JIG[k]!;
     return gcard(1.5 + at * 19.7, 7.6, 18, k, `--sx:${(k - at) * 19.7}cqw;--jig:translateY(${dy}cqw) rotate(${r}deg)`);

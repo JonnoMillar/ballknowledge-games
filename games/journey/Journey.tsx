@@ -5,7 +5,7 @@ import { markDone } from '../../src/lib/today';
 import { allRuns, loadRunDay, saveRunDay, streakDates, streakOf, type RunDay } from '../../src/lib/run/progress';
 import { markOf, MARK_WORD, runScore } from '../../src/lib/run/score';
 import { RUN_TASKS, type RunTaskDef, type RunTaskProps, type TaskId, type TaskResult } from '../../src/lib/run/tasks';
-import { A, CORK, FRAME, H, heroRect, itemRect, ITEMS, PIECES, STOPWATCH, threadPaths, W } from './board';
+import { A, CORK, FRAME, H, heroRect, itemRect, ITEMS, PIECES, STOPWATCH, threadPaths, W, XI_LINES_URL } from './board';
 import { createCamera, type Camera, type ViewKey } from './camera';
 import { Clipboard } from './Clipboard';
 import JourneyDefs from './Defs';
@@ -20,9 +20,12 @@ import JourneyDefs from './Defs';
 type Fit = { hit: [number, number, number, number]; hs: number; hx: number; hy: number };
 const LEAVE_MS = 360;
 /** Games restyled onto their own pieces (journey.css, "Skins"): no paper sheet, the board item gives way to the live pieces. */
-const SKINNED: ReadonlySet<TaskId> = new Set(['spoofed', 'step', 'order', 'pin']);
+const SKINNED: ReadonlySet<TaskId> = new Set(['spoofed', 'step', 'order', 'pin', 'mole']);
 /** A skinned game lays out at this width, then is zoomed to fill the space under the HUD (never past MAX_ZOOM). */
 const SKIN_W = 960, MAX_ZOOM = 1.8;
+/** Each item's pieces, built once: React 19 sets innerHTML again whenever the {__html} object is new, which would rebuild
+    the pieces on every render and cut their transitions short (Odd Man Out's photo lifting off its pin). */
+const PIECE_HTML = Object.fromEntries(Object.entries(PIECES).map(([id, f]) => [id, { __html: f() }])) as Record<TaskId, { __html: string }>;
 
 export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, ComponentType<RunTaskProps>>> }) {
   const list = RUN_TASKS.filter((t) => tasks[t.id]);
@@ -205,7 +208,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
                 <div key={t.id} className={cls} data-id={t.id} style={st} onClick={() => { if (i === nextIdx && inGame === null) void enter(i); }}
                   role={i === nextIdx ? 'button' : undefined} aria-label={i === nextIdx ? `Play ${t.name}` : undefined}>
                   {f ? <div className="hit" style={{ left: f.hit[0], top: f.hit[1], width: f.hit[2], height: f.hit[3] }} /> : null}
-                  <div className="pieces" dangerouslySetInnerHTML={{ __html: PIECES[t.id]() }} />
+                  <div className="pieces" dangerouslySetInnerHTML={PIECE_HTML[t.id]} />
                   {r && f ? <span className="res" style={{ left: f.hit[0] + f.hit[2], top: f.hit[1] + f.hit[3] }}>{MARK_WORD[markOf(r.score)]} · {Math.round(r.score)}</span> : null}
                 </div>
               );
@@ -234,7 +237,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
       {Task && playing !== null && date ? (
         <div className="jy-panel-wrap">
           <section ref={panelRef} className={`jy-panel run ${skinned ? `jy-panel--skin jy-skin-${order[playing]}` : ''} ${leaving ? 'is-leaving' : ''}`} key={order[playing]}
-            style={skinned ? ({ width: SKIN_W, zoom, '--z': zoom } as CSSProperties) : undefined}>
+            style={skinned ? ({ width: SKIN_W, zoom, '--z': zoom, '--jy-half': XI_LINES_URL } as CSSProperties) : undefined}>
             {skinned ? null : <img className="jy-panel__pin" src={`${A}pin-head.webp`} alt="" />}
             <Task date={date} def={list[playing]!} next={after ? `Next: ${after.name}` : 'File the report'} onDone={(res) => file(playing, list[playing]!, res)} />
           </section>

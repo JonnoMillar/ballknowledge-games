@@ -438,3 +438,104 @@
 .jy-skin-pin .pitch__ring--inner { stroke-width: 1.8; stroke-opacity: .7; }
 .jy-skin-pin .pitch__ring--bull { fill: none; stroke-width: 2; stroke-opacity: .85; }
 .jy-skin-pin .pitch__magground { fill: var(--paper); }
+
+/* Odd Man Out: the team photo lifts off its pin (the board item's cover) and the XI is underneath, written in biro on
+   the half pitch (pitch-sheet.webp, the half turned round and drawn to scale: board.ts XI_LINES_URL, as --jy-half),
+   in formation, keeper at the goal. The match on a plain index card, the ask and the button on an ink card. */
+.jy-scene .cover { position: absolute; left: 0; top: 0; width: 100%; transform: perspective(1600px) rotateX(0deg); transform-origin: 50% 1.5%; backface-visibility: hidden; transition: transform 850ms cubic-bezier(.55,0,.35,1); }
+.jy-scene .cover > img { display: block; width: 100%; }
+.jy.is-playing .jy-scene .item.flat .cover { transform: perspective(1600px) rotateX(178deg); }
+/* The lift plays before the written sheet arrives over it. */
+.jy.is-playing .jy-scene .item.flat.skinned[data-id="mole"] { transition: transform 500ms var(--ease), filter 400ms var(--ease), opacity 300ms var(--ease) 900ms; }
+.jy-panel.jy-skin-mole:not(.is-leaving) { animation-delay: 750ms; }
+
+.jy-skin-mole { --card-edge: inset 0 0 0 1.5px rgba(74,48,22,.5), inset 0 0 7px 1px rgba(140,100,50,.3); }
+.jy-skin-mole .run-mole { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.jy-skin-mole .run-clock { width: 300px; height: 12px; padding: 4px; border-radius: 3px; background: var(--paper); box-shadow: 0 3px 8px rgba(40,20,5,.35); transform: rotate(-.6deg); }
+.jy-skin-mole .run-clock__ink { border-radius: 2px; }
+.jy-skin-mole .bf-stage { display: grid; width: 944px; grid-template-columns: 620px 290px; grid-template-rows: auto auto auto 1fr; column-gap: 34px; row-gap: 0;
+  grid-template-areas: 'pitch sheet' 'pitch ask' 'pitch controls' 'pitch .'; align-items: start; }
+.jy-skin-mole .bf-stage__head { display: contents; }
+
+/* The sheet: the turned half's lines over the blank sheet, a pin at the top; the rows sit on the half by padding
+   (halfway 26 px from the top, goal line at 438, 7.85 px a metre): keeper about 9 m out, the front row about 43. */
+.jy-skin-mole .bf-stage__pitch { grid-area: pitch; position: relative; filter: drop-shadow(.5px 4px 6px rgba(40,20,5,.45)); }
+.jy-skin-mole .bf-stage__pitch::before { content: ''; position: absolute; z-index: 2; left: 50%; top: -11px; width: 30px; aspect-ratio: 193 / 187; margin-left: -15px; background: url(/journey/pin-head.webp) center / contain no-repeat; filter: drop-shadow(1px 2px 1.5px rgba(0,0,0,.4)); pointer-events: none; }
+.jy-skin-mole .bf-stage .bf-pitch { width: 620px; height: 480px; min-height: 0; max-height: none; box-sizing: border-box; padding: 70px 46px 90px; gap: 0; justify-content: space-between;
+  border-radius: 0; box-shadow: none; isolation: auto; background: var(--jy-half) 0 0 / 100% 100% no-repeat, url(/journey/pitch-sheet.webp) 0 0 / 100% 100% no-repeat; }
+.jy-skin-mole .bf-pitch__lines, .jy-skin-mole .bf-pitch__crest { display: none; }
+.jy-skin-mole .bf-stage .bf-pitch__line { justify-content: space-evenly; gap: 4px; margin-top: 0; }
+.jy-skin-mole .bf-stage .bf-pitch__line:first-child { margin-top: 64px; }
+
+/* Each name written in biro, a little askew: the first name small over the surname. */
+.jy-skin-mole :is(.bf-slot, .bf-flip) { --tilt: -1.6deg; }
+.jy-skin-mole .bf-pitch__line > :nth-child(3n+2) { --tilt: 1.4deg; }
+.jy-skin-mole .bf-pitch__line > :nth-child(3n) { --tilt: -.5deg; }
+.jy-skin-mole .bf-pitch__line:nth-child(even) > :nth-child(odd) { --tilt: 1deg; }
+.jy-skin-mole .bf-slot { position: relative; flex: 0 1 auto; min-height: 0; padding: 3px 10px 5px; gap: 0; white-space: nowrap; background: none; box-shadow: none; border-radius: 0;
+  color: var(--biro); -webkit-text-stroke: .35px currentColor; transform: rotate(var(--tilt)); }
+.jy-skin-mole .bf-slot__first { font: 400 19px/.8 var(--hand); color: inherit; overflow-wrap: normal; }
+.jy-skin-mole .bf-slot__last { font: 400 31px/.86 var(--hand); text-transform: none; letter-spacing: 0; overflow-wrap: normal; hyphens: none; }
+.jy-skin-mole button.bf-slot:focus-visible { outline: 2px dashed var(--biro); outline-offset: 3px; }
+
+/* The pick: a ring in biro round the name (biro-ring.svg), drawn round from where the pen starts. Hover shows it faintly. */
+@property --jy-sweep { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+.jy-skin-mole .bf-slot::before { content: ''; position: absolute; inset: -7px -13px -5px; pointer-events: none; opacity: 0;
+  background: url(/journey/biro-ring.svg) center / 100% 100% no-repeat;
+  -webkit-mask: conic-gradient(from 300deg, #000 var(--jy-sweep), transparent 0); mask: conic-gradient(from 300deg, #000 var(--jy-sweep), transparent 0);
+  transition: opacity 120ms var(--ease); }
+@media (hover: hover) { .jy-skin-mole button.bf-slot:hover { transform: rotate(var(--tilt)); }
+  .jy-skin-mole button.bf-slot:not(.is-picked):hover::before { opacity: .25; } }
+.jy-skin-mole .bf-slot.is-picked { transform: rotate(var(--tilt)); box-shadow: none; }
+.jy-skin-mole .bf-slot.is-picked::before { opacity: 1; animation: jy-ring 420ms cubic-bezier(.4,0,.6,1) both; }
+@keyframes jy-ring { from { --jy-sweep: 0deg; } to { --jy-sweep: 360deg; } }
+
+/* A wrong tap: he started. The name fades, "started" written over it in biro. */
+.jy-skin-mole .bf-slot.is-real { opacity: 1; background: none; }
+.jy-skin-mole .bf-slot.is-real > span { opacity: .3; transition: opacity 420ms var(--ease) 200ms; }
+.jy-skin-mole .bf-slot.is-real::after { content: 'started'; position: absolute; left: 50%; top: 18%; padding: 0 4px; font: 400 32px/1 var(--hand); color: var(--biro); -webkit-text-stroke: .35px currentColor;
+  background: linear-gradient(var(--biro), var(--biro)) 2px 90% / calc(100% - 4px) 2px no-repeat; transform: translateX(-50%) rotate(-7deg);
+  clip-path: inset(0 100% 0 0); animation: jy-write-in 520ms var(--ease) 260ms forwards; }
+
+/* Found out: the mole's name ringed, struck through, and the one who really started written in above it. */
+.jy-skin-mole .bf-flip { flex: 0 1 auto; perspective: none; transform: rotate(var(--tilt)); }
+.jy-skin-mole .bf-flip__in { display: block; transform: none; transform-style: flat; animation: none; }
+.jy-skin-mole .bf-flip .bf-slot { transform: none; }
+.jy-skin-mole .bf-flip__face { backface-visibility: visible; -webkit-backface-visibility: visible; }
+.jy-skin-mole .bf-slot:is(.is-fake, .is-caught) { background: none; color: var(--biro); box-shadow: none; }
+.jy-skin-mole .bf-slot:is(.is-fake, .is-caught) .bf-slot__first { color: inherit; }
+.jy-skin-mole .bf-slot:is(.is-fake, .is-caught)::before { opacity: 1; animation: jy-ring 420ms cubic-bezier(.4,0,.6,1) both; }
+.jy-skin-mole .bf-slot:is(.is-fake, .is-caught)::after { content: ''; position: absolute; left: 2px; right: 2px; top: 60%; height: 2.6px; padding: 0; border-radius: 2px; background: var(--biro);
+  transform: rotate(-4deg); clip-path: inset(0 100% 0 0); animation: jy-write-in 300ms var(--ease) 460ms forwards; }
+.jy-skin-mole .bf-flip__back { position: absolute; inset: auto; left: 50%; bottom: calc(100% - 6px); z-index: 1; width: auto; padding: 0 4px; flex-direction: row; align-items: baseline; gap: 5px;
+  transform: translateX(-50%) rotate(-3deg); background: none; box-shadow: none; clip-path: inset(0 100% 0 0); animation: jy-write-in 560ms var(--ease) 820ms forwards; }
+.jy-skin-mole .bf-pitch__line > .bf-flip:first-child:not(:only-child) .bf-flip__back { left: 0; transform: rotate(-3deg); }
+.jy-skin-mole .bf-pitch__line > .bf-flip:last-child:not(:only-child) .bf-flip__back { left: auto; right: 0; transform: rotate(-3deg); }
+.jy-skin-mole .bf-flip__back :is(.bf-slot__first, .bf-slot__last) { font-size: 24px; line-height: 1; }
+.jy-skin-mole .bf-flip__tab { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; box-shadow: none; animation: none; }
+
+/* The match: a plain index card, pinned. */
+.jy-skin-mole .bf-sheet { grid-area: sheet; position: relative; margin: 22px 0 0; padding: 22px 16px 14px; column-gap: 8px; row-gap: 8px; border-radius: 5px; background: var(--idx);
+  box-shadow: var(--card-edge), 0 4px 10px rgba(40,20,5,.4); transform: rotate(1.2deg); }
+.jy-skin-mole .bf-sheet::before { content: ''; position: absolute; z-index: 2; left: 50%; top: -11px; width: 26px; aspect-ratio: 193 / 187; margin-left: -13px; background: url(/journey/pin-head.webp) center / contain no-repeat; filter: drop-shadow(1px 2px 1.5px rgba(0,0,0,.4)); }
+.jy-skin-mole .bf-sheet__team { flex-direction: column; justify-content: flex-start; gap: 6px; font: 500 15px/1.15 var(--b); color: var(--ink); text-align: center; }
+.jy-skin-mole .bf-sheet__team--opp { flex-direction: column-reverse; justify-content: flex-end; }
+.jy-skin-mole .bf-sheet__team b { font-weight: 800; overflow-wrap: normal; }
+.jy-skin-mole .bf-sheet__score { font: 900 30px/1 var(--h); color: var(--ink); }
+.jy-skin-mole .bf-sheet__comp { font: 500 13px/1.3 var(--b); color: var(--muted); }
+
+/* The ink card under it: the count, the score once over, the ask, and the button (cream on the ink). */
+.jy-skin-mole .bf-stage::before { content: ''; grid-column: 2; grid-row: 2 / 4; align-self: stretch; margin-top: 24px; border-radius: 6px; background: var(--ink);
+  box-shadow: 0 6px 16px rgba(40,20,5,.45); transform: rotate(-.8deg); }
+.jy-skin-mole .bf-ask { grid-area: ask; position: relative; z-index: 1; min-height: 150px; margin-top: 24px; padding: 30px 24px 0; gap: 8px; color: var(--paper); }
+.jy-skin-mole .bf-ask::before { content: ''; position: absolute; left: 50%; top: -12px; width: 28px; aspect-ratio: 193 / 187; margin-left: -14px; background: url(/journey/pin-head.webp) center / contain no-repeat; filter: drop-shadow(1px 2px 1.5px rgba(0,0,0,.4)); }
+.jy-skin-mole .run-mole__count { margin: 0; color: rgba(251,246,234,.75); font: 800 12px/1 var(--b); letter-spacing: .12em; }
+.jy-skin-mole .bf-ask__head { font: 900 56px/.85 var(--h); color: var(--paper); }
+.jy-skin-mole .bf-ask__sub { font: 700 18px/1.3 var(--b); color: var(--paper); }
+.jy-skin-mole .bf-stage__controls { grid-area: controls; position: relative; z-index: 1; padding: 14px 24px 24px; }
+.jy-skin-mole .bf-stage .lobby-play { width: 100%; min-height: 52px; font-size: 20px; background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 rgba(0,0,0,.45); }
+.jy-skin-mole .bf-stage .lobby-play:hover:not(:disabled) { background: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.45); }
+.jy-skin-mole .bf-stage .lobby-play:disabled { background: rgba(251,246,234,.22); color: rgba(251,246,234,.6); box-shadow: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .jy-skin-mole .bf-slot::before, .jy-skin-mole .bf-slot::after, .jy-skin-mole .bf-flip__back { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+}

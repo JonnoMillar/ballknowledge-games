@@ -4,6 +4,7 @@ import SkinsPreview from './SkinsPreview';
 import '../../../games/itk/itk.css';
 import '../../../games/step/step.css';
 import '../../../games/pin/pin.css';
+import '../../../games/bluff/bluff.css';
 import '../../../games/tunnel/tunnel.css';
 import '../../../components/run/run.css';
 import '../../../games/journey/journey.css';

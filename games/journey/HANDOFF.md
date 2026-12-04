@@ -112,12 +112,29 @@ Taps and drags land under the pointer at zoom 1.47 (1440x900); 1.16 at
 1280x720. `Goals` is exported from `games/pin/run/RunTask.tsx` with a `seed`
 that keeps nothing, for the preview. Next: Odd Man Out.
 
-**Next session (Odd Man Out):** task id 'mole' is `games/bluff` (start from
-`games/bluff/run/RunTask.tsx` and `bluff.css`), add 'mole' to `SKINNED`, skin
-under `.jy-skin-mole` in `journey.css`, add a `MoleSkins` frame set to
-`app/journey/skins/SkinsPreview.tsx` (import the game's CSS in its page.tsx),
-check in Playwright at 1440x900 and 1280x720 (seed `run.progress.v1` results
-for the first four games to jump to it), commit, show Jonno, ship.
+**Odd Man Out** done (2026-12-04, shipped). CSS in `journey.css` ("Odd Man Out") over the
+bluff RunTask's classes. On the board the mole item is now the blank pitch sheet with the
+half turned round (goal at the bottom, `xiLines()` = `pitchLines()` flipped), the team
+photo a `.cover` over it; in play the photo flips up off its pin (850 ms), the item's fade
+waits 900 ms and the panel's arrival 750 ms, so the lift shows before the written sheet
+lands. In play the sheet is `pitch-sheet.webp` under the same turned lines as a data-URI
+image (`XI_LINES_URL` in board.ts, set as `--jy-half` on the skinned panel), the rows
+placed on the half by padding (keeper ~9 m out, front row ~43 m; with 5 rows the back
+four touch the D: handwriting over a line, left as is). Names in biro (Reenie Beanie),
+first name small over the surname, each a little askew. Pick = a hand-drawn biro ring
+(`public/journey/biro-ring.svg`) drawn round by a conic mask (`@property --jy-sweep`),
+faint on hover. Wrong tap: the name fades, "started" written over it (as Spoofed's
+"real"). Reveal: the mole ringed, struck through, who really started written above it
+(left/right aligned at the line's ends); the fake tab is visually hidden. The match on a
+plain index card (crest or flag over the team name), the count, score, ask and button on
+an ink card. Zoom 1.47 at 1440x900, 1.18 at 1280x720; coordinate taps land on the name.
+`/journey/skins` shows Picking, Started, Found, Not found (taps made up, record untouched).
+Fixed on the way (all games): the board's pieces were rebuilt on every render (React 19
+re-sets innerHTML whenever the `{__html}` object is new), cutting their transitions short;
+`PIECE_HTML` in `Journey.tsx` builds each item's markup once.
+Next: Season Line (`games/season-line/run/RunTask.tsx`), the real line in biro on
+`graph-clean`, ink answer card; same steps (add to `SKINNED`, `.jy-skin-season`, a
+`SeasonSkins` frame set, Playwright at both sizes, commit, ship).
 Gotchas met so far: the in-app browser's screenshots are too low-res to judge
 detail (use Playwright); SVG drawn through `<use>` ignores skin selectors (go
 through custom properties); a `dvh` height in a game's CSS fights the panel's
@@ -176,8 +193,7 @@ the per-game piece mock-ups; this is the playable MVP).
 
 ## Not done
 
-- Two games are still the real `/run` components on a paper sheet (Spoofed,
-  Chain, Pecking Order and Pitch Pin are restyled onto their pieces). Next: Odd
-  Man Out.
+- Season Line is still the real `/run` component on a paper sheet (the other
+  five are restyled onto their pieces). Next: Season Line.
 - Phone: no hover; the board view and panel work but are not designed.
 - Pecking Order age bars, bobblehead bob, the site linking `/journey`.

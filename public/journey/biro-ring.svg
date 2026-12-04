@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" preserveAspectRatio="none">
+  <!-- Odd Man Out's pick: a loose ring in biro round a name, drawn by hand (one pass round and past the start, a lighter
+       second pass on part of it, ragged edge, the ink thinning where the pen lifts). Stretched to the name's box. -->
+  <defs>
+    <filter id="b" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.5 3" numOctaves="1" seed="23" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.7 0 0 0 1.25" result="ga"/>
+      <feComposite in="d" in2="ga" operator="in"/>
+    </filter>
+    <linearGradient id="p" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#23408E" stop-opacity=".6"/><stop offset=".2" stop-color="#23408E"/><stop offset="1" stop-color="#23408E" stop-opacity=".9"/></linearGradient>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#b)">
+    <path d="M44 22C82 6 148 7 178 32C198 50 191 86 160 99C124 113 62 112 29 95C5 81 5 47 33 29C52 16 80 9 104 10" stroke="url(#p)" stroke-width="5"/>
+    <path d="M150 15C168 21 184 31 189 47C193 64 183 82 163 93" stroke="#23408E" stroke-width="2.2" opacity=".5"/>
+  </g>
+</svg>

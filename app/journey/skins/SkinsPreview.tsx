@@ -14,12 +14,18 @@ import { Goals, type Thrown } from '../../../games/pin/run/RunTask';
 import { SPOT, type Spot } from '../../../games/pin/lib/pitch';
 import type { Answer, BoardView } from '../../../games/pin/lib/types';
 import JourneyDefs from '../../../games/journey/Defs';
+import { XI_LINES_URL } from '../../../games/journey/board';
+import { Scoreline } from '../../../games/bluff/components/Game';
+import Pitch, { type Mark } from '../../../games/bluff/components/Pitch';
+import { sameAt, type At } from '../../../games/bluff/lib/match';
+import type { RunMoleView } from '../../../games/bluff/server';
 
 /** The board skins (journey.css) in their states, on today's real days, without playing. */
 export default function SkinsPreview() {
   return (
     <main className="jy-prev">
       <JourneyDefs />
+      <MoleSkins />
       <PinSkins />
       <OrderSkins />
       <ChainSkins />
@@ -48,6 +54,74 @@ function SpoofedSkins() {
         <Stage r={b} picks={[]} />
       </Frame>
     </>
+  );
+}
+
+/**
+ * Odd Man Out on today's first XI. The taps are made up (the mole found by asking with the clock run out); the server
+ * keeps nothing, and the run's record is not touched. The markup is the RunTask's own stage.
+ */
+function MoleSkins() {
+  const [v, setV] = useState<{ open: RunMoleView; wrong: RunMoleView; first: RunMoleView; missed: RunMoleView } | null>(null);
+  const [take, setTake] = useState(0); // remounts the found frames: replays the ring, the strike and the correction
+  useEffect(() => {
+    const post = (taps: At[], out = false) => fetch('/api/odd-man-out/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: localDate(), n: 0, taps, out }) })
+      .then((r) => r.json() as Promise<RunMoleView>);
+    void (async () => {
+      const probe = await post([], true), at = probe.reveal!.at;
+      const others = probe.lines.flatMap((line, l) => line.map((_, k): At => [l, k])).filter((x) => !sameAt(x, at));
+      const w1 = others[others.length - 2]!, w2 = others[3]!;
+      const [open, wrong, first, missed] = await Promise.all([post([]), post([w1]), post([at]), post([w1, w2])]);
+      setV({ open, wrong, first, missed });
+    })().catch(() => {});
+  }, []);
+  if (!v) return <p style={{ padding: 24 }}>Loading today’s XI…</p>;
+  const pickAt: At = [Math.min(2, v.open.lines.length - 1), 0];
+  return (
+    <>
+      <h1>Odd Man Out on the board</h1>
+      <Frame title="Picking" note="A name picked: the biro ring draws round it. Hover another: the ring shows faintly.">
+        <Mole v={v.open} pick={pickAt} sub="Tap the one who didn’t start." button="That’s the mole" />
+      </Frame>
+      <Frame title="Started" note="A wrong tap: the name fades, “started” written over it.">
+        <Mole v={v.wrong} sub="Started. Last go." button="That’s the mole" />
+      </Frame>
+      <Frame title="Found" note="Found first time: the mole ringed and struck through, who really started written above."
+        action={<button type="button" onClick={() => setTake((t) => t + 1)}>Replay</button>}>
+        <Mole key={`f${take}`} v={v.first} head="+100" sub="Found first time." button="Next XI" />
+      </Frame>
+      <Frame title="Not found" note="Both goes spent: the two wrong names faded, the mole shown the same way.">
+        <Mole key={`m${take}`} v={v.missed} head="+0" sub="Not found." button="Next game" />
+      </Frame>
+    </>
+  );
+}
+
+function Mole({ v, pick = null, head, sub, button }: { v: RunMoleView; pick?: At | null; head?: string; sub: string; button: string }) {
+  const caught = v.taps.some((t) => t.right);
+  const mark = (at: At): Mark => (v.taps.some((t) => !t.right && sameAt(t.at, at)) ? 'real' : pick && sameAt(pick, at) ? 'picked' : null);
+  const side = { team: v.team, opponent: v.opponent, score: v.score, comp: v.comp, date: v.played, formation: v.formation };
+  return (
+    <div className="jy-panel--skin jy-skin-mole" style={{ '--jy-half': XI_LINES_URL } as React.CSSProperties}>
+      <div className="bluff run-task run-mole">
+        <div className="run-clock" role="timer"><span className="run-clock__ink" style={{ transform: 'scaleX(.6)', animation: 'none' }} /></div>
+        <div className="bf-stage">
+          <div className="bf-stage__head">
+            <header className="bf-ask">
+              <p className="run-mole__count">XI 1 of {v.of}</p>
+              {head ? <h2 className="bf-ask__head display">{head}</h2> : null}
+              <p className="bf-ask__sub">{sub}</p>
+            </header>
+            <Scoreline side={side} />
+          </div>
+          <div className="bf-stage__pitch">
+            <Pitch lines={v.lines.map((line) => line.map((name) => ({ id: null, name, pos: '' })))} team={v.team} mark={mark} onTap={v.reveal ? null : () => {}}
+              reveal={v.reveal ? { at: v.reveal.at, real: { id: null, name: v.reveal.real, pos: '' }, caught } : null} />
+          </div>
+          <div className="bf-stage__controls"><button type="button" className="lobby-play" disabled={!v.reveal && !pick}>{button}</button></div>
+        </div>
+      </div>
+    </div>
   );
 }
 
