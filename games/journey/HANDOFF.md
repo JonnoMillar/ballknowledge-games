@@ -2,7 +2,7 @@
 
 ## RESUME HERE (2026-12-03): restyle the games onto their pieces
 
-Live on main (d7e9730): ballknowledge-games.vercel.app/journey. Branch
+Live on main (4e1b16e, Spoofed and Chain skins, 2026-12-04): ballknowledge-games.vercel.app/journey. Branch
 `claude/board-journey-a12d02` (worktree `.claude/worktrees/board-journey-a12d02`)
 equals main plus nothing. Dev: launch config `recall-xi` (npm run dev, port 3000),
 `/journey`; the draft server is `brand-concepts-journey` (port 4340, `journey.html`).
@@ -53,7 +53,7 @@ the crest only (`gindex` in `board.ts`), and the hover preview's pick is the
 marker cross (a try-out Jonno asked for, 2026-12-03). Jonno, 2026-12-04: keep
 the index cards.
 
-**Chain** done (2026-12-04, not yet shown to Jonno): CSS in `journey.css`
+**Chain** done and shipped (2026-12-04, Jonno: "Ship both"): CSS in `journey.css`
 ("Chain") over Steps' own classes. Given player = `print-sil` print; the gap =
 `print-q` (the ink "?" print), tappable; the chosen name sits in the gap as a
 print; the club = Spoofed's index card (crest, club typed); links = marker lines
