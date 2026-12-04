@@ -44,7 +44,8 @@ export default function OrderRunTask({ date, def, next, onDone }: RunTaskProps) 
   return <Lines view={view} state={state} date={date} clockMs={def.clockMs} next={next} onDone={onDone} onLocked={(s, v) => { saveItems(date, 'order', s); setState(s); setView(v); }} />;
 }
 
-function Lines({ view, state, date, clockMs, next, onDone, onLocked }: {
+/** The line itself, given the day's view: exported for the board's skin preview (app/journey/skins). */
+export function Lines({ view, state, date, clockMs, next, onDone, onLocked }: {
   view: RunOrderView; state: State; date: string; clockMs: number; next: string;
   onDone: RunTaskProps['onDone']; onLocked: (s: State, v: RunOrderView) => void;
 }) {

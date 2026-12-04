@@ -162,6 +162,8 @@
 /* Close in, the plate is magnified ~3.5x and goes soft: a cork grain at screen resolution sits over it while a skinned game plays. */
 .jy-grain { position: absolute; inset: 0; z-index: 1; pointer-events: none; background-size: 420px auto; mix-blend-mode: overlay; opacity: 0; transition: opacity 500ms var(--ease); }
 .jy.is-skin .jy-grain { opacity: .9; }
+/* Close in, a neighbour's biro result can peek out under the live pieces: hidden while a skinned game plays. */
+.jy.is-skin .jy-scene .item:not(.flat) .res { opacity: 0; transition: opacity 300ms var(--ease); }
 .jy-panel--skin { background: none; box-shadow: none; padding: 18px 0 0; max-height: none; overflow: visible; border-radius: 0; }
 .jy.is-playing .jy-scene .item.flat.skinned { opacity: 0; }
 .jy-panel--skin .lobby-play { background: var(--ink); color: var(--paper); font-family: var(--h); font-weight: 900; letter-spacing: .08em; border-radius: 7px; box-shadow: 0 2px 0 #0b0f16, 0 6px 14px rgba(20,10,0,.35); }
@@ -318,3 +320,62 @@
 /* A card that held stays in its case (the site's graded slab): the pin goes through the case, not the print inside. */
 .jy-skin-step .slab .sticker::before { display: none; }
 .jy-skin-step .step-gap--card::before { content: ''; position: absolute; z-index: 6; left: 50%; top: calc(-1 * (var(--slab-pad) + 30px) - 13px); width: 28px; aspect-ratio: 193 / 187; margin-left: -14px; background: url(/journey/pin-head.webp) center / contain no-repeat; filter: drop-shadow(1px 2px 1.5px rgba(0,0,0,.4)); }
+
+/* Pecking Order: the five as the sheet-3 cards (card-1..5, one per player, so a card keeps its band as it moves), the
+   live photo in the window (x 7.5-92.5%, y 6.2-73%), the name on the band (y 79.8-96%), a pin each. The direction on a
+   cream strip under the line; once locked each value is written in biro on a slip under its card. One ink button. */
+.jy-skin-order .run-order { gap: 16px; align-items: center; }
+.jy-skin-order .run-clock { width: 300px; height: 12px; padding: 4px; border-radius: 3px; background: var(--paper); box-shadow: 0 3px 8px rgba(40,20,5,.35); transform: rotate(-.6deg); }
+.jy-skin-order .run-clock__ink { border-radius: 2px; }
+.jy-skin-order .run-order__head { flex-direction: row; align-items: center; gap: 18px; padding: 10px 20px; background: var(--paper); border-radius: 6px; box-shadow: 0 4px 12px rgba(40,20,5,.4); transform: rotate(-.5deg); color: var(--ink); }
+.jy-skin-order .run-order__club { font: 700 16px/1.2 var(--b); }
+.jy-skin-order .run-order__cat { font: 900 24px/1 var(--h); padding-left: 18px; border-left: 1px solid rgba(27,34,48,.2); }
+.jy-skin-order .run-order__cat span { font: 700 13px/1 var(--b); }
+
+/* The line: the cards across, the direction strip under them. */
+.jy-skin-order .tn-line { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; align-items: center; gap: 0; width: 900px; }
+.jy-skin-order .tn-cards { grid-area: 1 / 1 / 2 / -1; flex-direction: row; gap: 26px; justify-content: center; padding: 16px 0 34px; }
+.jy-skin-order .tn-slot { flex: 0 0 150px; min-width: 0; transform: rotate(var(--tilt, -1deg)); }
+.jy-skin-order .tn-slot:nth-child(2) { --tilt: 1.2deg; }
+.jy-skin-order .tn-slot:nth-child(3) { --tilt: -.6deg; }
+.jy-skin-order .tn-slot:nth-child(4) { --tilt: 1.6deg; }
+.jy-skin-order .tn-slot:nth-child(5) { --tilt: -1.4deg; }
+.jy-skin-order .tn-line::before { content: ''; grid-area: 2 / 1 / 3 / -1; height: 40px; border-radius: 4px; background: linear-gradient(var(--ink), var(--ink)) center / calc(100% - 260px) 2px no-repeat, var(--paper); box-shadow: 0 3px 8px rgba(40,20,5,.35); transform: rotate(.3deg); }
+.jy-skin-order .tn-end { grid-row: 2; z-index: 1; writing-mode: horizontal-tb; transform: none; padding: 0 18px; color: var(--ink); font: 800 13px/1 var(--b); letter-spacing: .12em; }
+.jy-skin-order .tn-end:first-child { grid-column: 1; }
+.jy-skin-order .tn-end:last-child { grid-column: 3; transform: none; }
+.jy-skin-order .tn-end:last-child::after { content: ' →'; }
+
+.jy-skin-order .tn-card { display: block; width: 150px; height: auto; aspect-ratio: 480 / 736; padding: 0; border-radius: 9px; background: 0 0 / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(1px 3px 3px rgba(40,20,5,.45)); }
+.jy-skin-order .tn-card[data-p="0"] { background-image: url(/journey/card-1.webp); --band-ink: var(--ink); }
+.jy-skin-order .tn-card[data-p="1"] { background-image: url(/journey/card-2.webp); }
+.jy-skin-order .tn-card[data-p="2"] { background-image: url(/journey/card-3.webp); }
+.jy-skin-order .tn-card[data-p="3"] { background-image: url(/journey/card-4.webp); }
+.jy-skin-order .tn-card[data-p="4"] { background-image: url(/journey/card-5.webp); }
+.jy-skin-order .tn-card::before { content: ''; position: absolute; z-index: 4; left: 50%; top: -11px; width: 26px; aspect-ratio: 193 / 187; margin-left: -13px; background: url(/journey/pin-head.webp) center / contain no-repeat; filter: drop-shadow(1px 2px 1.5px rgba(0,0,0,.4)); }
+.jy-skin-order .tn-card__photo { position: absolute; left: 7.5%; top: 6.2%; width: 85%; height: 66.8%; aspect-ratio: auto; border-radius: 3px; }
+.jy-skin-order .tn-card__name { position: absolute; left: 6%; right: 6%; top: 79.8%; height: 16.2%; display: grid; place-items: center; padding: 0 4px; text-align: center; color: var(--band-ink, var(--paper)); font: 900 14px/1 var(--h); letter-spacing: .02em; white-space: normal; text-wrap: balance; }
+@media (hover: hover) { .jy-skin-order .tn-card:not(:disabled):hover { transform: translateY(-4px); filter: drop-shadow(2px 8px 7px rgba(40,20,5,.42)); } }
+/* Picked up (tap one, then another to swap) or dragged: lifted off the cork, ringed in ink. */
+.jy-skin-order .tn-card.is-selected { transform: translateY(-8px); box-shadow: 0 0 0 3px var(--ink); filter: drop-shadow(3px 12px 9px rgba(40,20,5,.45)); }
+.jy-skin-order .tn-card.is-dragging { box-shadow: 0 0 0 3px var(--ink); filter: drop-shadow(4px 16px 12px rgba(40,20,5,.45)); }
+.jy-skin-order .tn-card.is-right, .jy-skin-order .tn-card.is-wrong { box-shadow: none; }
+.jy-skin-order .tn-card.is-wrong { opacity: 1; }
+.jy-skin-order .tn-card.is-wrong .tn-card__photo { filter: grayscale(1) contrast(.9); }
+
+/* The value, written in biro on a slip under the card. */
+.jy-skin-order .tn-card__value { position: absolute; left: 50%; top: calc(100% - 14px); z-index: 3; padding: 2px 12px 0; white-space: nowrap; border-radius: 3px; background: var(--paper); box-shadow: 0 2px 6px rgba(40,20,5,.35); color: var(--biro); font: 400 22px/1.1 var(--hand); translate: -50% 0; rotate: -2deg; gap: 5px; }
+.jy-skin-order .tn-card__value b { color: var(--biro); font: 400 34px/1 var(--hand); }
+/* After the walk: right spot, a biro tick; wrong spot, a biro cross (and the face greys). */
+.jy-skin-order .tn-card__badge { top: -14px; right: -12px; width: 40px; height: 40px; border-radius: 0; font-size: 0; color: transparent; box-shadow: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M10 12 L30 30 M30 10 L11 29' fill='none' stroke='%2323408E' stroke-width='3.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.jy-skin-order .tn-card__badge.is-right { background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 21 L16 31 L35 7' fill='none' stroke='%2323408E' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+/* Under the line: the hint or the score on a cream note, and the ink button. Room for the taller state, so the cards
+   never move or re-zoom between them. */
+.jy-skin-order .run-order__act { min-height: 156px; justify-content: flex-start; gap: 14px; }
+.jy-skin-order .run-order__hint, .jy-skin-order .run-order__score { padding: 12px 22px; background: var(--paper); border-radius: 6px; box-shadow: 0 4px 12px rgba(40,20,5,.4); color: var(--ink); font: 600 17px/1.25 var(--b); transform: rotate(.5deg); }
+.jy-skin-order .run-order__score { flex-direction: row; align-items: baseline; gap: 10px; }
+.jy-skin-order .run-order__score b { font: 900 28px/1 var(--h); }
+.jy-skin-order .run-order__verdict { padding-left: 10px; border-left: 1px solid rgba(27,34,48,.2); }
+.jy-skin-order .lobby-play { min-width: 240px; }

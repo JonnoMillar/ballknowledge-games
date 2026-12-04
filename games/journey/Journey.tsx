@@ -19,7 +19,7 @@ import { Clipboard } from './Clipboard';
 type Fit = { hit: [number, number, number, number]; hs: number; hx: number; hy: number };
 const LEAVE_MS = 360;
 /** Games restyled onto their own pieces (journey.css, "Skins"): no paper sheet, the board item gives way to the live pieces. */
-const SKINNED: ReadonlySet<TaskId> = new Set(['spoofed', 'step']);
+const SKINNED: ReadonlySet<TaskId> = new Set(['spoofed', 'step', 'order']);
 /** A skinned game lays out at this width, then is zoomed to fill the space under the HUD (never past MAX_ZOOM). */
 const SKIN_W = 960, MAX_ZOOM = 1.8;
 

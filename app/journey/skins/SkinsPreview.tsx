@@ -8,6 +8,8 @@ import { localDate } from '../../../src/lib/daily';
 import { After, Track } from '../../../games/step/components/Step';
 import type { StepCard, StepDay, Verdict } from '../../../games/step/lib/types';
 import type { NameEntry } from '../../../src/lib/chain/client';
+import { Lines } from '../../../games/tunnel/run/RunTask';
+import type { RunOrderView } from '../../../games/tunnel/run/server';
 
 /** The board skins (journey.css) in their states, on today's real days, without playing. */
 export default function SkinsPreview() {
@@ -16,6 +18,7 @@ export default function SkinsPreview() {
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
         <filter id="jy-rough"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.5" /></filter>
       </svg>
+      <OrderSkins />
       <ChainSkins />
       <SpoofedSkins />
     </main>
@@ -49,6 +52,30 @@ function SpoofedSkins() {
  * Chain on today's real steps. The verdicts are made up from the day's own givens (a held card is today's other given,
  * graded Solid; a miss is that given as a wrong pick), so the states show without asking the server.
  */
+/** Pecking Order on today's real five. Locked: the walk-out order as the player's line (both lines, so the second shows locked), its values from the server (it keeps nothing). */
+function OrderSkins() {
+  const [open, setOpen] = useState<RunOrderView | null>(null);
+  const [locked, setLocked] = useState<RunOrderView | null>(null);
+  useEffect(() => {
+    const post = (lines: number[][]) => fetch('/api/pecking-order/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: localDate(), lines }) }).then((r) => r.json());
+    post([]).then(setOpen, () => {});
+    post([[0, 1, 2, 3, 4], [0, 1, 2, 3, 4]]).then(setLocked, () => {});
+  }, []);
+  if (!open || !locked) return <p style={{ padding: 24 }}>Loading today’s five…</p>;
+  const noop = () => {};
+  return (
+    <>
+      <h1>Pecking Order on the board</h1>
+      <Frame title="Open" note="Drag a card, or tap two to swap (it works here). Hover lifts a card.">
+        <div className="jy-panel--skin jy-skin-order"><Lines view={open} state={{ lines: [] }} date={localDate()} clockMs={60_000} next="Next" onDone={noop} onLocked={noop} /></div>
+      </Frame>
+      <Frame title="Locked" note="The walk-out order locked in: values on biro slips, a tick or a cross per card, the score on a note.">
+        <div className="jy-panel--skin jy-skin-order"><Lines view={locked} state={{ lines: [[0, 1, 2, 3, 4], [0, 1, 2, 3, 4]] }} date={localDate()} clockMs={60_000} next="Next" onDone={noop} onLocked={noop} /></div>
+      </Frame>
+    </>
+  );
+}
+
 function ChainSkins() {
   const [day, setDay] = useState<StepDay | null>(null);
   useEffect(() => { fetch(`/api/step/day?date=${localDate()}`).then((r) => r.json()).then(setDay, () => {}); }, []);

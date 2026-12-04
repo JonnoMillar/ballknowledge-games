@@ -69,7 +69,26 @@ transform made the panel the fixed sheet's containing block), the skinned
 panel's sheet cancels its zoom (`--z`), and the wrap rises over the HUD while
 the sheet is open. Fits at 1440x900 (zoom 1.34) and 1280x720 (1.04).
 `/journey/skins` shows Chain open, chosen, held, missed (verdicts made up from
-the day's givens). Next: Pecking Order.
+the day's givens).
+
+Jonno, 2026-12-04: the tick on a real Spoofed move read as finding the fake.
+Now the cross rubs out, the crest greys and "real" is written over it in biro
+(the tick span restyled; markup unchanged). Index cards (in play and on the
+board) got the prints' soft brown outline and a darker edge (`--card-edge`,
+`--card-r`) so they sit in the same world as the picture cards.
+
+**Pecking Order** done (2026-12-04, not yet shown to Jonno): CSS in
+`journey.css` ("Pecking Order") over the tunnel RunTask's classes. Each player
+is a sheet-3 card by `data-p` (card-1..5, so a card keeps its band as it
+moves; ink name on the yellow band, cream on the rest), photo in the window,
+name on the band, a pin each; tilts sit on the slots (`.tn-slot`), so the
+FLIP/drag transforms on the card stay free. Direction on a cream strip under
+the line; head and hint/score on cream notes; values in biro on slips over the
+card foot; right spot a biro tick, wrong spot a biro cross and a grey face.
+Drag and tap-swap checked under the panel zoom (1.33 at 1440x900, 1.03 at
+1280x720): the card stays under the pointer. Other items' biro results hide
+while a skinned game plays (one peeked under Lock in). `Lines` is exported from
+`games/tunnel/run/RunTask.tsx` for the preview. Next: Pitch Pin.
 
 Approach (recommended): keep each game's logic; skin it from the board. Start
 with CSS scoped under `.jy-panel` over the RunTask's own classes, dropping the
@@ -124,7 +143,7 @@ the per-game piece mock-ups; this is the playable MVP).
 
 ## Not done
 
-- Four games are still the real `/run` components on a paper sheet (Spoofed
-  and Chain are restyled onto their pieces). Next step, one game at a time.
+- Three games are still the real `/run` components on a paper sheet (Spoofed,
+  Chain and Pecking Order are restyled onto their pieces). Next: Pitch Pin.
 - Phone: no hover; the board view and panel work but are not designed.
 - Pecking Order age bars, bobblehead bob, the site linking `/journey`.
