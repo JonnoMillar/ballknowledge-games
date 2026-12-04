@@ -1,7 +1,7 @@
 /* The daily run round the cork board (games/journey). Board CSS is scoped under .jy-scene so it never reaches the
    real games' markup in the panel. Ported from design-drafts/brand-concepts/journey.html. */
 /* .jy-prev: the dev preview of skins (app/journey/skins) shares the tokens. */
-.jy, .jy-prev { --ink: #1B2230; --paper: #FBF6EA; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --biro: #23408E; --ease: cubic-bezier(.2,.8,.2,1);
+.jy, .jy-prev { --ink: #1B2230; --paper: #FBF6EA; --idx: #EFE5CE; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --biro: #23408E; --ease: cubic-bezier(.2,.8,.2,1);
   --h: 'Valley Sans', system-ui, sans-serif; --b: var(--font-onest), 'Onest', system-ui, sans-serif; --hand: 'Reenie Beanie', cursive; }
 .jy {
   position: fixed; inset: 0; overflow: hidden; background: var(--ink); color: var(--ink); font: 500 15px/1.4 var(--b); }
@@ -43,7 +43,7 @@
 /* A club on the board: the Spoofed skin's index card (ruled, red header line), crest only. Aspect as in play (116 / 142). */
 .jy-scene .gidx { aspect-ratio: 116 / 142; border-radius: .25cqw; background:
     linear-gradient(transparent 0 25%, rgba(180,50,36,.45) 25% calc(25% + .2cqw), transparent 0) 0 0 / 100% 100% no-repeat,
-    repeating-linear-gradient(transparent 0 11.2%, rgba(35,64,142,.16) 11.2% 11.9%) 0 26% / 100% 100% no-repeat, #FFFDF5; }
+    repeating-linear-gradient(transparent 0 11.2%, rgba(35,64,142,.16) 11.2% 11.9%) 0 26% / 100% 100% no-repeat, var(--idx); }
 .jy-scene .gidx > .gbadge { position: absolute; left: 20%; top: 33%; width: 60%; height: 52%; }
 /* The hover preview's pick: the red marker cross, drawn on as in play. */
 .jy-scene .ov.mx { inset: 7% 5% 9%; width: 90%; height: 84%; mix-blend-mode: multiply; opacity: 0; clip-path: inset(0 100% 0 0); transition: opacity 120ms, clip-path 500ms var(--ease) 250ms; }
@@ -167,7 +167,7 @@
 
 /* Spoofed: the player's print beside the career, each move a pinned index card, marker arrows between them on the
    cork; the pick is a cross in red marker. */
-.jy-skin-spoofed, .jy-skin-spoofed .itk { --marker: var(--biro); --card: #FFFDF5;
+.jy-skin-spoofed, .jy-skin-spoofed .itk { --marker: var(--biro); --card: var(--idx);
   --card-bg: linear-gradient(transparent 0 25%, rgba(180,50,36,.45) 25% calc(25% + 1.5px), transparent 0) 0 0 / 100% 100% no-repeat,
     repeating-linear-gradient(transparent 0 17px, rgba(35,64,142,.16) 17px 18px) 0 calc(25% + 2px) / 100% 100% no-repeat, var(--card); }
 .jy-skin-spoofed .itk.run-task { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-areas: "stage stage stage" "pips note picks"; row-gap: 26px; column-gap: 14px; align-items: center; }
