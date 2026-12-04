@@ -50,7 +50,26 @@ biro tick on a real move. The ruled lines are CSS gradients (flagged against
 the skin in its states without playing; add each new skin there. On the board
 (zoomed out), Spoofed's four clubs and Chain's Roma are the same index card with
 the crest only (`gindex` in `board.ts`), and the hover preview's pick is the
-marker cross (a try-out Jonno asked for, 2026-12-03). Next: Chain.
+marker cross (a try-out Jonno asked for, 2026-12-03). Jonno, 2026-12-04: keep
+the index cards.
+
+**Chain** done (2026-12-04, not yet shown to Jonno): CSS in `journey.css`
+("Chain") over Steps' own classes. Given player = `print-sil` print; the gap =
+`print-q` (the ink "?" print), tappable; the chosen name sits in the gap as a
+print; the club = Spoofed's index card (crest, club typed); links = marker lines
+on the cork (dashed open, solid held, faint broken: line style, never hue); the
+clue and the verdict on cream notes; Change a small cream note; the clock a
+cream slip above the pieces. A miss: grey photo under the red marker cross,
+drawn on. A held card stays in the site's graded slab (Basic..Elite case), the
+pin moved onto the case: the slab is the one non-board object left on the cork,
+flag it to Jonno. `.step-act` has a fixed min-height (the tallest state), so the
+pieces never move or re-zoom as the controls change. Search sheet fix (all
+games): the panel's arrive animation now fills `backwards` (an animation held on
+transform made the panel the fixed sheet's containing block), the skinned
+panel's sheet cancels its zoom (`--z`), and the wrap rises over the HUD while
+the sheet is open. Fits at 1440x900 (zoom 1.34) and 1280x720 (1.04).
+`/journey/skins` shows Chain open, chosen, held, missed (verdicts made up from
+the day's givens). Next: Pecking Order.
 
 Approach (recommended): keep each game's logic; skin it from the board. Start
 with CSS scoped under `.jy-panel` over the RunTask's own classes, dropping the
@@ -105,7 +124,7 @@ the per-game piece mock-ups; this is the playable MVP).
 
 ## Not done
 
-- Five games are still the real `/run` components on a paper sheet (Spoofed
-  is restyled onto its pieces). Next step, one game at a time.
+- Four games are still the real `/run` components on a paper sheet (Spoofed
+  and Chain are restyled onto their pieces). Next step, one game at a time.
 - Phone: no hover; the board view and panel work but are not designed.
 - Pecking Order age bars, bobblehead bob, the site linking `/journey`.

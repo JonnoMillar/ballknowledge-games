@@ -19,7 +19,7 @@ import { Clipboard } from './Clipboard';
 type Fit = { hit: [number, number, number, number]; hs: number; hx: number; hy: number };
 const LEAVE_MS = 360;
 /** Games restyled onto their own pieces (journey.css, "Skins"): no paper sheet, the board item gives way to the live pieces. */
-const SKINNED: ReadonlySet<TaskId> = new Set(['spoofed']);
+const SKINNED: ReadonlySet<TaskId> = new Set(['spoofed', 'step']);
 /** A skinned game lays out at this width, then is zoomed to fill the space under the HUD (never past MAX_ZOOM). */
 const SKIN_W = 960, MAX_ZOOM = 1.8;
 
@@ -235,7 +235,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
       {Task && playing !== null && date ? (
         <div className="jy-panel-wrap">
           <section ref={panelRef} className={`jy-panel run ${skinned ? `jy-panel--skin jy-skin-${order[playing]}` : ''} ${leaving ? 'is-leaving' : ''}`} key={order[playing]}
-            style={skinned ? ({ width: SKIN_W, zoom } as CSSProperties) : undefined}>
+            style={skinned ? ({ width: SKIN_W, zoom, '--z': zoom } as CSSProperties) : undefined}>
             {skinned ? null : <img className="jy-panel__pin" src={`${A}pin-head.webp`} alt="" />}
             <Task date={date} def={list[playing]!} next={after ? `Next: ${after.name}` : 'File the report'} onDone={(res) => file(playing, list[playing]!, res)} />
           </section>

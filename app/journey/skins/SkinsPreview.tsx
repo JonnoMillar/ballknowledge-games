@@ -5,19 +5,31 @@ import Trail from '../../../games/itk/components/Trail';
 import type { Pick } from '../../../games/itk/lib/progress';
 import type { ItkDay, ItkRound } from '../../../games/itk/lib/types';
 import { localDate } from '../../../src/lib/daily';
+import { After, Track } from '../../../games/step/components/Step';
+import type { StepCard, StepDay, Verdict } from '../../../games/step/lib/types';
+import type { NameEntry } from '../../../src/lib/chain/client';
 
-/** The Spoofed skin (journey.css) in its states, on today's real careers, without playing. */
+/** The board skins (journey.css) in their states, on today's real days, without playing. */
 export default function SkinsPreview() {
+  return (
+    <main className="jy-prev">
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
+        <filter id="jy-rough"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.5" /></filter>
+      </svg>
+      <ChainSkins />
+      <SpoofedSkins />
+    </main>
+  );
+}
+
+function SpoofedSkins() {
   const [day, setDay] = useState<ItkDay | null>(null);
   const [take, setTake] = useState(0); // remounts the picking frame: replays the marker cross
   useEffect(() => { fetch(`/api/spoofed/day?date=${localDate()}`).then((r) => r.json()).then(setDay, () => {}); }, []);
   if (!day) return <p style={{ padding: 24 }}>Loading today’s careers…</p>;
   const [a, b] = [day.rounds[0]!, day.rounds[1] ?? day.rounds[0]!];
   return (
-    <main className="jy-prev">
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
-        <filter id="jy-rough"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.5" /></filter>
-      </svg>
+    <>
       <h1>Spoofed on the board</h1>
       <Frame title="Picking" note="First move picked, real: the cross fades, a biro tick. Third being picked: the marker cross draws."
         action={<button type="button" onClick={() => setTake((t) => t + 1)}>Replay the cross</button>}>
@@ -29,7 +41,53 @@ export default function SkinsPreview() {
       <Frame title="Open" note="Hover a card: it lifts and the cross shows faintly.">
         <Stage r={b} picks={[]} />
       </Frame>
-    </main>
+    </>
+  );
+}
+
+/**
+ * Chain on today's real steps. The verdicts are made up from the day's own givens (a held card is today's other given,
+ * graded Solid; a miss is that given as a wrong pick), so the states show without asking the server.
+ */
+function ChainSkins() {
+  const [day, setDay] = useState<StepDay | null>(null);
+  useEffect(() => { fetch(`/api/step/day?date=${localDate()}`).then((r) => r.json()).then(setDay, () => {}); }, []);
+  if (!day) return <p style={{ padding: 24 }}>Loading today’s steps…</p>;
+  const s0 = day.steps[0]!, s1 = day.steps[1] ?? s0;
+  const card = (p: { id: string; name: string; image: StepCard['image'] }): StepCard => ({ id: p.id, name: p.name, image: p.image, clubs: [s0.club, s0.club] });
+  const pick = card(s1.player), obvious = card(s0.player);
+  const held: Verdict = { held: true, grade: 'solid', depth: 0.5, pick, obvious, elite: null };
+  const missed: Verdict = { held: false, grade: null, pick: { ...pick, clubs: null }, obvious, elite: null };
+  const chosen: NameEntry = { id: s1.player.id, name: s1.player.name, aliases: [], ...(s1.player.image ? { image: s1.player.image } : {}) };
+  return (
+    <>
+      <h1>Chain on the board</h1>
+      <Frame title="Open" note="The gap is the ink print; tap it or the button.">
+        <Chain day={day} run={[null, null]} act={<><p className="step-act__rule">Played for one of <b>{s0.player.name}’s</b> clubs and for <b>{s0.club.club.name}</b></p><button type="button" className="lobby-play">Name a player</button></>} />
+      </Frame>
+      <Frame title="Chosen" note="The name sits in the gap as a print.">
+        <Chain day={day} run={[null, null]} chosen={chosen} act={<><button type="button" className="lobby-play">Lock it in</button><button type="button" className="lobby-quiet lobby-small">Change</button></>} />
+      </Frame>
+      <Frame title="Held" note="The card stays in its case; the marker lines go solid.">
+        <Chain day={day} run={[held, null]} act={<><div className="step-verdict"><After verdict={held} playerFirst={s0.playerFirst} /></div><button type="button" className="lobby-play">Next step</button></>} />
+      </Frame>
+      <Frame title="Missed" note="The pick goes grey under a red marker cross; the lines go faint.">
+        <Chain day={day} run={[missed, null]} act={<><div className="step-verdict"><After verdict={missed} playerFirst={s0.playerFirst} /></div><button type="button" className="lobby-play">Next step</button></>} />
+      </Frame>
+    </>
+  );
+}
+
+function Chain({ day, run, chosen = null, act }: { day: StepDay; run: (Verdict | null)[]; chosen?: NameEntry | null; act: React.ReactNode }) {
+  const shown = { ...day, steps: day.steps.slice(0, 2) };
+  return (
+    <div className="jy-panel--skin jy-skin-step">
+      <div className="step cards-grade run-task run-steps">
+        <div className="run-clock" role="timer"><span className="run-clock__ink" style={{ transform: 'scaleX(.6)', animation: 'none' }} /></div>
+        <Track day={shown} run={run} view={0} chosen={chosen} hidden={-1} reveal={{ play: false, onDone: () => {} }} onOpen={() => {}} />
+        <section className="step-act">{act}</section>
+      </div>
+    </div>
   );
 }
 

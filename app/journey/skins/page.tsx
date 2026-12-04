@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { Onest } from 'next/font/google';
 import SkinsPreview from './SkinsPreview';
 import '../../../games/itk/itk.css';
+import '../../../games/step/step.css';
 import '../../../components/run/run.css';
 import '../../../games/journey/journey.css';
 import '../../../games/journey/skins-preview.css';
