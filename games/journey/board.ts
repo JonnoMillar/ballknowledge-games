@@ -31,7 +31,7 @@ export const CORK = { x0: 20.6, x1: 68.25, y0: 8, y1: 53.5 };
 /** The stopwatch body hangs into the cork's right edge (plate art): hover keeps clear of it. */
 export const STOPWATCH = [66.5, 24.5, 70.5, 36.5] as const;
 /** Thread anchors for items whose pieces do not span the box: item cqw (x, y) of the piece's pin. */
-const ANCH: Partial<Record<TaskId, readonly [number, number]>> = { spoofed: [10, 3.8], pin: [68, 3.4], mole: [31, 0.4], order: [49.9, 8.4], season: [28, 1.4] };
+const ANCH: Partial<Record<TaskId, readonly [number, number]>> = { spoofed: [10, 3.8], pin: [68, 3.4], mole: [31, 0.4], order: [49.9, 8.4], season: [37, 1.4] };
 
 /** Item box in world px. */
 export function itemRect(id: TaskId): [number, number, number, number] {
@@ -97,11 +97,17 @@ export const XI_LINES_URL = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 975 755"><style>.pl{fill:none;stroke:#8d8056;stroke-width:.42}.pl .dot{fill:#8d8056;stroke:none}</style>${xiLines()}</svg>`,
 )}")`;
 
-function seasonLine(): string { // Spurs 2016/17 on the clean sheet's grid (x 37-581, one 32 px row per place from y 41)
-  const pos = [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 3, 1, 3, 1, 3, 3, 3, 3, 3, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 3, 3, 4, 4, 4, 4];
-  const X = (g: number) => 37 + ((g - 0.5) * 544) / 38, Y = (q: number) => 41 + (q - 0.5) * 32;
-  const pts = pos.map((q, k) => `${X(k + 1).toFixed(1)},${Y(q)}`).join(' ');
-  return `<svg class="sl" viewBox="0 0 615 954"><polyline pathLength="1" points="${pts}"/><circle cx="${X(38) + 22}" cy="${Y(4)}" r="17"/><text x="${X(38) + 22}" y="${Y(4) + 7}">?</text></svg>`;
+/** Season Line's sheet as it is in play (journey.css "Season Line", laid out at 610 x 393): the landscape graph sheet, the
+    chart's own grid (a row per place, a column per game) in the art's blue-grey, Leicester's 2014/15 escape in biro, the ink "?" at its end. */
+function seasonLine(): string {
+  const pos = [7, 14, 15, 10, 7, 10, 9, 13, 16, 17, 18, 17, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 18, 17, 17, 17, 15, 14, 14];
+  const x0 = 56, x1 = 554, y0 = 36, y1 = 333, X = (g: number) => x0 + ((g - 1) / 37) * (x1 - x0), Y = (q: number) => y0 + ((q - 1) / 19) * (y1 - y0);
+  const rows = Array.from({ length: 20 }, (_, i) => `M${x0} ${Y(i + 1).toFixed(1)}H${x1}`).join('');
+  const cols = Array.from({ length: 38 }, (_, i) => `M${X(i + 1).toFixed(1)} ${y0 - 8}V${y1 + 8}`).join('');
+  const pts = pos.map((q, k) => `${X(k + 1).toFixed(1)},${Y(q).toFixed(1)}`).join(' ');
+  return `<svg class="sl" viewBox="0 0 610 393"><rect class="band" x="${x0}" y="${y0 - 8}" width="${x1 - x0}" height="${(Y(4.5) - y0 + 8).toFixed(1)}"/>`
+    + `<rect class="band" x="${x0}" y="${Y(17.5).toFixed(1)}" width="${x1 - x0}" height="${(y1 + 8 - Y(17.5)).toFixed(1)}"/><path class="grid" d="${rows}${cols}"/>`
+    + `<polyline pathLength="1" points="${pts}"/><circle cx="${x1 + 21}" cy="${Y(14)}" r="15"/><text x="${x1 + 21}" y="${Y(14) + 7}">?</text></svg>`;
 }
 const ORDER_START = [3, 0, 4, 1, 2];
 const ORDER_JIG = [[1.4, -3], [-1, 2.5], [1.8, -2], [-1.4, 3.5], [0.6, -1.5]] as const;
@@ -125,5 +131,5 @@ export const PIECES: Record<TaskId, () => string> = {
     const at = ORDER_START[k]!, [dy, r] = ORDER_JIG[k]!;
     return gcard(1.5 + at * 19.7, 7.6, 18, k, `--sx:${(k - at) * 19.7}cqw;--jig:translateY(${dy}cqw) rotate(${r}deg)`);
   }).join('') + '<svg class="gtick" viewBox="0 0 40 30"><path pathLength="1" d="M3 16L14 26L37 3"/></svg>',
-  season: () => gsheet(8, 1, 40, 'graph', `<img class="gclean" src="${A}graph-clean.webp" alt="">` + seasonLine()),
+  season: () => gsheet(4, 1, 66, 'graph-blank', seasonLine()),
 };
