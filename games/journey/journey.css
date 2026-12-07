@@ -134,6 +134,17 @@
 .jy-scene .rep .topx.on { opacity: 1; transform: none; }
 .jy-scene .rep .topx.long { font: 800 4.4cqw/1.2 var(--b); }
 
+/* The bobblehead (plate %: the wall patch and the head cut from the plate, scripts in the journey HANDOFF). The head nods on its spring
+   when you point at it, and now and then on its own. */
+.jy-bob { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.jy-bob .wall { position: absolute; left: 29.3527%; top: 54.8684%; width: 4.6875%; height: 7.7632%; }
+.jy-bob .head { position: absolute; left: 29.5015%; top: 55.0658%; width: 4.3527%; height: 7.3684%; transform-origin: 50% 96%; animation: jy-nod 1.7s cubic-bezier(.3,.6,.4,1) 2.5s 1, jy-idle 11s linear 6s infinite; }
+.jy-bob .hit { position: absolute; left: 29.2%; top: 54.5%; width: 5%; height: 21%; pointer-events: auto; cursor: pointer; }
+.jy-bob:has(.hit:hover) .head { animation: jy-nod 1.7s cubic-bezier(.3,.6,.4,1); }
+@keyframes jy-nod { 0% { transform: rotate(0); } 12% { transform: rotate(7deg); } 28% { transform: rotate(-5.5deg); } 44% { transform: rotate(4deg); } 60% { transform: rotate(-2.6deg); } 76% { transform: rotate(1.4deg); } 90% { transform: rotate(-.6deg); } 100% { transform: rotate(0); } }
+@keyframes jy-idle { 0%, 84% { transform: rotate(0); } 86% { transform: rotate(4deg); } 89% { transform: rotate(-3deg); } 92% { transform: rotate(2deg); } 95% { transform: rotate(-1deg); } 98%, 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .jy-bob .head { animation: none !important; } }
+
 /* The stopwatch's LCD (plate x 67.32-69.54%, y 29.67-31.93%): the time to the next daily, seconds on hover. */
 .jy-watch { position: absolute; left: 67.32%; top: 29.67%; width: 2.22%; height: 2.26%; z-index: 2; display: grid; place-items: center; cursor: default; transition: transform 260ms var(--ease); transform-origin: 50% 60%; }
 .jy-watch::before { content: ''; position: absolute; inset: -140% -60% -200%; }

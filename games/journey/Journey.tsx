@@ -218,6 +218,12 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
               );
             })}
             <Watch />
+            {/* The bobblehead on the cabinet: its head (cut from the plate, the wall filled behind it) nods on a spring. */}
+            <div className="jy-bob" aria-hidden>
+              <img className="wall" src={`${A}bobble-wall.webp`} alt="" draggable={false} />
+              <img className="head" src={`${A}bobble-head.webp`} alt="" draggable={false} />
+              <span className="hit" />
+            </div>
             <div className="hero" style={{ left: hl, top: ht, width: hw, height: hh }}>
               <Clipboard date={label} day={day} doneCount={order.filter((id) => run.results[id]).length} total={order.length} streak={streak}
                 finished={finished} score={score} reveal={atReport ? reveal : null} onStart={() => nextIdx >= 0 && void enter(nextIdx)} />
