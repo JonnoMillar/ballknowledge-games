@@ -1,10 +1,10 @@
 # Board journey (`/journey`): hand-over
 
-## RESUME HERE (2026-12-03): restyle the games onto their pieces
+## RESUME HERE (2026-12-07): all six games play on their pieces
 
-Live on main (4e1b16e, Spoofed and Chain skins, 2026-12-04): ballknowledge-games.vercel.app/journey. Branch
+Live on main (all six skins, 2026-12-07): ballknowledge-games.vercel.app/journey. Branch
 `claude/board-journey-a12d02` (worktree `.claude/worktrees/board-journey-a12d02`)
-equals main plus nothing. Dev: launch config `recall-xi` (npm run dev, port 3000),
+equals main plus nothing. What's left is under Not done (phone, linking `/journey`). Dev: launch config `recall-xi` (npm run dev, port 3000),
 `/journey`; the draft server is `brand-concepts-journey` (port 4340, `journey.html`).
 
 The task: each game still plays as its `/run` screen on a plain paper sheet
@@ -132,9 +132,21 @@ an ink card. Zoom 1.47 at 1440x900, 1.18 at 1280x720; coordinate taps land on th
 Fixed on the way (all games): the board's pieces were rebuilt on every render (React 19
 re-sets innerHTML whenever the `{__html}` object is new), cutting their transitions short;
 `PIECE_HTML` in `Journey.tsx` builds each item's markup once.
-Next: Season Line (`games/season-line/run/RunTask.tsx`), the real line in biro on
-`graph-clean`, ink answer card; same steps (add to `SKINNED`, `.jy-skin-season`, a
-`SeasonSkins` frame set, Playwright at both sizes, commit, ship).
+
+**Season Line** done (2026-12-07, shipped). CSS in `journey.css` ("Season Line") over the run's
+own classes. The art's grid was hand-drawn and uneven (rows 29-40 px apart), so no chart could sit
+on it: `graph-blank.webp` is `graph-clean` turned landscape with its grid lifted out (each line
+pixel refilled from clean paper half a cell away), and the chart's own grid (a row per place, a
+column per game) is drawn on it in the art's blue-grey (`--grid`), so the line sits on it. The
+line in biro whatever the club (the rough filter broke steep drops), axis numbers in Reenie Beanie,
+top four and the drop shaded in pencil, the "?" an ink disc until the crest. Clues are two pinned
+index cards under the sheet (name written in biro once earned); the window a cream slip; the guess,
+the season picks, the answer (an index card: crest, club, season in biro) and the three guesses on
+one ink card of fixed height (390 at SKIN_W) so nothing re-zooms between states. Zoom 1.39 at
+1440x900, 1.08 at 1280x720. The board item is unchanged (portrait sheet, printed grid). To preview
+states, `games/season-line/run/RunTask.tsx` now exports `Board` (markup only; the run's state stays
+in the task). `/journey/skins` shows Open, One miss, Which season, Answer (guesses found by asking
+the server, which keeps nothing).
 Gotchas met so far: the in-app browser's screenshots are too low-res to judge
 detail (use Playwright); SVG drawn through `<use>` ignores skin selectors (go
 through custom properties); a `dvh` height in a game's CSS fights the panel's
@@ -193,7 +205,5 @@ the per-game piece mock-ups; this is the playable MVP).
 
 ## Not done
 
-- Season Line is still the real `/run` component on a paper sheet (the other
-  five are restyled onto their pieces). Next: Season Line.
 - Phone: no hover; the board view and panel work but are not designed.
 - Pecking Order age bars, bobblehead bob, the site linking `/journey`.

@@ -20,7 +20,7 @@ import JourneyDefs from './Defs';
 type Fit = { hit: [number, number, number, number]; hs: number; hx: number; hy: number };
 const LEAVE_MS = 360;
 /** Games restyled onto their own pieces (journey.css, "Skins"): no paper sheet, the board item gives way to the live pieces. */
-const SKINNED: ReadonlySet<TaskId> = new Set(['spoofed', 'step', 'order', 'pin', 'mole']);
+const SKINNED: ReadonlySet<TaskId> = new Set(['spoofed', 'step', 'order', 'pin', 'mole', 'season']);
 /** A skinned game lays out at this width, then is zoomed to fill the space under the HUD (never past MAX_ZOOM). */
 const SKIN_W = 960, MAX_ZOOM = 1.8;
 /** Each item's pieces, built once: React 19 sets innerHTML again whenever the {__html} object is new, which would rebuild

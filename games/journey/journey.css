@@ -539,3 +539,86 @@
 @media (prefers-reduced-motion: reduce) {
   .jy-skin-mole .bf-slot::before, .jy-skin-mole .bf-slot::after, .jy-skin-mole .bf-flip__back { animation-duration: 1ms !important; animation-delay: 0ms !important; }
 }
+
+/* Season Line: the season drawn in biro on a graph sheet (graph-blank.webp: graph-clean turned landscape, its printed
+   grid lifted out), the grid the chart's own (a row per place, a column per game) in the art's blue-grey, so the line
+   sits on it. The clues on index cards, the window, the guess and the guesses on an ink card beside it. */
+.jy-skin-season { --card-edge: inset 0 0 0 1.5px rgba(74,48,22,.5), inset 0 0 7px 1px rgba(140,100,50,.3); --grid: #8ea1b3; }
+.jy-skin-season .run-season { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.jy-skin-season .run-clock { width: 300px; height: 12px; padding: 4px; border-radius: 3px; background: var(--paper); box-shadow: 0 3px 8px rgba(40,20,5,.35); transform: rotate(-.6deg); }
+.jy-skin-season .run-clock__ink { border-radius: 2px; }
+.jy-skin-season .sl-play { display: grid; grid-template-columns: 610px 316px; grid-template-rows: auto 1fr auto; grid-template-areas: 'chart win' 'chart card' 'clues card'; column-gap: 34px; row-gap: 0; align-items: start; }
+.jy-skin-season .sl-side { display: contents; }
+
+/* The sheet, pinned. The plot sits inside the paper's margin. */
+.jy-skin-season .sl-chartcard { grid-area: chart; position: relative; width: 610px; height: 393px; box-sizing: border-box; padding: 24px 16px 14px 12px; gap: 0; border-radius: 0; box-shadow: none;
+  background: url(/journey/graph-blank.webp) 0 0 / 100% 100% no-repeat; filter: drop-shadow(.5px 4px 6px rgba(40,20,5,.45)); transform: rotate(-.5deg); }
+.jy-skin-season .sl-chartcard::before { content: ''; position: absolute; z-index: 2; left: 50%; top: -11px; width: 30px; aspect-ratio: 193 / 187; margin-left: -15px; background: url(/journey/pin-head.webp) center / contain no-repeat; filter: drop-shadow(1px 2px 1.5px rgba(0,0,0,.4)); pointer-events: none; }
+.jy-skin-season .sl-lion { display: none; }
+.jy-skin-season .run-season .sl-plot { width: 582px; height: 355px; }
+.jy-skin-season .sl-chart { font-family: var(--hand); }
+.jy-skin-season .sl-chart__grid line { stroke: var(--grid); stroke-opacity: .7; stroke-width: 1; }
+/* Top four and the drop: shaded in pencil. */
+.jy-skin-season .sl-chart__band { fill: rgba(60,50,40,.07); }
+.jy-skin-season .sl-chart__band--drop { fill: rgba(60,50,40,.1); }
+.jy-skin-season .sl-chart__axis { fill: var(--biro); font: 400 19px/1 var(--hand); }
+.jy-skin-season .sl-chart__axis.is-end { fill: var(--biro); font-weight: 400; font-size: 21px; }
+.jy-skin-season .sl-chart__title { fill: var(--biro); opacity: .75; font: 400 15px/1 var(--hand); letter-spacing: 0; text-transform: none; }
+/* The line in biro whatever the club; its end a ringed "?" in ink until the club is named, then the crest. */
+.jy-skin-season .sl-chart__me .sl-chart__line { stroke: var(--biro); stroke-width: 2.6; }
+.jy-skin-season .sl-chart__me.is-hot .sl-chart__line { stroke-width: 3.2; }
+.jy-skin-season .sl-chart__lead { stroke: var(--biro); stroke-width: 1.6; }
+.jy-skin-season .sl-chart__q-disc { fill: var(--ink); }
+.jy-skin-season .sl-chart__q { fill: var(--paper); font-family: var(--h); }
+
+/* The clues: index cards, pinned. Blank until a miss earns one; then the name in biro. */
+.jy-skin-season .sl-clues { grid-area: clues; gap: 26px; margin-top: 24px; padding: 0 18px; }
+.jy-skin-season .sl-clue { height: 112px; min-height: 0; box-sizing: border-box; overflow: hidden; padding: 30px 12px 10px; gap: 0; border-radius: 5px; background: var(--idx); color: var(--muted); box-shadow: var(--card-edge), 0 4px 10px rgba(40,20,5,.4); transform: rotate(-1.2deg); animation: none; }
+.jy-skin-season .sl-clue + .sl-clue { transform: rotate(1deg); }
+.jy-skin-season .sl-clue::before { content: ''; position: absolute; z-index: 2; left: 50%; top: -10px; width: 24px; aspect-ratio: 193 / 187; margin-left: -12px; background: url(/journey/pin-head.webp) center / contain no-repeat; filter: drop-shadow(1px 2px 1.5px rgba(0,0,0,.4)); }
+.jy-skin-season .sl-clue__glyph { top: 8px; left: 8px; width: 22px; height: 22px; background: none; color: var(--muted); }
+.jy-skin-season .sl-clue__glyph svg { width: 18px; height: 18px; }
+.jy-skin-season .sl-clue__label { top: 11px; left: 34px; right: auto; font: 800 11px/1 var(--b); letter-spacing: .1em; color: var(--muted); }
+.jy-skin-season .sl-clue.is-on { background: var(--idx); color: var(--ink); box-shadow: var(--card-edge), 0 4px 10px rgba(40,20,5,.4); }
+.jy-skin-season .sl-clue.is-on .sl-clue__glyph { background: none; color: var(--ink); }
+.jy-skin-season .sl-clue__name { margin-top: auto; font: 400 27px/.82 var(--hand); color: var(--biro); text-transform: none; overflow-wrap: anywhere; clip-path: inset(0 100% 0 0); animation: jy-write 600ms var(--ease) 150ms forwards; }
+.jy-skin-season .sl-clue__note { font: 500 12px/1.2 var(--b); color: var(--muted); }
+
+/* The ink card: the window, the guess (or the season, or the answer), the guesses so far. Room for the tallest state,
+   so the sheet never re-zooms as it changes. */
+.jy-skin-season .sl-guesses { grid-area: card; position: relative; box-sizing: border-box; height: 390px; margin-top: 22px; padding: 26px 22px 18px; gap: 12px; border-radius: 6px; background: var(--ink); color: var(--paper); box-shadow: 0 6px 16px rgba(40,20,5,.45); transform: rotate(-.8deg); }
+.jy-skin-season .sl-guesses::before { content: ''; position: absolute; z-index: 2; left: 50%; top: -12px; width: 28px; aspect-ratio: 193 / 187; margin-left: -14px; background: url(/journey/pin-head.webp) center / contain no-repeat; filter: drop-shadow(1px 2px 1.5px rgba(0,0,0,.4)); }
+.jy-skin-season .run-season__window { grid-area: win; justify-self: start; margin: 8px 0 0 6px; padding: 7px 12px 6px; border-radius: 3px; background: var(--paper); color: var(--muted); font: 500 14px/1.2 var(--b); box-shadow: 0 3px 8px rgba(40,20,5,.35); transform: rotate(1deg); }
+.jy-skin-season .run-season__window b { color: var(--ink); font-weight: 800; }
+.jy-skin-season .sl-form { grid-template-columns: minmax(0, 1fr) 92px; gap: 8px; }
+.jy-skin-season .sl-form > :first-child { grid-column: auto; }
+.jy-skin-season .sl-select { min-height: 48px; padding: 0 30px 0 12px; border: 0; border-radius: 5px; background-color: var(--paper); font: 700 15px/1 var(--b); }
+.jy-skin-season .sl-select:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.jy-skin-season .sl-guesses .lobby-play { min-height: 48px; padding: 0 12px; font-size: 18px; background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 rgba(0,0,0,.45); }
+.jy-skin-season .sl-guesses .lobby-play:hover:not(:disabled) { background: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.45); }
+.jy-skin-season .sl-guesses .lobby-play:disabled { background: rgba(251,246,234,.22); color: rgba(251,246,234,.6); box-shadow: none; opacity: 1; }
+.jy-skin-season .run-season__end .lobby-play { width: 100%; }
+/* The club, once named: written down beside its crest. */
+.jy-skin-season .sl-locked { min-height: 0; padding: 0; gap: 10px; border-radius: 0; background: none; color: var(--paper); font: 900 24px/1 var(--h); letter-spacing: .02em; text-transform: uppercase; }
+.jy-skin-season .sl-locked img { width: 28px; height: 28px; }
+.jy-skin-season .sl-locked { font-size: 22px; }
+.jy-skin-season .run-season__ask { font: 700 16px/1.3 var(--b); color: var(--paper); }
+.jy-skin-season .run-season__years { gap: 7px; }
+.jy-skin-season :is(.run-season__pick, .run-season__end) { gap: 9px; }
+.jy-skin-season .run-season__years .lobby-quiet { min-height: 34px; padding: 0 9px; border: 0; border-radius: 5px; background: none; color: var(--paper); box-shadow: inset 0 0 0 2px rgba(251,246,234,.8); font: 800 14px/1 var(--b); }
+.jy-skin-season .run-season__years .lobby-quiet:hover:not(:disabled) { background: var(--paper); color: var(--ink); }
+.jy-skin-season .run-season__years .is-out { opacity: .4; box-shadow: inset 0 0 0 2px rgba(251,246,234,.3); }
+/* The answer: the club's crest and the season on an index card. */
+.jy-skin-season .sl-answer { position: relative; gap: 14px; padding: 14px 14px 12px; border-radius: 5px; background: var(--idx); color: var(--ink); box-shadow: var(--card-edge), 0 4px 10px rgba(0,0,0,.4); transform: rotate(1.2deg); }
+.jy-skin-season .sl-answer img { width: 48px; height: 48px; }
+.jy-skin-season .sl-answer__name { font: 900 24px/.95 var(--h); color: var(--ink); }
+.jy-skin-season .sl-answer__name span { font: 400 30px/.8 var(--hand); color: var(--biro); text-transform: none; }
+.jy-skin-season .sl-answer__champ { margin-top: 6px; font: 500 13px/1.2 var(--b); color: var(--muted); }
+.jy-skin-season .run-season__verdict { font: 700 16px/1.3 var(--b); color: var(--paper); }
+/* The guesses: three lines on the card, each a club with a tick or a cross. */
+.jy-skin-season .sl-rows { gap: 5px; margin-top: auto; }
+.jy-skin-season .sl-row { min-height: 31px; }
+.jy-skin-season .sl-row__n { padding: 0 10px; border: 1.5px dashed rgba(251,246,234,.35); border-radius: 5px; color: rgba(251,246,234,.55); font: 700 13px/1 var(--b); }
+.jy-skin-season .sl-row__club { padding: 0 10px; border-radius: 5px; background: rgba(251,246,234,.1); color: rgba(251,246,234,.8); font: 600 14px/1 var(--b); animation: none; }
+.jy-skin-season .sl-row__club.is-right { background: var(--paper); color: var(--ink); font-weight: 800; }
+.jy-skin-season .sl-row__club img { width: 20px; height: 20px; }

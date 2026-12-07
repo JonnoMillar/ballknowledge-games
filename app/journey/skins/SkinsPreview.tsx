@@ -19,12 +19,15 @@ import { Scoreline } from '../../../games/bluff/components/Game';
 import Pitch, { type Mark } from '../../../games/bluff/components/Pitch';
 import { sameAt, type At } from '../../../games/bluff/lib/match';
 import type { RunMoleView } from '../../../games/bluff/server';
+import { Board as SeasonBoard } from '../../../games/season-line/run/RunTask';
+import type { RunSeasonView } from '../../../games/season-line/server';
 
 /** The board skins (journey.css) in their states, on today's real days, without playing. */
 export default function SkinsPreview() {
   return (
     <main className="jy-prev">
       <JourneyDefs />
+      <SeasonSkins />
       <MoleSkins />
       <PinSkins />
       <OrderSkins />
@@ -231,6 +234,65 @@ function Chain({ day, run, chosen = null, act }: { day: StepDay; run: (Verdict |
         <Track day={shown} run={run} view={0} chosen={chosen} hidden={-1} reveal={{ play: false, onDone: () => {} }} onOpen={() => {}} />
         <section className="step-act">{act}</section>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Season Line on today's board. The guesses are made up: the right club and season are found by asking (the run's
+ * record lives in the browser, so the server keeps nothing).
+ */
+function SeasonSkins() {
+  type S = { open: RunSeasonView; miss: RunSeasonView; pick: RunSeasonView; done: RunSeasonView };
+  const [v, setV] = useState<S | null | false>(null);
+  useEffect(() => {
+    const date = localDate();
+    const post = (clubs: string[], seasons: (number | null)[] = []) => fetch('/api/season-line/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date, clubs, seasons }) })
+      .then((r) => (r.ok ? r.json() as Promise<RunSeasonView> : null));
+    void (async () => {
+      const open = await post([]);
+      if (!open) return setV(false);
+      let right = '', wrong = '';
+      for (const c of open.clubs) {
+        const t = await post([c.club]);
+        if (t?.guesses[0]?.right) right = c.club; else if (!wrong) wrong = c.club;
+        if (right && wrong) break;
+      }
+      let year = open.window[0];
+      for (let y = open.window[0]; y <= open.window[1]; y++) if ((await post([right], [y]))?.season) { year = y; break; }
+      const off = year === open.window[0] ? year + 2 : year - 1;
+      const [miss, pick, done] = await Promise.all([post([wrong]), post([wrong, right], [off]), post([right], [year])]);
+      setV(miss && pick && done ? { open, miss, pick, done } : false);
+    })();
+  }, []);
+  if (v === false) return <p style={{ padding: 24 }}>No season today.</p>;
+  if (!v) return <p style={{ padding: 24 }}>Asking for today’s season…</p>;
+  const tried = (s: RunSeasonView) => s.guesses.map((g) => g.club);
+  return (
+    <>
+      <h1>Season Line on the board</h1>
+      <Frame title="Open" note="The line on the sheet, the ringed “?” at its end. Pick a club (the menu works here; nothing is sent).">
+        <Season v={v.open} />
+      </Frame>
+      <Frame title="One miss" note="A wrong club crossed off; the squad clue written on its card.">
+        <Season v={v.miss} tried={tried(v.miss)} />
+      </Frame>
+      <Frame title="Which season" note="Named on the second guess (the crest at the line’s end), one season missed.">
+        <Season v={v.pick} tried={tried(v.pick)} />
+      </Frame>
+      <Frame title="Answer" note="Club and season first time: the answer on an index card.">
+        <Season v={v.done} tried={tried(v.done)} />
+      </Frame>
+    </>
+  );
+}
+
+function Season({ v, tried = [] }: { v: RunSeasonView; tried?: string[] }) {
+  const [club, setClub] = useState('');
+  return (
+    <div className="jy-panel--skin jy-skin-season">
+      <SeasonBoard v={v} tried={tried} club={club} busy={false} next="See your report" onClub={setClub} onGuess={() => {}} onSeason={() => {}} onFinish={() => {}}
+        clock={<div className="run-clock" role="timer"><span className="run-clock__ink" style={{ transform: 'scaleX(.6)', animation: 'none' }} /></div>} />
     </div>
   );
 }

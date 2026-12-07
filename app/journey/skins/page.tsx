@@ -6,6 +6,7 @@ import '../../../games/step/step.css';
 import '../../../games/pin/pin.css';
 import '../../../games/bluff/bluff.css';
 import '../../../games/tunnel/tunnel.css';
+import '../../../games/season-line/season-line.css';
 import '../../../components/run/run.css';
 import '../../../games/journey/journey.css';
 import '../../../games/journey/skins-preview.css';

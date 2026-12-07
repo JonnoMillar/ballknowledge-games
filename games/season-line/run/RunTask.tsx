@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import RunClock from '../../../components/run/RunClock';
 import { loadItems, saveItems } from '../../../src/lib/run/progress';
 import { SEASON_PICK_MS, type RunTaskProps } from '../../../src/lib/run/tasks';
@@ -59,12 +59,6 @@ export default function SeasonRunTask({ date, def, next, onDone }: RunTaskProps)
   const clubDone = v.club !== null;
   const done = v.season !== null;
   const seasons = state.seasons ?? [];
-  const tried = new Set(v.picks.map((p) => p.picked));
-  const lastDir = v.picks.at(-1)?.dir ?? null;
-  const years = Array.from({ length: v.window[1] - v.window[0] + 1 }, (_, i) => v.window[0] + i);
-  const name = (c: string) => v.clubs.find((x) => x.club === c)?.name ?? c;
-  const q = (c: string) => v.clubs.find((x) => x.club === c)?.q ?? null;
-  const me = { q: v.club?.q ?? null, colour: v.club?.colour ?? INK, name: v.club?.name };
 
   function finish() {
     const score = runScore(v.clubAt, v.season!.at);
@@ -74,13 +68,35 @@ export default function SeasonRunTask({ date, def, next, onDone }: RunTaskProps)
     });
   }
 
+  const clock = !clubDone
+    ? <RunClock key={`c${state.clubs.length}`} ms={(def.clockMs)} running={!busy} onEnd={() => void send({ clubs: [...state.clubs, club] })} />
+    : !done
+      ? <RunClock key={`s${v.picks.length}`} ms={SEASON_PICK_MS} running={!busy} onEnd={() => void send({ ...state, seasons: [...seasons, null] })} />
+      : <RunClock key="end" ms={SEASON_PICK_MS} running={false} onEnd={() => {}} />;
+  return (
+    <Board v={v} tried={state.clubs} clock={clock} club={club} busy={busy} next={next} onClub={setClub}
+      onGuess={() => { if (club) void send({ clubs: [...state.clubs, club] }); }}
+      onSeason={(y) => void send({ ...state, seasons: [...seasons, y] })} onFinish={finish} />
+  );
+}
+
+/** The board as drawn: the chart, the clues, the guesses (the run's state lives in SeasonRunTask; the journey's skins preview draws it on its own). */
+export function Board({ v, tried, clock, club, busy, next, onClub, onGuess, onSeason, onFinish }: {
+  v: RunSeasonView; tried: string[]; clock: ReactNode; club: string; busy: boolean; next: string;
+  onClub: (c: string) => void; onGuess: () => void; onSeason: (y: number) => void; onFinish: () => void;
+}) {
+  const clubDone = v.club !== null;
+  const done = v.season !== null;
+  const picked = new Set(v.picks.map((p) => p.picked));
+  const lastDir = v.picks.at(-1)?.dir ?? null;
+  const years = Array.from({ length: v.window[1] - v.window[0] + 1 }, (_, i) => v.window[0] + i);
+  const name = (c: string) => v.clubs.find((x) => x.club === c)?.name ?? c;
+  const q = (c: string) => v.clubs.find((x) => x.club === c)?.q ?? null;
+  const me = { q: v.club?.q ?? null, colour: v.club?.colour ?? INK, name: v.club?.name };
+
   return (
     <div className="sl run-task run-season">
-      {!clubDone
-        ? <RunClock key={`c${state.clubs.length}`} ms={(def.clockMs)} running={!busy} onEnd={() => void send({ clubs: [...state.clubs, club] })} />
-        : !done
-          ? <RunClock key={`s${v.picks.length}`} ms={SEASON_PICK_MS} running={!busy} onEnd={() => void send({ ...state, seasons: [...seasons, null] })} />
-          : <RunClock key="end" ms={SEASON_PICK_MS} running={false} onEnd={() => {}} />}
+      {clock}
       <div className="sl-play run-season__grid">
         <section className="sl-card sl-chartcard" aria-label="The season">
           <img className="sl-lion" src="/season-line/pl-lion.png" alt="Premier League" width={27} height={34} />
@@ -94,10 +110,10 @@ export default function SeasonRunTask({ date, def, next, onDone }: RunTaskProps)
           </ul>
           <section className="sl-card sl-guesses">
             {!clubDone ? (
-              <form className="sl-form" onSubmit={(e) => { e.preventDefault(); if (club) void send({ clubs: [...state.clubs, club] }); }}>
-                <select className="sl-select" aria-label="Club" value={club} onChange={(e) => setClub(e.target.value)}>
+              <form className="sl-form" onSubmit={(e) => { e.preventDefault(); onGuess(); }}>
+                <select className="sl-select" aria-label="Club" value={club} onChange={(e) => onClub(e.target.value)}>
                   <option value="" disabled>Club</option>
-                  {v.clubs.filter((c) => !state.clubs.includes(c.club)).map((c) => <option key={c.club} value={c.club}>{c.name}</option>)}
+                  {v.clubs.filter((c) => !tried.includes(c.club)).map((c) => <option key={c.club} value={c.club}>{c.name}</option>)}
                 </select>
                 <button type="submit" className="lobby-play sl-form__go" disabled={!club || busy}>Guess</button>
               </form>
@@ -111,8 +127,8 @@ export default function SeasonRunTask({ date, def, next, onDone }: RunTaskProps)
                 </p>
                 <div className="run-season__years">
                   {years.map((y) => {
-                    const out = tried.has(y) || v.picks.some((p) => p.picked !== null && (p.dir === 'earlier' ? y >= p.picked : y <= p.picked));
-                    return <button key={y} type="button" className={`lobby-quiet lobby-small${out ? ' is-out' : ''}`} disabled={busy || out} onClick={() => void send({ ...state, seasons: [...seasons, y] })}>{seasonLabel(y)}</button>;
+                    const out = picked.has(y) || v.picks.some((p) => p.picked !== null && (p.dir === 'earlier' ? y >= p.picked : y <= p.picked));
+                    return <button key={y} type="button" className={`lobby-quiet lobby-small${out ? ' is-out' : ''}`} disabled={busy || out} onClick={() => onSeason(y)}>{seasonLabel(y)}</button>;
                   })}
                 </div>
               </div>
@@ -128,7 +144,7 @@ export default function SeasonRunTask({ date, def, next, onDone }: RunTaskProps)
                 <p className="run-season__verdict">
                   {v.season!.at === 1 ? 'Season spot on' : v.season!.at === 2 ? 'Season on the second go' : v.season!.picked === null ? 'Out of time on the season' : `You said ${seasonLabel(v.season!.picked)}`}
                 </p>
-                <button type="button" className="lobby-play" onClick={finish}>{next}</button>
+                <button type="button" className="lobby-play" onClick={onFinish}>{next}</button>
               </div>
             )}
             <ol className="sl-rows">
