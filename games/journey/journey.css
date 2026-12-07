@@ -145,6 +145,61 @@
 @keyframes jy-idle { 0%, 84% { transform: rotate(0); } 86% { transform: rotate(4deg); } 89% { transform: rotate(-3deg); } 92% { transform: rotate(2deg); } 95% { transform: rotate(-1deg); } 98%, 100% { transform: rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .jy-bob .head { animation: none !important; } }
 
+/* The shirt over the chair (plate %, games/journey/Shirt.tsx): today's name across its back in kit lettering, gold on
+   the stripes; pick it up and it lifts into a close-up beside his file card. */
+.jy-shirt { position: absolute; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; transition: filter 260ms var(--ease); }
+.jy-shirt .back, .jy-shirt-up .back { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.jy-shirt .back text, .jy-shirt-up .back text { fill: #EBC35A; font-family: var(--font-display), 'Big Shoulders', Impact, sans-serif; font-weight: 800; letter-spacing: .04em;
+  paint-order: stroke; stroke: rgba(40,14,30,.45); stroke-width: 1.4px; }
+.jy-shirt .back { opacity: .92; mix-blend-mode: hard-light; }
+@media (hover: hover) { .jy:not(.is-ingame) .jy-shirt:hover { filter: brightness(1.08) drop-shadow(0 0 .6vw rgba(255,240,200,.5)); } }
+.jy.is-ingame .jy-shirt { pointer-events: none; }
+.jy-shirt-up { position: absolute; inset: var(--bar) 0 0; z-index: 8; display: flex; align-items: center; justify-content: center; gap: 4vw; padding: 3vh 4vw;
+  background: rgba(20,12,4,.55); animation: jy-fade 300ms var(--ease) both; cursor: zoom-out; }
+@keyframes jy-fade { from { background: rgba(20,12,4,0); } }
+.jy-shirt-up .held { position: relative; width: min(32vw, 52vh); aspect-ratio: 317 / 387; transform: rotate(-3deg); filter: drop-shadow(0 18px 24px rgba(0,0,0,.45)); }
+.jy-shirt-up .held img { display: block; width: 100%; }
+.jy-shirt-up .file { position: relative; width: min(380px, 34vw); max-height: 100%; overflow: auto; padding: 26px 26px 20px; border-radius: 6px; background: var(--idx); color: var(--ink); cursor: default;
+  box-shadow: inset 0 0 0 1.5px rgba(74,48,22,.5), inset 0 0 7px 1px rgba(140,100,50,.3), 0 14px 30px rgba(0,0,0,.4); transform: rotate(1.2deg); animation: jy-file 520ms var(--ease) 260ms both; }
+@keyframes jy-file { from { opacity: 0; transform: translateY(16px) rotate(1.2deg); } }
+.jy-shirt-up .file .crest { position: absolute; right: 18px; top: 16px; width: 44px; height: 44px; object-fit: contain; }
+.jy-shirt-up .file h2 { margin: 0 56px 0 0; font-size: 34px; line-height: .95; }
+.jy-shirt-up .file .who { margin: 8px 0 0; font: 600 14px/1.2 var(--b); color: var(--muted); }
+.jy-shirt-up .file .barca { margin: 16px 0 14px; padding: 10px 0; border-block: 1.5px solid rgba(27,34,48,.15); font: 400 30px/1 var(--hand); color: var(--biro); }
+.jy-shirt-up .file .barca b { font-weight: 400; font-size: 40px; }
+.jy-shirt-up .file .barca span { display: block; margin-top: 6px; font-size: 24px; color: var(--muted); }
+.jy-shirt-up .file .clubs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.jy-shirt-up .file .clubs li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; font: 600 14px/1.2 var(--b); }
+.jy-shirt-up .file .clubs li.is-barca { font-weight: 800; }
+.jy-shirt-up .file .clubs img { width: 22px; height: 22px; object-fit: contain; }
+.jy-shirt-up .file .clubs em { font: 400 22px/1 var(--hand); color: var(--biro); font-style: normal; }
+.jy-shirt-up .file .put { margin-top: 18px; width: 100%; padding: 12px; border: 0; border-radius: 6px; background: var(--ink); color: var(--paper); font: 900 15px/1 var(--h); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .jy-shirt-up, .jy-shirt-up .file { animation: none; } }
+
+/* Keepsakes on the cork: flat set dressing under the games, never lifting or lit on hover. */
+.jy-keep { position: absolute; z-index: 0; transform: rotate(var(--r)); pointer-events: none; filter: drop-shadow(.15vw .3vw .25vw rgba(60,30,8,.35)); }
+.jy-keep > img:first-child { display: block; width: 100%; height: 100%; object-fit: contain; }
+.jy-keep .pin { position: absolute; left: 50%; top: -6%; transform: translateX(-50%); filter: drop-shadow(.1vw .25vw .15vw rgba(0,0,0,.4)); }
+
+/* Steam off the mug (rim at plate 38.5%, 64.4%): three drawn wisps rising and fading in turn. */
+.jy-steam { position: absolute; left: 37.55%; top: 57.6%; width: 2%; height: 7%; z-index: 1; overflow: visible; pointer-events: none; }
+.jy-steam path { fill: none; stroke-linecap: round; }
+.jy-steam .o { stroke: rgba(120,72,30,.28); stroke-width: 4; }
+.jy-steam .w { stroke: rgba(255,255,255,.95); stroke-width: 2.4; }
+.jy-steam g { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: jy-steam 4.6s ease-out infinite; }
+.jy-steam g:nth-child(2) { animation-delay: 1.5s; }
+.jy-steam g:nth-child(3) { animation-delay: 3s; }
+@keyframes jy-steam { 0% { opacity: 0; transform: translateY(18%) scaleY(.5); } 30% { opacity: .85; } 100% { opacity: 0; transform: translateY(-22%) scaleY(1.05); } }
+@media (prefers-reduced-motion: reduce) { .jy-steam { display: none; } }
+
+/* The window's sky (plate x 1.86-12.80%, y 26.18-34.47%): clouds cross it on a slow loop, masked to the sky's own pixels. */
+.jy-sky { position: absolute; left: 1.8601%; top: 26.1842%; width: 10.9375%; height: 8.2895%; z-index: 1; overflow: hidden; pointer-events: none;
+  -webkit-mask: url(/journey/sky-mask.png) 0 0 / 100% 100%; mask: url(/journey/sky-mask.png) 0 0 / 100% 100%; }
+.jy-sky .c { position: absolute; inset: 0; transform: translateX(var(--x)); animation: jy-drift linear infinite; will-change: transform; }
+.jy-sky img { position: absolute; left: 0; display: block; opacity: .92; }
+@keyframes jy-drift { from { transform: translateX(-50%); } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .jy-sky .c { animation: none; } }
+
 /* The stopwatch's LCD (plate x 67.32-69.54%, y 29.67-31.93%): the time to the next daily, seconds on hover. */
 .jy-watch { position: absolute; left: 67.32%; top: 29.67%; width: 2.22%; height: 2.26%; z-index: 2; display: grid; place-items: center; cursor: default; transition: transform 260ms var(--ease); transform-origin: 50% 60%; }
 .jy-watch::before { content: ''; position: absolute; inset: -140% -60% -200%; }

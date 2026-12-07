@@ -11,6 +11,7 @@ import { Clipboard } from './Clipboard';
 import JourneyDefs from './Defs';
 import Wordmark from '../../components/Wordmark';
 import { Watch } from './Watch';
+import { Shirt } from './Shirt';
 
 /**
  * The daily run played round the cork board (journey.md). The board is the
@@ -28,6 +29,15 @@ const SKIN_W = 960, MAX_ZOOM = 1.8;
 /** Each item's pieces, built once: React 19 sets innerHTML again whenever the {__html} object is new, which would rebuild
     the pieces on every render and cut their transitions short (Odd Man Out's photo lifting off its pin). */
 const PIECE_HTML = Object.fromEntries(Object.entries(PIECES).map(([id, f]) => [id, { __html: f() }])) as Record<TaskId, { __html: string }>;
+
+/** Keepsakes on the cork: [sprite, x %, y %, width %, aspect, tilt deg, pinned]. Placed in gaps the games leave. */
+const KEEPS: [string, number, number, number, number, number, boolean][] = [
+  ['tickets', 39, 9.2, 6, 856 / 599, -5, true], ['postcard', 40.6, 43.2, 6.4, 886 / 620, 3.5, true],
+  ['fixtures', 62.6, 40.4, 4, 616 / 708, 2, true], ['badge', 63.7, 10.4, 2.5, 1, 0, false],
+];
+
+/** The window's clouds: [sprite, width % of the sky, top %, seconds to cross, where it starts, % of the sky]. */
+const CLOUDS: [number, number, number, number, number][] = [[1, 28, 0, 140, 10], [4, 18, 36, 110, 62], [6, 32, -8, 170, -30], [3, 22, 22, 125, 38]];
 
 export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, ComponentType<RunTaskProps>>> }) {
   const list = RUN_TASKS.filter((t) => tasks[t.id]);
@@ -203,6 +213,13 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
             {pins.map(([x, y], k) => <circle key={k} className="pinhead" cx={x} cy={y} r={4.5} />)}
           </svg>
           <div className="jy-items">
+            {/* Keepsakes pinned in the cork's gaps: set dressing, not games (no hover, no click). */}
+            {KEEPS.map(([n, x, y, w, aspect, tilt, pin]) => (
+              <div key={n} className="jy-keep" aria-hidden style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${(w * W) / aspect / H}%`, '--r': `${tilt}deg` } as CSSProperties}>
+                <img src={`${A}keep-${n}.webp`} alt="" draggable={false} />
+                {pin ? <img className="pin" src={`${A}pin-head.webp`} alt="" draggable={false} style={{ width: `${90 / w}%` }} /> : null}
+              </div>
+            ))}
             {list.map((t, i) => {
               const [x, y, w] = ITEMS[t.id].box, f = fits[t.id], r = run.results[t.id];
               const cls = ['item', SKINNED.has(t.id) ? 'skinned' : '', done(i) ? 'done' : '', i === nextIdx && inGame === null && !atReport ? 'next' : '', inGame === i ? 'flat' : ''].join(' ');
@@ -218,11 +235,26 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
               );
             })}
             <Watch />
+            <Shirt date={date} />
             {/* The bobblehead on the cabinet: its head (cut from the plate, the wall filled behind it) nods on a spring. */}
             <div className="jy-bob" aria-hidden>
               <img className="wall" src={`${A}bobble-wall.webp`} alt="" draggable={false} />
               <img className="head" src={`${A}bobble-head.webp`} alt="" draggable={false} />
               <span className="hit" />
+            </div>
+            {/* Steam off the mug, drawn like the plate: pale wisps with a faint outline, rising in turn. */}
+            <svg className="jy-steam" viewBox="0 0 30 60" aria-hidden>
+              {['M15 58c-5-7 5-11 0-18s5-11 0-18', 'M8 58c-4-6 4-9 0-15s4-9 0-14', 'M22 58c-4-6 4-9 0-15s4-9 0-14'].map((d, i) => (
+                <g key={i}><path className="o" d={d} /><path className="w" d={d} /></g>
+              ))}
+            </svg>
+            {/* The sky through the window: clouds drift across behind the blind cords and the treeline (sky-mask.png). */}
+            <div className="jy-sky" aria-hidden>
+              {CLOUDS.map(([n, w, y, s, d], i) => (
+                <div key={i} className="c" style={{ '--x': `${d}%`, animationDuration: `${s}s`, animationDelay: `${-(d + 50) / 150 * s}s` } as CSSProperties}>
+                  <img src={`${A}cloud-${n}.webp`} alt="" draggable={false} style={{ width: `${w}%`, top: `${y}%` }} />
+                </div>
+              ))}
             </div>
             <div className="hero" style={{ left: hl, top: ht, width: hw, height: hh }}>
               <Clipboard date={label} day={day} doneCount={order.filter((id) => run.results[id]).length} total={order.length} streak={streak}

@@ -7,6 +7,33 @@ Live on main (all six skins, 2026-12-07): ballknowledge-games.vercel.app/journey
 equals main plus nothing. What's left is under Not done (phone, linking `/journey`). Dev: launch config `recall-xi` (npm run dev, port 3000),
 `/journey`; the draft server is `brand-concepts-journey` (port 4340, `journey.html`).
 
+### Jonno's feedback batch (2026-12-07), all live
+
+- Site bar back (`.jy-bar`: shared `components/Wordmark.tsx`, game + rule note,
+  Board / All games). The stage insets by `--bar` (56px).
+- Season Line's board piece is the landscape play sheet (`seasonLine()` in board.ts).
+- The hero is a typed memo pinned to the cork (`memo.webp`), not a clipboard;
+  it says "Each game out of 100" and every result reads `Mark · 75/100`.
+- Done games reopen: click a filed piece to see how it went ("Back to board",
+  nothing re-filed). Multi-round games show their last round.
+- Handwriting font is self-hosted `Biro Hand` (`public/fonts/biro-hand.woff2`,
+  built by `scripts/build-biro-hand.py`: full Reenie Beanie plus composed
+  macrons and other accents). Google's subset had no ō/ū.
+- Stopwatch LCD (`Watch.tsx`) counts down to the next daily
+  (`secondsToNextDaily` in `src/lib/daily.ts`, shared with the hub).
+- Alive: bobblehead nods (`.jy-bob`), clouds cross the window masked to the
+  sky (`.jy-sky`, `sky-mask.png`, `CLOUDS`), steam off the mug (`.jy-steam`).
+- Cork keepsakes (`KEEPS`: tickets, postcard, fixture list, badge): no hover,
+  no click, under the games. Spare sprites in `design-drafts/journey-spares/`
+  (lined note and sticky note left out: they read as game cards).
+- The shirt (draft): today's real player on its back (`server.ts`
+  `shirtOfDay`, `/api/journey/shirt`): a short, finished Barcelona spell
+  (1-15 games, ended 2010-2025), fame 30-75. Click lifts it into a close-up
+  with a file card (`Shirt.tsx`). Draft limits: no squad number (not in the
+  pool; Wikidata P1618 would be the source); the chair still shows the shirt
+  while it is held (needs an empty-chair patch); spells only carry their end
+  year, so a same-season loan is ordered Barcelona first.
+
 The task: each game still plays as its `/run` screen on a plain paper sheet
 (`.jy-panel`). Make it play ON its board pieces, like the draft
 (`design-drafts/brand-concepts/journey.html` STAGES, round 5 in `journey.md`):
@@ -192,7 +219,9 @@ the per-game piece mock-ups; this is the playable MVP).
 - `games/journey/camera.ts`: van Wijk zoom-and-pan, vignette, one flight at a
   time.
 - `games/journey/board.ts`: layout (plate %) and the piece markup.
-- `games/journey/Clipboard.tsx`: the hero and the report reveal.
+- `games/journey/Clipboard.tsx`: the hero memo and the report reveal.
+- `games/journey/Shirt.tsx`, `server.ts`, `app/api/journey/shirt/`: the shirt on the chair.
+- `games/journey/Watch.tsx`: the stopwatch countdown.
 - `public/journey/`: plate, pieces, crests, clipboard, cork detail (WebP,
   about 2 MB). Sources and the generation jobs are in
   `design-drafts/brand-concepts/img/` (gitignored) and `journey.md`.
@@ -206,4 +235,7 @@ the per-game piece mock-ups; this is the playable MVP).
 ## Not done
 
 - Phone: no hover; the board view and panel work but are not designed.
-- Pecking Order age bars, bobblehead bob, the site linking `/journey`.
+- Pecking Order age bars, the site linking `/journey`.
+- From the 2026-12-07 feedback, for their own sessions: login, the rarity band
+  cards and a player per band in Chain. Window view itself not regenerated
+  (clouds only). "Logo bottom right": unclear, asked Jonno.
