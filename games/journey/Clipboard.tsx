@@ -6,13 +6,13 @@ import { bell, money, reportValue, topPercent } from '../../src/lib/run/score';
 import { A } from './board';
 
 /**
- * The hero: today's assignment on the ink clipboard at the board's centre.
+ * The hero: today's assignment, a typed sheet pinned at the board's centre (memo.webp, the blank pitch sheet turned
+ * upright), where the string starts and ends.
  * Before and mid-run: the day, how far you are, the one yellow button. Filed:
  * the valuation and our scale's curve. On the filing itself the figure ticks
  * up from £1.0m while the marker drifts along the curve, both slowing into
  * the result; then the ring, the standing, the real deal it compares to.
  */
-const MARKS = '<svg viewBox="0 0 500 753" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(251,246,234,.55)" stroke-width="1.6" vector-effect="non-scaling-stroke"><rect x="16" y="40" width="468" height="697"/><path d="M16 62A22 22 0 0 0 38 40M462 40A22 22 0 0 0 484 62M484 715A22 22 0 0 0 462 737M38 737A22 22 0 0 0 16 715M16 388.5H30M484 388.5H470"/></g></svg>';
 
 export function Clipboard({ date, day, doneCount, total, streak, finished, score, reveal, onStart }: {
   date: string; day: number; doneCount: number; total: number; streak: number; finished: boolean; score: number; reveal: number | null; onStart: () => void;
@@ -20,9 +20,9 @@ export function Clipboard({ date, day, doneCount, total, streak, finished, score
   const report = reveal !== null || finished;
   return (
     <div className="hobj clip">
-      <img src={`${A}clipboard.webp`} alt="" draggable={false} />
+      <img className="paper" src={`${A}memo.webp`} alt="" draggable={false} />
+      <img className="pin" src={`${A}pin-head.webp`} alt="" draggable={false} />
       <div className="sheet">
-        <div className="marks" dangerouslySetInnerHTML={{ __html: MARKS }} />
         <div className="in">
           {report ? <Report key={reveal ?? 'filed'} r={reveal ?? score} animate={reveal !== null} date={date} day={day} /> : (
             <>

@@ -22,9 +22,9 @@ export const ITEMS: Record<TaskId, { box: readonly [number, number, number]; asp
   order: { box: [52.6, 23.3, 13.6], aspect: 1.95, tilt: -1 },
   season: { box: [54.2, 8.6, 12], aspect: 1.55, tilt: 1.1 },
 };
-/** The box the clipboard is fitted into, top-aligned: plate % [x, y, w, h]. */
-export const HERO_BOX = [38.4, 14.9, 12, 40] as const;
-export const CLIP_A = 688 / 1024;
+/** The box today's assignment (the pinned sheet) is fitted into, top-aligned: plate % [x, y, w, h]. */
+export const HERO_BOX = [39.2, 17.5, 10.4, 40] as const;
+export const CLIP_A = 755 / 975;
 /** The whole room for the board view; the cork for the report. */
 export const FRAME = { x0: 0, x1: 100, y0: 0, y1: 100 };
 export const CORK = { x0: 20.6, x1: 68.25, y0: 8, y1: 53.5 };
