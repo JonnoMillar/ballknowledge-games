@@ -1,17 +1,17 @@
 /* The daily run round the cork board (games/journey). Board CSS is scoped under .jy-scene so it never reaches the
    real games' markup in the panel. Ported from design-drafts/brand-concepts/journey.html. */
 /* .jy-prev: the dev preview of skins (app/journey/skins) shares the tokens. */
-.jy, .jy-prev { --ink: #1B2230; --paper: #FBF6EA; --idx: #EFE5CE; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --biro: #23408E; --ease: cubic-bezier(.2,.8,.2,1);
+.jy, .jy-prev { --bar: 56px; --ink: #1B2230; --paper: #FBF6EA; --idx: #EFE5CE; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --biro: #23408E; --ease: cubic-bezier(.2,.8,.2,1);
   --h: 'Valley Sans', system-ui, sans-serif; --b: var(--font-onest), 'Onest', system-ui, sans-serif; --hand: 'Reenie Beanie', cursive; }
 .jy {
   position: fixed; inset: 0; overflow: hidden; background: var(--ink); color: var(--ink); font: 500 15px/1.4 var(--b); }
 .jy .H { font-family: var(--h); font-weight: 900; }
-.jy-vp { position: absolute; inset: 0; overflow: hidden; }
+.jy-vp { position: absolute; inset: var(--bar) 0 0; overflow: hidden; }
 .jy-scene { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .jy-plate { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
 /* The cork tile (generated, high-passed to grey): crisp granules over the plate's own colour and light once the camera is close. */
 .jy-cork { position: absolute; background-size: 7% auto; mix-blend-mode: soft-light; opacity: .55; pointer-events: none; }
-.jy-vig { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 62% 64% at 50% 55%, rgba(18,10,3,0) 64%, rgba(18,10,3,.2) 86%, rgba(18,10,3,.42) 100%); }
+.jy-vig { position: absolute; inset: var(--bar) 0 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 62% 64% at 50% 55%, rgba(18,10,3,0) 64%, rgba(18,10,3,.2) 86%, rgba(18,10,3,.42) 100%); }
 .jy-thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 300ms var(--ease); }
 .jy.is-playing .jy-thread { opacity: 0; }
 .jy-thread .walk { stroke: #2E2A26; stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; }
@@ -22,7 +22,9 @@
 .jy-scene .item.flat { transform: rotate(0deg); }
 .jy-scene .item .pieces { display: contents; }
 .jy-scene .hit { position: absolute; pointer-events: auto; }
-.jy-scene .item.next .hit { cursor: pointer; }
+.jy-scene :is(.item.next, .item.done) .hit { cursor: pointer; }
+/* A finished game reopens to show how it went: hovering lifts it a little, no preview. */
+.jy:not(.is-ingame) .jy-scene .item.done:hover { z-index: 4; transform: rotate(0deg) translateY(-6px) scale(1.03); filter: drop-shadow(0 14px 12px rgba(40,20,5,.34)); transition-duration: 260ms; }
 .jy-scene .item.next { transform: rotate(0deg) translateY(-6px) scale(1.04); filter: drop-shadow(0 14px 12px rgba(40,20,5,.38)); }
 /* Hover (hub rule): the next game lifts off its pin, straightens and grows to its fitted size; the rest dims. */
 .jy:not(.is-ingame) .jy-scene .item:not(.done):hover { z-index: 4; transform: translate(var(--hx, 0px), var(--hy, -10px)) rotate(0deg) scale(var(--hs, 1.45)); filter: drop-shadow(0 18px 14px rgba(40,20,5,.32)); transition-duration: 260ms; }
@@ -33,6 +35,7 @@
 /* The result, written on the item in biro once the task is done. */
 /* Anchored to the pieces' bottom right corner (the hit box). */
 .jy-scene .res { position: absolute; z-index: 2; padding: .4cqw 1.2cqw; color: var(--biro); font: 800 6.5cqw/1 var(--b); white-space: nowrap; transform: translate(-100%, -70%) rotate(-1.5deg); background: rgba(251,246,234,.86); border-radius: .6cqw; animation: jy-write 620ms var(--ease) both; }
+.jy-scene .res small { font-size: .62em; font-weight: 700; opacity: .75; margin-left: .08em; }
 @keyframes jy-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
 /* Generated pieces. */
@@ -130,20 +133,31 @@
 .jy-scene .rep .topx.on { opacity: 1; transform: none; }
 .jy-scene .rep .topx.long { font: 800 4.4cqw/1.2 var(--b); }
 
-/* HUD: the task's note top left, Board top right. */
-.jy-hud { position: absolute; left: 0; right: 0; top: 0; z-index: 4; display: flex; align-items: flex-start; gap: 16px; padding: 14px 20px; pointer-events: none; }
-.jy-hud > * { pointer-events: auto; }
-.jy-note { display: flex; flex-direction: column; gap: 5px; background: var(--paper); border-radius: 8px; padding: 10px 14px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.28); max-width: min(560px, 70vw); animation: jy-drop 260ms var(--ease) both; }
-@keyframes jy-drop { from { opacity: 0; transform: translateY(-8px); } }
-.jy-eb { font: 800 11px/1 var(--b); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.jy-rule { font: 700 17px/1.2 var(--b); }
-.jy-home { font: 900 15px/1 var(--h); letter-spacing: .06em; text-transform: uppercase; color: var(--paper); text-decoration: none; background: rgba(27,34,48,.82); padding: 10px 13px 9px; border-radius: 7px; }
-.jy-board { margin-left: auto; font: 900 15px/1 var(--h); letter-spacing: .1em; text-transform: uppercase; border: 0; border-radius: 7px; padding: 13px 16px 11px; cursor: pointer; background: var(--paper); color: var(--ink); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+/* The stopwatch's LCD (plate x 67.32-69.54%, y 29.67-31.93%): the time to the next daily, seconds on hover. */
+.jy-watch { position: absolute; left: 67.32%; top: 29.67%; width: 2.22%; height: 2.26%; z-index: 2; display: grid; place-items: center; cursor: default; transition: transform 260ms var(--ease); transform-origin: 50% 60%; }
+.jy-watch::before { content: ''; position: absolute; inset: -140% -60% -200%; }
+.jy-watch span { font: 800 17px/1 var(--b); font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: rgba(27,34,48,.82); white-space: nowrap; }
+.jy-watch i { font-style: normal; animation: jy-blink 1s steps(1) infinite; }
+.jy-watch em { display: none; font-style: normal; }
+@keyframes jy-blink { 50% { opacity: 0; } }
+@media (hover: hover) { .jy-watch:hover { transform: scale(2.2); } .jy-watch:hover em { display: inline; } .jy-watch:hover span { font-size: 13px; } }
+.jy.is-ingame .jy-watch { opacity: 0; transition: opacity 300ms var(--ease); }
+
+/* The site's bar (as the hub's): the wordmark, the game being played and its rule, Board (or All games) on the right. */
+.jy-bar { position: absolute; left: 0; right: 0; top: 0; z-index: 6; height: var(--bar); box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; gap: 28px; background: var(--ink); color: var(--paper); box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+.jy-wm { font-size: 28px; color: var(--paper); text-decoration: none; flex: none; }
+.jy-note { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-left: 24px; border-left: 1.5px solid rgba(251,246,234,.22); animation: jy-drop 260ms var(--ease) both; }
+@keyframes jy-drop { from { opacity: 0; transform: translateY(-6px); } }
+.jy-eb { font: 800 11px/1 var(--b); letter-spacing: .14em; text-transform: uppercase; color: rgba(251,246,234,.65); }
+.jy-rule { font: 700 16px/1.15 var(--b); color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jy-bar nav { margin-left: auto; display: flex; gap: 10px; flex: none; }
+.jy-board { background: var(--paper); color: var(--ink); font: 800 12px/1 var(--b); letter-spacing: .08em; text-transform: uppercase; padding: .8em 1em; border: 0; border-radius: 5px; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.jy-board:hover { background: #fff; }
 
 /* The game: the real RunTask on a paper sheet pinned over its pieces. */
-.jy-panel-wrap { position: absolute; inset: 84px 16px 16px; z-index: 3; display: grid; place-items: center; pointer-events: none; }
+.jy-panel-wrap { position: absolute; inset: calc(var(--bar) + 18px) 16px 16px; z-index: 3; display: grid; place-items: center; pointer-events: none; }
 /* The search sheet (fixed, full window) opens over the HUD; an arrived panel holds no transform, so it is not its containing block. */
-.jy-panel-wrap:has(.finder) { z-index: 5; }
+.jy-panel-wrap:has(.finder) { z-index: 7; }
 .jy-panel--skin :is(.scrim, .finder) { zoom: calc(1 / var(--z, 1)); }
 .jy-panel { position: relative; pointer-events: auto; width: min(1040px, 100%); max-height: 100%; overflow: auto; background: var(--paper); border-radius: 10px; padding: 26px 26px 22px; box-shadow: 0 2px 0 rgba(40,20,5,.12), 0 22px 50px rgba(20,10,0,.45); animation: jy-arrive 420ms var(--ease) backwards; }
 .jy-panel.is-leaving { animation: jy-leave 360ms cubic-bezier(.5,0,.75,0) both; }
@@ -163,7 +177,7 @@
    CSS over the game's own RunTask classes, scoped to .jy-skin-<id>. The board item gives way (fades) to the live pieces;
    the panel is laid out at SKIN_W and zoomed to fit (Journey.tsx). Ink = what you act on, cream = what you read. */
 /* Close in, the plate is magnified ~3.5x and goes soft: a cork grain at screen resolution sits over it while a skinned game plays. */
-.jy-grain { position: absolute; inset: 0; z-index: 1; pointer-events: none; background-size: 420px auto; mix-blend-mode: overlay; opacity: 0; transition: opacity 500ms var(--ease); }
+.jy-grain { position: absolute; inset: var(--bar) 0 0; z-index: 1; pointer-events: none; background-size: 420px auto; mix-blend-mode: overlay; opacity: 0; transition: opacity 500ms var(--ease); }
 .jy.is-skin .jy-grain { opacity: .9; }
 /* Close in, a neighbour's biro result can peek out under the live pieces: hidden while a skinned game plays. */
 .jy.is-skin .jy-scene .item:not(.flat) .res { opacity: 0; transition: opacity 300ms var(--ease); }

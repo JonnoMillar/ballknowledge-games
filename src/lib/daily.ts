@@ -16,6 +16,13 @@ export function localDate(now = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Whole seconds until the next daily: the player's local midnight, when localDate() rolls over. */
+export function secondsToNextDaily(now = new Date()): number {
+  const next = new Date(now);
+  next.setHours(24, 0, 0, 0);
+  return Math.floor((+next - +now) / 1000);
+}
+
 const utcDay = (date: string): number => {
   const [y, m, d] = date.split('-').map(Number) as [number, number, number];
   return Math.floor(Date.UTC(y, m - 1, d) / 86400000);

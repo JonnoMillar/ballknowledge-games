@@ -29,6 +29,7 @@ export function Clipboard({ date, day, doneCount, total, streak, finished, score
               <div className="eb">{date} · #{day}</div>
               <div className="t H">Today’s assignment</div>
               <div className="s">{doneCount ? `${doneCount} of ${total} done` : `${total} games · about 6 min`}</div>
+              <div className="s s2">Each game out of 100</div>
               {streak ? <div className="s s2">{streak}-day streak</div> : null}
               <button type="button" className="go" onClick={(e) => { e.stopPropagation(); onStart(); }}>{doneCount ? 'Continue' : 'Start'}</button>
             </>

@@ -9,6 +9,8 @@ import { A, CORK, FRAME, H, heroRect, itemRect, ITEMS, PIECES, STOPWATCH, thread
 import { createCamera, type Camera, type ViewKey } from './camera';
 import { Clipboard } from './Clipboard';
 import JourneyDefs from './Defs';
+import Wordmark from '../../components/Wordmark';
+import { Watch } from './Watch';
 
 /**
  * The daily run played round the cork board (journey.md). The board is the
@@ -36,6 +38,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   const [playing, setPlaying] = useState<number | null>(null); // the panel is up
   const [leaving, setLeaving] = useState(false);
   const [atReport, setAtReport] = useState(false);
+  const [review, setReview] = useState(false); // a finished game reopened to see how it went: nothing is filed again
   const [reveal, setReveal] = useState<number | null>(null); // R to reveal on the clipboard (once per filing)
   const [fits, setFits] = useState<Partial<Record<TaskId, Fit>>>({});
   const vpRef = useRef<HTMLDivElement>(null), worldRef = useRef<HTMLDivElement>(null), vigRef = useRef<HTMLDivElement>(null), threadRef = useRef<SVGSVGElement>(null);
@@ -126,13 +129,14 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- The run ----------
-  async function enter(i: number) {
+  async function enter(i: number, again = false) {
     if (busy.current || !cam.current) return;
     busy.current = true;
     setAtReport(false);
+    setReview(again);
     setInGame(i);
     const seg = segs()[i];
-    await cam.current.fly(i, seg && seg.style.strokeDashoffset !== '0' ? [seg] : []);
+    await cam.current.fly(i, !again && seg && seg.style.strokeDashoffset !== '0' ? [seg] : []);
     busy.current = false;
     setPlaying(i);
   }
@@ -166,7 +170,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   async function toBoard() {
     if (busy.current || !cam.current) return;
     busy.current = true;
-    setPlaying(null); setInGame(null); setAtReport(false); setReveal(null);
+    setPlaying(null); setInGame(null); setAtReport(false); setReveal(null); setReview(false);
     await cam.current.fly('board');
     busy.current = false;
   }
@@ -205,14 +209,15 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
               const st = { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${(w * W) / ITEMS[t.id].aspect / H}%`, '--r': `${ITEMS[t.id].tilt}deg`,
                 ...(f ? { '--hs': f.hs.toFixed(3), '--hx': `${f.hx.toFixed(1)}px`, '--hy': `${f.hy.toFixed(1)}px` } : {}) } as CSSProperties;
               return (
-                <div key={t.id} className={cls} data-id={t.id} style={st} onClick={() => { if (i === nextIdx && inGame === null) void enter(i); }}
-                  role={i === nextIdx ? 'button' : undefined} aria-label={i === nextIdx ? `Play ${t.name}` : undefined}>
+                <div key={t.id} className={cls} data-id={t.id} style={st} onClick={() => { if (inGame !== null) return; if (i === nextIdx) void enter(i); else if (done(i)) void enter(i, true); }}
+                  role={i === nextIdx || done(i) ? 'button' : undefined} aria-label={i === nextIdx ? `Play ${t.name}` : done(i) ? `See how ${t.name} went` : undefined}>
                   {f ? <div className="hit" style={{ left: f.hit[0], top: f.hit[1], width: f.hit[2], height: f.hit[3] }} /> : null}
                   <div className="pieces" dangerouslySetInnerHTML={PIECE_HTML[t.id]} />
-                  {r && f ? <span className="res" style={{ left: f.hit[0] + f.hit[2], top: f.hit[1] + f.hit[3] }}>{MARK_WORD[markOf(r.score)]} · {Math.round(r.score)}</span> : null}
+                  {r && f ? <span className="res" style={{ left: f.hit[0] + f.hit[2], top: f.hit[1] + f.hit[3] }}>{MARK_WORD[markOf(r.score)]} · {Math.round(r.score)}<small>/100</small></span> : null}
                 </div>
               );
             })}
+            <Watch />
             <div className="hero" style={{ left: hl, top: ht, width: hw, height: hh }}>
               <Clipboard date={label} day={day} doneCount={order.filter((id) => run.results[id]).length} total={order.length} streak={streak}
                 finished={finished} score={score} reveal={atReport ? reveal : null} onStart={() => nextIdx >= 0 && void enter(nextIdx)} />
@@ -224,14 +229,17 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
       <JourneyDefs />
       <div className="jy-grain" style={{ backgroundImage: `url(${A}cork-detail.webp)` }} aria-hidden />
 
-      <header className="jy-hud" aria-live="polite">
+      <header className="jy-bar">
+        <a className="jy-wm H" href="/" aria-label="FootballScouted"><Wordmark /></a>
         {cur ? (
-          <div className="jy-note">
+          <div className="jy-note" key={cur.id} aria-live="polite">
             <span className="jy-eb">{list.indexOf(cur) + 1} of {list.length} · {cur.name}</span>
             <span className="jy-rule">{cur.rule}</span>
           </div>
-        ) : <a className="jy-home" href="/">FootballScouted</a>}
-        {inGame !== null || atReport ? <button type="button" className="jy-board" onClick={() => void toBoard()}>Board</button> : null}
+        ) : null}
+        <nav>
+          {inGame !== null || atReport ? <button type="button" className="jy-board" onClick={() => void toBoard()}>Board</button> : <a className="jy-board" href="/games">All games</a>}
+        </nav>
       </header>
 
       {Task && playing !== null && date ? (
@@ -239,7 +247,8 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
           <section ref={panelRef} className={`jy-panel run ${skinned ? `jy-panel--skin jy-skin-${order[playing]}` : ''} ${leaving ? 'is-leaving' : ''}`} key={order[playing]}
             style={skinned ? ({ width: SKIN_W, zoom, '--z': zoom, '--jy-half': XI_LINES_URL } as CSSProperties) : undefined}>
             {skinned ? null : <img className="jy-panel__pin" src={`${A}pin-head.webp`} alt="" />}
-            <Task date={date} def={list[playing]!} next={after ? `Next: ${after.name}` : 'File the report'} onDone={(res) => file(playing, list[playing]!, res)} />
+            <Task date={date} def={list[playing]!} next={review ? 'Back to board' : after ? `Next: ${after.name}` : 'File the report'}
+              onDone={(res) => (review ? void toBoard() : file(playing, list[playing]!, res))} />
           </section>
         </div>
       ) : null}
