@@ -1,8 +1,10 @@
 /* The daily run round the cork board (games/journey). Board CSS is scoped under .jy-scene so it never reaches the
    real games' markup in the panel. Ported from design-drafts/brand-concepts/journey.html. */
+/* The biro hand: Reenie Beanie self-hosted whole, with the accented letters Google's subset leaves out (public/fonts). */
+@font-face { font-family: 'Biro Hand'; src: url(/fonts/biro-hand.woff2) format('woff2'); font-display: swap; }
 /* .jy-prev: the dev preview of skins (app/journey/skins) shares the tokens. */
 .jy, .jy-prev { --bar: 56px; --ink: #1B2230; --paper: #FBF6EA; --idx: #EFE5CE; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --biro: #23408E; --ease: cubic-bezier(.2,.8,.2,1);
-  --h: 'Valley Sans', system-ui, sans-serif; --b: var(--font-onest), 'Onest', system-ui, sans-serif; --hand: 'Reenie Beanie', cursive; }
+  --h: 'Valley Sans', system-ui, sans-serif; --b: var(--font-onest), 'Onest', system-ui, sans-serif; --hand: 'Biro Hand', cursive; }
 .jy {
   position: fixed; inset: 0; overflow: hidden; background: var(--ink); color: var(--ink); font: 500 15px/1.4 var(--b); }
 .jy .H { font-family: var(--h); font-weight: 900; }
