@@ -42,5 +42,20 @@
 {"date":"2026-12-23","moles":[{"side":"2018-06-30:Uruguay","at":[2,1],"fake":"Q19509544"},{"side":"2021-06-29:England","at":[3,2],"fake":"Q16056053"}]},
 {"date":"2026-12-24","moles":[{"side":"2016-07-06:Wales","at":[2,0],"fake":"Q126444"},{"side":"2026-07-15:Argentina","at":[2,3],"fake":"Q6110670"}]},
 {"date":"2026-12-25","moles":[{"side":"2014-07-12:Brazil","at":[1,2],"fake":"Q437329"},{"side":"2024-06-29:Denmark","at":[1,2],"fake":"Q248938"}]},
-{"date":"2026-12-26","moles":[{"side":"2018-07-02:Brazil","at":[1,1],"fake":"Q193706"},{"side":"2016-05-21:Manchester United","at":[1,3],"fake":"Q206641"}]}
+{"date":"2026-12-26","moles":[{"side":"2018-07-02:Brazil","at":[1,1],"fake":"Q193706"},{"side":"2016-05-21:Manchester United","at":[1,3],"fake":"Q206641"}]},
+{"date":"2026-12-27","moles":[{"side":"2024-07-05:Portugal","at":[2,1],"fake":"Q519008"},{"side":"2022-05-14:Chelsea","at":[1,2],"fake":"Q294806"}]},
+{"date":"2026-12-28","moles":[{"side":"2014-06-30:Nigeria","at":[3,1],"fake":"Q215474"},{"side":"2021-07-07:England","at":[1,3],"fake":"Q191136"}]},
+{"date":"2026-12-29","moles":[{"side":"2022-12-10:Portugal","at":[1,1],"fake":"Q766289"},{"side":"2026-05-16:Chelsea","at":[4,0],"fake":"Q99584177"}]},
+{"date":"2026-12-30","moles":[{"side":"2018-06-30:France","at":[1,1],"fake":"Q47170176"},{"side":"2021-06-28:Switzerland","at":[4,0],"fake":"Q459184"}]},
+{"date":"2026-12-31","moles":[{"side":"2026-07-05:Brazil","at":[3,1],"fake":"Q641425"},{"side":"2021-06-27:Netherlands","at":[2,2],"fake":"Q129101"}]},
+{"date":"2027-01-01","moles":[{"side":"2017-05-27:Chelsea","at":[2,1],"fake":"Q166984"},{"side":"2010-05-15:Chelsea","at":[2,1],"fake":"Q297603"}]},
+{"date":"2027-01-02","moles":[{"side":"2021-06-26:Austria","at":[3,1],"fake":"Q16528455"},{"side":"2014-07-01:Argentina","at":[2,0],"fake":"Q52876"}]},
+{"date":"2027-01-03","moles":[{"side":"2015-05-30:Aston Villa","at":[2,0],"fake":"Q116602"},{"side":"2021-07-03:England","at":[1,3],"fake":"Q39076401"}]},
+{"date":"2027-01-04","moles":[{"side":"2025-05-17:Crystal Palace","at":[2,1],"fake":"Q16300824"},{"side":"2021-07-06:Spain","at":[4,2],"fake":"Q16148978"}]},
+{"date":"2027-01-05","moles":[{"side":"2024-06-01:Borussia Dortmund","at":[3,1],"fake":"Q75019636"},{"side":"2026-07-07:Argentina","at":[1,0],"fake":"Q507890"}]},
+{"date":"2027-01-06","moles":[{"side":"2012-05-19:Chelsea","at":[2,0],"fake":"Q175296"},{"side":"2024-07-05:Spain","at":[2,0],"fake":"Q17493"}]},
+{"date":"2027-01-07","moles":[{"side":"2026-07-19:Spain","at":[1,0],"fake":"Q14947422"},{"side":"2016-07-01:Belgium","at":[1,1],"fake":"Q1100297"}]},
+{"date":"2027-01-08","moles":[{"side":"2018-07-14:England","at":[2,0],"fake":"Q30007142"},{"side":"2012-05-05:Chelsea","at":[1,0],"fake":"Q184614"}]},
+{"date":"2027-01-09","moles":[{"side":"2018-07-02:Belgium","at":[3,1],"fake":"Q4254043"},{"side":"2011-05-28:Barcelona","at":[1,3],"fake":"Q17158"}]},
+{"date":"2027-01-10","moles":[{"side":"2010-06-29:Portugal","at":[2,0],"fake":"Q244363"},{"side":"2018-05-19:Chelsea","at":[1,1],"fake":"Q193706"}]}
 ]
