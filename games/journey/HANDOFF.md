@@ -7,6 +7,10 @@ Live on main (all six skins, 2026-12-07): ballknowledge-games.vercel.app/journey
 equals main plus nothing. What's left is under Not done (phone, linking `/journey`). Dev: launch config `recall-xi` (npm run dev, port 3000),
 `/journey`; the draft server is `brand-concepts-journey` (port 4340, `journey.html`).
 
+### Home swap (2026-12-16, committed on this branch, NOT pushed)
+
+`/` now renders the board (`app/page.tsx` imports `app/journey/page.tsx`; `/journey` still works as an alias and the dev bar uses it). The old office hub (`games/hub`) is no longer routed; `/games` keeps the tile grid. Footer "All games" points at `/games`. Held back from `origin/main` until the phone view is designed: at 390 px the board crops and the bar's "All games" is cut off. Open: the games' `Back` links say "All games" but now land on the board.
+
 ### Jonno's feedback batch (2026-12-07), all live
 
 - Site bar back (`.jy-bar`: shared `components/Wordmark.tsx`, game + rule note,

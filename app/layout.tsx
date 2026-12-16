@@ -83,7 +83,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="cards-grade">
         <div className="table" aria-hidden />
         {children}
-        <footer className="site-foot"><a href="/">All games</a> · <a href="/credits">Photo and data credits</a></footer>
+        <footer className="site-foot"><a href="/games">All games</a> ·<a href="/credits">Photo and data credits</a></footer>
         <Analytics />
       </body>
     </html>
