@@ -9,7 +9,7 @@ equals main plus nothing. What's left is under Not done (phone, linking `/journe
 
 ### FINISH PLAN (2026-12-17): polish and publish the board as the home page
 
-Run in an Opus session in this worktree. Order is by player impact; stop at each gate and check in with Jonno.
+Run in an Opus session in this worktree, as coordinator (`docs/coordinator.md`). Order is by player impact; stop at each gate and check in with Jonno.
 1. **Phone view** (blocks the push). At 390 px the board crops, items run off the right edge, the bar's "All games" is cut off. Design it: no hover, tap to open, board pannable or reframed to the cork. The undesigned phone is why `ecb4873` is unpushed.
 2. **Push the home swap** once phone is acceptable: typecheck, `npm test`, prod build (`.next-prodcheck`), then merge `origin/main` in, push `main`. Check `ballknowledge-games.vercel.app` after (Vercel builds can flake on the Google Fonts fetch: redeploy).
 3. **Back links**: every game's `Back` says "All games" but lands on the board (`/`). Rename to "Board" or point to `/games`, one decision for all.
