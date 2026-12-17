@@ -7,6 +7,15 @@ Live on main (all six skins, 2026-12-07): ballknowledge-games.vercel.app/journey
 equals main plus nothing. What's left is under Not done (phone, linking `/journey`). Dev: launch config `recall-xi` (npm run dev, port 3000),
 `/journey`; the draft server is `brand-concepts-journey` (port 4340, `journey.html`).
 
+### FINISH PLAN (2026-12-17): polish and publish the board as the home page
+
+Run in an Opus session in this worktree. Order is by player impact; stop at each gate and check in with Jonno.
+1. **Phone view** (blocks the push). At 390 px the board crops, items run off the right edge, the bar's "All games" is cut off. Design it: no hover, tap to open, board pannable or reframed to the cork. The undesigned phone is why `ecb4873` is unpushed.
+2. **Push the home swap** once phone is acceptable: typecheck, `npm test`, prod build (`.next-prodcheck`), then merge `origin/main` in, push `main`. Check `ballknowledge-games.vercel.app` after (Vercel builds can flake on the Google Fonts fetch: redeploy).
+3. **Back links**: every game's `Back` says "All games" but lands on the board (`/`). Rename to "Board" or point to `/games`, one decision for all.
+4. **Journey leftovers** (Not done below): Pecking Order age bars; shirt squad number and empty-chair patch.
+5. **Quality upgrade of the office** is the plate v3 brief (`design-drafts/brand-concepts/next-gen.md`), owned by the hub-redesign session (`claude/zen-williamson-05e0e6`). Needs Jonno's approval of the whole brief and Higgsfield credits first (one variant, 4k plate = 3.25 credits, items 2k = 2 each; approval typed in the generating session). Logo in the scene comes from `claude/logo-motion-c18860` (6 commits not on main). Do not generate anything before he approves.
+
 ### Home swap (2026-12-16, committed on this branch, NOT pushed)
 
 `/` now renders the board (`app/page.tsx` imports `app/journey/page.tsx`; `/journey` still works as an alias and the dev bar uses it). The old office hub (`games/hub`) is no longer routed; `/games` keeps the tile grid. Footer "All games" points at `/games`. Held back from `origin/main` until the phone view is designed: at 390 px the board crops and the bar's "All games" is cut off. Open: the games' `Back` links say "All games" but now land on the board.
