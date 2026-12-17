@@ -26,6 +26,10 @@ const LEAVE_MS = 360;
 const SKINNED: ReadonlySet<TaskId> = new Set(['spoofed', 'step', 'order', 'pin', 'mole', 'season']);
 /** A skinned game lays out at this width, then is zoomed to fill the space under the HUD (never past MAX_ZOOM). */
 const SKIN_W = 960, MAX_ZOOM = 1.8;
+/** A phone held upright: the skins lay out at the window's own width (journey.css "Phone"), unzoomed, and the panel scrolls. */
+const PHONE = '(max-width: 599px)';
+/** A touch moved this far (px) is a drag of the board, not a tap. */
+const DRAG_PX = 8;
 /** Each item's pieces, built once: React 19 sets innerHTML again whenever the {__html} object is new, which would rebuild
     the pieces on every render and cut their transitions short (Odd Man Out's photo lifting off its pin). */
 const PIECE_HTML = Object.fromEntries(Object.entries(PIECES).map(([id, f]) => [id, { __html: f() }])) as Record<TaskId, { __html: string }>;
@@ -56,6 +60,12 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   const busy = useRef(false);
   const panelRef = useRef<HTMLElement>(null);
   const [zoom, setZoom] = useState(1);
+  const [phone, setPhone] = useState(() => matchMedia(PHONE).matches);
+  useEffect(() => {
+    const mq = matchMedia(PHONE), on = () => setPhone(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
 
   // The day and the run so far; ?reveal=74 previews the report at that R without touching the record (dev).
   useEffect(() => {
@@ -71,18 +81,63 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
 
   // ---------- Camera ----------
   useLayoutEffect(() => {
-    cam.current = createCamera({ vp: vpRef.current!, world: worldRef.current!, vig: vigRef.current!, frame: FRAME, cork: CORK, item: (i) => itemRect(order[i]!) });
-    cam.current.set('board');
-    const onResize = () => cam.current?.refit();
+    const vp = vpRef.current!;
+    const c = cam.current = createCamera({ vp, world: worldRef.current!, vig: vigRef.current!, frame: FRAME, cork: CORK, item: (i) => itemRect(order[i]!), hero: heroRect });
+    c.set('board');
+    const onResize = () => c.refit();
     addEventListener('resize', onResize);
-    return () => removeEventListener('resize', onResize);
+
+    // A phone held upright: drag the board sideways along the plate, a flick carries on and slows. A drag is never a tap.
+    let drag: { id: number; x0: number; x: number; t: number; v: number; moved: boolean } | null = null, glide = 0, dragged = false;
+    const down = (e: PointerEvent) => {
+      cancelAnimationFrame(glide);
+      dragged = false;
+      if (e.pointerType === 'mouse' || !c.narrow()) return;
+      drag = { id: e.pointerId, x0: e.clientX, x: e.clientX, t: e.timeStamp, v: 0, moved: false };
+    };
+    const move = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved && Math.abs(e.clientX - drag.x0) < DRAG_PX) return;
+      drag.moved = true;
+      const dx = e.clientX - drag.x, dt = Math.max(1, e.timeStamp - drag.t);
+      drag.v = 0.8 * (dx / dt) + 0.2 * drag.v;
+      drag.x = e.clientX; drag.t = e.timeStamp;
+      c.pan(dx);
+    };
+    const up = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { moved, t } = drag;
+      let v = e.timeStamp - t > 80 ? 0 : drag.v; // held still before letting go: no flick
+      drag = null;
+      dragged = moved;
+      if (!moved || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let last = performance.now();
+      const step = (now: number) => {
+        const dt = now - last; last = now;
+        if (Math.abs(v) < 0.02 || !c.pan(v * dt)) return;
+        v *= Math.pow(0.94, dt / 16.7);
+        glide = requestAnimationFrame(step);
+      };
+      glide = requestAnimationFrame(step);
+    };
+    const click = (e: MouseEvent) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } };
+    vp.addEventListener('pointerdown', down);
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', up);
+    vp.addEventListener('click', click, true);
+    return () => {
+      removeEventListener('resize', onResize);
+      vp.removeEventListener('pointerdown', down); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      vp.removeEventListener('click', click, true); cancelAnimationFrame(glide);
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A skinned game fills the space it has: its natural size (laid out at SKIN_W, unzoomed) against the wrap's.
   const skinned = playing !== null && SKINNED.has(order[playing]!);
   useLayoutEffect(() => {
     const el = panelRef.current;
-    if (!skinned || !el) { setZoom(1); return; }
+    if (!skinned || !el || phone) { setZoom(1); return; }
     const wrap = el.parentElement!;
     const fit = () => {
       const h = el.scrollHeight, aw = wrap.clientWidth, ah = wrap.clientHeight;
@@ -92,7 +147,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
     ro.observe(el); ro.observe(wrap);
     fit();
     return () => ro.disconnect();
-  }, [skinned, playing]);
+  }, [skinned, playing, phone]);
 
   // The string: walked up to the games done (and the one being played); the last leg once the report is filed.
   const segs = useCallback(() => [...(threadRef.current?.querySelectorAll<SVGPathElement>('.walk') ?? [])], []);
@@ -101,41 +156,50 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   }); // every render: cheap, and keeps the string honest
 
   // ---------- Hover fit (hub rule): each game grows up to 1.45 without covering another game, the clipboard or the stopwatch ----------
+  // Measured again as each piece's art loads: before it has loaded a sheet is 0 px tall, and so would its hit box be.
   useLayoutEffect(() => {
     const world = worldRef.current!;
-    const ext = order.map((id) => {
-      const el = world.querySelector<HTMLElement>(`.item[data-id="${id}"]`)!;
-      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-      el.querySelectorAll<HTMLElement>('.gp').forEach((g) => { x0 = Math.min(x0, g.offsetLeft); y0 = Math.min(y0, g.offsetTop); x1 = Math.max(x1, g.offsetLeft + g.offsetWidth); y1 = Math.max(y1, g.offsetTop + g.offsetHeight); });
-      return { el, local: [x0, y0, x1 - x0, y1 - y0] as [number, number, number, number], box: [el.offsetLeft + x0, el.offsetTop + y0, el.offsetLeft + x1, el.offsetTop + y1] as [number, number, number, number] };
-    });
-    const [hl, ht, hw, hh] = heroRect();
-    const boxes: number[][] = [...ext.map((e) => e.box), [hl, ht, hl + hw, ht + hh], [STOPWATCH[0] / 100 * W, STOPWATCH[1] / 100 * H, STOPWATCH[2] / 100 * W, STOPWATCH[3] / 100 * H]];
-    const ins = 0.006 * W, gap = 0.005 * W, F = [CORK.x0 / 100 * W + ins, CORK.y0 / 100 * H + ins, CORK.x1 / 100 * W - ins, CORK.y1 / 100 * H - ins];
-    const hits = (a: number[], b: number[]) => a[0]! < b[2]! + gap && b[0]! < a[2]! + gap && a[1]! < b[3]! + gap && b[1]! < a[3]! + gap;
-    const cands: [number, number][] = [];
-    for (const dx of [0, -0.5, 0.5, -1, 1, -2, 2]) for (const dy of [0, -0.5, 0.5, -1, 1, -2, 2]) cands.push([dx, dy]);
-    cands.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
-    const out: Partial<Record<TaskId, Fit>> = {};
-    ext.forEach(({ el, local, box }, i) => {
-      const [x0, y0, x1, y1] = box, w = x1 - x0, hgt = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-      const ox = el.offsetLeft + el.offsetWidth / 2, oy = el.offsetTop;
-      let best: { sc: number; L: number; T: number } | null = null;
-      for (let sc = 1.45; sc >= 1 && !best; sc -= 0.01) {
-        const sw = w * sc, sh = hgt * sc;
-        for (const [dx, dy] of cands) {
-          let L = cx - sw / 2 + (dx * (sw - w)) / 2, T = cy - sh / 2 + (dy * (sh - hgt)) / 2;
-          L = Math.min(Math.max(L, F[0]!), F[2]! - sw); T = Math.min(Math.max(T, F[1]!), F[3]! - sh);
-          const r = [L, T, L + sw, T + sh];
-          if (r[0]! < F[0]! - 1 || r[2]! > F[2]! + 1 || r[1]! < F[1]! - 1 || r[3]! > F[3]! + 1) continue;
-          if (boxes.some((b, k) => k !== i && hits(r, b))) continue;
-          best = { sc, L, T }; break;
+    const measure = () => {
+      const ext = order.map((id) => {
+        const el = world.querySelector<HTMLElement>(`.item[data-id="${id}"]`)!;
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        el.querySelectorAll<HTMLElement>('.gp').forEach((g) => { x0 = Math.min(x0, g.offsetLeft); y0 = Math.min(y0, g.offsetTop); x1 = Math.max(x1, g.offsetLeft + g.offsetWidth); y1 = Math.max(y1, g.offsetTop + g.offsetHeight); });
+        return { el, local: [x0, y0, x1 - x0, y1 - y0] as [number, number, number, number], box: [el.offsetLeft + x0, el.offsetTop + y0, el.offsetLeft + x1, el.offsetTop + y1] as [number, number, number, number] };
+      });
+      const [hl, ht, hw, hh] = heroRect();
+      const boxes: number[][] = [...ext.map((e) => e.box), [hl, ht, hl + hw, ht + hh], [STOPWATCH[0] / 100 * W, STOPWATCH[1] / 100 * H, STOPWATCH[2] / 100 * W, STOPWATCH[3] / 100 * H]];
+      const ins = 0.006 * W, gap = 0.005 * W, F = [CORK.x0 / 100 * W + ins, CORK.y0 / 100 * H + ins, CORK.x1 / 100 * W - ins, CORK.y1 / 100 * H - ins];
+      const hits = (a: number[], b: number[]) => a[0]! < b[2]! + gap && b[0]! < a[2]! + gap && a[1]! < b[3]! + gap && b[1]! < a[3]! + gap;
+      const cands: [number, number][] = [];
+      for (const dx of [0, -0.5, 0.5, -1, 1, -2, 2]) for (const dy of [0, -0.5, 0.5, -1, 1, -2, 2]) cands.push([dx, dy]);
+      cands.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+      const out: Partial<Record<TaskId, Fit>> = {};
+      ext.forEach(({ el, local, box }, i) => {
+        const [x0, y0, x1, y1] = box, w = x1 - x0, hgt = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        const ox = el.offsetLeft + el.offsetWidth / 2, oy = el.offsetTop;
+        let best: { sc: number; L: number; T: number } | null = null;
+        for (let sc = 1.45; sc >= 1 && !best; sc -= 0.01) {
+          const sw = w * sc, sh = hgt * sc;
+          for (const [dx, dy] of cands) {
+            let L = cx - sw / 2 + (dx * (sw - w)) / 2, T = cy - sh / 2 + (dy * (sh - hgt)) / 2;
+            L = Math.min(Math.max(L, F[0]!), F[2]! - sw); T = Math.min(Math.max(T, F[1]!), F[3]! - sh);
+            const r = [L, T, L + sw, T + sh];
+            if (r[0]! < F[0]! - 1 || r[2]! > F[2]! + 1 || r[1]! < F[1]! - 1 || r[3]! > F[3]! + 1) continue;
+            if (boxes.some((b, k) => k !== i && hits(r, b))) continue;
+            best = { sc, L, T }; break;
+          }
         }
-      }
-      const b = best ?? { sc: 1, L: x0, T: y0 };
-      out[order[i]!] = { hit: local, hs: b.sc, hx: b.L - (ox + (x0 - ox) * b.sc), hy: b.T - (oy + (y0 - oy) * b.sc) };
-    });
-    setFits(out);
+        const b = best ?? { sc: 1, L: x0, T: y0 };
+        out[order[i]!] = { hit: local, hs: b.sc, hx: b.L - (ox + (x0 - ox) * b.sc), hy: b.T - (oy + (y0 - oy) * b.sc) };
+      });
+      setFits(out);
+    };
+    measure();
+    let raf = 0;
+    const again = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); };
+    const waiting = [...world.querySelectorAll<HTMLImageElement>('.item img')].filter((img) => !img.complete);
+    waiting.forEach((img) => img.addEventListener('load', again));
+    return () => { cancelAnimationFrame(raf); waiting.forEach((img) => img.removeEventListener('load', again)); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- The run ----------
@@ -180,6 +244,8 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   async function toBoard() {
     if (busy.current || !cam.current) return;
     busy.current = true;
+    // Narrow, the board pulls back to the game just left (it may sit off to one side).
+    if (inGame !== null) { const [x, , w] = itemRect(order[inGame]!); cam.current.centreOn(x + w / 2); }
     setPlaying(null); setInGame(null); setAtReport(false); setReveal(null); setReview(false);
     await cam.current.fly('board');
     busy.current = false;
@@ -283,7 +349,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
       {Task && playing !== null && date ? (
         <div className="jy-panel-wrap">
           <section ref={panelRef} className={`jy-panel run ${skinned ? `jy-panel--skin jy-skin-${order[playing]}` : ''} ${leaving ? 'is-leaving' : ''}`} key={order[playing]}
-            style={skinned ? ({ width: SKIN_W, zoom, '--z': zoom, '--jy-half': XI_LINES_URL } as CSSProperties) : undefined}>
+            style={skinned ? ({ ...(phone ? {} : { width: SKIN_W, zoom, '--z': zoom }), '--jy-half': XI_LINES_URL } as CSSProperties) : undefined}>
             {skinned ? null : <img className="jy-panel__pin" src={`${A}pin-head.webp`} alt="" />}
             <Task date={date} def={list[playing]!} next={review ? 'Back to board' : after ? `Next: ${after.name}` : 'File the report'}
               onDone={(res) => (review ? void toBoard() : file(playing, list[playing]!, res))} />

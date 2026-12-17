@@ -10,28 +10,55 @@ import { H, W } from './board';
 export type ViewKey = 'board' | 'report' | number;
 type View = [number, number, number];
 type Rect = { x0: number; x1: number; y0: number; y1: number };
-export interface Camera { set(k: ViewKey): void; fly(k: ViewKey, walk?: SVGPathElement[]): Promise<void>; refit(): void }
+export interface Camera {
+  set(k: ViewKey): void; fly(k: ViewKey, walk?: SVGPathElement[]): Promise<void>; refit(): void;
+  /** A portrait screen: the board is wider than the window, so it pans sideways (and the report frames the sheet, not the cork). */
+  narrow(): boolean;
+  /** Drag the board by screen px (narrow board view only); returns false at an edge or when it cannot pan. */
+  pan(dx: number): boolean;
+  /** Where the board view is centred next (world x), e.g. on the game just left. */
+  centreOn(x: number): void;
+}
 
 const HUD = 84; // room the in-game note takes at the top
 
-export function createCamera({ vp, world, vig, frame, cork, item }: {
-  vp: HTMLElement; world: HTMLElement; vig: HTMLElement; frame: Rect; cork: Rect; item: (i: number) => [number, number, number, number];
+export function createCamera({ vp, world, vig, frame, cork, item, hero }: {
+  vp: HTMLElement; world: HTMLElement; vig: HTMLElement; frame: Rect; cork: Rect; item: (i: number) => [number, number, number, number]; hero: () => [number, number, number, number];
 }): Camera {
   const vw = () => vp.clientWidth, vh = () => vp.clientHeight;
   let cur: View = [W / 2, H / 2, W], at: ViewKey = 'board', anim: Animation | null = null;
+  const corkW = ((cork.x1 - cork.x0) / 100) * W;
+  let panX: number | null = null; // the narrow board's centre (world x); null = the cork's centre
 
   const boardView = (): View => { // cover the frame
     const w = ((frame.x1 - frame.x0) / 100) * W, h = ((frame.y1 - frame.y0) / 100) * H, s = Math.max(vw() / w, vh() / h);
-    return [(frame.x0 / 100) * W + w / 2, (frame.y0 / 100) * H + vh() / s / 2, vw() / s];
+    const view: View = [(frame.x0 / 100) * W + w / 2, (frame.y0 / 100) * H + vh() / s / 2, vw() / s];
+    if (view[2] >= corkW) return view; // the whole cork shows: as it always was
+    // Narrow (a phone held upright): the same scale, centred on the cork (or where it was panned to), kept on the plate.
+    const x0 = (frame.x0 / 100) * W + view[2] / 2, x1 = (frame.x0 / 100) * W + w - view[2] / 2;
+    view[0] = Math.min(x1, Math.max(x0, panX ?? ((cork.x0 + cork.x1) / 200) * W));
+    return view;
   };
+  const narrow = () => boardView()[2] < corkW;
   const fitView = (x0: number, y0: number, rw: number, rh: number, top: number, m: number, bot = 0): View => {
     const s = Math.min((vw() - 2 * m) / rw, (vh() - top - bot - 2 * m) / rh);
     return [x0 + rw / 2, y0 + rh / 2 - (top - bot) / 2 / s, vw() / s];
   };
   const viewFor = (k: ViewKey): View => {
     if (k === 'board') return boardView();
-    if (k === 'report') return fitView((cork.x0 / 100) * W, (cork.y0 / 100) * H, ((cork.x1 - cork.x0) / 100) * W, ((cork.y1 - cork.y0) / 100) * H, 0, 16);
+    if (k === 'report') {
+      if (narrow()) { const [hx, hy, hw, hh] = hero(); return fitView(hx, hy, hw, hh, 0, 16); } // the cork would be too small to read: the sheet itself
+      return fitView((cork.x0 / 100) * W, (cork.y0 / 100) * H, ((cork.x1 - cork.x0) / 100) * W, ((cork.y1 - cork.y0) / 100) * H, 0, 16);
+    }
     const [x, y, rw, rh] = item(k);
+    if (narrow()) {
+      // The game stacks taller than its item on a phone: close in until the cork fills the window, so nothing but cork
+      // sits under the panel, the item near the top.
+      const c0x = (cork.x0 / 100) * W, c1x = (cork.x1 / 100) * W, c0y = (cork.y0 / 100) * H, c1y = (cork.y1 / 100) * H;
+      const s = Math.max((vw() - 32) / rw, vh() / (c1y - c0y)), hw = vw() / s / 2, hh = vh() / s / 2;
+      const cx = Math.min(c1x - hw, Math.max(c0x + hw, x + rw / 2)), cy = Math.min(c1y - hh, Math.max(c0y + hh, y - 24 / s + hh));
+      return [cx, cy, vw() / s];
+    }
     return fitView(x, y, rw, rh, HUD, Math.max(16, vw() * 0.02));
   };
   const xf = ([cx, cy, w]: View) => { const s = vw() / w; return `translate(${vw() / 2 - cx * s}px, ${vh() / 2 - cy * s}px) scale(${s})`; };
@@ -79,5 +106,14 @@ export function createCamera({ vp, world, vig, frame, cork, item }: {
     anim = null; at = to;
   }
 
-  return { set: (k) => { at = k; set(viewFor(k)); }, fly, refit: () => { anim?.finish(); set(viewFor(at)); } };
+  function pan(dx: number): boolean {
+    if (at !== 'board' || anim || !narrow()) return false;
+    const before = cur[0];
+    panX = cur[0] - dx * (cur[2] / vw());
+    set(boardView());
+    panX = cur[0]; // clamped
+    return cur[0] !== before;
+  }
+
+  return { set: (k) => { at = k; set(viewFor(k)); }, fly, refit: () => { anim?.finish(); set(viewFor(at)); }, narrow, pan, centreOn: (x) => { panX = x; } };
 }

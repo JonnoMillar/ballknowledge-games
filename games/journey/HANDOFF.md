@@ -10,7 +10,7 @@ equals main plus nothing. What's left is under Not done (phone, linking `/journe
 ### FINISH PLAN (2026-12-17): polish and publish the board as the home page
 
 Run in an Opus session in this worktree, as coordinator (`docs/coordinator.md`). Order is by player impact; stop at each gate and check in with Jonno.
-1. **Phone view** (blocks the push). At 390 px the board crops, items run off the right edge, the bar's "All games" is cut off. Design it: no hover, tap to open, board pannable or reframed to the cork. The undesigned phone is why `ecb4873` is unpushed.
+1. **Phone view**: built 2026-12-17 on `claude/journey-phone-2491a6` (see "Phone" below), waiting for Jonno's OK on the phone screenshots. The undesigned phone is why `ecb4873` is unpushed.
 2. **Push the home swap** once phone is acceptable: typecheck, `npm test`, prod build (`.next-prodcheck`), then merge `origin/main` in, push `main`. Check `ballknowledge-games.vercel.app` after (Vercel builds can flake on the Google Fonts fetch: redeploy).
 3. **Back links**: every game's `Back` says "All games" but lands on the board (`/`). Rename to "Board" or point to `/games`, one decision for all.
 4. **Journey leftovers** (Not done below): Pecking Order age bars; shirt squad number and empty-chair patch.
@@ -245,9 +245,32 @@ the per-game piece mock-ups; this is the playable MVP).
 - `/journey?reveal=74` plays the report reveal at R 74 without touching the
   record.
 
+## Phone (2026-12-17)
+
+Under 600 px wide, held upright. Desktop and laptop are unchanged (same camera transforms and panel zoom at 1440x900,
+checked against the old code).
+- The board pans, it is not reframed: the whole cork in 390 px is ~0.4 scale (memo text ~4 px, Start a sliver), so
+  the room keeps its cover scale (~0.7) and a sideways drag moves along the plate, a flick glides on (`camera.pan`,
+  touch and pen only; a drag is never a tap). "Narrow" = the board view is narrower than the cork, so portrait
+  tablets pan too. It opens on the cork's centre; Board pulls back centred on the game just left.
+- No hover on touch: every hover rule is under `(hover: hover)`; a tap on the next game's piece (or Start) flies in.
+- In a game the camera closes in until the cork fills the window and the other pieces, keepsakes and memo fade out,
+  so only cork sits under the stacked game. The report frames the memo itself, not the cork.
+- The bar: smaller wordmark; in a game it steps aside for the game and its rule (two lines), Board stays.
+- Each skin lays out at the window's width, unzoomed (`PHONE` in `Journey.tsx`, journey.css "Phone"), the panel
+  scrolls if a game runs long: Spoofed print over the trail (the trail picks its small cards under 600); Chain's
+  three pieces all on screen; Pitch Pin's ink card over the sheet (sheet in %, so taps map); Odd Man Out match card,
+  sheet, ink card; Pecking Order's five cards still across (the drag reads the direction from the layout), names
+  8.6 px on the band; Season Line window, sheet, clues, ink card. The shirt close-up stacks.
+- `/journey/skins` at a phone width shows the phone layouts (Spoofed's grid is the preview's block layout there).
+- Fixed on the way (all sizes): each piece's hit box was measured before its art loaded, so on a cold load Pitch
+  Pin, Odd Man Out, Pecking Order and Season Line had 0 px tall hit boxes (no click or tap) and wrong hover fits.
+  Now re-measured as the art loads.
+- Not designed: a phone on its side (844x390 takes the desktop path, zoomed small).
+
 ## Not done
 
-- Phone: no hover; the board view and panel work but are not designed.
+- Phone on its side (landscape), see Phone.
 - Pecking Order age bars, the site linking `/journey`.
 - From the 2026-12-07 feedback, for their own sessions: login, the rarity band
   cards and a player per band in Chain. Window view itself not regenerated

@@ -13,3 +13,9 @@
 .jy-prev .itk.run-task { display: block; }
 
 .jy-prev__opt > p button { margin-left: 8px; font: 800 13px/1 var(--b); color: var(--ink); background: var(--paper); border: 0; border-radius: 5px; padding: 7px 10px; cursor: pointer; }
+/* At a phone's width the skins lay out as in play on a phone (journey.css "Phone"): the window's width, unzoomed. */
+@media (max-width: 599px) {
+  .jy-prev { padding: 18px 8px 60px; }
+  .jy-prev__frame { padding: 26px 10px 24px; }
+  .jy-prev__frame > .jy-panel--skin { width: auto; zoom: 1; }
+}
