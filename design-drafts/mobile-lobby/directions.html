@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone lobby · directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&family=Onest:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: 'Biro Hand'; src: url(../../public/fonts/biro-hand.woff2) format('woff2'); }
+:root { --ink: #1B2230; --paper: #FBF6EA; --idx: #EFE5CE; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --biro: #23408E;
+  --h: 'Valley Sans', system-ui, sans-serif; --b: 'Onest', system-ui, sans-serif; --hand: 'Biro Hand', cursive; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #E7E2D8; color: var(--ink); font: 500 15px/1.45 var(--b); }
+.page { max-width: 1720px; margin: 0 auto; padding: 36px 40px 80px; }
+h1 { font: 900 34px/1 var(--h); margin: 0 0 6px; }
+.lede { margin: 0 0 30px; color: var(--muted); max-width: 70ch; }
+.dir { margin: 0 0 56px; }
+.dir h2 { font: 900 26px/1 var(--h); margin: 0 0 8px; display: flex; gap: 12px; align-items: baseline; }
+.dir h2 .k { font: 800 13px/1 var(--b); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.dir h2 .rec { font: 800 12px/1 var(--b); letter-spacing: .1em; text-transform: uppercase; background: var(--ink); color: var(--paper); padding: 6px 8px; border-radius: 3px; }
+.why { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 0 0 20px; max-width: 1400px; }
+.why div { font-size: 14px; }
+.why b { display: block; font: 800 11px/1 var(--b); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.row { display: flex; gap: 26px; overflow-x: auto; padding-bottom: 10px; }
+figure { margin: 0; flex: none; }
+figcaption { font: 800 12px/1 var(--b); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+
+/* ---------- the phone frame ---------- */
+.ph { position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 26px; background: #c89a63; box-shadow: 0 0 0 8px #15181e, 0 18px 40px rgba(0,0,0,.25); }
+.ph img.shot { display: block; width: 100%; }
+.bar { position: absolute; z-index: 20; left: 0; right: 0; top: 0; height: 56px; background: var(--ink); display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 16px; }
+.wm { font: 900 22px/1 var(--h); color: var(--att); letter-spacing: -.01em; }
+.wm span { color: var(--paper); }
+.allg { font: 800 12px/1 var(--b); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: var(--paper); border-radius: 5px; padding: 10px 11px; }
+.cork { position: absolute; inset: 56px 0 0; background: #cf9d62 url(../../public/journey/cork-detail.webp) center/360px; background-blend-mode: soft-light; }
+.cork::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 70% at 20% 0%, rgba(255,226,170,.28), transparent 60%), radial-gradient(140% 90% at 50% 110%, rgba(60,30,8,.28), transparent 60%); }
+.abs { position: absolute; }
+.stand { position: absolute; z-index: 30; font: 800 9px/1 var(--b); letter-spacing: .1em; text-transform: uppercase; color: #fff; background: rgba(27,34,48,.72); padding: 4px 5px; border-radius: 2px; }
+
+/* pieces */
+.pc { position: absolute; z-index: 3; }
+.pc .o { position: absolute; display: block; filter: drop-shadow(0 3px 3px rgba(40,20,5,.35)); }
+.pc .pinh { position: absolute; z-index: 4; width: 14px; margin-left: -7px; top: -6px; filter: drop-shadow(1px 2px 1px rgba(0,0,0,.35)); }
+.idx { position: absolute; background: var(--idx); border-radius: 2px; box-shadow: 0 2px 3px rgba(40,20,5,.35); background-image: linear-gradient(transparent 22%, rgba(200,80,70,.5) 22%, rgba(200,80,70,.5) calc(22% + 1px), transparent calc(22% + 1px)); }
+.idx img { position: absolute; left: 22%; top: 34%; width: 56%; }
+.arw { position: absolute; color: #3b2a1c; font: 900 14px/1 var(--b); }
+.svgl { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* string */
+.str { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+.str path { fill: none; stroke: #4b3424; stroke-width: 1.6; stroke-linecap: round; opacity: .9; }
+.str path.dash { stroke-dasharray: 4 5; opacity: .55; }
+
+/* biro and slips */
+.biro { position: absolute; z-index: 6; font: 400 36px/1 var(--hand); color: var(--biro); white-space: nowrap; transform: rotate(-4deg); }
+.biro small { font-size: 18px; }
+.slip { position: absolute; z-index: 7; background: var(--paper); box-shadow: 0 2px 4px rgba(40,20,5,.35); padding: 6px 9px 6px; font: 800 12px/1.1 var(--b); white-space: nowrap; transform: rotate(-1.2deg); }
+.slip i { display: block; font-style: normal; font: 800 9px/1 var(--b); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.lift { filter: drop-shadow(0 10px 10px rgba(40,20,5,.35)); transform: scale(1.06); }
+
+/* stopwatch stand-in */
+.watch { position: absolute; z-index: 8; width: 74px; height: 42px; border-radius: 12px; background: #2b313b; box-shadow: inset 0 0 0 3px #41495a, 0 4px 6px rgba(0,0,0,.35); display: grid; place-items: center; }
+.watch::before { content: ''; position: absolute; left: 50%; top: -16px; width: 1.5px; height: 16px; background: #222; }
+.watch span { background: #c9d3bd; color: #1d2418; font: 800 15px/1 ui-monospace, Menlo, Consolas, monospace; padding: 5px 6px 4px; border-radius: 3px; letter-spacing: .02em; }
+
+/* memo */
+.memo { position: absolute; z-index: 9; container-type: inline-size; }
+.memo > img { display: block; width: 100%; filter: drop-shadow(0 6px 7px rgba(40,20,5,.38)); }
+.memo .pinm { position: absolute; left: 50%; top: -2.2cqw; width: 9cqw; margin-left: -4.5cqw; filter: drop-shadow(.3cqw .6cqw .4cqw rgba(0,0,0,.4)); }
+.memo .in { position: absolute; inset: 0; padding: 12cqw 9cqw 9cqw; display: flex; flex-direction: column; }
+.eb { font: 800 3.8cqw/1 var(--b); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.memo .t { margin-top: 4cqw; font: 900 11.5cqw/.92 var(--h); }
+.memo .s { margin-top: 4.4cqw; font: 500 5.2cqw/1.2 var(--b); color: var(--muted); }
+.go { display: block; text-align: center; margin-top: auto; font: 900 8.6cqw/1 var(--h); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--att); border-radius: 2.2cqw; padding: 6.2cqw 4cqw 5.4cqw; box-shadow: 0 2.2cqw 0 var(--att-deep), 0 3.4cqw 5cqw rgba(40,20,5,.35); }
+.fig { position: relative; display: inline-block; align-self: flex-start; margin-top: 2.4cqw; font: 900 15cqw/1 var(--h); }
+.fig svg { position: absolute; left: -8%; top: -12%; width: 116%; height: 128%; overflow: visible; }
+.fig path, .ringp { fill: none; stroke: var(--biro); stroke-width: 2.2; stroke-linecap: round; }
+.tr { margin-top: 3cqw; font: 500 4cqw/1.25 var(--b); opacity: .85; }
+.curve { display: block; width: 100%; margin-top: 3cqw; overflow: visible; }
+.curve .bell { fill: rgba(27,34,48,.07); stroke: var(--ink); stroke-width: 1.4; }
+.curve .mk { stroke: var(--biro); stroke-width: 2.2; }
+.topx { margin-top: 2cqw; font: 900 8cqw/1 var(--h); }
+
+/* ---------- B: the clipboard ---------- */
+.clipb { position: absolute; z-index: 5; }
+.clipb > img { display: block; width: 100%; filter: drop-shadow(0 10px 14px rgba(40,20,5,.4)); }
+.sheet { position: absolute; color: var(--paper); display: flex; flex-direction: column; }
+.sheet .eb { color: rgba(251,246,234,.6); font-size: 11px; }
+.sheet .tt { font: 900 26px/1 var(--h); margin-top: 7px; }
+.rows { margin-top: 14px; display: flex; flex-direction: column; }
+.r { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; gap: 12px; height: 56px; border-top: 1px solid rgba(251,246,234,.16); }
+.r:last-child { border-bottom: 1px solid rgba(251,246,234,.16); }
+.r .th { position: relative; width: 58px; height: 42px; background: var(--paper); border-radius: 2px; overflow: hidden; }
+.r .th img { position: absolute; }
+.r .nm { font: 700 15px/1.15 var(--b); }
+.r .nm i { display: block; font-style: normal; font: 800 9.5px/1 var(--b); letter-spacing: .12em; text-transform: uppercase; color: rgba(251,246,234,.55); margin-bottom: 4px; }
+.r .sc { font: 400 32px/1 var(--hand); color: var(--paper); transform: rotate(-4deg); }
+.r .sc small { font-size: 16px; opacity: .8; }
+.r.next .nm { font-weight: 800; }
+.r.next .sc { font: 900 18px/1 var(--b); color: var(--paper); transform: none; }
+.r.done .nm { opacity: .75; }
+.sheet .go { font-size: 22px; padding: 16px 10px 14px; border-radius: 7px; box-shadow: 0 5px 0 var(--att-deep), 0 8px 14px rgba(0,0,0,.35); margin-top: auto; }
+.sheet .cdl { margin-top: 12px; text-align: center; font: 700 12px/1 var(--b); color: rgba(251,246,234,.6); }
+.sheet .bigv { position: relative; align-self: flex-start; margin-top: 8px; font: 900 56px/1 var(--h); color: var(--paper); }
+.sheet .bigv svg { position: absolute; left: -8%; top: -14%; width: 116%; height: 130%; overflow: visible; }
+.sheet .bigv path { fill: none; stroke: var(--paper); stroke-width: 2.2; stroke-linecap: round; }
+.sheet .curve .bell { fill: rgba(251,246,234,.08); stroke: rgba(251,246,234,.8); }
+.sheet .curve .mk { stroke: var(--paper); }
+.mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-top: 14px; }
+.mini div { display: flex; align-items: center; gap: 10px; }
+.mini .th { position: relative; width: 44px; height: 32px; background: var(--paper); border-radius: 2px; overflow: hidden; flex: none; }
+.mini .th img { position: absolute; }
+.mini span { font: 400 30px/1 var(--hand); transform: rotate(-3deg); }
+
+/* ---------- C: one at a time ---------- */
+.trail { position: absolute; z-index: 6; left: 0; right: 0; top: 70px; height: 70px; }
+.trail .pinc { position: absolute; width: 20px; margin-left: -10px; top: 18px; filter: drop-shadow(1px 2px 1px rgba(0,0,0,.35)); }
+.trail .pn { position: absolute; top: 2px; width: 30px; margin-left: -15px; text-align: center; font: 800 10px/1 var(--b); color: rgba(27,34,48,.6); }
+.trail .sb { position: absolute; top: 40px; width: 50px; margin-left: -25px; text-align: center; font: 400 30px/1 var(--hand); color: var(--biro); transform: rotate(-4deg); }
+.trail .ring { position: absolute; top: 9px; width: 40px; height: 38px; margin-left: -20px; overflow: visible; }
+.namecard { position: absolute; z-index: 8; left: 50%; transform: translateX(-50%) rotate(-.8deg); background: var(--paper); padding: 12px 18px 13px; box-shadow: 0 3px 6px rgba(40,20,5,.35); text-align: center; white-space: nowrap; }
+.namecard i { display: block; font-style: normal; font: 800 10px/1 var(--b); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.namecard b { font: 900 24px/1 var(--h); }
+.bigbtn { position: absolute; z-index: 9; left: 24px; right: 24px; font: 900 24px/1 var(--h); letter-spacing: .06em; text-transform: uppercase; text-align: center; color: var(--ink); background: var(--att); border-radius: 8px; padding: 20px 0 18px; box-shadow: 0 6px 0 var(--att-deep), 0 10px 16px rgba(40,20,5,.35); }
+.under { position: absolute; z-index: 9; left: 0; right: 0; text-align: center; font: 700 13px/1 var(--b); color: rgba(27,34,48,.75); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Phone lobby: three directions</h1>
+  <p class="lede">390 × 844. Each shown at Start, mid-run (3 of 6 done) and the report. Pieces, memo and clipboard are today's art; the cork and the stopwatch are stand-ins until the concept art.</p>
+
+  <section class="dir">
+    <h2><span class="k">Now</span> Live today</h2>
+    <div class="why">
+      <div><b>What's wrong</b>The landscape room cropped: half the screen is desk and floor, three of six games are off the edge.</div>
+      <div><b>Missing</b>No game names, the countdown is off-screen, memo text is 8 px.</div>
+      <div><b>Works</b>The games themselves play well on cork at phone width.</div>
+      <div><b>Report</b>The payoff, all six results round the valuation, can't be seen.</div>
+    </div>
+    <div class="row">
+      <figure><div class="ph"><img class="shot" src="shots/now-390.jpg" alt=""></div><figcaption>Start</figcaption></figure>
+      <figure><div class="ph"><img class="shot" src="shots/now-390-report.jpg" alt=""></div><figcaption>Report</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="dir" id="a">
+    <h2><span class="k">A</span> The board, upright <span class="rec">Recommended</span></h2>
+    <div class="why">
+      <div><b>Idea</b>The cork board redrawn for a phone. All six games fit on one screen in a loop: up the left, down the right, back to the memo.</div>
+      <div><b>Into a game</b>Same camera as now: tap the memo's Start or the next piece, it flies in and the piece becomes the game. Back flies out.</div>
+      <div><b>Why</b>Keeps the founding idea: at the end you see the whole board, six results round the valuation. Games already play on cork, so nothing jumps.</div>
+      <div><b>New art</b>A portrait cork board plate (with a hint of window light) and a stopwatch hung from a pin. Pieces and memo reused.</div>
+    </div>
+    <div class="row" id="rowA"></div>
+  </section>
+
+  <section class="dir" id="b">
+    <h2><span class="k">B</span> The clipboard in hand</h2>
+    <div class="why">
+      <div><b>Idea</b>The ink clipboard fills the screen: six rows, each a tiny picture of its game, its name and its mark in white biro.</div>
+      <div><b>Into a game</b>The row's picture grows into the game's cork while the clipboard drops away. Back shrinks it home.</div>
+      <div><b>Why</b>The clearest to read: every name, every mark, one button in the thumb's reach.</div>
+      <div><b>Cost</b>It's a list. The board world only appears inside games, and the end-of-day payoff is a table, not a wall. New art: the clipboard close up, stopwatch on its clip.</div>
+    </div>
+    <div class="row" id="rowB"></div>
+  </section>
+
+  <section class="dir" id="c">
+    <h2><span class="k">C</span> Next up</h2>
+    <div class="why">
+      <div><b>Idea</b>One thing on screen: today's next game, big, pinned to the cork. Six pins on a string along the top show how far you are.</div>
+      <div><b>Into a game</b>The smallest move: the big piece already is the game's surface, it grows in place. Afterwards it slides to its pin and the next one is pinned up.</div>
+      <div><b>Why</b>One action per screen, literally. Pieces are big enough to read.</div>
+      <div><b>Cost</b>No overview: you never see the day laid out, and reopening a game hides behind its pin. New art: a cork close-up and bigger piece renders.</div>
+    </div>
+    <div class="row" id="rowC"></div>
+  </section>
+</div>
+
+<script>
+const J = '../../public/journey/';
+const SC = { spoofed: 83, step: 61, pin: 44, mole: 90, order: 70, season: 55 };
+const NAME = { spoofed: 'Check the rumours', step: 'Trace the link', pin: 'Log the shot', mole: 'Find the mole', order: 'Line them up', season: 'Read the season' };
+const ORDER = ['spoofed', 'step', 'pin', 'mole', 'order', 'season'];
+const pinh = (x) => `<img class="pinh" src="${J}pin-head.webp" alt="" style="left:${x}%">`;
+
+/* A game's piece at width w (px): returns [html, height]. Simplified from board.ts, today's sprites. */
+function piece(id, w) {
+  let h, inner = '';
+  if (id === 'spoofed') {
+    h = w / 2.45;
+    inner = `<img class="o" src="${J}print-sil.webp" style="left:0;top:8%;width:19%;transform:rotate(-2deg)">${pinh(9.5)}`
+      + ['hsv', 'frankfurt', 'everton', 'villa'].map((b, k) => `<div class="idx" style="left:${23 + k * 19.6}%;top:14%;width:16.5%;height:${16.5 * w / 100 / .82}px;transform:rotate(${[1.2, -1, 1.6, -1.4][k]}deg)"><img src="${J}badge-${b}.webp"></div>`
+      + `<img class="pinh" src="${J}pin-head.webp" style="left:${31.2 + k * 19.6}%;top:4%;width:11px;margin-left:-5px">`).join('');
+  } else if (id === 'step') {
+    h = w / 1.85;
+    inner = `<img class="o" src="${J}print-sil.webp" style="left:1%;top:6%;width:29%;transform:rotate(-2deg)">`
+      + `<img class="o" src="${J}print-q.webp" style="left:35.5%;top:3%;width:29%">`
+      + `<div class="idx" style="left:70%;top:9%;width:29%;height:${.29 * w / .82}px;transform:rotate(1.5deg)"><img src="${J}badge-roma.webp"></div>`
+      + pinh(15.5) + pinh(50) + `<img class="pinh" src="${J}pin-head.webp" style="left:84.5%">`;
+  } else if (id === 'pin') {
+    h = w / 1.29;
+    inner = `<img class="o" src="${J}halfpitch.webp" style="left:0;top:0;width:100%">` + pinh(50);
+  } else if (id === 'mole') {
+    h = w / 1.26;
+    inner = `<img class="o" src="${J}teamphoto.webp" style="left:0;top:0;width:100%">` + pinh(50);
+  } else if (id === 'order') {
+    h = w / 2.9;
+    const jig = [[1.4, -3], [-1, 2.5], [1.8, -2], [-1.4, 3.5], [.6, -1.5]];
+    inner = [0, 1, 2, 3, 4].map((k) => `<img class="o" src="${J}card-${k + 1}.webp" style="left:${1 + k * 19.8}%;top:${10 + jig[k][0] * 2}%;width:18%;transform:rotate(${jig[k][1]}deg)">`
+      + `<img class="pinh" src="${J}pin-head.webp" style="left:${10 + k * 19.8}%;top:${4 + jig[k][0] * 2}%;width:11px;margin-left:-5px">`).join('');
+  } else {
+    h = w / 1.55;
+    const pos = [7, 14, 15, 10, 7, 10, 9, 13, 16, 17, 18, 17, 20, 20, 20, 20, 19, 20, 20, 18, 17, 17, 17, 15, 14, 14];
+    const pts = pos.map((q, k) => `${(9 + k / (pos.length - 1) * 82).toFixed(1)},${(9 + (q - 1) / 19 * 82).toFixed(1)}`).join(' ');
+    inner = `<img class="o" src="${J}graph-blank.webp" style="left:0;top:0;width:100%">`
+      + `<svg class="svgl" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#23408E" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>` + pinh(50);
+  }
+  return [inner, h];
+}
+const placePiece = (id, x, y, w, extra = '') => { const [inner, h] = piece(id, w); return { html: `<div class="pc ${extra}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${inner}</div>`, h }; };
+
+const bar = `<div class="bar"><div class="wm">Football<span>Scouted</span></div><div class="allg">All games</div></div>`;
+const watch = (x, y) => `<div class="watch" style="left:${x}px;top:${y}px"><span class="cd">05:12</span></div><span class="stand" style="left:${x + 2}px;top:${y + 46}px">Stand-in</span>`;
+const curve = (cls = '') => `<svg class="curve ${cls}" viewBox="0 0 200 70"><path class="bell" d="M4 66 C 60 66, 70 6, 100 6 S 140 66, 196 66 Z"/><line class="mk" x1="129" y1="66" x2="129" y2="22"/></svg>`;
+const ring = `<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M88 9 C 70 -2, 20 0, 7 12 C -4 24, 14 38, 50 38 C 86 38, 101 26, 92 12 C 88 6, 76 3, 64 3"/></svg>`;
+
+function memo(x, y, w, state) {
+  let inner;
+  if (state === 'report') {
+    inner = `<div class="eb">Report · Fri 18 Dec · #91</div><div class="eb" style="margin-top:4cqw">Valued at</div>
+      <div class="fig">£28.1m${ring}</div><div class="tr">About what Aston Villa paid for Ollie Watkins</div>${curve()}<div class="topx">Top 29%</div>`;
+  } else {
+    inner = `<div class="eb">Fri 18 Dec · #91</div><div class="t">Today’s assignment</div>
+      <div class="s">${state === 'mid' ? '3 of 6 done' : '6 games · about 6 min'}</div><div class="go">${state === 'mid' ? 'Continue' : 'Start'}</div>`;
+  }
+  return `<div class="memo" style="left:${x}px;top:${y}px;width:${w}px"><img src="${J}memo.webp" alt=""><img class="pinm" src="${J}pin-head.webp" alt=""><div class="in">${inner}</div></div>`;
+}
+const sag = (a, b, k = .12) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); return `M${a[0]} ${a[1]}Q${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 + d * k} ${b[0]} ${b[1]}`; };
+const nDone = (state) => state === 'start' ? 0 : state === 'mid' ? 3 : 6;
+const frame = (html, cap) => `<figure><div class="ph">${html}</div><figcaption>${cap}</figcaption></figure>`;
+
+/* ---------- A ---------- */
+function dirA(state) {
+  const done = nDone(state);
+  /* run order up the left column, down the right */
+  const L = { spoofed: [10, 424, 178], step: [12, 290, 174], pin: [22, 134, 150], mole: [216, 132, 156], order: [202, 304, 178], season: [222, 418, 150] };
+  let out = `<div class="cork"></div><span class="stand" style="right:10px;top:64px">Cork: stand-in</span>`;
+  const pins = [];
+  ORDER.forEach((id, k) => {
+    const [x, y, w] = L[id];
+    const isNext = k === done && state !== 'report';
+    const p = placePiece(id, x, y, w, isNext ? 'lift' : '');
+    out += p.html;
+    pins.push([x + w / 2, y + 2]);
+    if (k < done) out += `<div class="biro" style="left:${x + w - 58}px;top:${y + p.h - 14}px">${SC[id]}<small>/100</small></div>`;
+    if (isNext) out += `<div class="slip" style="left:${x + 6}px;top:${y + p.h - 4}px"><i>Next</i>${NAME[id]}</div>`;
+  });
+  const mw = 214, mx = (390 - mw) / 2, my = 552;
+  const tie = [195, my + 6];
+  const P = [tie, ...pins, tie];
+  out += `<svg class="str" viewBox="0 0 390 844">${P.slice(0, -1).map((a, k) => `<path class="${k > done ? 'dash' : ''}" d="${sag(a, P[k + 1])}"/>`).join('')}</svg>`;
+  out += watch(158, 66);
+  out += memo(mx, my, mw, state);
+  return bar + out;
+}
+
+/* ---------- B ---------- */
+const TH = {
+  spoofed: `<img src="${J}print-sil.webp" style="left:6px;top:4px;width:24px"><div class="idx" style="left:32px;top:8px;width:20px;height:26px"><img src="${J}badge-frankfurt.webp"></div>`,
+  step: `<img src="${J}print-q.webp" style="left:15px;top:4px;width:28px">`,
+  pin: `<img src="${J}halfpitch.webp" style="left:-6px;top:-4px;width:70px">`,
+  mole: `<img src="${J}teamphoto.webp" style="left:-4px;top:-3px;width:66px">`,
+  order: [0, 1, 2].map((k) => `<img src="${J}card-${k + 1}.webp" style="left:${5 + k * 17}px;top:5px;width:16px">`).join(''),
+  season: `<img src="${J}graph-blank.webp" style="left:-2px;top:-1px;width:62px"><svg style="position:absolute;inset:0" viewBox="0 0 58 42"><polyline points="6,10 14,22 20,18 26,30 34,34 42,33 50,24" fill="none" stroke="#23408E" stroke-width="1.6"/></svg>`,
+};
+function dirB(state) {
+  const done = nDone(state);
+  const cw = 480, cx = -45, cy = 62, ch = cw * 1024 / 688;
+  const sx = cx + .135 * cw + 18, sy = cy + .159 * ch + 18, sw = (.864 - .135) * cw - 36, sh = (.899 - .159) * ch - 32;
+  let inner;
+  if (state === 'report') {
+    inner = `<div class="eb">Report · Fri 18 Dec · #91</div><div class="eb" style="margin-top:10px">Valued at</div>
+      <div class="bigv">£28.1m${ring}</div><div style="margin-top:10px;font:500 13px/1.3 var(--b);opacity:.8">About what Aston Villa paid for Ollie Watkins</div>
+      <div style="width:62%;margin-top:4px">${curve()}</div><div style="font:900 24px/1 var(--h);margin-top:8px">Top 29%</div>
+      <div class="mini">${ORDER.map((id) => `<div><div class="th">${TH[id]}</div><span>${SC[id]}</span></div>`).join('')}</div>
+      <div class="cdl" style="margin-top:auto">Next daily in <span class="cd">05:12</span></div>`;
+  } else {
+    inner = `<div class="eb">Fri 18 Dec · #91</div><div class="tt">Today’s assignment</div>
+      <div class="rows">${ORDER.map((id, k) => `<div class="r ${k < done ? 'done' : k === done ? 'next' : ''}"><div class="th">${TH[id]}</div>
+        <div class="nm">${k === done ? '<i>Next</i>' : ''}${NAME[id]}</div>
+        <div class="sc">${k < done ? `${SC[id]}<small>/100</small>` : k === done ? '→' : ''}</div></div>`).join('')}</div>
+      <div class="go" style="margin-top:18px">${done ? 'Continue' : 'Start'}</div>`;
+  }
+  return bar + `<div class="cork"></div>`
+    + `<div class="clipb" style="left:${cx}px;top:${cy}px;width:${cw}px"><img src="${J}clipboard.webp" alt=""></div>`
+    + `<div class="sheet" style="z-index:6;left:${sx}px;top:${sy}px;width:${sw}px;height:${sh}px">${inner}</div>`
+    + (state === 'report' ? '' : watch(296, 92));
+}
+
+/* ---------- C ---------- */
+function dirC(state) {
+  const done = nDone(state);
+  const xs = ORDER.map((_, k) => 45 + k * 60);
+  let trail = `<svg class="str" style="position:absolute;inset:0" viewBox="0 0 390 70">${xs.slice(0, -1).map((x, k) => `<path class="${k >= done ? 'dash' : ''}" d="${sag([x, 28], [xs[k + 1], 28], .1)}"/>`).join('')}</svg>`;
+  trail += ORDER.map((id, k) => `<img class="pinc" src="${J}pin-head.webp" style="left:${xs[k]}px">`
+    + (k < done ? `<div class="sb" style="left:${xs[k]}px">${SC[id]}</div>` : '')
+    + (k === done && state !== 'report' ? `<svg class="ring" style="left:${xs[k]}px" viewBox="0 0 40 38"><path class="ringp" d="M33 7 C 26 0, 8 1, 4 12 C 0 24, 10 35, 22 35 C 34 35, 40 25, 36 13 C 34 8, 29 4, 24 3"/></svg>` : '')).join('');
+  let out = bar + `<div class="cork"></div><span class="stand" style="right:10px;top:64px">Cork: stand-in</span>`
+    + `<div class="trail">${trail}</div>` + (state === 'report' ? '' : watch(304, 160));
+  if (state === 'report') {
+    out += memo(45, 190, 300, 'report') + `<div class="under" style="top:760px">Next daily in <span class="cd">05:12</span></div>`;
+  } else {
+    const id = ORDER[done];
+    const w = id === 'spoofed' ? 350 : 300;
+    const p = piece(id, w);
+    const top = 250 + (250 - p[1]) / 2;
+    out += `<div class="pc lift" style="left:${(390 - w) / 2}px;top:${top}px;width:${w}px;height:${p[1]}px">${p[0]}</div>`;
+    out += `<div class="namecard" style="top:${Math.max(top + p[1] + 26, 560)}px"><i>${done + 1} of 6</i><b>${NAME[id]}</b></div>`;
+    out += `<div class="bigbtn" style="top:704px">${done ? 'Continue' : 'Start'}</div>`;
+  }
+  return out;
+}
+
+const caps = { start: 'Start', mid: 'Mid-run · 3 of 6', report: 'Report' };
+for (const [row, f] of [['rowA', dirA], ['rowB', dirB], ['rowC', dirC]])
+  document.getElementById(row).innerHTML = ['start', 'mid', 'report'].map((s) => frame(f(s), caps[s])).join('');
+
+/* live countdown to local midnight */
+const pad = (n) => String(n).padStart(2, '0');
+function tick() {
+  const now = new Date(), m = new Date(now); m.setHours(24, 0, 0, 0);
+  const s = Math.floor((m - now) / 1000);
+  document.querySelectorAll('.cd').forEach((e) => { e.textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}`; });
+}
+tick(); setInterval(tick, 10000);
+</script>
+</body>
+</html>
