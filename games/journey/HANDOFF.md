@@ -1,24 +1,24 @@
 # Board journey (`/journey`): hand-over
 
-## RESUME HERE (2026-12-07): all six games play on their pieces
+## RESUME HERE (2026-12-18): the board is the live home page, phone included
 
-Live on main (all six skins, 2026-12-07): ballknowledge-games.vercel.app/journey. Branch
+Live on main (`8a5a30b`, 2026-12-18): ballknowledge-games.vercel.app/ is the board (`/journey` is an alias). Branch
 `claude/board-journey-a12d02` (worktree `.claude/worktrees/board-journey-a12d02`)
-equals main plus nothing. What's left is under Not done (phone, linking `/journey`). Dev: launch config `recall-xi` (npm run dev, port 3000),
+equals main. Next is FINISH PLAN step 3; what's left is under Not done. Dev: launch config `recall-xi` (npm run dev, port 3000),
 `/journey`; the draft server is `brand-concepts-journey` (port 4340, `journey.html`).
 
 ### FINISH PLAN (2026-12-17): polish and publish the board as the home page
 
 Run in an Opus session in this worktree, as coordinator (`docs/coordinator.md`). Order is by player impact; stop at each gate and check in with Jonno.
-1. **Phone view**: built 2026-12-17 on `claude/journey-phone-2491a6` (see "Phone" below), waiting for Jonno's OK on the phone screenshots. The undesigned phone is why `ecb4873` is unpushed.
-2. **Push the home swap** once phone is acceptable: typecheck, `npm test`, prod build (`.next-prodcheck`), then merge `origin/main` in, push `main`. Check `ballknowledge-games.vercel.app` after (Vercel builds can flake on the Google Fonts fetch: redeploy).
+1. **Phone view**: DONE. Built on `claude/journey-phone-2491a6` (see "Phone" below), Jonno OK'd it 2026-12-18.
+2. **Push the home swap**: DONE 2026-12-18. Typecheck, `npm test` (2252) and prod build clean; pushed `8f4b5dd..8a5a30b`; live site serves the board with the phone CSS.
 3. **Back links**: every game's `Back` says "All games" but lands on the board (`/`). Rename to "Board" or point to `/games`, one decision for all.
 4. **Journey leftovers** (Not done below): Pecking Order age bars; shirt squad number and empty-chair patch.
 5. **Quality upgrade of the office** is the plate v3 brief (`design-drafts/brand-concepts/next-gen.md`), owned by the hub-redesign session (`claude/zen-williamson-05e0e6`). Needs Jonno's approval of the whole brief and Higgsfield credits first (one variant, 4k plate = 3.25 credits, items 2k = 2 each; approval typed in the generating session). Logo in the scene comes from `claude/logo-motion-c18860` (6 commits not on main). Do not generate anything before he approves.
 
-### Home swap (2026-12-16, committed on this branch, NOT pushed)
+### Home swap (2026-12-16, live 2026-12-18)
 
-`/` now renders the board (`app/page.tsx` imports `app/journey/page.tsx`; `/journey` still works as an alias and the dev bar uses it). The old office hub (`games/hub`) is no longer routed; `/games` keeps the tile grid. Footer "All games" points at `/games`. Held back from `origin/main` until the phone view is designed: at 390 px the board crops and the bar's "All games" is cut off. Open: the games' `Back` links say "All games" but now land on the board.
+`/` now renders the board (`app/page.tsx` imports `app/journey/page.tsx`; `/journey` still works as an alias and the dev bar uses it). The old office hub (`games/hub`) is no longer routed; `/games` keeps the tile grid. Footer "All games" points at `/games`. Open: the games' `Back` links say "All games" but now land on the board.
 
 ### Jonno's feedback batch (2026-12-07), all live
 
