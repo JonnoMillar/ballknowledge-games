@@ -98,6 +98,6 @@ export function shareLine({ day, archive, r, marks, streak }: {
     marks.map((m) => MARK_GLYPH[m]).join(''),
     top <= 50 ? `Top ${top}% on our scale` : null,
     !archive && streak >= 2 ? `🔥 ${streak}` : null,
-    'ballknowledge-games.vercel.app',
+    'footballscouted.vercel.app',
   ].filter((l) => l !== null).join('\n');
 }

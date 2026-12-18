@@ -57,12 +57,12 @@ describe('best moment', () => {
 describe('share line', () => {
   it('matches the spec card', () => {
     expect(shareLine({ day: 55, archive: false, r: 74, marks: ['clean', 'clean', 'partial', 'clean', 'miss', 'clean'], streak: 12 })).toBe(
-      "Today's assignment #55\nBall knowledge: Sharp\nReport valued at £37.0m\n✅✅🔸✅❌✅\nTop 18% on our scale\n🔥 12\nballknowledge-games.vercel.app",
+      "Today's assignment #55\nBall knowledge: Sharp\nReport valued at £37.0m\n✅✅🔸✅❌✅\nTop 18% on our scale\n🔥 12\nfootballscouted.vercel.app",
     );
   });
   it('drops Top X% below the top half, and the streak on an archive run', () => {
     expect(shareLine({ day: 41, archive: true, r: 30, marks: ['miss'], streak: 9 })).toBe(
-      'Assignment #41\nBall knowledge: Basic\nReport valued at £4.3m\n❌\nballknowledge-games.vercel.app',
+      'Assignment #41\nBall knowledge: Basic\nReport valued at £4.3m\n❌\nfootballscouted.vercel.app',
     );
   });
 });
