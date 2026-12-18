@@ -2,7 +2,7 @@
 
 ## RESUME HERE (2026-12-18): the board is the live home page, phone included
 
-Live on main (`8a5a30b`, 2026-12-18): ballknowledge-games.vercel.app/ is the board (`/journey` is an alias). Branch
+Live on main (2026-12-18): footballscouted.vercel.app/ is the board (the old ballknowledge-games and football-chain addresses redirect) (`/journey` is an alias). Branch
 `claude/board-journey-a12d02` (worktree `.claude/worktrees/board-journey-a12d02`)
 equals main. Next is FINISH PLAN step 3; what's left is under Not done. Dev: launch config `recall-xi` (npm run dev, port 3000),
 `/journey`; the draft server is `brand-concepts-journey` (port 4340, `journey.html`).
