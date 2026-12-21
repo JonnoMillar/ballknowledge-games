@@ -3,160 +3,151 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phone lobby · directions (round 2)</title>
+<title>Phone lobby · the climb, three boards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&family=Onest:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 @font-face { font-family: 'Biro Hand'; src: url(../../public/fonts/biro-hand.woff2) format('woff2'); }
-:root { --ink: #1B2230; --paper: #FBF6EA; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --biro: #23408E;
-  --cr: rgba(251,246,234,.92); --cr6: rgba(251,246,234,.6);
+:root { --ink: #1B2230; --paper: #FBF6EA; --idx: #EFE5CE; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --biro: #23408E;
   --h: 'Valley Sans', system-ui, sans-serif; --b: 'Onest', system-ui, sans-serif; --hand: 'Biro Hand', cursive; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #E7E2D8; color: var(--ink); font: 500 15px/1.45 var(--b); }
 .page { max-width: 1720px; margin: 0 auto; padding: 36px 40px 80px; }
 h1 { font: 900 34px/1 var(--h); margin: 0 0 6px; }
-.lede { margin: 0 0 18px; color: var(--muted); max-width: 78ch; }
+.lede { margin: 0 0 18px; color: var(--muted); max-width: 80ch; }
 .notes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; max-width: 1400px; margin: 0 0 34px; padding: 18px 20px; background: var(--paper); border-radius: 6px; }
-.notes div { font-size: 14px; }
+.notes div, .why div { font-size: 14px; }
 .notes b, .why b { display: block; font: 800 11px/1 var(--b); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
 .dir { margin: 0 0 56px; }
 .dir h2 { font: 900 26px/1 var(--h); margin: 0 0 8px; display: flex; gap: 12px; align-items: baseline; }
 .dir h2 .k { font: 800 13px/1 var(--b); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .dir h2 .rec { font: 800 12px/1 var(--b); letter-spacing: .1em; text-transform: uppercase; background: var(--ink); color: var(--paper); padding: 6px 8px; border-radius: 3px; }
-.why { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 0 0 20px; max-width: 1400px; }
-.why div { font-size: 14px; }
-.row { display: flex; gap: 26px; overflow-x: auto; padding-bottom: 10px; align-items: flex-start; }
+.why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0 0 20px; max-width: 1200px; }
+.row { display: flex; gap: 26px; overflow-x: auto; padding-bottom: 10px; }
 figure { margin: 0; flex: none; }
 figcaption { font: 800 12px/1 var(--b); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
-.ref img { display: block; height: 420px; border-radius: 8px; box-shadow: 0 10px 26px rgba(0,0,0,.18); }
 
 /* ---------- phone ---------- */
-.ph { position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 26px; background: #cf9d62; box-shadow: 0 0 0 8px #15181e, 0 18px 40px rgba(0,0,0,.25); }
-.ph img.shot { display: block; width: 100%; }
-.bar { position: absolute; z-index: 20; left: 0; right: 0; top: 0; height: 56px; background: var(--ink); display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 16px; }
+.ph { position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 26px; box-shadow: 0 0 0 8px #15181e, 0 18px 40px rgba(0,0,0,.25); }
+.bar { position: absolute; z-index: 20; left: 0; right: 0; top: 0; height: 56px; background: var(--ink); display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 16px; box-shadow: 0 1px 0 rgba(251,246,234,.1); }
 .wm { font: 900 22px/1 var(--h); color: var(--att); letter-spacing: -.01em; }
 .wm span { color: var(--paper); }
 .allg { font: 800 12px/1 var(--b); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: var(--paper); border-radius: 5px; padding: 10px 11px; }
-.cork { position: absolute; inset: 56px 0 0; background: #cf9d62 url(../../public/journey/cork-detail.webp) center/360px; background-blend-mode: soft-light; }
-.cork::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 70% at 20% 0%, rgba(255,226,170,.28), transparent 60%), radial-gradient(140% 90% at 50% 110%, rgba(60,30,8,.25), transparent 60%); }
-.stand { position: absolute; z-index: 30; font: 800 9px/1 var(--b); letter-spacing: .1em; text-transform: uppercase; color: #fff; background: rgba(27,34,48,.72); padding: 4px 5px; border-radius: 2px; }
-.pinh { position: absolute; z-index: 4; width: 16px; left: 50%; margin-left: -8px; top: -7px; filter: drop-shadow(1px 2px 1px rgba(0,0,0,.35)); }
+.board { position: absolute; inset: 56px 0 0; overflow: hidden; }
+.lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.node { position: absolute; z-index: 5; display: grid; place-items: center; }
+.node svg.ic { width: 28px; height: 28px; }
+.node .n { position: absolute; font: 800 10px/1 var(--b); letter-spacing: .04em; }
+.node .mk { position: absolute; top: 50%; transform: translateY(-50%) rotate(-4deg); font: 400 34px/1 var(--hand); white-space: nowrap; }
+.node.next { transform: scale(1.16); }
+.foot { position: absolute; z-index: 8; left: 24px; right: 24px; bottom: 24px; }
+.q { font: 900 30px/1 var(--h); }
+.sub { font: 700 13px/1.2 var(--b); margin-top: 8px; opacity: .7; }
+.go { display: block; text-align: center; margin-top: 18px; font: 900 22px/1 var(--h); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--att); border-radius: 7px; padding: 18px 0 16px; box-shadow: 0 5px 0 var(--att-deep), 0 10px 16px rgba(0,0,0,.3); }
+.cd-line { font: 700 13px/1 var(--b); opacity: .75; margin-top: 10px; }
+.after { position: absolute; z-index: 30; left: 10px; top: 64px; font: 800 9px/1 var(--b); letter-spacing: .1em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.55); padding: 4px 5px; border-radius: 2px; }
+.goal .val { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 900 30px/1 var(--h); white-space: nowrap; }
+.goal .val svg { position: absolute; left: -10%; top: -26%; width: 120%; height: 152%; overflow: visible; }
+.goal .val path { fill: none; stroke-width: 2; stroke-linecap: round; }
 
-/* string, in code */
-.str { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
-.str path { fill: none; stroke: #3f2c1f; stroke-width: 1.6; stroke-linecap: round; }
-.str path.dash { stroke-dasharray: 4 5; opacity: .6; }
+/* ===== 1. Tactics board: ink, magnetic, the pitch in cream ===== */
+.tac .board { background: linear-gradient(170deg, #232d40 0%, #1B2230 55%, #171d29 100%); box-shadow: inset 0 0 0 6px #121720, inset 0 0 0 7px rgba(251,246,234,.08); color: var(--paper); }
+.tac .pitch * { fill: none; stroke: rgba(251,246,234,.26); stroke-width: 1.4; }
+.tac .pitch .spot { fill: rgba(251,246,234,.3); stroke: none; }
+.tac .pass { fill: none; stroke: rgba(251,246,234,.82); stroke-width: 2; stroke-linecap: round; }
+.tac .pass.todo { stroke: rgba(251,246,234,.32); stroke-dasharray: 3 6; }
+.tac .step { width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #3a475f, #2a3447 70%); color: var(--paper);
+  box-shadow: 0 3px 0 #0c1017, 0 8px 12px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14); }
+.tac .step .n { top: -16px; left: 50%; transform: translateX(-50%); color: rgba(251,246,234,.5); }
+.tac .step.done { background: radial-gradient(circle at 35% 28%, #fffdf6, #ece3cf 75%); color: var(--ink); box-shadow: 0 3px 0 #9c917c, 0 8px 12px rgba(0,0,0,.45); }
+.tac .step.next { box-shadow: 0 0 0 3px var(--paper), 0 0 0 9px rgba(251,246,234,.16), 0 3px 0 #0c1017, 0 10px 16px rgba(0,0,0,.5); }
+.tac .step .mk { color: var(--paper); }
+.tac .goal { width: 120px; height: 62px; border-radius: 6px; background: rgba(251,246,234,.05); border: 1.4px solid rgba(251,246,234,.35); color: var(--paper); }
+.tac .goal svg.ic { width: 30px; height: 30px; opacity: .85; }
+.tac .goal .val path { stroke: var(--paper); }
+.tac .foot { color: var(--paper); }
 
-/* one step: the same crisp card for every game, an icon each */
-.step { position: absolute; z-index: 5; width: 62px; height: 74px; border-radius: 5px; background: var(--ink); color: var(--paper);
-  box-shadow: 0 3px 0 rgba(0,0,0,.25), 0 6px 10px rgba(40,20,5,.35); display: grid; place-items: center; }
-.step svg.ic { width: 32px; height: 32px; margin-top: 8px; }
-.step .n { position: absolute; left: 7px; top: 7px; font: 800 10px/1 var(--b); letter-spacing: .06em; opacity: .6; }
-.step.done { background: var(--paper); color: var(--ink); }
-.step.next { transform: scale(1.14); box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 4px var(--ink), 0 4px 0 rgba(0,0,0,.25), 0 12px 16px rgba(40,20,5,.4); }
-.step .mk { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%) rotate(-4deg); font: 400 30px/1 var(--hand); color: var(--biro); white-space: nowrap; }
-.step.sm { width: 44px; height: 52px; border-radius: 4px; }
-.step.sm svg.ic { width: 24px; height: 24px; margin-top: 4px; }
-.step.sm .n { font-size: 8px; left: 5px; top: 5px; }
-.step.sm.done { box-shadow: 0 2px 0 rgba(0,0,0,.2); }
-.step.sm .mk { color: var(--paper); font-size: 26px; bottom: -28px; }
-.step.sm.next { transform: scale(1.1); }
+/* ===== 2. Enamel sign: cream enamel, ink band ===== */
+.ena .board { background: radial-gradient(120% 70% at 25% 8%, #fffdf7, #f6efdf 60%, #efe6d1); color: var(--ink); }
+.ena .band { position: absolute; inset: 12px; border: 9px solid var(--ink); border-radius: 22px; z-index: 1; box-shadow: inset 0 0 0 3px #f6efdf, inset 0 0 0 4.5px var(--ink); }
+.ena .gloss { position: absolute; inset: 0; z-index: 9; pointer-events: none; background: linear-gradient(118deg, transparent 30%, rgba(255,255,255,.18) 38%, transparent 46%); }
+.ena .pass { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: .1 7; }
+.ena .pass.done { stroke-dasharray: none; stroke-width: 2; }
+.ena .step { width: 58px; height: 58px; border-radius: 12px; background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 4.5px rgba(251,246,234,.55), 0 2px 0 #0a0d13, 0 6px 10px rgba(27,34,48,.28); }
+.ena .step .n { top: 7px; left: 9px; color: rgba(251,246,234,.6); font-size: 9px; }
+.ena .step.done { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink), 0 2px 0 rgba(27,34,48,.4), 0 6px 10px rgba(27,34,48,.18); }
+.ena .step.done .n { color: rgba(27,34,48,.55); }
+.ena .step.next { box-shadow: 0 0 0 3px #f6efdf, 0 0 0 6px var(--ink), 0 8px 14px rgba(27,34,48,.35); }
+.ena .step .mk { color: var(--biro); }
+.ena .goal { width: 130px; height: 64px; border-radius: 12px; background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 4.5px rgba(251,246,234,.55); }
+.ena .goal .val path { stroke: var(--paper); }
+.ena .foot { color: var(--ink); left: 40px; right: 40px; bottom: 40px; }
 
-/* the run sheet: an ink card in code, the touchline marks in cream */
-.sheet { position: absolute; z-index: 8; background: var(--ink); color: var(--paper); border-radius: 6px; box-shadow: 0 4px 0 rgba(0,0,0,.25), 0 14px 22px rgba(40,20,5,.4); }
-.sheet > svg.tl { position: absolute; inset: 0; width: 100%; height: 100%; }
-.sheet > svg.tl * { fill: none; stroke: rgba(251,246,234,.5); stroke-width: 1.2; }
-.sheet .in { position: absolute; inset: 0; padding: 30px 24px 24px; display: flex; flex-direction: column; }
-.eb { font: 800 10.5px/1 var(--b); letter-spacing: .14em; text-transform: uppercase; color: var(--cr6); white-space: nowrap; }
-.hl { font: 900 32px/.98 var(--h); margin-top: 12px; }
-.sub { font: 700 13px/1.2 var(--b); color: var(--cr6); margin-top: 10px; }
-.go { display: block; text-align: center; margin-top: auto; font: 900 22px/1 var(--h); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--att); border-radius: 6px; padding: 17px 0 15px; box-shadow: 0 5px 0 var(--att-deep), 0 8px 14px rgba(0,0,0,.35); }
-.val { position: relative; display: inline-block; align-self: flex-start; margin-top: 6px; font: 900 44px/1 var(--h); }
-.val svg { position: absolute; left: -9%; top: -16%; width: 118%; height: 134%; overflow: visible; }
-.val path { fill: none; stroke: var(--paper); stroke-width: 2.2; stroke-linecap: round; }
-.deal { margin-top: 10px; font: 500 12px/1.3 var(--b); color: var(--cr); }
-.curve { display: block; width: 100%; overflow: visible; }
-.curve .bell { fill: rgba(251,246,234,.08); stroke: rgba(251,246,234,.85); stroke-width: 1.4; }
-.curve .mk { stroke: var(--paper); stroke-width: 2.4; }
-.curve text { fill: var(--paper); font: 400 26px var(--hand); }
-.topx { font: 900 24px/1 var(--h); margin-top: 6px; }
-.cdl { font: 700 12px/1 var(--b); color: var(--cr6); text-align: center; }
-
-/* stopwatch stand-in */
-.watch { position: absolute; z-index: 8; width: 74px; height: 42px; border-radius: 12px; background: #2b313b; box-shadow: inset 0 0 0 3px #41495a, 0 4px 6px rgba(0,0,0,.35); display: grid; place-items: center; }
-.watch::before { content: ''; position: absolute; left: 50%; top: -16px; width: 1.5px; height: 16px; background: #222; }
-.watch span { background: #c9d3bd; color: #1d2418; font: 800 15px/1 ui-monospace, Menlo, Consolas, monospace; padding: 5px 6px 4px; border-radius: 3px; }
-
-/* C: the prize note */
-.prize { position: absolute; z-index: 8; background: var(--paper); box-shadow: 0 3px 0 rgba(0,0,0,.18), 0 10px 16px rgba(40,20,5,.35); border-radius: 3px; text-align: center; padding: 18px 14px 14px; }
-.prize .q { font: 900 21px/1 var(--h); }
-.prize .p { position: relative; display: inline-block; margin-top: 10px; font: 900 40px/1 var(--h); }
-.prize .p.hand { font: 400 54px/1 var(--hand); color: var(--biro); }
-.prize .p svg { position: absolute; left: -12%; top: -14%; width: 124%; height: 132%; overflow: visible; }
-.prize .p path { fill: none; stroke: var(--biro); stroke-width: 2.2; stroke-linecap: round; }
-.prize .s { font: 800 10.5px/1 var(--b); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+/* ===== 3. Pegboard: ink, perforated, tags on hooks ===== */
+.peg .board { color: var(--paper); background-color: #1d2433;
+  background-image: radial-gradient(circle at 50% 50%, #0d1119 2.4px, rgba(255,255,255,.07) 3.2px, transparent 3.6px), linear-gradient(170deg, rgba(255,255,255,.04), transparent 50%, rgba(0,0,0,.18));
+  background-size: 24px 24px, 100% 100%; background-position: 12px 6px, 0 0; }
+.peg .cord { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; opacity: .85; }
+.peg .cord.todo { opacity: .3; stroke-dasharray: 2 5; }
+.peg .step { width: 58px; height: 70px; border-radius: 6px 6px 8px 8px; background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 #b9ae98, 0 10px 14px rgba(0,0,0,.45); padding-top: 10px; }
+.peg .step::before { content: ''; position: absolute; top: 7px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #1d2433; box-shadow: inset 0 1px 1px rgba(0,0,0,.6); }
+.peg .step::after { content: ''; position: absolute; top: -9px; left: 50%; width: 4px; height: 19px; margin-left: -2px; border-radius: 2px; background: linear-gradient(90deg, #8d939d, #dfe3e8, #8d939d); }
+.peg .step .n { bottom: 6px; right: 7px; color: rgba(27,34,48,.5); font-size: 9px; }
+.peg .step:not(.done):not(.next) { background: #3a4459; color: rgba(251,246,234,.85); box-shadow: 0 2px 0 #121722, 0 10px 14px rgba(0,0,0,.45); }
+.peg .step:not(.done):not(.next) .n { color: rgba(251,246,234,.5); }
+.peg .step.next { box-shadow: 0 0 0 3px #1d2433, 0 0 0 5px var(--paper), 0 12px 18px rgba(0,0,0,.5); }
+.peg .step .mk { color: var(--paper); }
+.peg .goal { width: 128px; height: 72px; border-radius: 8px; background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 #b9ae98, 0 10px 14px rgba(0,0,0,.45); }
+.peg .goal .val path { stroke: var(--biro); }
+.peg .foot { color: var(--paper); }
 </style>
 </head>
 <body>
 <div class="page">
-  <h1>Phone lobby: three directions, round 2</h1>
-  <p class="lede">390 × 844, each at Start, mid-run (3 of 6) and the report. Reworked from your notes of 18 Dec. The cork and the stopwatch are stand-ins; the step icons are placeholders until they're drawn.</p>
-
+  <h1>Phone lobby: the climb, on a board of our own</h1>
+  <p class="lede">From your ranking (C, B, A): C's climb, with B's full-screen brand colour. No curve or price teaser on the opening screen. Shown at 390 × 844: Start, mid-run (3 of 6) and after the reveal. Every surface here is code, so we control every colour.</p>
   <div class="notes">
-    <div><b>Sell the run</b>One prize: what you're worth today. The six games are steps towards it, with no names, previews or rules on the lobby.</div>
-    <div><b>One crisp system</b>Every step is the same ink card with its own icon, as in the prototype (rounds 5–6). Done steps turn cream with their mark. The run sheet is ink too.</div>
-    <div><b>Polish</b>Anything with meaning is code or vector: steps, sheet, icons, string, type. The only raster is the background, made at 4k and checked at 3× pixel density.</div>
-    <div><b>Cut</b>Keepsakes (tickets, postcard, fixture list, badge), the room, and the painted game pieces on the lobby. The pieces stay as the games' own surfaces.</div>
+    <div><b>Sell the run</b>One line at the bottom: "What are you worth today?" and Start. Six steps up the board to the report at the top. No game names.</div>
+    <div><b>Crisp</b>Boards, steps, lines and text are all code: sharp at any zoom. Icons are placeholders until the drawn set comes in.</div>
+    <div><b>State</b>Upcoming steps are dark, finished ones are light with their mark beside them, and the next one is bigger with a ring.</div>
+    <div><b>The reveal</b>Not designed here. After step 6 the lobby hands over to the reveal (value-reveal session); the last frame shows the board once the reveal has finished.</div>
   </div>
 
   <section class="dir">
-    <h2><span class="k">Reference</span> Prototype, rounds 5–6 (25 Nov)</h2>
-    <div class="row">
-      <figure class="ref"><img src="shots/proto-round5b.jpg" alt=""><figcaption>Flat ink and cream pieces, the ink sheet in the middle</figcaption></figure>
-      <figure><div class="ph"><img class="shot" src="shots/now-390.jpg" alt=""></div><figcaption>Live on a phone today</figcaption></figure>
+    <h2><span class="k">1</span> Tactics board <span class="rec">Recommended</span></h2>
+    <div class="why">
+      <div><b>What</b>A magnetic tactics board in ink, the pitch marked in cream. Each step is a magnet, the run is a passing move up the pitch, and the report is the goal.</div>
+      <div><b>Why</b>It's football, not office furniture, and it's ours. The climb gets a meaning: you build the move to score. Pitch Pin and Odd Man Out already play on a pitch.</div>
+      <div><b>Risk</b>The pitch lines must stay faint so they don't compete with the steps.</div>
     </div>
+    <div class="row" id="row1"></div>
   </section>
 
   <section class="dir">
-    <h2><span class="k">A</span> The board, upright <span class="rec">Recommended</span></h2>
+    <h2><span class="k">2</span> Enamel sign</h2>
     <div class="why">
-      <div><b>Idea</b>The ink run sheet sits low on the cork, in thumb reach. The six steps form a horseshoe around it on the string, ending back at the sheet.</div>
-      <div><b>Into a game</b>Start flies the camera into step 1: the card opens into the game's cork. Back flies out to the board.</div>
-      <div><b>Why</b>The same world and the same ending as on a laptop: the whole board, six marks around your valuation. The board turns into the report.</div>
-      <div><b>New art</b>A portrait cork board (4k), a hung stopwatch, six icons. Everything else is code.</div>
+      <div><b>What</b>Cream enamel with a thick ink border, like a stadium or station sign. The steps are ink enamel plaques, done ones turn cream, joined by a printed dotted line.</div>
+      <div><b>Why</b>The cleanest and most graphic. Reads like a badge. The cream screen is a change from all the ink.</div>
+      <div><b>Risk</b>Yellow on cream is softer than yellow on ink. Less football in the surface itself.</div>
     </div>
-    <div class="row" id="rowA"></div>
+    <div class="row" id="row2"></div>
   </section>
 
   <section class="dir">
-    <h2><span class="k">B</span> The run sheet</h2>
+    <h2><span class="k">3</span> Pegboard</h2>
     <div class="why">
-      <div><b>Idea</b>The ink sheet fills the screen: the question, the scale you'll land on, six steps in a row, Start.</div>
-      <div><b>Into a game</b>The next step's card grows into the game's cork while the sheet slides down.</div>
-      <div><b>Why</b>The crispest: almost all code, with a thin cork edge. It sells the prize hardest, because the scale is on screen from the start.</div>
-      <div><b>Cost</b>Barely a world. The board only appears inside games, and it looks least like the laptop.</div>
+      <div><b>What</b>Ink-painted perforated board, a kit-room or workshop wall. The steps are tags hung on steel hooks, joined by a cord.</div>
+      <div><b>Why</b>The most physical and tactile of the three, and a texture that is all code (the holes are a pattern).</div>
+      <div><b>Risk</b>The hole pattern is busy behind small icons, and it's another wall, close to the cork idea.</div>
     </div>
-    <div class="row" id="rowB"></div>
+    <div class="row" id="row3"></div>
   </section>
-
-  <section class="dir">
-    <h2><span class="k">C</span> The climb</h2>
-    <div class="why">
-      <div><b>Idea</b>Start at the bottom, six steps up the string, the prize pinned at the top: "£?m". You fill your price in as you climb.</div>
-      <div><b>Into a game</b>As A: the next step opens into its game. Coming back, the string has drawn one step higher.</div>
-      <div><b>Why</b>The run reads as one line to one prize, and the shape suits a tall phone.</div>
-      <div><b>Cost</b>The "£?m" teaser can feel gimmicky after a week. It also differs from the laptop board.</div>
-    </div>
-    <div class="row" id="rowC"></div>
-  </section>
-  <p class="lede">Dropped from round 1: "Next up" (one big game at a time) sold each game on its own; the clipboard list had a name per row.</p>
 </div>
 
 <script>
-const J = '../../public/journey/';
 const ORDER = ['spoofed', 'step', 'pin', 'mole', 'order', 'season'];
 const SC = { spoofed: 83, step: 61, pin: 44, mole: 90, order: 70, season: 55 };
-/* placeholder icons, one per game: 24-unit grid, stroke only */
+/* placeholder icons on a 24 grid, stroke only; the report is a filed sheet */
 const IC = {
   spoofed: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
   step: '<rect x="2.5" y="8" width="11" height="8" rx="4"/><rect x="10.5" y="8" width="11" height="8" rx="4"/>',
@@ -164,85 +155,63 @@ const IC = {
   mole: '<circle cx="5" cy="8" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="8" r="2.2"/><circle cx="8.5" cy="16" r="2.2"/><circle cx="15.5" cy="16" r="2.2"/><circle cx="15.5" cy="16" r="4.4"/>',
   order: '<path d="M5 20v-5M10 20v-8M15 20v-11M20 20V4"/>',
   season: '<path d="M3 6l4 6 4-2 4 7 3-2 3 4"/><path d="M3 21h18" opacity=".5"/>',
+  report: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 15.5h7M9 19h4"/>',
 };
 const icon = (id) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[id]}</svg>`;
-const pin = `<img class="pinh" src="${J}pin-head.webp" alt="">`;
+const ring = `<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M88 9 C 70 -2, 20 0, 7 12 C -4 24, 14 38, 50 38 C 86 38, 101 26, 92 12 C 88 6, 76 3, 64 3"/></svg>`;
 const nDone = (s) => (s === 'start' ? 0 : s === 'mid' ? 3 : 6);
-const cls = (k, done, s) => (k < done ? 'done' : k === done && s !== 'report' ? 'next' : '');
-
-function step(id, k, x, y, done, s, sm = false, withPin = true) {
-  const c = cls(k, done, s);
-  return `<div class="step ${sm ? 'sm' : ''} ${c}" style="left:${x}px;top:${y}px">${withPin ? pin : ''}<span class="n">${k + 1}</span>${icon(id)}${k < done ? `<span class="mk">${SC[id]}</span>` : ''}</div>`;
-}
 const bar = `<div class="bar"><div class="wm">Football<span>Scouted</span></div><div class="allg">All games</div></div>`;
-const cork = (label = true) => `<div class="cork"></div>${label ? '<span class="stand" style="right:10px;top:64px">Cork: stand-in</span>' : ''}`;
-const watch = (x, y) => `<div class="watch" style="left:${x}px;top:${y}px"><span class="cd">05:12</span></div><span class="stand" style="left:${x + 2}px;top:${y + 46}px">Stand-in</span>`;
-const sag = (a, b, k = .1) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); return `M${a[0]} ${a[1]}Q${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 + d * k} ${b[0]} ${b[1]}`; };
-const strings = (P, done) => `<svg class="str" viewBox="0 0 390 844">${P.slice(0, -1).map((a, k) => `<path class="${k > done ? 'dash' : ''}" d="${sag(a, P[k + 1])}"/>`).join('')}</svg>`;
-const ring = (sw = 2.2) => `<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M88 9 C 70 -2, 20 0, 7 12 C -4 24, 14 38, 50 38 C 86 38, 101 26, 92 12 C 88 6, 76 3, 64 3"/></svg>`;
-const curve = (marker, h = 70) => `<svg class="curve" viewBox="0 0 200 ${h}"><path class="bell" d="M4 ${h - 4} C 60 ${h - 4}, 70 6, 100 6 S 140 ${h - 4}, 196 ${h - 4} Z"/>${marker === '?' ? `<text x="120" y="${h - 14}">?</text>` : `<line class="mk" x1="129" y1="${h - 4}" x2="129" y2="22"/>`}</svg>`;
-/* the touchline marks: inset line, corner arcs, halfway ticks */
-const touch = (w, h, i = 9, r = 12) => `<svg class="tl" viewBox="0 0 ${w} ${h}"><rect x="${i}" y="${i}" width="${w - 2 * i}" height="${h - 2 * i}" rx="2"/>`
-  + `<path d="M${i} ${i + r}A${r} ${r} 0 0 0 ${i + r} ${i}M${w - i - r} ${i}A${r} ${r} 0 0 0 ${w - i} ${i + r}M${w - i} ${h - i - r}A${r} ${r} 0 0 0 ${w - i - r} ${h - i}M${i + r} ${h - i}A${r} ${r} 0 0 0 ${i} ${h - i - r}"/>`
-  + `<path d="M${i} ${h / 2}h7M${w - i} ${h / 2}h-7"/></svg>`;
 
-function sheet(x, y, w, h, s, opts = {}) {
-  let inner;
-  if (s === 'report') {
-    inner = `<div class="eb">Report · Fri 18 Dec · #91</div><div class="eb" style="margin-top:14px">Valued at</div><div class="val">£28.1m${ring()}</div>
-      <div class="deal">About what Aston Villa paid for Ollie Watkins</div>${opts.reportExtra ?? `<div style="margin-top:auto">${curve('mk', 64)}</div><div class="topx">Top 29%</div>`}
-      ${opts.cd === false ? '' : `<div class="cdl" style="margin-top:${opts.reportExtra ? 'auto' : '12px'}">Next daily in <span class="cd">05:12</span></div>`}`;
-  } else {
-    inner = `<div class="eb">Fri 18 Dec · #91</div><div class="hl" style="${opts.hl ?? ''}">What are you worth today?</div>
-      <div class="sub">${s === 'mid' ? '3 of 6 done' : '6 games · 6 min'}</div>${opts.mid ?? ''}<div class="go">${s === 'mid' ? 'Continue' : 'Start'}</div>`;
+/* Shared layout (board coords: 0,0 under the bar; board is 390 x 788). Steps climb from bottom to top. */
+const XS = [118, 262, 130, 258, 122, 250], YS = [520, 452, 384, 316, 248, 180];
+const GOAL = [195, 86];
+function climb(s, kind) {
+  const done = nDone(s);
+  const W = 390, H = 788;
+  /* the path: from the foot up through the six steps to the goal */
+  const P = [[195, 600], ...XS.map((x, k) => [x, YS[k]]), GOAL];
+  const seg = (a, b, k) => {
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, bend = (k % 2 ? -1 : 1) * 18;
+    return `M${a[0]} ${a[1]}Q${mx + bend} ${my} ${b[0]} ${b[1]}`;
+  };
+  let lines = '';
+  if (kind === 'tac') {
+    lines += `<g class="pitch"><path d="M22 596V40h346v556"/><path d="M22 350h346"/><circle cx="195" cy="350" r="46"/><circle class="spot" cx="195" cy="350" r="2.5"/>`
+      + `<rect x="95" y="40" width="200" height="92"/><path d="M160 132a40 40 0 0 0 70 0"/><circle class="spot" cx="195" cy="112" r="2"/>`
+      + `<path d="M22 52a12 12 0 0 0 12-12M356 40a12 12 0 0 0 12 12"/></g>`;
+    lines += `<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="rgba(251,246,234,.82)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
   }
-  return `<div class="sheet" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${touch(w, h)}${opts.pin === false ? '' : pin}<div class="in">${inner}</div></div>`;
-}
-const frame = (html, cap) => `<figure><div class="ph">${html}</div><figcaption>${cap}</figcaption></figure>`;
-
-/* ---------- A: horseshoe round the sheet ---------- */
-function dirA(s) {
-  const done = nDone(s);
-  const P = [[14, 640], [14, 446], [92, 254], [236, 254], [314, 446], [314, 640]];   /* card top-left */
-  const sw = 232, sh = 360, sx = (390 - sw) / 2, sy = 418;
-  const tie = [195, sy + 4];
-  const pins = [tie, ...P.map(([x, y]) => [x + 31, y + 2]), tie];
-  return bar + cork() + strings(pins, done) + watch(158, 112)
-    + ORDER.map((id, k) => step(id, k, P[k][0], P[k][1], done, s)).join('')
-    + sheet(sx, sy, sw, sh, s);
-}
-
-/* ---------- B: the sheet fills the screen ---------- */
-function dirB(s) {
-  const done = nDone(s);
-  const row = (y) => `<div style="position:relative;height:${y}px;margin-top:22px">${ORDER.map((id, k) => step(id, k, k * 51, 0, done, s, true, false)).join('')}</div>`;
-  const mid = `<div style="margin-top:auto">${curve('?', 110)}</div>${row(70)}<div style="height:26px"></div>`;
-  const reportExtra = `<div style="margin-top:26px">${curve('mk', 96)}</div><div class="topx">Top 29%</div>${row(84)}`;
-  return bar + cork() + sheet(14, 72, 362, 756, s, { hl: 'font-size:44px', mid, reportExtra, pin: false });
-}
-
-/* ---------- C: up the string to the prize ---------- */
-function dirC(s) {
-  const done = nDone(s);
-  const ys = [556, 488, 420, 352, 284, 216], xs = [104, 224, 104, 224, 104, 224];
-  const sx = 24, sy = 652, sw = 342, sh = 166;
-  const noteW = 250, noteX = (390 - noteW) / 2, noteY = 72;
-  const pins = [[195, sy + 4], ...ys.map((y, k) => [xs[k] + 31, y + 2]), [195, noteY + 4]];
-  let note;
-  if (s === 'report') note = `<div class="q">You’re worth</div><div class="p">£28.1m${ring()}</div><div class="s">Top 29%</div>`;
-  else note = `<div class="q">What are you worth today?</div><div class="p hand">£?m</div>`;
-  const low = s === 'report'
-    ? `<div class="sheet" style="left:${sx}px;top:${sy}px;width:${sw}px;height:${sh}px">${touch(sw, sh)}${pin}<div class="in" style="justify-content:center;gap:10px"><div class="eb">Report · Fri 18 Dec · #91</div><div class="deal" style="margin:0">About what Aston Villa paid for Ollie Watkins</div><div class="cdl" style="text-align:left;margin-top:6px">Next daily in <span class="cd">05:12</span></div></div></div>`
-    : `<div class="sheet" style="left:${sx}px;top:${sy}px;width:${sw}px;height:${sh}px">${touch(sw, sh)}${pin}<div class="in" style="padding:26px 22px 20px"><div class="eb">Fri 18 Dec · #91 · ${s === 'mid' ? '3 of 6 done' : '6 games · 6 min'}</div><div class="go">${s === 'mid' ? 'Continue' : 'Start'}</div></div></div>`;
-  return bar + cork() + strings(pins, done)
-    + `<div class="prize" style="left:${noteX}px;top:${noteY}px;width:${noteW}px">${pin}${note}</div>`
-    + ORDER.map((id, k) => step(id, k, xs[k], ys[k], done, s)).join('') + low
-    + (s === 'report' ? '' : watch(302, 300));
+  /* shorten each pass so it starts and ends clear of the nodes */
+  const trim = (a, b, r1, r2) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d; return [[a[0] + ux * r1, a[1] + uy * r1], [b[0] - ux * r2, b[1] - uy * r2]]; };
+  P.slice(0, -1).forEach((a, k) => {
+    const b = P[k + 1];
+    const [p, q] = trim(a, b, k === 0 ? 0 : 38, k === P.length - 2 ? 40 : 40);
+    const isDone = k <= done - 1 || (k === 0 && done > 0);
+    const c = kind === 'tac' ? `pass ${k < done ? '' : 'todo'}` : kind === 'ena' ? `pass ${k < done ? 'done' : ''}` : `cord ${k < done ? '' : 'todo'}`;
+    if (k === 0) return; /* the move starts at step 1 */
+    lines += `<path class="${c}" d="${seg(p, q, k)}" ${kind === 'tac' && k < done + 1 ? 'marker-end="url(#ah)"' : ''}/>`;
+  });
+  let html = `<svg class="lines" viewBox="0 0 ${W} ${H}">${lines}</svg>`;
+  if (kind === 'ena') html = `<div class="band"></div>` + html + `<div class="gloss"></div>`;
+  ORDER.forEach((id, k) => {
+    const c = k < done ? 'done' : k === done && s !== 'end' ? 'next' : '';
+    const left = XS[k] < 195;
+    const mk = k < done ? `<span class="mk" style="${left ? 'left:72px' : 'right:72px'}">${SC[id]}</span>` : '';
+    html += `<div class="node step ${c}" style="left:${XS[k] - 29}px;top:${YS[k] - (kind === 'peg' ? 35 : 29)}px"><span class="n">${k + 1}</span>${icon(id)}${mk}</div>`;
+  });
+  const gw = kind === 'tac' ? 120 : kind === 'ena' ? 130 : 128, gh = kind === 'tac' ? 62 : kind === 'ena' ? 64 : 72;
+  html += `<div class="node goal" style="left:${GOAL[0] - gw / 2}px;top:${GOAL[1] - gh / 2}px">${s === 'end' ? `<span class="val">£28.1m${ring}</span>` : icon('report')}</div>`;
+  if (s === 'end') {
+    html += `<div class="foot"><div class="q">You’re worth £28.1m</div><div class="cd-line">Next daily in <span class="cd">05:12</span></div></div>`;
+  } else {
+    html += `<div class="foot"><div class="q">What are you worth today?</div><div class="sub">${s === 'mid' ? '3 of 6 done' : '6 games · 6 min'}</div><div class="go">${s === 'mid' ? 'Continue' : 'Start'}</div></div>`;
+  }
+  return bar + `<div class="board">${html}</div>` + (s === 'end' ? '<span class="after">After the reveal</span>' : '');
 }
 
-const caps = { start: 'Start', mid: 'Mid-run · 3 of 6', report: 'Report' };
-for (const [row, f] of [['rowA', dirA], ['rowB', dirB], ['rowC', dirC]])
-  document.getElementById(row).innerHTML = ['start', 'mid', 'report'].map((s) => frame(f(s), caps[s])).join('');
+const caps = { start: 'Start', mid: 'Mid-run · 3 of 6', end: 'After the reveal' };
+for (const [row, kind] of [['row1', 'tac'], ['row2', 'ena'], ['row3', 'peg']])
+  document.getElementById(row).innerHTML = ['start', 'mid', 'end'].map((s) => `<figure><div class="ph ${kind}">${climb(s, kind)}</div><figcaption>${caps[s]}</figcaption></figure>`).join('');
 
 const pad = (n) => String(n).padStart(2, '0');
 function tick() {
