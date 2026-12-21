@@ -7,6 +7,7 @@ coordinator (board-journey session). This session owns this folder only; it does
 ## RESUME HERE
 
 Gate 1 (direction), round 2, 2026-12-18: three directions redrawn from Jonno's notes (below), waiting for his pick.
+Asset rule added 2026-12-21 (below): it decides how the gate 2 art is made.
 Nothing generated, no credits spent. Draft: `design-drafts/mobile-lobby/directions.html` (opens by double-click).
 
 ## Brief
@@ -45,7 +46,7 @@ String, type, icons in code/SVG. The one raster is the cork background (4k high,
 
 - **A. The board, upright (recommended).** Sheet low on the cork in thumb reach, the six steps in a horseshoe round
   it on the string, stopwatch hung at the top. Fly-in camera as today. The report is the board itself: six marks
-  round the valuation, the laptop's ending on a phone. Art: portrait cork 4k, hung stopwatch, six icons.
+  round the valuation, the laptop's ending on a phone. Art: a cork tile (4k, seamless) and six icons; the stopwatch is code.
 - **B. The run sheet.** The ink sheet fills the screen: question, the bell curve with "?" where you'll land, six
   steps in a row, Start. Crispest (almost no raster) and sells the prize hardest; barely a world.
 - **C. The climb.** Start at the bottom, six steps up the string, the prize note at the top ("£?m" in biro). Reads
@@ -55,12 +56,38 @@ String, type, icons in code/SVG. The one raster is the cork background (4k high,
 Icons in the draft are placeholders. Per the brand rule (hand-coded marks read "computer coded"), the six icons are
 generated as a set, then pixel-fitted to SVG.
 
+## Asset rule (Jonno with the coordinator, 2026-12-21)
+
+Why the board is blurry today: `plate.webp` is 2688 px wide, a retina laptop needs ~2880 device px, and the fly-in
+`scale(s)` enlarges the stage ~3x (~8,000 px needed). The art is shown far bigger than it was made.
+1. **Code/SVG, crisp:** anything with hard edges or meaning: step cards, run sheet, icons, pins, string, all text,
+   stopwatch, board frame. Lighting too: sun shaft, shadows, vignette, dust. Higgsfield sets the look; code rebuilds it.
+2. **Generated raster, kept:** textures and soft physical things (cork, wood grain, cloth, the bobblehead). Never
+   faked with SVG or CSS gradients (`feedback_claude_tells`).
+3. **Sharp raster:** high 4k, then `upscale_image`, each layer sized for the biggest it is ever shown (phone at 3x DPR
+   and the deepest fly-in). The scene is cut into layers, not one plate. Clean-lined, flat-filled props may be traced
+   to vector and cleaned by hand.
+4. **Verify** at 3x DPR and at the deepest camera zoom before showing Jonno.
+
+What it means for this lobby (any of A/B/C):
+- The cork is the only raster on the lobby. Make it a **seamless tile**, not a plate: a 390 px phone at 3x is 1170
+  device px wide, but flying into a 62 px card to fill the screen is ~6x, i.e. ~7,000 px. One plate can't cover that;
+  a tile repeated at a fixed physical scale stays sharp at any zoom (the stage zooms, the tile's detail is set by the
+  tile's own resolution, and a second, finer close-up tile can cross-fade in on the deepest zoom).
+- Watch the upscale: Higgsfield's upscaler invents fine detail, and speckled texture reads as AI to Jonno
+  (`feedback_asset_quality`). Check the upscaled tile at 100% and 3x before using it; skip the upscale if 4k is enough.
+- Generations for gate 2: the look of the whole phone lobby as one concept image (sets cork tone, light, card and
+  sheet styling), then the cork tile at high 4k, and the six icons as one set (traced to SVG). Stopwatch, frame,
+  cards, sheet, pins and string are rebuilt in code from the concept.
+- Out of scope here, flagged for the coordinator: the painted game pieces the in-game skins play on (`print-*.webp`
+  ~480 px, `card-*.webp` ~480 px, `pitch-sheet.webp` 975 px) are shown zoomed in play, so they hit the same limit.
+
 ## Provisional keep / change / cut (for A; finalised at gate 2)
 
 - Keep: string (now drawn in code), pin heads, biro marks, the fly-in camera, the phone game skins, the painted game
   pieces as each game's own surface once you are in it.
-- Change: the plate (landscape room to a portrait cork board, 4k); the memo (cream raster to an ink sheet in code);
-  the lobby pieces (painted sprites to one ink card system with icons); stopwatch (plate art to its own sprite or code).
+- Change: the plate (landscape room to a seamless cork tile in layers, 4k); the memo (cream raster to an ink sheet in code);
+  the lobby pieces (painted sprites to one ink card system with icons); stopwatch (plate art to code).
 - Cut on phone: desk, drawers, rug, mug, bobblehead, window and clouds, shirt, keepsakes, per-game names on the lobby.
 - Laptop: unchanged unless Jonno agrees otherwise (the same card system would suit it; his call).
 
