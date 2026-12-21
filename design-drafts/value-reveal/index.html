@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Value reveal: concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&family=Onest:wght@500;700;800&display=block" rel="stylesheet">
+<style>
+:root { --ink: #1B2230; --paper: #FBF6EA; --idx: #EFE5CE; --att: #F5AF3E; --biro: #23408E;
+  --h: 'Valley Sans', system-ui, sans-serif; --b: 'Onest', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0d1118; color: var(--paper); font: 500 14px/1.3 var(--b); }
+.ctl { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 10px 16px; background: #080b10; }
+.grp { display: flex; gap: 4px; align-items: center; }
+.grp > b { font: 800 10.5px var(--b); letter-spacing: .12em; text-transform: uppercase; color: #8e97a6; margin-right: 6px; }
+.ctl button { font: 700 13px/1 var(--b); background: #222b3a; color: var(--paper); border: 0; border-radius: 5px; padding: 8px 11px; cursor: pointer; }
+.ctl button[aria-pressed=true] { background: var(--paper); color: var(--ink); }
+.ctl button.go { background: var(--att); color: var(--ink); }
+.ctl input[type=range] { width: 220px; accent-color: var(--paper); }
+.ctl .t { font: 700 12px var(--b); color: #8e97a6; font-variant-numeric: tabular-nums; width: 52px; }
+.note { padding: 8px 16px 0; color: #a9b1bf; max-width: 1100px; font-size: 13px; }
+.note b { color: var(--paper); }
+.stage { display: flex; justify-content: center; padding: 18px 16px 40px; }
+.fw { position: relative; }
+.frame { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: var(--surf); border-radius: 18px; }
+.frame.lap { border-radius: 8px; }
+.frame[data-s=ink] { --surf: #E6DECB; }
+.frame[data-s=cream] { --surf: #2A3342; }
+
+/* The reveal card: everything inside is placed by JS from the card's own size, so it is self-contained. */
+.card { position: absolute; overflow: hidden; --bg: var(--ink); --fg: var(--paper); --hi: #FFE7B0; --ring: var(--att); background: var(--bg); color: var(--fg); cursor: pointer; user-select: none; }
+.card.cream { --bg: var(--paper); --fg: var(--ink); --hi: #9DB0D8; --ring: var(--biro); }
+.lap .card { border-radius: 14px; box-shadow: 0 20px 50px rgba(10,14,22,.35); }
+.card > * { position: absolute; }
+.card .eb { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .62; white-space: nowrap; }
+.card .H { font-family: var(--h); font-weight: 900; }
+.card .tab { font-variant-numeric: tabular-nums; }
+
+/* Odometer: one drum per digit, a strip 0-9-0 that slides. */
+.odo { display: inline-flex; align-items: flex-start; font-family: var(--h); font-weight: 900; line-height: 1; white-space: nowrap; }
+.odo > span { display: inline-block; height: 1em; line-height: 1em; overflow: hidden; }
+.odo .dr { text-align: center; }
+.odo .dr > i { display: block; font-style: normal; }
+.odo .dr > i > span { display: block; height: 1em; }
+.odo .ch { padding: 0 .015em; }
+
+.fig { left: 50%; transform-origin: 50% 0; }
+.fig .shine { position: absolute; left: 0; top: 0; color: var(--hi); -webkit-mask-image: linear-gradient(100deg, transparent 0 38%, #000 50%, transparent 62%); mask-image: linear-gradient(100deg, transparent 0 38%, #000 50%, transparent 62%); -webkit-mask-size: 300% 100%; mask-size: 300% 100%; }
+.ringsvg { position: absolute; overflow: visible; pointer-events: none; }
+.ringsvg path { fill: none; stroke: var(--ring); stroke-linecap: round; stroke-dasharray: 1 2; }
+
+.row { display: flex; align-items: baseline; gap: .6em; white-space: nowrap; }
+.row .nm { font-weight: 700; flex: 1; }
+.row .mk { font-family: var(--h); font-weight: 900; font-variant-numeric: tabular-nums; text-align: right; }
+.row .bs { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.fly { left: 0; top: 0; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rule { height: 1px; background: currentColor; opacity: .14; }
+
+.seg { background: var(--fg); transform-origin: 50% 100%; }
+.seg.base { background: repeating-linear-gradient(135deg, var(--fg) 0 1.5px, transparent 1.5px 6px); opacity: .55; }
+.lbl { white-space: nowrap; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dot { border-radius: 50%; }
+.dot.ahead { border: 1.5px solid var(--fg); opacity: .7; }
+.dot.behind { background: var(--fg); opacity: .32; }
+.you { background: var(--fg); }
+
+.curve { overflow: visible; }
+.curve .area { fill: var(--fg); fill-opacity: .07; }
+.curve .beat { fill: var(--fg); fill-opacity: .2; }
+.curve .line { fill: none; stroke: var(--fg); stroke-width: 1.6; }
+.curve .base { stroke: var(--fg); stroke-opacity: .3; stroke-width: 1; }
+.curve .mk { stroke: var(--fg); stroke-width: 2; }
+.curve .dt { fill: var(--fg); }
+.curve .dring { fill: none; stroke: var(--fg); stroke-width: 1.5; }
+
+.tag { display: flex; align-items: center; }
+.tag .box { background: var(--fg); color: var(--bg); border-radius: .14em; padding: .16em .3em .12em; }
+.tag .ptr { width: 0; height: 0; border-top: .32em solid transparent; border-bottom: .32em solid transparent; border-right: .3em solid var(--fg); }
+.rung { white-space: nowrap; text-align: right; }
+.rung b { font-weight: 800; }
+.rung span { opacity: .6; font-weight: 500; }
+.pip { border-radius: 50%; border: 1.5px solid var(--fg); }
+</style>
+</head>
+<body>
+<div class="ctl">
+  <div class="grp" id="g-concept"><b>Concept</b></div>
+  <div class="grp" id="g-sample"><b>Score</b></div>
+  <div class="grp" id="g-view"><b>View</b></div>
+  <div class="grp" id="g-surf"><b>Card</b></div>
+  <div class="grp"><b>Play</b><button class="go" id="replay">Replay</button><button id="skip">End</button><button id="speed" aria-pressed="false">½ speed</button><button id="sound" aria-pressed="false">Sound</button></div>
+  <div class="grp"><input type="range" id="scrub" min="0" max="1000" value="0"><span class="t" id="tt">0.0 s</span></div>
+</div>
+<div class="note" id="note"></div>
+<div class="stage"><div class="fw" id="fw"><div class="frame" id="frame"></div></div></div>
+
+<script>
+'use strict';
+/* ---------- The maths (to move into src/lib/run/score.ts at gate 2) ---------- */
+const NAMES = ['Check the rumours', 'Trace the link', 'Log the shot', 'Find the mole', 'Line them up', 'Read the season'];
+const SAMPLES = {
+  low:    { label: 'Low',    marks: [20, 45, 10, 55, 40, 22] },
+  mid:    { label: 'Mid',    marks: [74, 55, 62, 48, 70, 51] },
+  high:   { label: 'High',   marks: [92, 81, 88, 76, 95, 72] },
+  uneven: { label: 'Uneven', marks: [100, 0, 95, 10, 90, 30] },
+};
+/* Real fees from data/transfers.json (most-viewed deal per fee band, 2016 on). Surname, club paying, £m. */
+const DEALS = [
+  ['Groß', 'Brighton', 1.5], ['Traoré', 'West Ham', 2], ['Evans', 'Leicester', 3.5], ['Bayındır', 'Man United', 4.3],
+  ['Walker', 'Burnley', 5], ['Martínez', 'Chelsea', 7.5], ['Alexander-Arnold', 'Real Madrid', 8.4], ['James', 'Everton', 12],
+  ['Huijsen', 'Bournemouth', 12.8], ['Martínez', 'Aston Villa', 17], ['Gyökeres', 'Sporting', 20], ['Lukaku', 'Napoli', 25.2],
+  ['Greenwood', 'Marseille', 26.6], ['Madueke', 'Chelsea', 30], ['Højlund', 'Napoli', 38], ['Jota', 'Liverpool', 41],
+  ['Haaland', 'Man City', 51.2], ['Raphinha', 'Barcelona', 55], ['Gyökeres', 'Arsenal', 63], ['Lukaku', 'Inter', 74],
+  ['Antony', 'Man United', 82], ['Kane', 'Bayern', 95], ['Rice', 'Arsenal', 105], ['Isak', 'Liverpool', 125],
+];
+function phi(z) { const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+  const e = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return z >= 0 ? (1 + e) / 2 : (1 - e) / 2; }
+const topPercent = (r) => Math.max(1, Math.ceil(100 * (1 - phi((r - 60) / 15)) - 1e-9));
+const bell = (r) => Math.exp(-(((r - 60) / 15) ** 2) / 2);
+const bandWord = (r) => (r >= 85 ? 'Elite' : r >= 70 ? 'Sharp' : r >= 55 ? 'Solid' : r >= 40 ? 'Decent' : 'Basic');
+
+/**
+ * Each game's boost: the value gained over the £1.0m base, split by mark (each game's share of R). Order-free (equal
+ * marks, equal boosts), a 0 adds +£0.0m, and the tenths are shared out by largest remainder so the six boosts sum to
+ * the shown figure exactly. All in tenths of £1m.
+ */
+function report(marks) {
+  const sum = marks.reduce((a, b) => a + b, 0);
+  const R = Math.round((sum / marks.length) * 10) / 10;
+  const V = 1.05 ** R, fin = Math.round(V * 10), gain = fin - 10;
+  const raw = marks.map((s) => (sum ? (gain * s) / sum : 0));
+  const b = raw.map(Math.floor);
+  const left = gain - b.reduce((x, y) => x + y, 0);
+  raw.map((x, i) => [x - b[i], i]).sort((p, q) => q[0] - p[0] || p[1] - q[1]).slice(0, left).forEach(([, i]) => b[i]++);
+  const cum = []; b.reduce((acc, x, i) => (cum[i] = acc + x), 10);
+  const top = topPercent(R);
+  const deal = DEALS.reduce((best, d) => (Math.abs(d[2] - fin / 10) < Math.abs(best[2] - fin / 10) ? d : best));
+  return { marks, R, V, fin, boosts: b, cum, top, standing: top <= 50 ? `Top ${top}%` : bandWord(R), deal };
+}
+const fm = (tenths) => `£${(tenths / 10).toFixed(1)}m`;
+
+/* ---------- Time ---------- */
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, d) => cl((t - a) / d);
+const eo = (u) => 1 - (1 - u) ** 3, ei = (u) => u * u * u, eio = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
+const back = (u) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * (u - 1) ** 3 + c1 * (u - 1) ** 2; };
+const lerp = (a, b, u) => a + (b - a) * u;
+/** The six beats: an accelerando, the last arrival held longest. */
+const T0 = 650, BEAT = [0, 950, 1800, 2560, 3250, 3890].map((x) => x + T0);
+const LOCK = 6050, SHRINK = 7350, CURVE = 7900, END = 9900;
+
+/* ---------- DOM ---------- */
+function h(tag, cls, parent, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.append(e); return e; }
+function place(e, x, y, extra) { e.style.left = x + 'px'; e.style.top = y + 'px'; if (extra) Object.assign(e.style, extra); return e; }
+const NS = 'http://www.w3.org/2000/svg';
+function s(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; }
+
+/** An odometer for a figure in tenths: drums carry like a real one (a high digit turns only as the one below passes 9). */
+function odometer(parent, fin, size) {
+  const el = h('div', 'odo', parent); el.style.fontSize = size + 'px';
+  const n = Math.max(1, String(Math.floor(fin / 10)).length);
+  const drums = [];
+  h('span', 'ch', el, '£');
+  const drum = (p) => { const d = h('span', 'dr', el); const strip = h('i', '', d); for (const g of '01234567890') h('span', '', strip, g); d.style.width = '.6em'; drums.push({ p, d, strip }); };
+  for (let p = n; p >= 1; p--) drum(p);
+  h('span', 'ch', el, '.');
+  drum(0);
+  h('span', 'ch', el, 'm');
+  return {
+    el,
+    set(x) {
+      for (const { p, d, strip } of drums) {
+        const m = 10 ** p;
+        const pos = p === 0 ? x % 10 : (Math.floor(x / m) + Math.max(0, (x % m) - (m - 1))) % 10;
+        strip.style.transform = `translateY(${-pos}em)`;
+        if (p >= 2) d.style.width = `${0.6 * cl(x - (m - 1))}em`;
+      }
+    },
+  };
+}
+
+/** The ring, in our biro gesture, drawn round a box. */
+function ring(parent, x, y, w, hgt, sw) {
+  const svg = s('svg', { class: 'ringsvg', viewBox: '0 0 100 60', preserveAspectRatio: 'none' }, parent);
+  Object.assign(svg.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: hgt + 'px' });
+  const p = s('path', { d: 'M58 4C30 1 6 9 4 27s20 30 50 29 44-12 42-29C94 9 70 2 44 6', pathLength: 1 }, svg);
+  const fit = (w2, h2) => { Object.assign(svg.style, { width: w2 + 'px', height: h2 + 'px' }); p.style.strokeWidth = sw / Math.sqrt((w2 / 100) * (h2 / 60)); };
+  fit(w, hgt);
+  const f = (u) => { p.style.strokeDashoffset = 1.02 * (1 - u); svg.style.opacity = u > 0 ? 1 : 0; };
+  f.svg = svg; f.fit = fit;
+  return f;
+}
+
+/** The figure: odometer plus its shine layer and ring. Centred at x = W/2, top at y. */
+function figure(card, d, W, y, size) {
+  const wrap = h('div', 'fig', card); place(wrap, W / 2, y);
+  const main = odometer(wrap, d.fin, size);
+  const shine = odometer(wrap, d.fin, size); shine.el.classList.add('shine');
+  main.set(d.fin); const fw = main.el.offsetWidth, fh = main.el.offsetHeight;
+  const rg = ring(wrap, -fw * 0.14, -fh * 0.28, fw * 1.28, fh * 1.56, Math.max(2, size * 0.035));
+  return {
+    wrap, fw, fh,
+    render(x, lockT, shrinkU, shrinkTo) {
+      main.set(x); shine.set(x);
+      const sh = seg(lockT, 0, 750);
+      shine.el.style.opacity = sh > 0 && sh < 1 ? 1 : 0;
+      shine.el.style.webkitMaskPosition = shine.el.style.maskPosition = `${100 - sh * 100}% 0`;
+      const pu = seg(lockT, 250, 420), punch = pu > 0 && pu < 1 ? 1 + 0.07 * Math.sin(Math.PI * eo(pu)) : 1;
+      rg(eio(seg(lockT, 380, 650)));
+      const k = lerp(1, shrinkTo, eio(shrinkU));
+      wrap.style.transform = `translateX(-50%) scale(${punch * k})`;
+    },
+  };
+}
+
+/** Our scale's bell, the player marked on it, the share they beat filled. */
+function curve(card, d, x0, y0, w, hgt, W) {
+  const svg = s('svg', { class: 'curve', width: w, height: hgt, viewBox: `0 0 ${w} ${hgt}` }, card); place(svg, x0, y0);
+  const lblH = W * 0.12, base = hgt - 2, top = lblH + W * 0.04;
+  const X = (r) => ((r - 15) / 90) * w, Y = (r) => base - bell(r) * (base - top);
+  const pts = []; for (let r = 15; r <= 105; r += 1) pts.push(`${X(r).toFixed(1)},${Y(r).toFixed(1)}`);
+  const area = `M0,${base} L${pts.join(' L')} L${w},${base}Z`;
+  s('path', { class: 'area', d: area }, svg);
+  const clip = s('clipPath', { id: 'beat' + Math.random().toString(36).slice(2) }, svg);
+  const cr = s('rect', { x: 0, y: 0, width: 0, height: hgt }, clip);
+  s('path', { class: 'beat', d: area, 'clip-path': `url(#${clip.id})` }, svg);
+  const line = s('path', { class: 'line', d: `M${pts.join(' L')}`, pathLength: 1, 'stroke-dasharray': '1 2' }, svg);
+  s('line', { class: 'base', x1: 0, x2: w, y1: base, y2: base }, svg);
+  const r = cl(d.R, 15, 105), mx = X(r), my = Y(r);
+  const mk = s('line', { class: 'mk', x1: mx, x2: mx, y1: base, y2: base }, svg);
+  const dt = s('circle', { class: 'dt', cx: mx, cy: my, r: 0 }, svg);
+  const dr = s('circle', { class: 'dring', cx: mx, cy: my, r: 0 }, svg);
+  const lb = h('div', 'H', card, d.standing); lb.style.fontSize = W * 0.095 + 'px'; lb.style.lineHeight = 1;
+  const lw = lb.offsetWidth; place(lb, cl(x0 + mx - lw / 2, x0, x0 + w - lw), y0);
+  return (t) => {
+    svg.style.opacity = t >= 0 ? 1 : 0;
+    line.style.strokeDashoffset = 1.02 * (1 - eio(seg(t, 0, 800)));
+    const m = eio(seg(t, 650, 500));
+    mk.setAttribute('y2', lerp(base, lblH + W * 0.015, m));
+    cr.setAttribute('width', mx * eio(seg(t, 900, 700)));
+    dt.setAttribute('r', W * 0.017 * back(seg(t, 900, 380)));
+    const ru = seg(t, 1000, 600); dr.setAttribute('r', W * 0.017 + W * 0.03 * eo(ru)); dr.style.opacity = 1 - ru;
+    const lu = eo(seg(t, 1150, 450)); lb.style.opacity = lu; lb.style.transform = `translateY(${(1 - lu) * W * 0.025}px)`;
+  };
+}
+
+/* ---------- Sound (off unless toggled): a tick per boost rising a semitone each game, a chord on the lock ---------- */
+let ac = null;
+function tone(f, at, dur, vol) { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f;
+  g.gain.setValueAtTime(0, ac.currentTime + at); g.gain.linearRampToValueAtTime(vol, ac.currentTime + at + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + at + dur);
+  o.connect(g).connect(ac.destination); o.start(ac.currentTime + at); o.stop(ac.currentTime + at + dur + 0.02); }
+const tick = (k) => tone(523.25 * 2 ** ((k * 2) / 12), 0, 0.12, 0.18);
+const chord = () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.035, 0.9, 0.09)); };
+
+/* ---------- Concepts ---------- */
+const CONCEPTS = {
+  A: {
+    name: 'A Ticker',
+    note: '<b>A. Ticker.</b> Each game drops into a list, its mark counts up, its boost flies into the figure, and the odometer drums roll (a high digit only turns as the one below passes 9). Lock: the light sweeps the figure, it punches once, the ring is drawn. It shrinks in place and the curve draws below it, the share you beat filled in.',
+    build(card, d, W, H) {
+      const pad = W * 0.07, F = W * 0.19;
+      const eb = h('div', 'eb', card, 'Report · 21 Dec · #312'); eb.style.fontSize = W * 0.032 + 'px'; place(eb, pad, pad);
+      // Placed so the final frame (shrunk figure, deal, curve) sits in the middle of the card.
+      const K = 0.58, curveH = Math.min(W * 0.78, H * 0.5);
+      const block = F * K + W * 0.17 + curveH;
+      const figY = Math.max(pad + W * 0.1, (H - block) / 2 - W * 0.02);
+      const fig = figure(card, d, W, figY, F);
+      const rowTop = figY + fig.fh + W * 0.1, rowH = Math.min(W * 0.135, (H - rowTop - pad) / 6);
+      const rows = d.marks.map((m, k) => {
+        const r = h('div', 'row', card); place(r, pad, rowTop + k * rowH, { width: W - 2 * pad + 'px', fontSize: W * 0.042 + 'px', height: rowH + 'px', alignItems: 'center' });
+        const nm = h('span', 'nm', r, NAMES[k]);
+        const mk = h('span', 'mk', r); mk.style.fontSize = W * 0.06 + 'px'; mk.style.width = '2.1em';
+        const bs = h('span', 'bs', r, '+' + fm(d.boosts[k])); bs.style.width = '4.6em';
+        const ru = h('div', 'rule', card); place(ru, pad, rowTop + (k + 1) * rowH, { width: W - 2 * pad + 'px' });
+        const fly = h('div', 'fly', card, '+' + fm(d.boosts[k])); fly.style.fontSize = W * 0.042 + 'px';
+        const fx0 = W - pad - fly.offsetWidth, fy0 = rowTop + k * rowH + rowH / 2 - fly.offsetHeight / 2;
+        const fx1 = W / 2 - fly.offsetWidth / 2, fy1 = figY + fig.fh * 0.5 - fly.offsetHeight / 2;
+        return { r, nm, mk, bs, ru, fly, fx0, fy0, fx1, fy1 };
+      });
+      const deal = h('div', '', card, `About what ${d.deal[1]} paid for ${d.deal[0]}`); deal.style.fontSize = W * 0.036 + 'px';
+      const dealY = figY + fig.fh * K + W * 0.04;
+      place(deal, 0, dealY, { width: W + 'px', textAlign: 'center' });
+      const cy = dealY + W * 0.13;
+      const cv = curve(card, d, pad, cy, W - 2 * pad, Math.min(H - cy - pad, curveH), W);
+      const LAND = (k) => BEAT[k] + 880;
+      return {
+        lands: d.boosts.map((_, k) => LAND(k)),
+        render(t) {
+          let x = 10; d.boosts.forEach((b, k) => (x += b * eo(seg(t, LAND(k), 520))));
+          fig.render(x, t - LOCK, seg(t, SHRINK, 650), K);
+          rows.forEach((o, k) => {
+            const a = eo(seg(t, BEAT[k], 300)), out = ei(seg(t, SHRINK - 150 + k * 40, 300));
+            o.r.style.opacity = a * (1 - out); o.r.style.transform = `translateY(${(1 - a) * W * 0.03 - out * W * 0.03}px)`;
+            o.ru.style.opacity = a * (1 - out);
+            o.mk.textContent = t >= BEAT[k] ? Math.round(d.marks[k] * eo(seg(t, BEAT[k] + 120, 420))) : '';
+            o.bs.style.opacity = eo(seg(t, BEAT[k] + 450, 160));
+            const fu = seg(t, BEAT[k] + 560, 330), e = eio(fu);
+            o.fly.style.opacity = fu > 0 && fu < 1 ? 1 : 0;
+            o.fly.style.transform = `translate(${lerp(o.fx0, o.fx1, e)}px, ${lerp(o.fy0, o.fy1, e) - Math.sin(Math.PI * e) * W * 0.06}px) scale(${lerp(1, 1.5, e)})`;
+          });
+          const du = eo(seg(t, CURVE + 1500, 500)); deal.style.opacity = du * 0.8; deal.style.transform = `translateY(${(1 - du) * 6}px)`;
+          cv(t - CURVE);
+        },
+      };
+    },
+  },
+
+  B: {
+    name: 'B Crowd',
+    note: '<b>B. Crowd.</b> Each game\'s boost drops onto a column, so you see the report being built and which games built it. Lock: the joins close into one bar and the light runs up it. Then the column collapses into one dot, you, and 99 other scouts land round you on our curve: the ones ahead of you hollow. Top 18% is 17 hollow dots.',
+    build(card, d, W, H) {
+      const pad = W * 0.07, F = W * 0.17;
+      const eb = h('div', 'eb', card, 'Report · 21 Dec · #312'); eb.style.fontSize = W * 0.032 + 'px'; place(eb, pad, pad);
+      // The crowd: 100 scouts at our scale's quantiles, you in place of the nearest; stacked in bins of 5 (R 15-105).
+      const q = []; for (let i = 0; i < 100; i++) { let lo = 0, hi = 120; const p = (i + 0.5) / 100; for (let j = 0; j < 40; j++) { const m = (lo + hi) / 2; if (phi((m - 60) / 15) < p) lo = m; else hi = m; } q.push(lo); }
+      let me = 0; q.forEach((v, i) => { if (Math.abs(v - d.R) < Math.abs(q[me] - d.R)) me = i; }); q[me] = d.R;
+      const bins = 18, bw = (W - 2 * pad) / bins, ds = bw * 0.76;
+      const binOf = (v) => cl(Math.floor((v - 15) / 5), 0, bins - 1);
+      const stacks = Array.from({ length: bins }, () => []);
+      q.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v || (a.i === me ? 1 : -1)).forEach((o) => stacks[binOf(o.v)].push(o));
+      const maxStack = Math.max(...stacks.map((x) => x.length));
+      // Placed so the final frame (shrunk figure, deal, standing, crowd) sits in the middle of the card.
+      const K = 0.62, plotH = (maxStack + 1) * bw;
+      const block = F * K + W * 0.1 + W * 0.2 + plotH;
+      const figY = Math.max(pad + W * 0.1, (H - block) / 2 - W * 0.02);
+      const fig = figure(card, d, W, figY, F);
+      const deal = h('div', '', card, `About what ${d.deal[1]} paid for ${d.deal[0]}`); deal.style.fontSize = W * 0.036 + 'px';
+      const dealY = figY + fig.fh * K + W * 0.04; place(deal, 0, dealY, { width: W + 'px', textAlign: 'center' });
+      const dotBase = dealY + W * 0.1 + W * 0.2 + plotH;
+      // The column, during the count: as tall as the card allows.
+      const cTop = figY + fig.fh + W * 0.1, cBot = H - pad - W * 0.02, hmax = (cBot - cTop) * 0.94;
+      const hv = (tenths) => (tenths / d.fin) * hmax;
+      const cx = W * 0.6, cw = W * 0.14, gap = 2;
+      const baseEl = h('div', 'seg base', card); place(baseEl, cx, cBot - hv(10), { width: cw + 'px', height: hv(10) + 'px' });
+      const segs = d.boosts.map((b, k) => {
+        const yb = cBot - hv(d.cum[k] - b), hh = hv(b);
+        const e = h('div', 'seg', card); place(e, cx, yb - hh, { width: cw + 'px', height: hh + 'px' });
+        return { e, yb, hh };
+      });
+      // Each game's line sits level with its block (name and mark left, boost right), pushed apart so lines never touch.
+      const lh = W * 0.066; let prev = Infinity;
+      const ys = segs.map((sg) => { const y = Math.min(sg.yb - sg.hh / 2, prev - lh); prev = y; return y; });
+      const labels = segs.map((sg, k) => {
+        const l = h('div', 'lbl', card, '+' + fm(d.boosts[k])); l.style.fontSize = W * 0.038 + 'px';
+        place(l, cx + cw + W * 0.03, ys[k] - l.offsetHeight / 2); return l;
+      });
+      const listX = pad, listW = cx - W * 0.035 - pad;
+      const list = d.marks.map((m, k) => {
+        const r = h('div', 'row', card); place(r, listX, ys[k] - lh / 2, { width: listW + 'px', height: lh + 'px', fontSize: W * 0.038 + 'px', alignItems: 'center' });
+        h('span', 'nm', r, NAMES[k]); const mk = h('span', 'mk', r); mk.style.fontSize = W * 0.052 + 'px'; mk.style.width = '1.8em';
+        return { r, mk };
+      });
+      let you = null; const dots = [];
+      stacks.forEach((st, b) => st.forEach((o, j) => {
+        const x = pad + b * bw + (bw - ds) / 2, y = dotBase - (j + 1) * bw + (bw - ds) / 2;
+        if (o.i === me) { you = { x, y, b }; return; }
+        const e = h('div', 'dot ' + (o.v > d.R ? 'ahead' : 'behind'), card); place(e, x, y, { width: ds + 'px', height: ds + 'px' });
+        dots.push({ e, b });
+      }));
+      const youEl = h('div', 'you', card);
+      const youRing = h('div', 'dot', card); youRing.style.border = '2px solid var(--fg)';
+      const bh = plotH, bsvg = s('svg', { class: 'curve', width: W - 2 * pad, height: bh, viewBox: `0 0 ${W - 2 * pad} ${bh}` }, card);
+      place(bsvg, pad, dotBase - bh);
+      const pts = []; for (let r = 15; r <= 105; r++) { const x = ((r - 15) / 90) * (W - 2 * pad); pts.push(`${x.toFixed(1)},${(bh - bell(r) * (maxStack * bw * 1.04)).toFixed(1)}`); }
+      const bl = s('path', { class: 'line', d: `M${pts.join(' L')}`, pathLength: 1, 'stroke-dasharray': '1 2' }, bsvg); bl.style.strokeOpacity = 0.55;
+      const lb = h('div', 'H', card, d.standing); lb.style.fontSize = W * 0.095 + 'px'; lb.style.lineHeight = 1;
+      const lw = lb.offsetWidth;
+      const lbY = dotBase - plotH - W * 0.13; place(lb, cl(you.x + ds / 2 - lw / 2, pad, W - pad - lw), lbY);
+      const lead = h('div', '', card); const leadTop = lbY + lb.offsetHeight + W * 0.015, leadBot = dotBase - stacks[you.b].length * bw - W * 0.012;
+      place(lead, you.x + ds / 2 - 0.75, leadTop, { width: '1.5px', height: Math.max(0, leadBot - leadTop) + 'px', background: 'var(--fg)', transformOrigin: '50% 100%' });
+      const LAND = (k) => BEAT[k] + 700;
+      return {
+        lands: d.boosts.map((_, k) => LAND(k)),
+        render(t) {
+          let x = 10; d.boosts.forEach((b, k) => (x += b * eo(seg(t, LAND(k), 420))));
+          fig.render(x, t - LOCK, seg(t, SHRINK, 650), K);
+          const lockU = eio(seg(t, LOCK, 500)), morph = eio(seg(t, SHRINK + 150, 750));
+          const colOn = 1 - (morph > 0 ? 1 : 0);
+          baseEl.style.opacity = (0.55 + 0.45 * lockU) * colOn * eo(seg(t, 200, 400));
+          baseEl.style.background = lockU >= 1 ? 'var(--fg)' : '';
+          segs.forEach((sg, k) => {
+            const fall = ei(seg(t, BEAT[k] + 380, 320)), sq = seg(t, BEAT[k] + 700, 260);
+            const yOff = (1 - fall) * -(sg.yb - sg.hh - cTop + W * 0.1);
+            const g = gap * (1 - lockU);
+            sg.e.style.height = Math.max(0, sg.hh - g) + 'px'; sg.e.style.top = sg.yb - sg.hh + 'px';
+            const sy = sq > 0 && sq < 1 ? 1 - 0.16 * Math.sin(Math.PI * sq) * (1 - sq) : 1;
+            sg.e.style.transform = `translateY(${yOff}px) scaleY(${sy})`;
+            sg.e.style.opacity = (t >= BEAT[k] + 380 ? 1 : 0) * colOn;
+            labels[k].style.opacity = eo(seg(t, BEAT[k] + 720, 220)) * (1 - ei(seg(t, SHRINK - 100, 300)));
+            const a = eo(seg(t, BEAT[k], 300)), out = ei(seg(t, SHRINK - 150 + k * 40, 300));
+            list[k].r.style.opacity = a * (1 - out); list[k].r.style.transform = `translateX(${(1 - a) * -W * 0.03}px)`;
+            list[k].mk.textContent = t >= BEAT[k] ? Math.round(d.marks[k] * eo(seg(t, BEAT[k] + 120, 420))) : '';
+          });
+          // Shine up the column on the lock.
+          const sh = seg(t, LOCK, 750);
+          const colTop = cBot - hmax;
+          // The column becomes you.
+          const ux = lerp(cx, you.x, morph), uy = lerp(colTop, you.y, morph), uw = lerp(cw, ds, morph), uh = lerp(hmax, ds, morph);
+          place(youEl, ux, uy, { width: uw + 'px', height: uh + 'px', borderRadius: lerp(0, ds / 2, morph) + 'px', opacity: morph > 0 ? 1 : 0 });
+          youEl.style.background = sh > 0 && sh < 1 && morph === 0 ? `linear-gradient(0deg, var(--fg) ${sh * 100 - 18}%, var(--hi) ${sh * 100}%, var(--fg) ${sh * 100 + 18}%)` : 'var(--fg)';
+          if (sh > 0 && morph === 0) { youEl.style.opacity = 1; segs.forEach((sg) => (sg.e.style.opacity = 0)); baseEl.style.opacity = 0; }
+          const ct = t - CURVE;
+          dots.forEach((o) => { const du = eo(seg(ct, Math.abs(o.b - you.b) * 45, 320)); o.e.style.transform = `translateY(${(1 - du) * bw * 1.2}px)`; o.e.style.visibility = du > 0 ? 'visible' : 'hidden'; o.e.style.filter = `opacity(${du})`; });
+          bl.style.strokeDashoffset = 1.02 * (1 - eio(seg(ct, 500, 800)));
+          const ru = seg(ct, 900, 600); const rr = ds * (1 + 0.62 * back(ru));
+          place(youRing, you.x + ds / 2 - rr / 2, you.y + ds / 2 - rr / 2, { width: rr + 'px', height: rr + 'px', opacity: ru > 0 ? 1 : 0 });
+          const lu = eo(seg(ct, 1150, 450)); lb.style.opacity = lu; lb.style.transform = `translateY(${(1 - lu) * W * 0.025}px)`;
+          const le = eio(seg(ct, 1000, 450)); lead.style.transform = `scaleY(${le})`; lead.style.opacity = le > 0 ? 0.8 : 0;
+          const du = eo(seg(ct, 1500, 500)); deal.style.opacity = du * 0.8;
+        },
+      };
+    },
+  },
+
+  C: {
+    name: 'C Climb',
+    note: '<b>C. Climb.</b> One game at a time up top; your tag climbs a ladder of real transfer fees and every signing it passes lights up. Lock: sweep, punch, ring on the tag. The ladder clears, the tag becomes the heading, the curve draws.',
+    build(card, d, W, H) {
+      const pad = W * 0.07;
+      const eb = h('div', 'eb', card, 'Report · 21 Dec · #312'); eb.style.fontSize = W * 0.032 + 'px'; place(eb, pad, pad);
+      // Headline: the game now being counted.
+      const hy = pad + W * 0.1, hh = W * 0.2;
+      const heads = d.marks.map((m, k) => {
+        const e = h('div', '', card); place(e, pad, hy, { width: W - 2 * pad + 'px', height: hh + 'px' });
+        const nm = h('div', '', e, NAMES[k]); Object.assign(nm.style, { position: 'absolute', left: 0, top: 0, font: `700 ${W * 0.042}px var(--b)` });
+        const mk = h('div', 'H tab', e); Object.assign(mk.style, { position: 'absolute', left: 0, top: W * 0.06 + 'px', fontSize: W * 0.11 + 'px', lineHeight: 1 });
+        const bs = h('div', 'tab', e, '+' + fm(d.boosts[k])); Object.assign(bs.style, { position: 'absolute', right: 0, top: W * 0.075 + 'px', font: `800 ${W * 0.06}px var(--b)` });
+        return { e, mk, bs };
+      });
+      const pips = d.marks.map((_, k) => { const p = h('div', 'pip', card); const ps = W * 0.022; place(p, pad + k * ps * 1.8, hy + hh + W * 0.01, { width: ps + 'px', height: ps + 'px' }); return p; });
+      // Ladder: linear in £, so each step is the boost itself.
+      const lx = W * 0.6, yT = hy + hh + W * 0.12, yB = H - pad - W * 0.03;
+      const vmax = (d.fin / 10) * 1.12;
+      const Y = (m) => yB - (m / vmax) * (yB - yT);
+      const ladder = h('div', 'rule', card); place(ladder, lx, yT - W * 0.03, { width: '2px', height: yB - yT + W * 0.03 + 'px', opacity: 0.35 });
+      const fs = W * 0.034, minGap = fs * 1.55; let last = -Infinity;
+      const rungs = [];
+      [...DEALS].filter((x) => x[2] <= vmax * 0.98 && x[2] >= Math.max(0.9, vmax * 0.06)).reverse().forEach((x) => {
+        const y = Y(x[2]); if (y - last < minGap) return; last = y;
+        const r = h('div', 'rung', card); r.innerHTML = `<b>${x[0]}</b> <span>£${x[2].toFixed(1)}m</span>`; r.style.fontSize = fs + 'px';
+        place(r, 0, y - r.offsetHeight / 2, { width: lx - W * 0.03 + 'px' });
+        const tk = h('div', 'rule', card); place(tk, lx - W * 0.015, y, { width: W * 0.03 + 2 + 'px', height: '2px', opacity: 1 });
+        rungs.push({ r, tk, fee: x[2] });
+      });
+      // The tag rides the ladder; it carries the figure.
+      const tag = h('div', 'tag', card); tag.style.fontSize = W * 0.075 + 'px';
+      h('div', 'ptr', tag); const box = h('div', 'box', tag); const od = odometer(box, d.fin, W * 0.075); od.set(d.fin);
+      const tw = tag.offsetWidth, th = tag.offsetHeight;
+      const rg = ring(card, 0, 0, tw * 1.16, th * 1.6, Math.max(2, W * 0.007)); const rsvg = rg.svg;
+      // Final: the figure as heading, the curve below, the block centred in the card.
+      const F = W * 0.13, scF = F / (W * 0.075), curveH = Math.min(W * 0.78, H * 0.5);
+      const fy = Math.max(pad + W * 0.1, (H - (th * scF + W * 0.17 + curveH)) / 2 - W * 0.02);
+      const deal = h('div', '', card, `About what ${d.deal[1]} paid for ${d.deal[0]}`); deal.style.fontSize = W * 0.036 + 'px';
+      place(deal, 0, fy + th * scF + W * 0.02, { width: W + 'px', textAlign: 'center' });
+      const cy = fy + th * scF + W * 0.15;
+      const cv = curve(card, d, pad, cy, W - 2 * pad, Math.min(H - cy - pad, curveH), W);
+      const LAND = (k) => BEAT[k] + 520;
+      return {
+        lands: d.boosts.map((_, k) => LAND(k) + 300),
+        render(t) {
+          let x = 10; d.boosts.forEach((b, k) => (x += b * eio(seg(t, LAND(k), 700))));
+          od.set(x);
+          heads.forEach((o, k) => {
+            const a = eo(seg(t, BEAT[k], 320)), nx = k < 5 ? ei(seg(t, BEAT[k + 1] - 200, 220)) : ei(seg(t, SHRINK - 300, 280));
+            o.e.style.opacity = a * (1 - nx); o.e.style.transform = `translateY(${(1 - a) * W * 0.06 - nx * W * 0.05}px)`;
+            o.mk.textContent = t >= BEAT[k] ? Math.round(d.marks[k] * eo(seg(t, BEAT[k] + 100, 400))) : '';
+            o.bs.style.opacity = eo(seg(t, BEAT[k] + 380, 160));
+            pips[k].style.background = t >= LAND(k) + 350 ? 'var(--fg)' : 'transparent';
+            pips[k].style.opacity = 1 - ei(seg(t, SHRINK - 300, 280));
+          });
+          const out = ei(seg(t, SHRINK - 250, 350));
+          ladder.style.opacity = 0.35 * (1 - out) * eo(seg(t, 200, 400));
+          rungs.forEach((r) => {
+            const pass = cl((x / 10 - r.fee) / Math.max(0.3, r.fee * 0.04));
+            r.r.style.opacity = (0.38 + 0.62 * pass) * (1 - out) * eo(seg(t, 200, 400));
+            r.tk.style.opacity = (0.35 + 0.65 * pass) * (1 - out) * eo(seg(t, 200, 400));
+            r.r.style.transform = `translateX(${-pass * W * 0.012}px)`;
+          });
+          // Tag: on the ladder, then to the heading.
+          const mv = eio(seg(t, SHRINK, 750));
+          const tx0 = lx + 1, ty0 = Y(x / 10) - th / 2;
+          const sc = lerp(1, F / (W * 0.075), mv);
+          const tx1 = W / 2 - (tw * sc) / 2, ty1 = fy;
+          const lockT = t - LOCK, pu = seg(lockT, 250, 420), punch = pu > 0 && pu < 1 ? 1 + 0.08 * Math.sin(Math.PI * eo(pu)) : 1;
+          tag.style.left = '0px'; tag.style.top = '0px'; tag.style.transformOrigin = '0 0';
+          tag.style.transform = `translate(${lerp(tx0, tx1, mv)}px, ${lerp(ty0, ty1, mv)}px) scale(${sc * punch})`;
+          tag.firstChild.style.opacity = 1 - mv;
+          box.style.background = mv > 0 ? `color-mix(in srgb, var(--fg) ${100 - mv * 100}%, transparent)` : '';
+          box.style.color = mv > 0 ? `color-mix(in srgb, var(--fg) ${mv * 100}%, var(--bg))` : '';
+          const sh = seg(lockT, 0, 750);
+          box.style.backgroundImage = sh > 0 && sh < 1 ? `linear-gradient(100deg, transparent ${sh * 130 - 30}%, var(--hi) ${sh * 130 - 15}%, transparent ${sh * 130}%)` : '';
+          // Ring round the tag at lock; fades as it leaves.
+          const ru = eio(seg(lockT, 380, 650));
+          Object.assign(rsvg.style, { left: tx0 - tw * 0.06 + 'px', top: ty0 - th * 0.3 + 'px' });
+          rg(ru); rsvg.style.opacity = ru > 0 ? 1 - Math.min(1, mv * 4) : 0;
+          const du = eo(seg(t, CURVE + 1500, 500)); deal.style.opacity = du * 0.8;
+          cv(t - CURVE);
+        },
+      };
+    },
+  },
+};
+
+/* ---------- The preview shell ---------- */
+const st = { concept: 'B', sample: 'mid', view: 'phone', surf: 'ink', slow: false, sound: false };
+try { Object.assign(st, JSON.parse(localStorage.getItem('value-reveal') || '{}')); } catch (e) {}
+try { const q = new URLSearchParams(location.search); for (const k of ['concept', 'sample', 'view', 'surf']) if (q.get(k)) st[k] = q.get(k); if (q.has('t')) st.t = +q.get('t'); } catch (e) {}
+const save = () => { try { localStorage.setItem('value-reveal', JSON.stringify({ concept: st.concept, sample: st.sample, view: st.view, surf: st.surf })); } catch (e) {} };
+
+function group(id, key, items) {
+  const g = document.getElementById(id);
+  for (const [v, label] of items) {
+    const b = h('button', '', g, label); b.dataset.v = v;
+    b.onclick = () => { st[key] = v; save(); sync(); build(); play(0); };
+  }
+}
+group('g-concept', 'concept', Object.entries(CONCEPTS).map(([k, c]) => [k, c.name]));
+group('g-sample', 'sample', Object.entries(SAMPLES).map(([k, x]) => [k, `${x.label} ${report(x.marks).R.toFixed(0)}`]));
+group('g-view', 'view', [['phone', 'Phone 390'], ['laptop', 'Laptop']]);
+group('g-surf', 'surf', [['ink', 'Ink'], ['cream', 'Cream']]);
+function sync() {
+  for (const [id, key] of [['g-concept', 'concept'], ['g-sample', 'sample'], ['g-view', 'view'], ['g-surf', 'surf']])
+    document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === st[key])));
+  document.getElementById('note').innerHTML = CONCEPTS[st.concept].note;
+}
+
+const frame = document.getElementById('frame'), fw = document.getElementById('fw');
+let scene = null, T = 0, playing = false, lastNow = 0, fired = -1;
+function build() {
+  frame.innerHTML = '';
+  const phone = st.view === 'phone';
+  const FW = phone ? 390 : 1440, FH = phone ? 844 : 900;
+  frame.className = 'frame' + (phone ? '' : ' lap'); frame.dataset.s = st.surf;
+  Object.assign(frame.style, { width: FW + 'px', height: FH + 'px' });
+  const avail = Math.min(innerWidth - 32, FW), sc = phone ? 1 : avail / FW;
+  frame.style.transform = `scale(${sc})`; fw.style.width = FW * sc + 'px'; fw.style.height = FH * sc + 'px';
+  const W = phone ? 390 : 540, H = phone ? 844 : 760;
+  const card = h('div', 'card' + (st.surf === 'cream' ? ' cream' : ''), frame);
+  place(card, (FW - W) / 2, (FH - H) / 2, { width: W + 'px', height: H + 'px' });
+  const d = report(SAMPLES[st.sample].marks);
+  scene = CONCEPTS[st.concept].build(card, d, W, H);
+  card.onclick = () => { T = END; playing = false; render(); };
+  render();
+}
+function render() {
+  scene.render(T);
+  document.getElementById('scrub').value = Math.round((T / END) * 1000);
+  document.getElementById('tt').textContent = (T / 1000).toFixed(1) + ' s';
+}
+function play(from) { T = from; fired = -1; playing = true; lastNow = performance.now(); if (st.sound && !ac) ac = new AudioContext(); requestAnimationFrame(loop); }
+function loop(now) {
+  if (!playing) return;
+  const prev = T; T = Math.min(END, T + (now - lastNow) * (st.slow ? 0.5 : 1)); lastNow = now;
+  if (st.sound && ac) scene.lands.forEach((l, k) => { if (prev < l && T >= l) tick(k); });
+  if (prev < LOCK + 250 && T >= LOCK + 250) { if (st.sound && ac) chord(); try { navigator.vibrate && navigator.vibrate(18); } catch (e) {} }
+  render();
+  if (T < END) requestAnimationFrame(loop); else playing = false;
+}
+document.getElementById('replay').onclick = () => play(0);
+document.getElementById('skip').onclick = () => { playing = false; T = END; render(); };
+document.getElementById('speed').onclick = (e) => { st.slow = !st.slow; e.target.setAttribute('aria-pressed', String(st.slow)); };
+document.getElementById('sound').onclick = (e) => { st.sound = !st.sound; e.target.setAttribute('aria-pressed', String(st.sound)); if (st.sound && !ac) ac = new AudioContext(); };
+document.getElementById('scrub').oninput = (e) => { playing = false; T = (e.target.value / 1000) * END; render(); };
+addEventListener('resize', () => { if (st.view === 'laptop') { const t = T; build(); T = t; render(); } });
+
+sync();
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+Promise.all([document.fonts.load('900 40px "Valley Sans"'), document.fonts.load('800 20px Onest'), document.fonts.load('700 20px Onest'), document.fonts.load('500 20px Onest')]).catch(() => {}).then(() => {
+  build();
+  if (st.t != null) { T = st.t; render(); } else if (reduced) { T = END; render(); } else play(0);
+});
+</script>
+</body>
+</html>
