@@ -10,6 +10,8 @@
  * field of each Wikipedia club-season article. Squad players: data/careers.json.
  * A stored season never changes; only a missing one is fetched.
  */
+import { runBoards } from '../../games/season-line/lib/run-boards';
+import { readSpells } from './spells';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { CLUBS, seasonId } from '../../games/season-line/lib/clubs';
 import { addDays, daysBetween, extend, MIN_AHEAD, TOP_UP, dailyPool } from '../../games/season-line/lib/day';
@@ -22,6 +24,7 @@ import { parseTopScorer, topScorerField } from '../../games/season-line/lib/wiki
 export const DATA = 'games/season-line/data/seasons.json';
 export const DAYS = 'games/season-line/data/days.json';
 export const RUN = 'games/season-line/data/run.json';
+export const RUN_BOARDS = 'games/season-line/data/run-boards.json';
 const FIRST = 1993;
 const UA = { 'User-Agent': 'season-line/0.1 (football quiz; data refresh)' };
 
@@ -138,7 +141,15 @@ if (added || process.argv.includes('--boards') || data.boards.length === 0) {
   writeFileSync(DATA, `{\n"clubs": ${JSON.stringify(data.clubs)},\n"boards": [\n${data.boards.map((b) => JSON.stringify(b)).join(',\n')}\n],\n"seasons": [\n${data.seasons.map((s) => JSON.stringify(s)).join(',\n')}\n]\n}\n`);
 }
 
-// 3. The schedule.
+// 3. The daily run's boards: the same seasons, with the season given (lib/run-boards.ts). Past days keep theirs.
+if (added || process.argv.includes('--boards') || !existsSync(RUN_BOARDS)) {
+  const played: StoredDay[] = existsSync(RUN) ? JSON.parse(readFileSync(RUN, 'utf8')) : [];
+  const boards = runBoards(data, readSpells(data.clubs), new Set(played.map((d) => d.board)));
+  writeFileSync(RUN_BOARDS, `[\n${boards.map((b) => JSON.stringify(b)).join(',\n')}\n]\n`);
+  console.log(`${boards.filter((b) => b.pool).length} run boards, ${boards.filter((b) => !b.pool).length} kept for past days`);
+}
+
+// 4. The schedule.
 const today = new Date().toISOString().slice(0, 10);
 const days: StoredDay[] = existsSync(DAYS) ? JSON.parse(readFileSync(DAYS, 'utf8')) : [];
 const last = days.at(-1)?.date;

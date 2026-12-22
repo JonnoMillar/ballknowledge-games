@@ -19,7 +19,8 @@ import type { Side } from '../../games/bluff/lib/types';
 import { buildWorld, type Inputs } from '../../games/tunnel/lib/day';
 import { checkedPhotos, extend as extendOrder, problems as orderProblems, type RunOrderDay } from '../../games/tunnel/lib/run';
 import { extendRun, problems as slProblems, type RunSlDay } from '../../games/season-line/lib/run';
-import type { StoredData, StoredDay } from '../../games/season-line/lib/types';
+import type { RunBoard } from '../../games/season-line/lib/run-boards';
+import type { StoredDay } from '../../games/season-line/lib/types';
 
 const today = new Date().toISOString().slice(0, 10);
 const print = process.argv.includes('--print');
@@ -96,16 +97,18 @@ if (print) {
 
 // ── Read the season ───────────────────────────────────────────────────────
 export const SL_RUN = 'games/season-line/data/run.json';
-const sl = JSON.parse(readFileSync('games/season-line/data/seasons.json', 'utf8')) as StoredData;
+const slBoards = read<RunBoard>('games/season-line/data/run-boards.json');
 const daily = read<StoredDay>('games/season-line/data/days.json');
-const [first, last] = [sl.seasons[0]!.start, sl.seasons.at(-1)!.start];
 const slDays = read<RunSlDay>(SL_RUN);
 if (ahead(slDays) < MIN_AHEAD) {
-  const all = extendRun(sl.boards, slDays, daily, addDays(today, TOP_UP), first, last);
+  const all = extendRun(slBoards, slDays, daily, addDays(today, TOP_UP));
   const fresh = all.slice(slDays.length);
-  const bad = fresh.flatMap((d) => slProblems(sl.boards, d, all, daily, first, last));
+  const bad = fresh.flatMap((d) => slProblems(slBoards, d, all, daily));
   if (bad.length) throw new Error(`run season schedule broke its own rules:\n${bad.join('\n')}`);
   write(SL_RUN, all);
   console.log(`Read the season: ${fresh.length} new days, ${fresh[0]?.date} to ${fresh[fresh.length - 1]?.date}`);
 } else console.log(`Read the season: ${ahead(slDays)} days in hand.`);
-if (print) for (const d of read<RunSlDay>(SL_RUN).filter((x) => x.date >= today)) console.log(`${d.date}  ${d.board}  window from ${d.from}`);
+if (print) for (const d of read<RunSlDay>(SL_RUN).filter((x) => x.date >= today)) {
+  const b = slBoards.find((x) => x.id === d.board)!;
+  console.log(`${d.date}  ${d.board}  ${b.level}  ${b.scorer} among ${b.others.join(', ')}`);
+}

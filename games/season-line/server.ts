@@ -3,8 +3,9 @@ import { dayNumber } from '../../src/lib/daily';
 import { COLOUR, INK, seasonLabel } from './lib/clubs';
 import { addDays, dailyPool, EPOCH, FIRST_DAILY_SEASON } from './lib/day';
 import { fifths, rivals } from './lib/table';
-import { RUN_GUESSES, SEASON_PICKS, WINDOW, type RunSlDay } from './lib/run';
-import type { TopScorer } from './lib/wiki';
+import { RUN_GUESSES, SCORER_PICKS, type RunSlDay } from './lib/run';
+import type { Level, RunBoard } from './lib/run-boards';
+import { fact } from './lib/fact';
 import { GUESSES, type BoardView, type Guess, type Judged, type StoredBoard, type StoredData, type StoredDay } from './lib/types';
 
 /**
@@ -164,77 +165,92 @@ export async function counts(): Promise<{ daily: number; endless: number }> {
 
 // ── The daily run: Read the season ─────────────────────────────────────────
 
-/** What the run's page may see. The club only once it is named or the guesses are spent; the season once it is picked. */
+type Card = { club: string; name: string; q: string | null; colour: string };
+
+/**
+ * What the run's page may see. Nothing here is sent before it is earned:
+ * the rival after one miss, the squad player after two, the club once named
+ * or the guesses are spent, the five names with it, the scorer at the end.
+ */
 export interface RunSeasonView {
   date: string;
+  /** Given from the start: "2015/16" is start 2015. */
+  start: number;
+  level: Level;
   games: number;
   teams: number;
-  /** The five seasons the answer is in, as start years. */
-  window: [number, number];
-  clubs: { club: string; name: string; q: string | null; colour: string }[];
+  /** The clubs in the league that season. */
+  clubs: Card[];
   line: number[];
   /** Each club guess: '' when the clock ran out. */
-  guesses: { club: string; right: boolean }[];
-  hints: { squad: string | null; top: TopScorer | null };
-  /** Set once the club is named or the guesses are spent. */
-  club: { club: string; name: string; q: string | null; colour: string } | null;
+  guesses: { club: string; name: string | null; right: boolean }[];
+  rival: (Card & { line: number[] }) | null;
+  squad: string | null;
+  club: Card | null;
   /** 1 to 3: the guess that named the club, or null. */
   clubAt: number | null;
-  /** Each season pick so far (null: the clock ran out), and after a miss which way the answer lies. */
-  picks: { picked: number | null; dir: 'earlier' | 'later' | null }[];
-  /** Set once the season is found or the picks are spent. `picked` is the last pick. */
-  season: { picked: number | null; at: number | null; start: number; champion: string; championName: string } | null;
+  /** The names to pick the scorer from, A to Z. Empty until the club is known, and on a past day that has no scorer to pick. */
+  five: string[];
+  /** Each go at the scorer: null when the clock ran out. */
+  picks: { picked: string | null; right: boolean }[];
+  /** Set once it is all over. `at`: the go that found the scorer; `names` holds every joint top scorer. */
+  answer: { scorer: string; names: string[]; goals: number; at: number | null; clubOnly: boolean; fact: string } | null;
 }
 
-let runRead: Promise<Map<string, RunSlDay>> | null = null;
-const runDays = () => (process.env.NODE_ENV === 'development' ? null : runRead)
-  ?? (runRead = read<RunSlDay[]>('run.json').then((ds) => new Map(ds.map((d) => [d.date, d]))));
+interface RunLoaded { days: Map<string, RunSlDay>; boards: Map<string, RunBoard> }
+let runRead: Promise<RunLoaded> | null = null;
+const runData = () => (process.env.NODE_ENV === 'development' ? null : runRead)
+  ?? (runRead = Promise.all([read<RunSlDay[]>('run.json'), read<RunBoard[]>('run-boards.json')])
+    .then(([days, boards]) => ({ days: new Map(days.map((d) => [d.date, d])), boards: new Map(boards.map((b) => [b.id, b])) })));
 
 /**
  * The run's board for `date` after these guesses. `clubs` are the club
- * guesses so far ('' = out of time); `season` is the season pick, null when
- * its clock ran out, undefined until then. Bad input is null.
+ * guesses so far ('' = out of time) and `scorers` the goes at the scorer
+ * (null = out of time). `closed` is a day filed under the old rules, with no
+ * scorer to pick: it shows everything. Bad input is null.
  */
-export async function runView(date: string, clubs: readonly unknown[], seasons: readonly unknown[] = []): Promise<RunSeasonView | null> {
-  if (!playable(date)) return null;
-  const [day, { data, byId }] = [(await runDays()).get(date), await load()];
-  const b = day && byId.get(day.board);
-  if (!day || !b) return null;
+export async function runView(date: string, clubs: readonly unknown[], scorers: readonly unknown[] = [], closed = false): Promise<RunSeasonView | null> {
+  // In development any scheduled day opens, for app/journey/day.
+  if (process.env.NODE_ENV !== 'development' && !playable(date)) return null;
+  const [run, { data }] = await Promise.all([runData(), load()]);
+  const b = run.boards.get(run.days.get(date)?.board ?? '');
+  if (!b) return null;
   const s = data.seasons.find((x) => x.id === b.season)!;
-  const window: [number, number] = [day.from, day.from + WINDOW - 1];
-  const names = new Set<string>();
-  for (const x of data.seasons) if (x.start >= window[0] && x.start <= window[1]) for (const c of Object.keys(x.table)) names.add(c);
-  const card = (c: string) => ({ club: c, name: data.clubs[c]!.name, q: data.clubs[c]!.q, colour: COLOUR[c] ?? INK });
+  const teams = Object.keys(s.table).length;
+  const card = (c: string): Card => ({ club: c, name: data.clubs[c]!.name, q: data.clubs[c]!.q, colour: COLOUR[c] ?? INK });
+
   const guesses: RunSeasonView['guesses'] = [];
   for (const g of clubs.slice(0, RUN_GUESSES)) {
     if (guesses.some((x) => x.right)) break;
-    if (typeof g !== 'string' || (g !== '' && !names.has(g))) return null;
-    guesses.push({ club: g, right: g === b.club });
+    // Any club we know, not only that season's: a day played under the old rules offered more.
+    if (typeof g !== 'string' || (g !== '' && !Object.hasOwn(data.clubs, g))) return null;
+    guesses.push({ club: g, name: g ? data.clubs[g]!.name : null, right: g === b.club });
   }
-  const misses = guesses.filter((g) => !g.right).length;
   const clubAt = guesses.findIndex((g) => g.right) + 1 || null;
-  const clubDone = clubAt !== null || misses >= RUN_GUESSES;
+  const misses = guesses.filter((g) => !g.right).length;
+  const clubDone = closed || clubAt !== null || misses >= RUN_GUESSES;
+
+  const clubOnly = b.others.length === 0;
+  const five = clubDone && !clubOnly ? [b.scorer, ...b.others].sort((x, y) => x.localeCompare(y)) : [];
   const picks: RunSeasonView['picks'] = [];
-  if (clubDone) {
-    for (const p of seasons.slice(0, SEASON_PICKS)) {
-      if (picks.some((x) => x.picked === b.start)) break;
-      if (p !== null && (typeof p !== 'number' || !Number.isInteger(p) || p < window[0] || p > window[1])) return null;
-      const picked = p as number | null;
-      picks.push({ picked, dir: picked === null || picked === b.start ? null : picked > b.start ? 'earlier' : 'later' });
-    }
+  for (const p of clubDone ? scorers.slice(0, SCORER_PICKS) : []) {
+    if (picks.some((x) => x.right)) break;
+    if (p !== null && (typeof p !== 'string' || !five.includes(p))) return null;
+    picks.push({ picked: p as string | null, right: p === b.scorer });
   }
-  const seasonAt = picks.findIndex((x) => x.picked === b.start) + 1 || null;
-  const seasonDone = seasonAt !== null || picks.length >= SEASON_PICKS;
+  const at = picks.findIndex((p) => p.right) + 1 || null;
+  const done = clubDone && (closed || clubOnly || at !== null || picks.length >= SCORER_PICKS);
+  const before = data.seasons.find((x) => x.start === b.start - 1)?.table[b.club]?.at(-1) ?? null;
+
   return {
-    date, games: s.games, teams: Object.keys(s.table).length, window,
-    clubs: [...names].map(card).sort((x, y) => x.name.localeCompare(y.name)),
+    date, start: b.start, level: b.level, games: s.games, teams,
+    clubs: Object.keys(s.table).map(card).sort((x, y) => x.name.localeCompare(y.name)),
     line: s.table[b.club]!,
     guesses,
-    // Hints come with misses; the rest only once the season is picked (a top scorer's tally can place the season).
-    hints: { squad: misses >= 1 || seasonDone ? b.squad[1] : null, top: misses >= 2 || seasonDone ? b.top : null },
+    rival: misses >= 1 ? { ...card(b.rival), line: s.table[b.rival]! } : null,
+    squad: misses >= 2 ? b.squad || null : null,
     club: clubDone ? card(b.club) : null,
-    clubAt,
-    picks,
-    season: !seasonDone ? null : { picked: picks.at(-1)!.picked, at: seasonAt, start: b.start, champion: s.champion, championName: data.clubs[s.champion]!.name },
+    clubAt, five, picks,
+    answer: done ? { scorer: b.scorer, names: b.top.names, goals: b.top.goals, at, clubOnly, fact: fact(s.table[b.club]!, teams, before) } : null,
   };
 }

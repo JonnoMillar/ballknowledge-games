@@ -243,55 +243,43 @@ function Chain({ day, run, chosen = null, act }: { day: StepDay; run: (Verdict |
  * record lives in the browser, so the server keeps nothing).
  */
 function SeasonSkins() {
-  type S = { open: RunSeasonView; miss: RunSeasonView; pick: RunSeasonView; done: RunSeasonView };
+  // ?date= draws another scheduled day.
+  type S = { open: RunSeasonView; two: RunSeasonView; scorer: RunSeasonView; miss: RunSeasonView; done: RunSeasonView; lost: RunSeasonView };
   const [v, setV] = useState<S | null | false>(null);
   useEffect(() => {
-    const date = localDate();
-    const post = (clubs: string[], seasons: (number | null)[] = []) => fetch('/api/season-line/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date, clubs, seasons }) })
+    const date = new URLSearchParams(location.search).get('date') ?? localDate();
+    const post = (clubs: string[], scorers: (string | null)[] = []) => fetch('/api/season-line/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date, clubs, scorers }) })
       .then((r) => (r.ok ? r.json() as Promise<RunSeasonView> : null));
     void (async () => {
-      const open = await post([]);
-      if (!open) return setV(false);
-      let right = '', wrong = '';
-      for (const c of open.clubs) {
-        const t = await post([c.club]);
-        if (t?.guesses[0]?.right) right = c.club; else if (!wrong) wrong = c.club;
-        if (right && wrong) break;
-      }
-      let year = open.window[0];
-      for (let y = open.window[0]; y <= open.window[1]; y++) if ((await post([right], [y]))?.season) { year = y; break; }
-      const off = year === open.window[0] ? year + 2 : year - 1;
-      const [miss, pick, done] = await Promise.all([post([wrong]), post([wrong, right], [off]), post([right], [year])]);
-      setV(miss && pick && done ? { open, miss, pick, done } : false);
+      const over = await post(['', '', ''], [null, null]);
+      if (!over) return setV(false);
+      const right = over.club!.club, names = over.five, who = over.answer!.scorer;
+      const [w1, w2] = over.clubs.map((c) => c.club).filter((c) => c !== right && c !== over.rival!.club) as [string, string];
+      const other = names.find((n) => n !== who) ?? null;
+      const [open, two, scorer, miss, done] = await Promise.all([post([]), post([w1, w2]), post([right]), post([w1, right], names.length ? [other] : []), post([right], names.length ? [who] : [])]);
+      setV(open && two && scorer && miss && done ? { open, two, scorer, miss, done, lost: over } : false);
     })();
   }, []);
   if (v === false) return <p style={{ padding: 24 }}>No season today.</p>;
   if (!v) return <p style={{ padding: 24 }}>Asking for today’s season…</p>;
-  const tried = (s: RunSeasonView) => s.guesses.map((g) => g.club);
   return (
     <>
       <h1>Season Line on the board</h1>
-      <Frame title="Open" note="The line on the sheet, the ringed “?” at its end. Pick a club (the menu works here; nothing is sent).">
-        <Season v={v.open} />
-      </Frame>
-      <Frame title="One miss" note="A wrong club crossed off; the squad clue written on its card.">
-        <Season v={v.miss} tried={tried(v.miss)} />
-      </Frame>
-      <Frame title="Which season" note="Named on the second guess (the crest at the line’s end), one season missed.">
-        <Season v={v.pick} tried={tried(v.pick)} />
-      </Frame>
-      <Frame title="Answer" note="Club and season first time: the answer on an index card.">
-        <Season v={v.done} tried={tried(v.done)} />
-      </Frame>
+      <Frame title="Open" note="The season given, with its difficulty. Pick a crest (nothing is sent)."><Season v={v.open} /></Frame>
+      <Frame title="Two misses" note="The rival’s line in pencil, then a squad player."><Season v={v.two} /></Frame>
+      <Frame title="Top scorer" note="Club named first time."><Season v={v.scorer} /></Frame>
+      <Frame title="Top scorer, one miss" note="Club on the second guess."><Season v={v.miss} /></Frame>
+      <Frame title="Answer, all right" note="Club and scorer first time."><Season v={v.done} /></Frame>
+      <Frame title="Answer, all missed" note="Out of time throughout."><Season v={v.lost} /></Frame>
     </>
   );
 }
 
-function Season({ v, tried = [] }: { v: RunSeasonView; tried?: string[] }) {
+function Season({ v }: { v: RunSeasonView }) {
   const [club, setClub] = useState('');
   return (
     <div className="jy-panel--skin jy-skin-season">
-      <SeasonBoard v={v} tried={tried} club={club} busy={false} next="See your report" onClub={setClub} onGuess={() => {}} onSeason={() => {}} onFinish={() => {}}
+      <SeasonBoard v={v} club={club} busy={false} next="See your report" onClub={setClub} onGuess={() => {}} onScorer={() => {}} onFinish={() => {}}
         clock={<div className="run-clock" role="timer"><span className="run-clock__ink" style={{ transform: 'scaleX(.6)', animation: 'none' }} /></div>} />
     </div>
   );
