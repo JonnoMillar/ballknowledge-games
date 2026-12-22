@@ -8,6 +8,7 @@ import { RUN_TASKS, type RunTaskDef, type RunTaskProps, type TaskId, type TaskRe
 import { A, CORK, FRAME, H, heroRect, itemRect, ITEMS, PIECES, STOPWATCH, threadPaths, W, XI_LINES_URL } from './board';
 import { createCamera, type Camera, type ViewKey } from './camera';
 import { Clipboard } from './Clipboard';
+import { Reveal } from './Reveal';
 import JourneyDefs from './Defs';
 import Wordmark from '../../components/Wordmark';
 import { Watch } from './Watch';
@@ -53,7 +54,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   const [leaving, setLeaving] = useState(false);
   const [atReport, setAtReport] = useState(false);
   const [review, setReview] = useState(false); // a finished game reopened to see how it went: nothing is filed again
-  const [reveal, setReveal] = useState<number | null>(null); // R to reveal on the clipboard (once per filing)
+  const [reveal, setReveal] = useState<number | null>(null); // R to reveal (once per filing): set on the way to the report, so the sheet gives nothing away
   const [fits, setFits] = useState<Partial<Record<TaskId, Fit>>>({});
   const vpRef = useRef<HTMLDivElement>(null), worldRef = useRef<HTMLDivElement>(null), vigRef = useRef<HTMLDivElement>(null), threadRef = useRef<SVGSVGElement>(null);
   const cam = useRef<Camera | null>(null);
@@ -235,10 +236,10 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
     if (!cam.current) return;
     busy.current = true;
     setInGame(null);
+    setReveal(r);
     await cam.current.fly('report', segs().slice(order.length, order.length + 1));
     busy.current = false;
     setAtReport(true);
-    setReveal(r);
   }
 
   async function toBoard() {
@@ -324,13 +325,15 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
             </div>
             <div className="hero" style={{ left: hl, top: ht, width: hw, height: hh }}>
               <Clipboard date={label} day={day} doneCount={order.filter((id) => run.results[id]).length} total={order.length} streak={streak}
-                finished={finished} score={score} reveal={atReport ? reveal : null} onStart={() => nextIdx >= 0 && void enter(nextIdx)} />
+                finished={finished} score={score} held={reveal !== null} onStart={() => nextIdx >= 0 && void enter(nextIdx)} />
             </div>
           </div>
         </div>
       </div>
       <div className="jy-vig" ref={vigRef} />
       <JourneyDefs />
+      <Reveal open={atReport} r={reveal} title={`Report · ${label} · #${day}`} games={list.map((t) => ({ name: t.name, mark: run.results[t.id]?.score ?? 0 }))}
+        from={() => worldRef.current?.querySelector('.hero')?.getBoundingClientRect()} />
       <div className="jy-grain" style={{ backgroundImage: `url(${A}cork-detail.webp)` }} aria-hidden />
 
       <header className="jy-bar">

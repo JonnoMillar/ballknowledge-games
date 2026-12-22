@@ -32,6 +32,26 @@ export const reportValue = (r: number): number => VALUE_BASE * VALUE_GROWTH ** r
 /** "£37.0m". */
 export const money = (m: number): string => `£${m.toFixed(1)}m`;
 
+/**
+ * What each game added (£m, to 0.1): the value gained over VALUE_BASE, split
+ * by mark. R is linear in the marks, so a game's share of the marks is its
+ * share of the gain. Not the running value game by game: the growth is
+ * exponential, so the last game would look worth many times the first for the
+ * same mark. Tenths are shared by largest remainder (ties to the higher mark,
+ * then the earlier game), so the boosts sum exactly to the figure shown, and
+ * two equal marks differ by £0.1m at most.
+ */
+export function boosts(marks: readonly number[]): number[] {
+  const w = marks.map((m) => Math.round(m * 10)), sum = w.reduce((a, b) => a + b, 0); // whole tenths: no float ties
+  if (sum === 0) return marks.map(() => 0);
+  const tenths = (m: number) => Math.round(Number(m.toFixed(1)) * 10); // the figure as money() shows it
+  const gain = tenths(reportValue(runScore(marks))) - tenths(VALUE_BASE);
+  const out = w.map((x) => Math.floor((gain * x) / sum));
+  const left = gain - out.reduce((a, b) => a + b, 0);
+  w.map((x, i) => ({ i, x, rest: (gain * x) % sum })).sort((a, b) => b.rest - a.rest || b.x - a.x || a.i - b.i).slice(0, left).forEach(({ i }) => { out[i]!++; });
+  return out.map((t) => t / 10);
+}
+
 /** The site's five words, by the lowest R each needs. */
 export const BANDS: readonly [Grade, number][] = [
   ['elite', 85], ['sharp', 70], ['solid', 55], ['decent', 40], ['basic', 0],

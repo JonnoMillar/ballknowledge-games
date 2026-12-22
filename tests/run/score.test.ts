@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bandWord, bestMoment, gradeScore, markOf, money, reportValue, runScore, shareLine, topPercent } from '../../src/lib/run/score';
+import { bandWord, bestMoment, boosts, gradeScore, markOf, money, reportValue, runScore, shareLine, topPercent } from '../../src/lib/run/score';
 import { RUN_TASKS } from '../../src/lib/run/tasks';
 import { streakOf } from '../../src/lib/run/progress';
 
@@ -36,6 +36,42 @@ describe('run score', () => {
     expect(gradeScore('solid', 0.5)).toBe(77);
     expect(gradeScore('elite', 1)).toBe(100);
     expect(gradeScore('sharp', 7)).toBe(94);
+  });
+});
+
+describe('what each game added', () => {
+  const tenths = (xs: readonly number[]) => xs.reduce((a, b) => a + Math.round(b * 10), 0);
+  // A fixed pseudo-random run of marks, one decimal, zeros included.
+  let seed = 7;
+  const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const runs = Array.from({ length: 3000 }, () => Array.from({ length: 6 }, () => (rnd() < 0.1 ? 0 : Math.round(rnd() * 1000) / 10)));
+
+  it('splits the gain by mark', () => {
+    expect(boosts([74, 55, 62, 48, 70, 51])).toEqual([3.6, 2.7, 3.1, 2.4, 3.4, 2.5]);
+    expect(boosts([80, 80, 80, 80, 80, 80])).toEqual([8.1, 8.1, 8.1, 8.1, 8.1, 8.1]);
+  });
+
+  it('sums with the £1.0m base to the figure shown, exactly', () => {
+    for (const m of runs) expect(money((10 + tenths(boosts(m))) / 10)).toBe(money(reportValue(runScore(m))));
+  });
+
+  it('does not depend on play order, and never pays a lower mark more', () => {
+    const sorted = (xs: number[]) => [...xs].sort((a, b) => a - b);
+    let moved = 0;
+    for (const m of runs) {
+      const b = boosts(m);
+      // runScore sums floats, so a mean landing on .x5 can round either way with the order: R itself moves, not the split.
+      const back = [...m].reverse();
+      if (runScore(back) === runScore(m)) expect(sorted(boosts(back))).toEqual(sorted(b));
+      else moved++;
+      m.forEach((x, i) => m.forEach((y, j) => { if (x > y) expect(b[i]!).toBeGreaterThanOrEqual(b[j]!); }));
+      m.forEach((x, i) => { if (x === 0) expect(b[i]).toBe(0); });
+    }
+    expect(moved).toBeLessThan(runs.length / 6);
+  });
+
+  it('gives nothing for a run of zeros', () => {
+    expect(boosts([0, 0, 0, 0, 0, 0])).toEqual([0, 0, 0, 0, 0, 0]);
   });
 });
 

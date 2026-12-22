@@ -5,12 +5,42 @@ coordinator. This session writes notes here only; it never merges or pushes.
 
 ## RESUME HERE
 
-Gate 1 (concepts), 2026-12-21: three concepts drafted, waiting for Jonno's pick. Nothing built in the app, no
-credits spent.
-- Draft: `design-drafts/value-reveal/index.html`. Opens by double-click (fonts come from Google Fonts, so it needs a
-  connection). Concept, score (Low 32, Mid 60, High 84, Uneven 54), Phone 390 / Laptop, Ink / Cream card, Replay,
-  End, half speed, Sound, a scrubber. A tap on the card jumps to the end.
-- Research: `research.md`.
+**Gate 2 (build), 2026-12-22: Crowd is built on this branch, waiting for Jonno to watch it. Not merged, not pushed.**
+Watch: `/journey?reveal=74` and `/journey?reveal=48` (dev server on this worktree).
+
+- `games/journey/Reveal.tsx`: the component. Card, clock, tap or Escape to skip, reduced motion (starts on the last
+  frame), sound button (off by default, kept in `run.sound.v1`), deal line, screen-reader text.
+- `games/journey/reveal-scene.ts`: the picture as one pure `render(t)`; sized from its container. `crowd(r)`,
+  `standingOf(r)`, `marksFor(r)` (made-up marks for `?reveal=`), timings.
+- `games/journey/reveal.css`: all its styles (`.rv*`), nothing in `journey.css`.
+- `src/lib/run/score.ts`: `boosts(marks)`. Tests: `tests/run/score.test.ts`, `games/journey/tests/reveal.test.ts`.
+
+**The hook, for the new lobby** (`claude/mobile-lobby-85ffe5`). One element in `Journey.tsx`:
+`<Reveal open r title games from />`. `open` true plays it, false sends it back; `from` gives the rectangle it grows out
+of and returns to. It sits below the site bar (`--bar`). `setReveal(r)` runs before the flight and Clipboard's `held`
+hides the sheet's own figure until the reveal has played (it used to show the answer during the flight). The sheet
+that stays on the board (`Report` in `Clipboard.tsx`) is now still; its old count-up is gone, so `.rep.is-live` and
+`jy-draw` in `journey.css` are unused and can go when that file is next touched.
+
+**Decisions**
+- The dots are our own scale (mean 60, sd 15), **not real players**. Say "on our scale"; never "other scouts" or
+  "players", in the UI or in notes.
+- Ring is cream on ink. Yellow stays for the main button.
+- Bottom half keeps the band word instead of "Top X%".
+- Columns are 5 marks wide, cut so yours ends at your score: you top your column, everything left is behind (filled),
+  everything right is ahead (hollow).
+- Digits roll in equal cells so nothing jitters, then close to their own widths as the figure locks.
+
+**Checked 2026-12-22**: 74 and 48 at 390x844, 375x667 and 1440x900, each played at full speed (about 10.5 s), nothing
+outside the card, no scrolling, no page errors; tap to skip, reduced motion, sound button's saved state, turned to
+landscape at the end; and a filed run (five marks seeded, the sixth played): 63.5, six boosts adding up to £22.2m.
+`npx tsc --noEmit` clean, `npm test` 2261 passed. **Not checked**: how the sound sounds, a real phone, Safari, the
+prod build.
+
+Known: `runScore` averages floats, so a mean landing exactly on .x5 can round differently if the games are in another
+order. Not changed here; no effect on a day's run, whose order is fixed.
+
+Gate 1 (2026-12-21): draft `design-drafts/value-reveal/index.html` (opens by double-click), research in `research.md`.
 
 ## Jonno's ask (2026-12-21)
 
@@ -41,8 +71,7 @@ game's share of R:
   can't be explained in a sentence; this can.
 - Samples (marks → boosts): 74 55 62 48 70 51 → +3.6 +2.7 +3.1 +2.4 +3.4 +2.5 = £18.7m.
   92 81 88 76 95 72 → +10.8 +9.5 +10.3 +8.9 +11.2 +8.5 = £60.2m.
-- At gate 2 this goes into `src/lib/run/score.ts` as a pure function (`boosts(marks)`) with tests: sum exactness
-  across many random runs, order independence, zero marks, all zeros (£1.0m, six +£0.0m).
+- Built as `boosts(marks)` in `src/lib/run/score.ts`, with tests.
 
 ## Concepts (all drawn in code: type, SVG, boxes; no raster)
 
@@ -54,10 +83,10 @@ drum per digit, and a high digit turns only as the one below passes 9 (the carry
 - **A. Ticker.** A list of the six; each mark counts up, its boost flies up into the figure, the drums roll. The
   figure shrinks in place and the curve draws below it, the share you beat filled darker, a marker and "Top X%".
   Closest to Jonno's words; the safe one.
-- **B. Crowd (recommended).** Each boost drops onto a column as a block, level with its game's name and mark, so you
+- **B. Crowd (Jonno's pick, 2026-12-22).** Each boost drops onto a column as a block, level with its game's name and mark, so you
   see which games built the report. Lock: the joins close and the light runs up the bar. Then the column collapses
-  into one dot, you, and 99 other scouts land round you on our curve (dots at the scale's quantiles, stacked in bins
-  of 5): the ones ahead of you hollow, the ones behind filled, you solid with a ring. Top 6% is 5 hollow dots.
+  into one dot, you, and the rest of our scale fills in round you (dots at the scale's quantiles, stacked in bins
+  of 5; not real players): ahead of you hollow, behind you filled, you solid with a ring.
 - **C. Climb.** One game at a time up top; your tag climbs a ladder of real transfer fees (linear in £, so each step
   is the boost), each signing it passes lights up. Then the ladder clears, the tag becomes the heading and the curve
   draws. Most football; but the ladder is a second scale competing with the curve, and it repeats the deal line.
@@ -65,19 +94,3 @@ drum per digit, and a high digit turns only as the one below passes 9 (the carry
 **Why B:** the thing you built becomes you on the curve, so the reward leads somewhere and moves in place (no
 second copy, no cut). The crowd makes the standing countable and readable without colour (hollow vs filled, your
 ring). The column also answers "which game earned what" at a glance, which a list does not.
-
-## Open questions for Jonno
-
-- The ring is yellow on the ink card (biro blue on cream). Yellow is rationed to the main button; the ring is the
-  one yellow thing on screen at that moment, but a Share button would make two.
-- Bottom half: today the site shows "Top X%" only up to 50 and a band word below that ("Basic", "Decent"). Kept.
-- Sound: off in the draft unless toggled (a tick per boost a step higher each game, a chord on the lock,
-  synthesised). The site has no sound today.
-- The deal line in the draft is picked from 24 embedded real deals; the app keeps `/api/run/deal`.
-
-## Gate 2 plan (after the pick)
-
-Build the chosen concept as `games/journey/Reveal.tsx` (self-contained, sized by its container, so it sits on the
-new board or the run sheet), driven by one pure `render(t)` like the draft; replace `Report` in `Clipboard.tsx`
-with it; `boosts()` in `score.ts` with tests; `prefers-reduced-motion` gets the still frame; a tap skips. Check
-`/journey?reveal=74` at 390x844 and 1440x900, then `npx tsc --noEmit` and `npm test`.

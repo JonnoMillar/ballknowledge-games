@@ -1,0 +1,55 @@
+/* The end-of-run reveal (Reveal.tsx, reveal-scene.ts). Its own card over whatever the lobby is: ink, cream, no yellow (that
+   is the main button's). From its page it takes the two faces (Valley Sans, and Onest as --font-onest) and the height of the
+   site's bar (--bar), which it sits under. */
+.rv { --bg: #1B2230; --fg: #FBF6EA; --hi: #C9B78E; --h: 'Valley Sans', system-ui, sans-serif; --b: var(--font-onest), 'Onest', system-ui, sans-serif;
+  position: absolute; inset: var(--bar, 0px) 0 0; z-index: 5; display: grid; place-items: center; color: var(--fg); font-family: var(--b); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.rv.is-playing { cursor: pointer; }
+.rv-scrim { position: absolute; inset: 0; background: #10151f; opacity: .6; }
+.rv-card { position: relative; height: min(760px, 100% - 32px); aspect-ratio: 54 / 76; overflow: hidden; background: var(--bg); border-radius: 12px; box-shadow: inset 0 0 0 1.5px rgba(251,246,234,.2), 0 24px 60px rgba(8,11,18,.5); transform-origin: 0 0; }
+@media (max-width: 599px) { .rv-card { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; } }
+.rv-stage { position: absolute; inset: 0; }
+.rv-stage > *, .rv-stage svg { position: absolute; }
+.rv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.rv-eb { font-weight: 800; line-height: 1; letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; opacity: .62; }
+.rv-scale { text-align: center; }
+.rv-deal { font-weight: 500; line-height: 1.25; text-align: center; text-wrap: balance; }
+
+/* The figure: one drum a digit, a strip of 0-9-0 that slides. */
+.rv-fig { transform-origin: 50% 0; }
+.rv-odo { display: inline-flex; font-family: var(--h); font-weight: 900; line-height: 1; white-space: nowrap; }
+.rv-odo > span { display: block; height: 1em; overflow: hidden; }
+.rv-odo > .ch { overflow: visible; padding: 0 .015em; }
+.rv-odo .dr { text-align: center; }
+.rv-odo i, .rv-odo i > span { display: block; font-style: normal; }
+.rv-odo i > span { height: 1em; }
+.rv-shine { position: absolute; left: 0; top: 0; color: var(--hi); --m: linear-gradient(100deg, transparent 38%, #000 50%, transparent 62%); -webkit-mask: var(--m) 100% 0 / 300% 100%; mask: var(--m) 100% 0 / 300% 100%; }
+.rv-ring { overflow: visible; }
+.rv-ring path { fill: none; stroke: var(--fg); stroke-linecap: round; stroke-dasharray: 1 2; }
+
+/* The build: a block a game, its name and mark on the left, what it added on the right. */
+.rv-seg { background: var(--fg); transform-origin: 50% 100%; }
+.rv-seg.is-base { background: repeating-linear-gradient(135deg, rgba(251,246,234,.6) 0 1.5px, transparent 1.5px 6px); }
+.rv-row { display: flex; align-items: center; justify-content: space-between; gap: .6em; line-height: 1; white-space: nowrap; }
+.rv-row .nm { font-weight: 700; }
+.rv-row .mk { font-family: var(--h); font-weight: 900; }
+.rv-add { display: flex; align-items: center; font-weight: 800; line-height: 1; white-space: nowrap; }
+
+/* Our scale in dots: filled behind you, hollow ahead, you solid in a ring. */
+.rv-dot { border-radius: 50%; background: rgba(251,246,234,.34); }
+.rv-dot.is-ahead { background: none; box-shadow: inset 0 0 0 1.5px rgba(251,246,234,.7); }
+.rv-you { background: var(--fg); }
+.rv-halo { border-radius: 50%; box-shadow: inset 0 0 0 2px var(--fg); }
+.rv-bell { overflow: visible; }
+.rv-bell path { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-opacity: .5; stroke-dasharray: 1 2; }
+.rv-top { font-family: var(--h); font-weight: 900; line-height: 1; white-space: nowrap; }
+.rv-lead { width: 1.5px; background: var(--fg); transform-origin: 50% 0; }
+
+/* Sound: off until the player turns it on. */
+.rv-sound { position: absolute; right: 10px; top: 8px; z-index: 1; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: none; border: 0; border-radius: 6px; color: var(--fg); opacity: .7; cursor: pointer; }
+.rv-sound:hover, .rv-sound:focus-visible { opacity: 1; }
+.rv-sound:focus-visible { outline: 2px solid var(--fg); outline-offset: -4px; }
+.rv-sound svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The filed sheet under the card keeps the figure back until the reveal has shown it. */
+.jy-scene .rep.is-held > :not(.eb) { visibility: hidden; }
