@@ -7,6 +7,15 @@ Live on main (2026-12-18): footballscouted.vercel.app/ is the board (the old bal
 equals main. Next is FINISH PLAN step 3; what's left is under Not done. Dev: launch config `recall-xi` (npm run dev, port 3000),
 `/journey`; the draft server is `brand-concepts-journey` (port 4340, `journey.html`).
 
+### LOBBY REBUILD (2026-12-22): comes before FINISH PLAN steps 3 to 5
+
+The board is moving off cork. Two sessions, each on its own branch; the coordinator merges and pushes.
+- **Phone lobby** (`claude/mobile-lobby-85ffe5`, notes in `design-drafts/mobile-lobby/HANDOFF.md`): Jonno picked the climb on an ink magnetic tactics board, all in code. Next: brighter magnets on the opening screen, then the icon set (quoted 2 credits, not approved; he types it in that session), then the build.
+- **Value reveal** (`claude/value-reveal-1f06a2`, notes in `design-drafts/value-reveal/HANDOFF.md`): Jonno picked "Crowd". Building now as its own component. Dots are our scale, never called real players; cream ring.
+- **Open, Jonno to decide:** the games still play on cork. Recommended to him: move them to the new board before the lobby goes live.
+- **After the phone lands:** the laptop board in the same style; one name for the games' Back links (step 3).
+- **Asset rule:** hard edges, text and lighting are code; generated art is only for textures, sized for the biggest it is ever shown.
+
 ### FINISH PLAN (2026-12-17): polish and publish the board as the home page
 
 Run in an Opus session in this worktree, as coordinator (`docs/coordinator.md`). Order is by player impact; stop at each gate and check in with Jonno.
