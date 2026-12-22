@@ -6,10 +6,42 @@ coordinator (board-journey session). This session owns this folder only; it does
 
 ## RESUME HERE
 
-2026-12-22: Jonno picked the **tactics board** (via the coordinator). The opening screen is redrawn with bright
-magnets and waits for his OK. After that: re-quote the icon set, he types the approval in this session, then build.
-Nothing generated, no credits spent. Draft: `design-drafts/mobile-lobby/directions.html` (opens by double-click):
-opening, mid-run and after the reveal, at 390x844 and 375x667. Earlier rounds are in git history.
+2026-12-22, later: the job grew to the **whole scene**, phone and laptop (coordinator, after Jonno played the run on
+their phone). **Gate A is drawn and waits for Jonno's pick:** `design-drafts/mobile-lobby/scene.html` (double-click; a
+switch for first visit / mid-run / finished; `?s=mid` or `?s=end` opens on a state). Nothing generated or spent, no app
+code touched. The opening screen in `directions.html` was never OK'd on its own; the scene replaces it.
+Next is Gate B: bobblehead and shirt (brief below). Do not touch `games/journey` while `value-reveal` works in it.
+
+## Scene plan (Gate A, 2026-12-22)
+
+- **Assumption, stated on the draft:** the office stays as a place and the tactics board is the board in it.
+- **One wall, one shelf, one sideboard front.** Same order on both sizes: bobblehead, notepad (record), binders
+  (archive), shirt; stopwatch hung on the board's top left. The shelf edge carries the labels. The sideboard front is
+  ink and holds the headline and the one yellow button. The laptop adds a window and is one screen, no scrolling.
+- **The room changes with play**, which is the reason to be in it: arrows and marks on the board, the value in the
+  goal, today's binder sliding into its gap, the streak on the notepad, a new shirt daily, the countdown.
+- **Phone: room recommended over board only.** Cost: at 390x664 magnets drop from 52 to 44 px (still a full tap
+  target). Gain: shirt, record and archive one tap away, and the same place as the laptop.
+- **Zooming:** Start goes into the board, games follow arrow to arrow (the app already goes straight to the next game:
+  `Journey.tsx` `enter(i + 1)`), and the room returns only at the end.
+- **Laptop board** is the same half pitch, wider; the pass pattern is hand-placed (`pts` in `scene()`).
+- **Stopwatch:** HTML, the case is padding round the text. Shown at 9:05, 08:33 and 23:59:59.
+- **Menu** (Today's run, Archive, Your record, Shirt of the day, All games, How to play, Settings, Credits) matches the
+  master plan's list; `value-reveal` builds it.
+- **Cut:** chair, pitch view, booklet, keepsakes, framed print, binoculars, mug, trophy, box, plants, bookcase, rug,
+  floor. The window keeps sky, treetops and a floodlight, no pitch.
+- Object, job, place, how made and largest size: the table on the draft.
+- Stand-ins in the draft: bobblehead, shirt (Hazard 10, Chelsea) and icons. Sample data throughout.
+
+## Gate B brief (after the pick; quote every generation, Jonno types each approval in this session)
+
+1. **Bobblehead:** Luis Suarez in Liverpool kit, higher quality, slightly caricatured, "real motion". Reference
+   `img/bobblehead-ref.png` (gitignored; never commit or ship). Must read as a painted toy, oversized head, warm, never
+   photoreal, never a joke at his expense. Head and body are separate layers; damped spring on the neck, idle sway,
+   stronger nod on tap, still under reduced motion.
+2. **Shirt:** one blank shirt with folds and light as its own layer; kit design, name and number in code from a data
+   row. Prove it on three very different kits (stripes; plain with sleeves; hoops or a sash) and say how close each
+   gets. If it looks fake, weekly instead of daily. Players 16-26s know, no regular hand upkeep.
 
 ## Brief
 

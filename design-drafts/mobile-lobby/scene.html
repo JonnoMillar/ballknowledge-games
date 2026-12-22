@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&family=Onest:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: 'Biro Hand'; src: url(../../public/fonts/biro-hand.woff2) format('woff2'); }
+:root { --ink: #1B2230; --paper: #FBF6EA; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --board: #26334a;
+  --h: 'Valley Sans', system-ui, sans-serif; --b: 'Onest', system-ui, sans-serif; --hand: 'Biro Hand', cursive; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #DDD9D0; color: var(--ink); font: 500 15px/1.5 var(--b); }
+.page { max-width: 1440px; margin: 0 auto; padding: 32px 28px 80px; }
+h1 { font: 900 34px/1 var(--h); margin: 0 0 10px; }
+h2 { font: 900 23px/1 var(--h); margin: 44px 0 6px; }
+p { margin: 0; max-width: 78ch; }
+.note { color: var(--muted); margin-bottom: 16px; }
+.switch { position: sticky; top: 0; z-index: 50; display: flex; gap: 8px; padding: 12px 0; margin-top: 14px; background: #DDD9D0; }
+.switch button { font: 800 15px/1 var(--b); padding: 13px 18px; border: 2px solid var(--ink); border-radius: 6px; background: none; color: var(--ink); cursor: pointer; }
+.switch button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+figure { margin: 0; }
+figcaption { font: 700 14px/1.4 var(--b); margin-top: 12px; }
+figcaption span { display: block; font-weight: 500; color: var(--muted); }
+table { border-collapse: collapse; width: 100%; background: var(--paper); font-size: 14px; line-height: 1.4; }
+th { text-align: left; font: 800 13px/1.2 var(--b); background: var(--ink); color: var(--paper); }
+th, td { padding: 10px 12px; vertical-align: top; }
+tr + tr td { border-top: 1px solid #d9cfb9; }
+td:first-child { font-weight: 800; white-space: nowrap; }
+
+/* ---------- a screen ---------- */
+.lapwrap { width: 100%; overflow: hidden; border-radius: 12px; }
+.scr { position: relative; overflow: hidden; background: #F1DDB8; transform-origin: 0 0; }
+.ph { border-radius: 24px; box-shadow: 0 0 0 7px #0d1015; margin: 7px; }
+.bar { position: absolute; z-index: 20; inset: 0 0 auto; height: 56px; background: var(--ink); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+.wm { font: 900 22px/1 var(--h); color: var(--att); letter-spacing: -.01em; }
+.wm span { color: var(--paper); }
+.menu { display: flex; align-items: center; gap: 9px; font: 800 14px/1 var(--b); color: var(--ink); background: var(--paper); border-radius: 5px; padding: 11px 12px; }
+.menu i { width: 15px; height: 11px; border-top: 2.5px solid; border-bottom: 2.5px solid; position: relative; }
+.menu i::after { content: ''; position: absolute; left: 0; right: 0; top: 1.8px; height: 2.5px; background: currentColor; }
+.scene { position: absolute; inset: 56px 0 0; }
+.scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.mag { position: absolute; z-index: 5; width: var(--d); height: var(--d); translate: -50% -50%; border-radius: 50%; display: grid; place-items: center; background: var(--paper); color: var(--ink); box-shadow: 0 3px 0 #b5aa93, 0 6px 9px rgba(6,10,18,.45); }
+.mag svg.ic { width: 54%; height: 54%; }
+.mag.next { width: var(--dn); height: var(--dn); background: var(--att); box-shadow: 0 4px 0 var(--att-deep), 0 8px 12px rgba(6,10,18,.45); }
+.mag.next::after { content: ''; position: absolute; inset: -9px; border: 3.5px solid var(--paper); border-radius: 50%; transform: translateY(2px); }
+.tick { position: absolute; bottom: -4px; width: 21px; height: 21px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--paper); display: grid; place-items: center; }
+.tick.l { left: -6px; } .tick.r { right: -6px; }
+.tick svg { width: 12px; height: 12px; }
+.mk { position: absolute; z-index: 6; font: 400 var(--mk)/1 var(--hand); -webkit-text-stroke: .7px var(--paper); color: var(--paper); transform: translate(-50%, -50%) rotate(-4deg); }
+
+/* the stopwatch: the case is padding round its text, so it can only ever fit */
+.watch { position: absolute; z-index: 7; translate: -50% 0; font-size: var(--w); display: inline-block; }
+.watch .case { position: relative; display: block; padding: .8em .7em .9em; border-radius: 1.7em; background: #333c4c; box-shadow: inset 0 0 0 .1em #0f141d, inset 0 .22em 0 .1em #566176, 0 .3em .5em rgba(6,10,18,.4); text-align: center; white-space: nowrap; }
+.watch .case::before { content: ''; position: absolute; left: 50%; top: -.42em; width: 1em; height: .5em; margin-left: -.5em; background: #566176; box-shadow: inset 0 0 0 .1em #0f141d; border-radius: .16em .16em 0 0; }
+.watch::before, .watch::after { content: ''; z-index: -1; position: absolute; top: -.02em; width: .95em; height: .8em; background: #566176; box-shadow: inset 0 0 0 .1em #0f141d; border-radius: .18em; }
+.watch::before { left: .2em; transform: rotate(-42deg); }
+.watch::after { right: .2em; transform: rotate(42deg); }
+.watch small { display: block; font: 800 max(11px, .52em)/1 var(--b); color: var(--paper); margin-bottom: .45em; }
+.watch b { display: block; font: 900 1em/1 var(--h); font-variant-numeric: tabular-nums; color: #161d18; background: #cfdcc0; border-radius: .22em; padding: .3em .4em .22em; box-shadow: inset 0 .1em 0 rgba(0,0,0,.25); }
+.static { position: relative; translate: none; margin-top: 12px; }
+
+.foot { position: absolute; z-index: 8; color: var(--paper); }
+.q { font: 900 24px/1 var(--h); white-space: nowrap; letter-spacing: -.01em; }
+.sub { font: 700 14px/1.1 var(--b); margin-top: 7px; color: #d6d3cb; }
+.go { text-align: center; font: 900 21px/1 var(--h); letter-spacing: .03em; color: var(--ink); background: var(--att); border-radius: 7px; padding: 16px 0 14px; box-shadow: 0 5px 0 var(--att-deep); }
+.p .go { margin-top: 12px; padding: 15px 0 13px; }
+.l .foot { display: flex; align-items: center; justify-content: space-between; }
+.l .q { font-size: 38px; } .l .sub { font-size: 17px; margin-top: 9px; }
+.l .go { width: 300px; font-size: 25px; padding: 20px 0 17px; }
+
+.bob { transform-box: fill-box; transform-origin: 50% 96%; animation: sway 3.6s ease-in-out infinite alternate; cursor: pointer; }
+.bob.nod { animation: nod 1.5s cubic-bezier(.3,.6,.4,1); }
+@keyframes sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+@keyframes nod { 0%,100% { transform: none; } 12% { transform: rotate(10deg); } 28% { transform: rotate(-8deg); } 45% { transform: rotate(5.5deg); } 62% { transform: rotate(-3.4deg); } 80% { transform: rotate(1.6deg); } }
+@media (prefers-reduced-motion: reduce) { .bob, .bob.nod { animation: none; } }
+
+.sheet { position: absolute; z-index: 30; inset: 56px 0 0; background: var(--paper); color: var(--ink); padding: 10px 24px; }
+.sheet div { font: 900 23px/1 var(--h); padding: 19px 0 17px; border-bottom: 2px solid #e2d8c3; }
+.sheet div:last-child { border: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Scene plan</h1>
+  <p class="note">Assumption: you want to keep the office as a place, with the tactics board as the board in it. This is a layout plan. The bobblehead, the shirt and the icons are stand-ins for the real art.</p>
+  <div class="switch" id="sw"></div>
+
+  <h2>Laptop, 1440 × 900</h2>
+  <p class="note">One wall and one shelf. The shelf edge says what each thing opens.</p>
+  <div class="lapwrap" id="lap"></div>
+
+  <h2>Phone</h2>
+  <p class="note">The same room, in the same order. 390 × 664 is what Safari leaves of a 390 × 844 screen.</p>
+  <div class="row" id="phones"></div>
+
+  <h2>Moving around</h2>
+  <p>Start takes you into the board and the first game opens on it. After each game you follow the arrow to the next magnet, with no trip back to the room. After the sixth comes the reveal, then the room again with your value in the goal.</p>
+
+  <h2>The stopwatch fits its text</h2>
+  <p class="note">The case is built round the numbers, so they can't spill out.</p>
+  <div class="row" id="watches"></div>
+
+  <h2>Every object has a job</h2>
+  <p class="note">Everything here is also in the menu, so nobody has to find it by tapping around.</p>
+  <table id="jobs"></table>
+
+  <h2>What goes</h2>
+  <table id="cuts"></table>
+</div>
+
+<script>
+const ORDER = ['spoofed', 'step', 'pin', 'mole', 'order', 'season'];
+const SC = { spoofed: 83, step: 61, pin: 44, mole: 90, order: 70, season: 55 };
+const IC = {
+  spoofed: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5.5 5.5"/>',
+  step: '<rect x="1.8" y="7.5" width="12" height="9" rx="4.5"/><rect x="10.2" y="7.5" width="12" height="9" rx="4.5"/>',
+  pin: '<path d="M12 21.5s-6.8-6.6-6.8-11.7a6.8 6.8 0 0 1 13.6 0c0 5.1-6.8 11.7-6.8 11.7z"/><circle cx="12" cy="9.8" r="2.3"/>',
+  mole: '<path d="M8.5 3.5L3 6.5l2 4.5 2-.8V20.5h10V10.2l2 .8 2-4.5-5.5-3a3.5 3.5 0 0 1-7 0z"/><path d="M10 13l4 4M14 13l-4 4"/>',
+  order: '<path d="M4.5 20v-5M9.5 20v-8.5M14.5 20V8M19.5 20V4"/>',
+  season: '<path d="M3.5 3v17.5H21"/><path d="M7 15l3.5-5 3.5 2.5L20 5"/>',
+  report: '<path d="M5.5 2.5h9l4 4v15h-13z"/><path d="M9 11h6M9 14.5h6M9 18h3.5"/>',
+};
+const icon = (id) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC[id]}</svg>`;
+const tickOn = (s) => `<span class="tick ${s}"><svg viewBox="0 0 24 24" fill="none" stroke="#FBF6EA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5.5 5.5L20 6.5"/></svg></span>`;
+const INK = '#1B2230', CREAM = '#FBF6EA', OAK = '#C98A4B', OAKD = '#A66B33', OAKL = '#DDA567';
+const at = (x, y, s, g) => `<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`;
+
+/* ---------- the objects, each in its own units ---------- */
+/* shirt of the day, 200 x 250, hanging from a peg at (100, 6) */
+const SHIRT = `<path d="M100 8v16M100 24q-34 10-52 26M100 24q34 10 52 26" fill="none" stroke="${OAKD}" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="7" r="7" fill="${OAK}" stroke="${INK}" stroke-width="2.5"/>
+<path d="M72 34Q100 50 128 34L164 48L198 104L166 124L154 106V238Q100 247 46 238V106L34 124L2 104L36 48Z" fill="#1D50B5" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<path d="M46 106V238Q58 241 70 242Q58 170 60 96ZM154 106V238Q146 240 138 241Q148 170 142 92Z" fill="#163E90"/>
+<path d="M5 99L36 119L34 124L2 104ZM195 99L164 119L166 124L198 104Z" fill="${CREAM}"/>
+<path d="M72 34Q100 50 128 34" fill="none" stroke="${CREAM}" stroke-width="6"/>
+<text x="100" y="92" text-anchor="middle" font-family="Onest" font-weight="800" font-size="24" letter-spacing="1" fill="${CREAM}">HAZARD</text><text x="100" y="172" text-anchor="middle" font-family="Valley Sans" font-weight="900" font-size="78" fill="${CREAM}">10</text>`;
+
+/* bobblehead stand-in, 120 x 230, standing on (60, 230) */
+const BOB = `<ellipse cx="60" cy="222" rx="46" ry="9" fill="${INK}"/><rect x="14" y="209" width="92" height="13" fill="${INK}"/><ellipse cx="60" cy="209" rx="46" ry="9" fill="#38455c"/>
+<path d="M46 170v30M74 170v30" stroke="#D79A6B" stroke-width="13"/><path d="M46 184v18M74 184v18" stroke="#C8202F" stroke-width="13"/><path d="M34 207q0-10 18-9v9zM86 207q0-10-18-9v9z" fill="#11151d"/>
+<path d="M38 150h44l3 28H63l-3-10-3 10H35z" fill="#A81826" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M36 118q-16 12-18 26l14 10M84 118q16 12 18 26l-14 10" fill="none" stroke="#D79A6B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M44 108h32q12 2 18 18l-13 9v20H39v-20l-13-9q6-16 18-18z" fill="#C8202F" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="60" y="147" text-anchor="middle" font-family="Valley Sans" font-weight="900" font-size="27" fill="${CREAM}">7</text>
+<path d="M54 100h12M54 104h12M54 108h12" stroke="#8b95a6" stroke-width="3" stroke-linecap="round"/>
+<g class="bob"><path d="M22 48q-9 0-8 12t11 12M98 48q9 0 8 12t-11 12" fill="#D79A6B" stroke="${INK}" stroke-width="2.5"/><path d="M22 44Q20 98 60 100Q100 98 98 44Q92 12 60 12Q28 12 22 44Z" fill="#E3AA7C" stroke="${INK}" stroke-width="2.5"/>
+<path d="M20 54Q14 8 60 5Q106 8 100 54Q95 36 82 32Q58 37 36 31Q24 38 20 54Z" fill="#2b2220" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M35 49q7-5 14 0M71 49q7-5 14 0" fill="none" stroke="#2b2220" stroke-width="3.5" stroke-linecap="round"/><circle cx="43" cy="59" r="4" fill="${INK}"/><circle cx="77" cy="59" r="4" fill="${INK}"/><path d="M60 61l-4 11h7" fill="none" stroke="#a86a41" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 80Q60 95 78 80Z" fill="${CREAM}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/></g>`;
+
+/* your record, 100 x 120: a notepad with the streak written on it */
+const PAD = (n) => `<path d="M8 14h84v104H8z" fill="#d5c9ae" stroke="${INK}" stroke-width="2.5"/><path d="M6 12h84v101H6z" fill="${CREAM}" stroke="${INK}" stroke-width="2.5"/><path d="M6 12h84v15H6z" fill="${INK}"/>${[18, 33, 48, 63, 78].map((x) => `<path d="M${x} 20V7" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${x} 19V8" stroke="#c4ccd8" stroke-width="2.5" stroke-linecap="round"/>`).join('')}
+${n ? `<text x="48" y="80" text-anchor="middle" font-family="Biro Hand" font-size="64" fill="#23408E" stroke="#23408E" stroke-width="1">${n}</text><text x="48" y="103" text-anchor="middle" font-family="Onest" font-weight="700" font-size="17" fill="${INK}">in a row</text>` : '<path d="M18 48h60M18 66h60M18 84h60" stroke="#c9bfa8" stroke-width="2"/>'}`;
+
+/* the archive, 210 x 150: the last seven days, today's goes in when it is filed */
+const DAYS = ['W', 'T', 'F', 'S', 'S', 'M', 'T'];
+const BINDERS = (played, today) => DAYS.map((d, k) => {
+  const x = k * 30, isT = k === 6;
+  if (isT && !today) return `<path d="M${x + 2} 150V6h26v144" fill="none" stroke="${INK}" stroke-width="2.2" stroke-dasharray="3 6" stroke-linecap="round" opacity=".55"/><text x="${x + 15}" y="42" text-anchor="middle" font-family="Onest" font-weight="800" font-size="19" fill="${INK}">${d}</text>`;
+  const on = isT || played[k], f = on ? '#2C3B57' : CREAM, t = on ? CREAM : INK;
+  return `<rect x="${x}" y="${isT ? 0 : 4}" width="30" height="${isT ? 150 : 146}" rx="2" fill="${f}" stroke="${INK}" stroke-width="2.5"/><text x="${x + 15}" y="38" text-anchor="middle" font-family="Onest" font-weight="800" font-size="19" fill="${t}">${d}</text>`
+    + (on ? `<path d="M${x + 8} 74l5 6 9-12" fill="none" stroke="${t}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>` : '') + `<circle cx="${x + 15}" cy="122" r="7.5" fill="${INK}" stroke="${on ? '#8b95a6' : '#a89d86'}" stroke-width="2.5"/>`;
+}).join('');
+
+/* window, 210 x 300: sky, treetops and a floodlight; no pitch */
+const WINDOW = `<rect x="0" y="0" width="210" height="280" fill="${OAK}" stroke="${INK}" stroke-width="3"/><svg x="16" y="16" width="178" height="248" viewBox="0 0 178 248"><rect width="178" height="248" fill="#A9D6EE"/><path d="M0 150h178v98H0z" fill="#D9EDF2"/><path d="M14 62q4-18 24-14q10-18 28-6q22-4 22 14q12 2 10 14H12q-8-4 2-8z" fill="#fff"/><path d="M104 118q2-12 16-10q10-10 20 0q16-2 16 10z" fill="#fff"/>
+<path d="M0 206Q18 168 44 190Q62 158 92 188Q116 164 138 190Q160 172 178 194V248H0Z" fill="#5E9A5B"/><path d="M0 226Q24 200 52 220Q84 196 112 222Q146 202 178 222V248H0Z" fill="#3F7A48"/>
+<path d="M146 212V92" stroke="${INK}" stroke-width="5"/><path d="M122 62h48v32h-48z" fill="#38455c" stroke="${INK}" stroke-width="2.5"/>${[130, 146, 162].map((x) => [70, 86].map((y) => `<circle cx="${x}" cy="${y}" r="5" fill="#FFF3CF"/>`).join('')).join('')}</svg>
+<path d="M105 16v248M16 140h178" stroke="${INK}" stroke-width="13"/><path d="M105 14v252M14 140h182" stroke="${OAK}" stroke-width="8"/><rect x="16" y="16" width="178" height="248" fill="none" stroke="${INK}" stroke-width="2.5"/><rect x="-12" y="276" width="234" height="18" rx="2" fill="${OAKL}" stroke="${INK}" stroke-width="3"/>`;
+
+/* ---------- the board ---------- */
+function board(B, state) {
+  const done = { start: 0, mid: 3, end: 6 }[state], { x, y, w, h, f, pts, d, dn, goal, inset, box, circ } = B;
+  const ix = x + f, iy = y + f, iw = w - 2 * f, ih = h - 2 * f, cx = ix + iw / 2;
+  const [gw, gh, gt] = goal, gy = iy + gt, top = gy + gh, L = ix + inset, R = ix + iw - inset, bot = iy + ih;
+  let g = `<rect x="${x + 5}" y="${y + 9}" width="${w}" height="${h}" rx="7" fill="#8a5a24" opacity="${B.x < 0 ? 0 : .28}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${OAK}" stroke="${INK}" stroke-width="2.5"/><path d="M${x + 4} ${y + 4}h${w - 8}" stroke="${OAKL}" stroke-width="3"/><clipPath id="${B.id}"><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}"/></clipPath><g clip-path="url(#${B.id})"><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="#26334a"/>`;
+  const band = (bot - top) / 6;
+  for (let k = 0; k < 6; k += 2) g += `<rect x="${L}" y="${top + k * band}" width="${R - L}" height="${band}" fill="#2b3951"/>`;
+  g += `<g fill="none" stroke="rgba(251,246,234,.34)" stroke-width="1.5"><path d="M${L} ${bot}V${top}H${R}V${bot}"/><path d="M${cx - box[0]} ${top}v${box[1]}h${2 * box[0]}v${-box[1]}"/><path d="M${cx - box[0] * .36} ${top + box[1]}a${box[0] * .4} ${box[1] * .45} 0 0 0 ${box[0] * .72} 0"/><circle cx="${cx}" cy="${bot}" r="${circ}"/></g>`;
+  const gl = cx - gw / 2, gr = cx + gw / 2;
+  g += `<rect x="${gl}" y="${gy}" width="${gw}" height="${gh}" fill="${INK}"/>`;
+  if (state !== 'end') { let n = ''; for (let a = gl + 11; a < gr; a += 11) n += `M${a} ${gy}v${gh}`; for (let a = gy + 11; a < top; a += 11) n += `M${gl} ${a}h${gw}`; g += `<path d="${n}" fill="none" stroke="rgba(251,246,234,.2)"/>`; }
+  g += `<path d="M${gl} ${top}V${gy}H${gr}V${top}" fill="none" stroke="${CREAM}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const P = pts.map(([a, b]) => [ix + a * iw, iy + b * ih]), Q = [...P, [cx, top + 2]];
+  for (let k = 0; k < 6; k++) {
+    const a = Q[k], b = Q[k + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
+    const rad = (n) => (n === 6 ? 5 : (n === done && state !== 'end' ? dn / 2 + 16 : d / 2 + 8));
+    const p = [a[0] + ux * rad(k), a[1] + uy * rad(k)], q = [b[0] - ux * rad(k + 1), b[1] - uy * rad(k + 1)], s = 9;
+    let path = `M${p}L${q}`;
+    if (k < done) { const r = (t) => [q[0] - s * (ux * Math.cos(t) - uy * Math.sin(t)), q[1] - s * (uy * Math.cos(t) + ux * Math.sin(t))]; path += `M${r(.6)}L${q}L${r(-.6)}`; }
+    g += `<path d="${path}" fill="none" stroke="${CREAM}" stroke-linecap="round" stroke-linejoin="round" ${k < done ? 'stroke-width="2.6"' : 'stroke-width="2" stroke-dasharray="1 7" opacity=".75"'}/>`;
+  }
+  g += `</g><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+  if (state === 'end') g += `<text x="${cx}" y="${gy + gh / 2 + B.val * .37}" text-anchor="middle" font-family="Valley Sans" font-weight="900" font-size="${B.val}" fill="${CREAM}">£28.1m</text>`;
+  let h2 = '';
+  ORDER.forEach((id, k) => {
+    const [mx, my] = P[k], next = k === done && state !== 'end', side = B.side[k];
+    h2 += `<div class="mag ${next ? 'next' : ''}" style="left:${mx}px;top:${my}px">${icon(id)}${k < done ? tickOn(side < 0 ? 'l' : 'r') : ''}</div>`;
+    if (k < done) h2 += `<span class="mk" style="left:${mx + side * (d / 2 + B.mk * .62)}px;top:${side ? my : my - d / 2 - B.mk * .42}px">${SC[id]}</span>`;
+  });
+  if (state !== 'end') h2 += `<div style="position:absolute;z-index:6;translate:-50% -50%;color:${CREAM};width:${gh * .56}px;height:${gh * .56}px;left:${cx}px;top:${gy + gh / 2 + 2}px"><svg style="width:100%;height:100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC.report}</svg></div>`;
+  return [g, h2, { ix, iy, iw, ih, cx, gy }];
+}
+
+const COPY = {
+  start: ['What are you worth today?', 'Six quick games build your value', 'Start'],
+  mid: ['What are you worth today?', '3 of 6 done', 'Continue'],
+  end: ['Today’s report is filed', 'Come back tomorrow for the next run', 'See your report'],
+};
+const zig = (y0, y1, a = .19) => [-1, 1, -.84, 1.03, -.95, .82].map((s, k) => [.5 + s * a, y0 + ((y1 - y0) * k) / 5]);
+const S_LAP = { cls: 'l', w: 1440, h: 900 };
+const watch = (x, y, size, label, id = '') => `<div class="watch" style="--w:${size}px;left:${x}px;top:${y}px"><span class="case"><small>${label}</small><b class="cd${id}">08:33</b></span></div>`;
+let uid = 0;
+
+function scene(kind, state) {
+  const played = state === 'start' ? [0, 0, 0, 0, 0, 0] : [1, 1, 0, 1, 1, 1], streak = { start: 0, mid: 3, end: 4 }[state];
+  const [q, sub, go] = COPY[state], lap = kind === 'lap', only = kind === 'only';
+  const W = lap ? 1440 : 390, H = (lap ? 900 : kind === 'tall' ? 844 : 664) - 56;
+  const footH = lap ? 122 : 144, edge = lap ? 34 : 24, zone = lap ? 0 : kind === 'tall' ? 122 : 100, ledge = H - footH - edge;
+  const B = lap
+    ? { x: 262, y: 26, w: 916, h: 536, f: 15, pts: [[.27, .86], [.60, .87], [.84, .62], [.52, .56], [.17, .59], [.33, .33]], side: [-1, 1, 0, 1, -1, -1].map((v, k) => (k === 3 ? 0 : k === 2 ? 1 : v)), d: 74, dn: 94, mk: 50, goal: [196, 74, 14], val: 39, inset: 34, box: [180, 84], circ: 88 }
+    : { x: only ? -14 : 9, y: only ? -14 : 9, w: only ? 418 : 372, h: only ? H - 120 : ledge - zone - 9, f: only ? 14 : 10, pts: zig(kind === 'tall' ? .885 : only ? .885 : .875, kind === 'tall' ? .265 : only ? .27 : .315), side: [-1, 1, -1, 1, -1, 1], d: kind === 'tall' ? 56 : only ? 52 : 44, dn: kind === 'tall' ? 70 : only ? 66 : 56, mk: kind === 'tall' ? 40 : 35, goal: kind === 'tall' ? [142, 54, 12] : [132, 44, 8], val: kind === 'tall' ? 28 : 25, inset: 12, box: [98, kind === 'tall' ? 52 : 34], circ: 44 };
+  B.id = 'c' + uid++;
+  const [bg, bh, m] = board(B, state);
+  let g = '';
+  if (!only) {
+    /* wall, with daylight falling from the left */
+    g += `<rect width="${W}" height="${H}" fill="#F3DFBA"/><path d="${lap ? 'M150 0H470L1010 700H690ZM560 0H700L1240 700H1100Z' : `M-60 0H80L330 ${H}H190ZM140 0H200L450 ${H}H390Z`}" fill="#FBEFD6"/>`;
+    /* the shelf */
+    g += `<rect y="${ledge}" width="${W}" height="${edge}" fill="${OAK}"/><path d="M0 ${ledge}H${W}M0 ${ledge + edge}H${W}" stroke="${INK}" stroke-width="2.5"/><path d="M0 ${ledge + 3}H${W}" stroke="${OAKL}" stroke-width="3"/><rect y="${ledge + edge}" width="${W}" height="${footH}" fill="${INK}"/><rect y="${ledge + edge + 1}" width="${W}" height="7" fill="#0f141d"/>`;
+  } else g += `<rect width="${W}" height="${H}" fill="${INK}"/>`;
+  g += bg;
+  const label = (x, t) => `<text x="${x}" y="${ledge + edge / 2 + (lap ? 6.5 : 5)}" text-anchor="middle" font-family="Onest" font-weight="800" font-size="${lap ? 17 : 13}" fill="${INK}">${t}</text>`;
+  const cast = (x, w) => `<ellipse cx="${x}" cy="${ledge}" rx="${w}" ry="${lap ? 7 : 4}" fill="#8a5a24" opacity=".35"/>`;
+  if (lap) {
+    g += at(28, 44, .95, WINDOW) + cast(140, 72) + at(70, ledge - 262, 1.14, BOB) + at(671, ledge - 116, .98, PAD(streak)) + at(1198, 44, 1, SHIRT) + at(1200, ledge - 157, 1.05, BINDERS(played, state === 'end'))
+      + label(718, 'Your record') + label(1310, 'Archive') + `<rect x="1226" y="306" width="150" height="30" rx="3" fill="${CREAM}" stroke="${INK}" stroke-width="2"/><text x="1301" y="327" text-anchor="middle" font-family="Onest" font-weight="800" font-size="16" fill="${INK}">Shirt of the day</text>`;
+  } else if (!only) {
+    const s = kind === 'tall' ? 1.1 : .94, z = ledge;
+    g += cast(44, 26) + at(44 - 60 * .44 * s / .94, z - 230 * .4 * s / .94, .4 * s / .94, BOB) + at(86, z - 118 * .66 * s, .66 * s, PAD(streak)) + at(166, z - 150 * .54 * s, .54 * s * .97, BINDERS(played, state === 'end')) + at(294, z - zone + (kind === 'tall' ? 8 : 5), .42 * (kind === 'tall' ? 1.02 : .9), SHIRT)
+      + label(86 + 33 * s, 'Record') + label(166 + 55 * s, 'Archive') + label(294 + 40 * (kind === 'tall' ? 1.05 : .92), 'Shirt');
+  }
+  const wx = lap ? m.ix + 118 : m.ix + 58, wy = lap ? 70 : m.iy + 20, ws = lap ? 29 : 16;
+  const py = lap ? 34 : only ? 6 : 14, cord = (c, w) => `<path d="M${wx} ${py}V${wy - ws * .3}" stroke="${c}" stroke-width="${w}"/>`;
+  g += cord(INK, lap ? 6 : 4.5) + cord('#8b95a6', lap ? 2 : 1.5) + `<circle cx="${wx}" cy="${py}" r="${lap ? 7 : 4.5}" fill="#E8C77A" stroke="${INK}" stroke-width="2"/>`;
+  const foot = `<div class="foot" style="${lap ? `left:262px;width:916px;bottom:0;height:${footH - 6}px` : `left:20px;right:20px;bottom:${only ? 18 : 17}px`}"><div><div class="q">${q}</div><div class="sub">${sub}</div></div><div class="go">${go}</div></div>`;
+  return `<div class="scr ${lap ? 'l' : 'p ph'}" style="width:${W}px;height:${H + 56}px;--d:${B.d}px;--dn:${B.dn}px;--mk:${B.mk}px"><div class="bar"><div class="wm">Football<span>Scouted</span></div><div class="menu"><i></i>Menu</div></div><div class="scene"><svg viewBox="0 0 ${W} ${H}">${g}</svg>${bh}${watch(wx, wy, ws, 'Next run')}${foot}</div>${kind === 'menu' ? '' : ''}</div>`;
+}
+const menuScreen = () => `<div class="scr p ph" style="width:390px;height:664px"><div class="bar"><div class="wm">Football<span>Scouted</span></div><div class="menu">Close</div></div><div class="sheet">${['Today’s run', 'Archive', 'Your record', 'Shirt of the day', 'All games', 'How to play', 'Settings', 'Credits'].map((t) => `<div>${t}</div>`).join('')}</div></div>`;
+
+const STATES = { start: 'First visit', mid: 'Mid-run', end: 'Finished' };
+function show(state) {
+  document.getElementById('sw').innerHTML = Object.entries(STATES).map(([k, t]) => `<button type="button" aria-pressed="${k === state}" onclick="show('${k}')">${t}</button>`).join('');
+  document.getElementById('lap').innerHTML = scene('lap', state);
+  document.getElementById('phones').innerHTML = [['short', '390 × 664, the room', 'Recommended'], ['only', '390 × 664, board only', 'Bigger magnets, but no shirt, record or archive'], ['menu', 'The menu', 'Same links on every page'], ['tall', '390 × 844, the room', '']]
+    .map(([k, a, b]) => `<figure>${k === 'menu' ? menuScreen() : scene(k, state)}<figcaption>${a}<span>${b}</span></figcaption></figure>`).join('');
+  fit(); tick();
+}
+function fit() { const el = document.getElementById('lap'), s = Math.min(1, el.clientWidth / 1440); el.firstChild.style.transform = `scale(${s})`; el.style.height = 900 * s + 'px'; }
+addEventListener('resize', fit);
+document.addEventListener('click', (e) => { const b = e.target.closest('.bob'); if (b) { b.classList.remove('nod'); void b.getBoundingClientRect(); b.classList.add('nod'); b.onanimationend = () => b.classList.remove('nod'); } });
+
+const pad = (n) => String(n).padStart(2, '0');
+function tick() {
+  const now = new Date(), m = new Date(now); m.setHours(24, 0, 0, 0);
+  const t = Math.floor((m - now) / 1000);
+  document.querySelectorAll('.cd').forEach((e) => { e.textContent = `${pad(Math.floor(t / 3600))}:${pad(Math.floor(t / 60) % 60)}`; });
+}
+document.getElementById('watches').innerHTML = ['9:05', '08:33', '23:59:59'].map((t) => `<div class="watch static" style="--w:34px"><span class="case"><small>Next run</small><b>${t}</b></span></div>`).join('');
+const rows = (id, head, list) => { document.getElementById(id).innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>` + list.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join(''); };
+rows('jobs', ['Object', 'Job', 'On the phone', 'On the laptop', 'Made with', 'Largest it is shown'], [
+  ['Tactics board', 'Today’s run. Tap a finished magnet to reopen that game', 'Fills the wall', 'Centre of the wall', 'Code; icons generated, then redrawn as vectors', 'Full screen, when a game is played on it'],
+  ['Goal', 'Your value once the run is done. Tap for the report', 'Top of the board', 'Top of the board', 'Code', '196 × 74'],
+  ['Stopwatch', 'Countdown to the next run', 'Hangs from the board, top left', 'Same corner', 'Code', 'About 160 wide'],
+  ['Shirt', 'Shirt of the day. Tap to lift it and read its story', 'On a peg, right of the shelf', 'On a peg, top right', 'Generated blank shirt; kit, name and number in code', '600 tall, lifted on a laptop (1,200 px at 2x)'],
+  ['Bobblehead', 'The character. Sways, and nods when tapped', 'Left end of the shelf', 'Left end of the shelf', 'Generated, head and body apart; motion in code', '262 tall on a laptop (524 px at 2x)'],
+  ['Notepad', 'Your record. The page shows your streak', 'Shelf, second', 'Shelf, under the board', 'Code', '98 × 118'],
+  ['Binders', 'Archive: the last seven days. Played days are ticked, and today’s slides in when you finish', 'Shelf, third', 'Right end of the shelf', 'Code', '220 × 157'],
+  ['Window', 'Daylight that follows the time of day; the floodlight comes on at night', 'Not shown, only its light', 'Top left', 'Code sky; generated trees', '200 × 280'],
+  ['Wall and shelf', 'Hold everything. The shelf edge carries the labels', 'Behind it all', 'Behind it all', 'Code; generated paint and oak textures', 'Full screen'],
+]);
+rows('cuts', ['Object', 'Why'], [
+  ['Chair', 'It faced the wall and only held the shirt. The shirt has its own peg'],
+  ['Pitch outside', 'The lines were wrong, and the pitch is on the board now'],
+  ['Booklet, tickets, postcard, fixture list, badge', 'They open nothing and look like games'],
+  ['Framed print', 'A second footballer on the wall, competing with the shirt'],
+  ['Binoculars, mug, trophy, box, plants', 'No job'],
+  ['Bookcase, rug, floor', 'One shelf holds everything that is left'],
+]);
+setInterval(tick, 10000);
+show(new URLSearchParams(location.search).get('s') || 'start');
+</script>
+</body>
+</html>
