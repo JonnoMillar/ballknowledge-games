@@ -3,215 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phone lobby · the climb, three boards</title>
+<title>Phone lobby · tactics board</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&family=Onest:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 @font-face { font-family: 'Biro Hand'; src: url(../../public/fonts/biro-hand.woff2) format('woff2'); }
-:root { --ink: #1B2230; --paper: #FBF6EA; --idx: #EFE5CE; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --biro: #23408E;
+:root { --ink: #1B2230; --paper: #FBF6EA; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F;
   --h: 'Valley Sans', system-ui, sans-serif; --b: 'Onest', system-ui, sans-serif; --hand: 'Biro Hand', cursive; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #E7E2D8; color: var(--ink); font: 500 15px/1.45 var(--b); }
-.page { max-width: 1720px; margin: 0 auto; padding: 36px 40px 80px; }
-h1 { font: 900 34px/1 var(--h); margin: 0 0 6px; }
-.lede { margin: 0 0 18px; color: var(--muted); max-width: 80ch; }
-.notes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; max-width: 1400px; margin: 0 0 34px; padding: 18px 20px; background: var(--paper); border-radius: 6px; }
-.notes div, .why div { font-size: 14px; }
-.notes b, .why b { display: block; font: 800 11px/1 var(--b); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
-.dir { margin: 0 0 56px; }
-.dir h2 { font: 900 26px/1 var(--h); margin: 0 0 8px; display: flex; gap: 12px; align-items: baseline; }
-.dir h2 .k { font: 800 13px/1 var(--b); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.dir h2 .rec { font: 800 12px/1 var(--b); letter-spacing: .1em; text-transform: uppercase; background: var(--ink); color: var(--paper); padding: 6px 8px; border-radius: 3px; }
-.why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0 0 20px; max-width: 1200px; }
-.row { display: flex; gap: 26px; overflow-x: auto; padding-bottom: 10px; }
+.page { max-width: 1400px; margin: 0 auto; padding: 36px 40px 80px; }
+h1 { font: 900 34px/1 var(--h); margin: 0 0 8px; }
+h2 { font: 900 22px/1 var(--h); margin: 36px 0 18px; }
+.lede { margin: 0; color: var(--muted); max-width: 72ch; }
+.row { display: flex; gap: 34px; overflow-x: auto; padding: 8px 8px 12px; }
 figure { margin: 0; flex: none; }
-figcaption { font: 800 12px/1 var(--b); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+figcaption { font: 700 13px/1 var(--b); color: var(--muted); margin-top: 18px; }
 
-/* ---------- phone ---------- */
-.ph { position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 26px; box-shadow: 0 0 0 8px #15181e, 0 18px 40px rgba(0,0,0,.25); }
-.bar { position: absolute; z-index: 20; left: 0; right: 0; top: 0; height: 56px; background: var(--ink); display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 16px; box-shadow: 0 1px 0 rgba(251,246,234,.1); }
+/* ---------- the phone ---------- */
+.ph { position: relative; overflow: hidden; border-radius: 26px; background: var(--ink); color: var(--paper); box-shadow: 0 0 0 8px #0d1015, 0 18px 40px rgba(0,0,0,.25); }
+.bar { position: absolute; z-index: 20; inset: 0 0 auto; height: 56px; background: var(--ink); display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 16px; }
 .wm { font: 900 22px/1 var(--h); color: var(--att); letter-spacing: -.01em; }
 .wm span { color: var(--paper); }
 .allg { font: 800 12px/1 var(--b); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: var(--paper); border-radius: 5px; padding: 10px 11px; }
-.board { position: absolute; inset: 56px 0 0; overflow: hidden; }
-.lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-.node { position: absolute; z-index: 5; display: grid; place-items: center; }
-.node svg.ic { width: 28px; height: 28px; }
-.node .n { position: absolute; font: 800 10px/1 var(--b); letter-spacing: .04em; }
-.node .mk { position: absolute; top: 50%; transform: translateY(-50%) rotate(-4deg); font: 400 34px/1 var(--hand); white-space: nowrap; }
-.node.next { transform: scale(1.16); }
-.foot { position: absolute; z-index: 8; left: 24px; right: 24px; bottom: 24px; }
-.q { font: 900 30px/1 var(--h); }
-.sub { font: 700 13px/1.2 var(--b); margin-top: 8px; opacity: .7; }
-.go { display: block; text-align: center; margin-top: 18px; font: 900 22px/1 var(--h); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--att); border-radius: 7px; padding: 18px 0 16px; box-shadow: 0 5px 0 var(--att-deep), 0 10px 16px rgba(0,0,0,.3); }
-.cd-line { font: 700 13px/1 var(--b); opacity: .75; margin-top: 10px; }
-.after { position: absolute; z-index: 30; left: 10px; top: 64px; font: 800 9px/1 var(--b); letter-spacing: .1em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.55); padding: 4px 5px; border-radius: 2px; }
-.goal .val { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 900 30px/1 var(--h); white-space: nowrap; }
-.goal .val svg { position: absolute; left: -10%; top: -26%; width: 120%; height: 152%; overflow: visible; }
-.goal .val path { fill: none; stroke-width: 2; stroke-linecap: round; }
+.board { position: absolute; inset: 56px 0 0; background: #26334a; }
+.draw { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-/* ===== 1. Tactics board: ink, magnetic, the pitch in cream ===== */
-.tac .board { background: linear-gradient(170deg, #232d40 0%, #1B2230 55%, #171d29 100%); box-shadow: inset 0 0 0 6px #121720, inset 0 0 0 7px rgba(251,246,234,.08); color: var(--paper); }
-.tac .pitch * { fill: none; stroke: rgba(251,246,234,.26); stroke-width: 1.4; }
-.tac .pitch .spot { fill: rgba(251,246,234,.3); stroke: none; }
-.tac .pass { fill: none; stroke: rgba(251,246,234,.82); stroke-width: 2; stroke-linecap: round; }
-.tac .pass.todo { stroke: rgba(251,246,234,.32); stroke-dasharray: 3 6; }
-.tac .step { width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #3a475f, #2a3447 70%); color: var(--paper);
-  box-shadow: 0 3px 0 #0c1017, 0 8px 12px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14); }
-.tac .step .n { top: -16px; left: 50%; transform: translateX(-50%); color: rgba(251,246,234,.5); }
-.tac .step.done { background: radial-gradient(circle at 35% 28%, #fffdf6, #ece3cf 75%); color: var(--ink); box-shadow: 0 3px 0 #9c917c, 0 8px 12px rgba(0,0,0,.45); }
-.tac .step.next { box-shadow: 0 0 0 3px var(--paper), 0 0 0 9px rgba(251,246,234,.16), 0 3px 0 #0c1017, 0 10px 16px rgba(0,0,0,.5); }
-.tac .step .mk { color: var(--paper); }
-.tac .goal { width: 120px; height: 62px; border-radius: 6px; background: rgba(251,246,234,.05); border: 1.4px solid rgba(251,246,234,.35); color: var(--paper); }
-.tac .goal svg.ic { width: 30px; height: 30px; opacity: .85; }
-.tac .goal .val path { stroke: var(--paper); }
-.tac .foot { color: var(--paper); }
+/* the pitch and the move, drawn on the board */
+.pitch { fill: none; stroke: rgba(251,246,234,.34); stroke-width: 1.5; }
+.stripe { fill: #2b3951; }
+.net { fill: none; stroke: rgba(251,246,234,.2); stroke-width: 1; }
+.frame { fill: none; stroke: var(--paper); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.mouth { fill: #1B2230; }
+.pass { fill: none; stroke: var(--paper); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.pass.todo { stroke-width: 2; stroke-dasharray: 1 7; opacity: .75; }
 
-/* ===== 2. Enamel sign: cream enamel, ink band ===== */
-.ena .board { background: radial-gradient(120% 70% at 25% 8%, #fffdf7, #f6efdf 60%, #efe6d1); color: var(--ink); }
-.ena .band { position: absolute; inset: 12px; border: 9px solid var(--ink); border-radius: 22px; z-index: 1; box-shadow: inset 0 0 0 3px #f6efdf, inset 0 0 0 4.5px var(--ink); }
-.ena .gloss { position: absolute; inset: 0; z-index: 9; pointer-events: none; background: linear-gradient(118deg, transparent 30%, rgba(255,255,255,.18) 38%, transparent 46%); }
-.ena .pass { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: .1 7; }
-.ena .pass.done { stroke-dasharray: none; stroke-width: 2; }
-.ena .step { width: 58px; height: 58px; border-radius: 12px; background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 4.5px rgba(251,246,234,.55), 0 2px 0 #0a0d13, 0 6px 10px rgba(27,34,48,.28); }
-.ena .step .n { top: 7px; left: 9px; color: rgba(251,246,234,.6); font-size: 9px; }
-.ena .step.done { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink), 0 2px 0 rgba(27,34,48,.4), 0 6px 10px rgba(27,34,48,.18); }
-.ena .step.done .n { color: rgba(27,34,48,.55); }
-.ena .step.next { box-shadow: 0 0 0 3px #f6efdf, 0 0 0 6px var(--ink), 0 8px 14px rgba(27,34,48,.35); }
-.ena .step .mk { color: var(--biro); }
-.ena .goal { width: 130px; height: 64px; border-radius: 12px; background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 4.5px rgba(251,246,234,.55); }
-.ena .goal .val path { stroke: var(--paper); }
-.ena .foot { color: var(--ink); left: 40px; right: 40px; bottom: 40px; }
+/* a magnet: bright from the start, whatever its state */
+.mag { position: absolute; z-index: 5; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; display: grid; place-items: center;
+  background: var(--paper); color: var(--ink); box-shadow: 0 3px 0 #b5aa93, 0 7px 10px rgba(6,10,18,.45); }
+.mag svg.ic { width: 54%; height: 54%; }
+/* played: the magnet has a tick clipped to its edge and its mark written beside it */
+.tick.l { left: -5px; }
+.tick.r { right: -5px; }
+.tick { position: absolute; bottom: -5px; width: 23px; height: 23px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--paper); display: grid; place-items: center; }
+.tick svg { width: 13px; height: 13px; }
+.mk { position: absolute; z-index: 6; font: 400 42px/1 var(--hand); -webkit-text-stroke: .7px var(--paper); color: var(--paper); transform: translate(-50%, -50%) rotate(-4deg); }
+/* next: bigger, ringed, and the one yellow magnet, matching the button that plays it */
+.mag.next { width: var(--dn); height: var(--dn); margin: calc(var(--dn) / -2) 0 0 calc(var(--dn) / -2); background: var(--att); box-shadow: 0 4px 0 var(--att-deep), 0 8px 12px rgba(6,10,18,.45); }
+.mag.next::after { content: ''; position: absolute; inset: -11px; border: 3.5px solid var(--paper); border-radius: 50%; transform: translateY(2px); }
 
-/* ===== 3. Pegboard: ink, perforated, tags on hooks ===== */
-.peg .board { color: var(--paper); background-color: #1d2433;
-  background-image: radial-gradient(circle at 50% 50%, #0d1119 2.4px, rgba(255,255,255,.07) 3.2px, transparent 3.6px), linear-gradient(170deg, rgba(255,255,255,.04), transparent 50%, rgba(0,0,0,.18));
-  background-size: 24px 24px, 100% 100%; background-position: 12px 6px, 0 0; }
-.peg .cord { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; opacity: .85; }
-.peg .cord.todo { opacity: .3; stroke-dasharray: 2 5; }
-.peg .step { width: 58px; height: 70px; border-radius: 6px 6px 8px 8px; background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 #b9ae98, 0 10px 14px rgba(0,0,0,.45); padding-top: 10px; }
-.peg .step::before { content: ''; position: absolute; top: 7px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #1d2433; box-shadow: inset 0 1px 1px rgba(0,0,0,.6); }
-.peg .step::after { content: ''; position: absolute; top: -9px; left: 50%; width: 4px; height: 19px; margin-left: -2px; border-radius: 2px; background: linear-gradient(90deg, #8d939d, #dfe3e8, #8d939d); }
-.peg .step .n { bottom: 6px; right: 7px; color: rgba(27,34,48,.5); font-size: 9px; }
-.peg .step:not(.done):not(.next) { background: #3a4459; color: rgba(251,246,234,.85); box-shadow: 0 2px 0 #121722, 0 10px 14px rgba(0,0,0,.45); }
-.peg .step:not(.done):not(.next) .n { color: rgba(251,246,234,.5); }
-.peg .step.next { box-shadow: 0 0 0 3px #1d2433, 0 0 0 5px var(--paper), 0 12px 18px rgba(0,0,0,.5); }
-.peg .step .mk { color: var(--paper); }
-.peg .goal { width: 128px; height: 72px; border-radius: 8px; background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 #b9ae98, 0 10px 14px rgba(0,0,0,.45); }
-.peg .goal .val path { stroke: var(--biro); }
-.peg .foot { color: var(--paper); }
+.report { position: absolute; z-index: 6; transform: translate(-50%, -50%); }
+.report svg.ic { display: block; width: 30px; height: 30px; }
+.val { position: absolute; z-index: 6; transform: translate(-50%, -50%); font: 900 30px/1 var(--h); white-space: nowrap; }
+.val svg { position: absolute; left: -11%; top: -28%; width: 122%; height: 152%; overflow: visible; }
+.val path { fill: none; stroke: var(--paper); stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+.foot { position: absolute; z-index: 8; left: 22px; right: 22px; bottom: 24px; }
+.q { font: 900 24px/1 var(--h); white-space: nowrap; letter-spacing: -.01em; }
+.sub { font: 700 14px/1 var(--b); margin-top: 9px; color: rgba(251,246,234,.78); }
+.go { text-align: center; margin-top: 16px; font: 900 22px/1 var(--h); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--att); border-radius: 7px; padding: 17px 0 15px; box-shadow: 0 5px 0 var(--att-deep); }
+.w375 .q { font-size: 23px; }
+.foot.rest { bottom: 74px; }
+.w375 .foot.rest { bottom: 58px; }
+.w375 .foot { bottom: 20px; }
+.w375 .go { margin-top: 13px; padding: 15px 0 13px; }
+.w375 .mk { font-size: 37px; }
+.w375 .val { font-size: 27px; }
 </style>
 </head>
 <body>
 <div class="page">
-  <h1>Phone lobby: the climb, on a board of our own</h1>
-  <p class="lede">From your ranking (C, B, A): C's climb, with B's full-screen brand colour. No curve or price teaser on the opening screen. Shown at 390 × 844: Start, mid-run (3 of 6) and after the reveal. Every surface here is code, so we control every colour.</p>
-  <div class="notes">
-    <div><b>Sell the run</b>One line at the bottom: "What are you worth today?" and Start. Six steps up the board to the report at the top. No game names.</div>
-    <div><b>Crisp</b>Boards, steps, lines and text are all code: sharp at any zoom. Icons are placeholders until the drawn set comes in.</div>
-    <div><b>State</b>Upcoming steps are dark, finished ones are light with their mark beside them, and the next one is bigger with a ring.</div>
-    <div><b>The reveal</b>Not designed here. After step 6 the lobby hands over to the reveal (value-reveal session); the last frame shows the board once the reveal has finished.</div>
-  </div>
-
-  <section class="dir">
-    <h2><span class="k">1</span> Tactics board <span class="rec">Recommended</span></h2>
-    <div class="why">
-      <div><b>What</b>A magnetic tactics board in ink, the pitch marked in cream. Each step is a magnet, the run is a passing move up the pitch, and the report is the goal.</div>
-      <div><b>Why</b>It's football, not office furniture, and it's ours. The climb gets a meaning: you build the move to score. Pitch Pin and Odd Man Out already play on a pitch.</div>
-      <div><b>Risk</b>The pitch lines must stay faint so they don't compete with the steps.</div>
-    </div>
-    <div class="row" id="row1"></div>
-  </section>
-
-  <section class="dir">
-    <h2><span class="k">2</span> Enamel sign</h2>
-    <div class="why">
-      <div><b>What</b>Cream enamel with a thick ink border, like a stadium or station sign. The steps are ink enamel plaques, done ones turn cream, joined by a printed dotted line.</div>
-      <div><b>Why</b>The cleanest and most graphic. Reads like a badge. The cream screen is a change from all the ink.</div>
-      <div><b>Risk</b>Yellow on cream is softer than yellow on ink. Less football in the surface itself.</div>
-    </div>
-    <div class="row" id="row2"></div>
-  </section>
-
-  <section class="dir">
-    <h2><span class="k">3</span> Pegboard</h2>
-    <div class="why">
-      <div><b>What</b>Ink-painted perforated board, a kit-room or workshop wall. The steps are tags hung on steel hooks, joined by a cord.</div>
-      <div><b>Why</b>The most physical and tactile of the three, and a texture that is all code (the holes are a pattern).</div>
-      <div><b>Risk</b>The hole pattern is busy behind small icons, and it's another wall, close to the cork idea.</div>
-    </div>
-    <div class="row" id="row3"></div>
-  </section>
+  <h1>Phone lobby: the tactics board</h1>
+  <p class="lede">Every magnet is bright from the start. Finished games get a tick and their mark, and the next game is the big ringed one. The icons are placeholders.</p>
+  <h2>390 × 844</h2>
+  <div class="row" id="big"></div>
+  <h2>375 × 667</h2>
+  <div class="row" id="small"></div>
 </div>
 
 <script>
 const ORDER = ['spoofed', 'step', 'pin', 'mole', 'order', 'season'];
 const SC = { spoofed: 83, step: 61, pin: 44, mole: 90, order: 70, season: 55 };
-/* placeholder icons on a 24 grid, stroke only; the report is a filed sheet */
+/* placeholder icons, 24 grid */
 const IC = {
-  spoofed: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
-  step: '<rect x="2.5" y="8" width="11" height="8" rx="4"/><rect x="10.5" y="8" width="11" height="8" rx="4"/>',
-  pin: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
-  mole: '<circle cx="5" cy="8" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="8" r="2.2"/><circle cx="8.5" cy="16" r="2.2"/><circle cx="15.5" cy="16" r="2.2"/><circle cx="15.5" cy="16" r="4.4"/>',
-  order: '<path d="M5 20v-5M10 20v-8M15 20v-11M20 20V4"/>',
-  season: '<path d="M3 6l4 6 4-2 4 7 3-2 3 4"/><path d="M3 21h18" opacity=".5"/>',
-  report: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 15.5h7M9 19h4"/>',
+  spoofed: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5.5 5.5"/>',
+  step: '<rect x="1.8" y="7.5" width="12" height="9" rx="4.5"/><rect x="10.2" y="7.5" width="12" height="9" rx="4.5"/>',
+  pin: '<path d="M12 21.5s-6.8-6.6-6.8-11.7a6.8 6.8 0 0 1 13.6 0c0 5.100-6.800 11.700-6.800 11.700z"/><circle cx="12" cy="9.800" r="2.300"/>',
+  mole: '<path d="M8.500 3.500L3 6.500l2 4.500 2-.8V20.500h10V10.200l2 .8 2-4.500-5.500-3a3.500 3.500 0 0 1-7 0z"/><path d="M10 13l4 4M14 13l-4 4"/>',
+  order: '<path d="M4.500 20v-5M9.500 20v-8.500M14.500 20V8M19.500 20V4"/>',
+  season: '<path d="M3.500 3v17.500H21"/><path d="M7 15l3.500-5 3.500 2.500L20 5"/>',
+  report: '<path d="M5.500 2.500h9l4 4v15h-13z"/><path d="M9 11h6M9 14.500h6M9 18h3.500"/>',
 };
-const icon = (id) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[id]}</svg>`;
-const ring = `<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M88 9 C 70 -2, 20 0, 7 12 C -4 24, 14 38, 50 38 C 86 38, 101 26, 92 12 C 88 6, 76 3, 64 3"/></svg>`;
-const nDone = (s) => (s === 'start' ? 0 : s === 'mid' ? 3 : 6);
-const bar = `<div class="bar"><div class="wm">Football<span>Scouted</span></div><div class="allg">All games</div></div>`;
+const icon = (id) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${IC[id]}</svg>`;
+const tickOn = (side) => `<span class="tick ${side}"><svg viewBox="0 0 24 24" fill="none" stroke="#FBF6EA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5.500 5.500L20 6.500"/></svg></span>`;
+const RING = '<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M88 9 C 70 -2, 20 0, 7 12 C -4 24, 14 38, 50 38 C 86 38, 101 26, 92 12 C 88 6, 76 3, 64 3"/></svg>';
 
-/* Shared layout (board coords: 0,0 under the bar; board is 390 x 788). Steps climb from bottom to top. */
-const XS = [118, 262, 130, 258, 122, 250], YS = [520, 452, 384, 316, 248, 180];
-const GOAL = [195, 86];
-function climb(s, kind) {
-  const done = nDone(s);
-  const W = 390, H = 788;
-  /* the path: from the foot up through the six steps to the goal */
-  const P = [[195, 600], ...XS.map((x, k) => [x, YS[k]]), GOAL];
-  const seg = (a, b, k) => {
-    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, bend = (k % 2 ? -1 : 1) * 18;
-    return `M${a[0]} ${a[1]}Q${mx + bend} ${my} ${b[0]} ${b[1]}`;
-  };
-  let lines = '';
-  if (kind === 'tac') {
-    lines += `<g class="pitch"><path d="M22 596V40h346v556"/><path d="M22 350h346"/><circle cx="195" cy="350" r="46"/><circle class="spot" cx="195" cy="350" r="2.5"/>`
-      + `<rect x="95" y="40" width="200" height="92"/><path d="M160 132a40 40 0 0 0 70 0"/><circle class="spot" cx="195" cy="112" r="2"/>`
-      + `<path d="M22 52a12 12 0 0 0 12-12M356 40a12 12 0 0 0 12 12"/></g>`;
-    lines += `<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="rgba(251,246,234,.82)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
+/* one layout, two sizes: board height is the window less the 56 px bar */
+const SIZE = {
+  big:   { w: 390, h: 844, goal: [195, 18, 156, 62], top: 80, bottom: 624, y0: 566, y1: 178, d: 60, dn: 78, cls: '' },
+  small: { w: 375, h: 667, goal: [187.5, 10, 144, 50], top: 60, bottom: 468, y0: 424, y1: 134, d: 50, dn: 64, cls: 'w375' },
+};
+const SWING = [-74, 70, -62, 72, -70, 58];
+
+function lobby(state, S) {
+  const done = { start: 0, mid: 3, end: 6 }[state], cx = S.w / 2, H = S.h - 56;
+  const P = ORDER.map((_, k) => [cx + SWING[k], S.y0 + ((S.y1 - S.y0) * k) / 5]);
+  const [gx, gy, gw, gh] = S.goal, gl = gx - gw / 2, gr = gx + gw / 2, L = 20, R = S.w - 20;
+
+  /* pitch: mown stripes, lines, the goal and its net */
+  let g = '';
+  const band = (S.bottom - S.top) / 8;
+  for (let k = 0; k < 8; k += 2) g += `<rect class="stripe" x="${L}" y="${S.top + k * band}" width="${R - L}" height="${band}"/>`;
+  const mid = (S.top + S.bottom) / 2 + 30, bw = 112, bh = S.cls ? 50 : 66;
+  g += `<g class="pitch"><path d="M${L} ${S.bottom}V${S.top}H${R}V${S.bottom}M${L} ${mid}H${R}"/><circle cx="${cx}" cy="${mid}" r="${S.cls ? 40 : 52}"/>`
+    + `<path d="M${cx - bw} ${S.top}v${bh}h${2 * bw}v${-bh}M${cx - 34} ${S.top + bh}a38 30 0 0 0 68 0"/></g>`;
+  g += `<rect class="mouth" x="${gl}" y="${gy}" width="${gw}" height="${gh}"/>`;
+  let net = '';
+  for (let x = gl + 12; x < gr; x += 12) net += `M${x} ${gy}V${gy + gh}`;
+  for (let y = gy + 12; y < gy + gh; y += 12) net += `M${gl} ${y}H${gr}`;
+  if (state !== 'end') g += `<path class="net" d="${net}"/>`;
+  g += `<path class="frame" d="M${gl} ${gy + gh}V${gy}H${gr}V${gy + gh}"/>`;
+
+  /* the move: solid arrows once played, dots until then */
+  const Q = [...P, [gx, gy + gh + 2]];
+  for (let k = 0; k < 6; k++) {
+    const a = Q[k], b = Q[k + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
+    const rad = (n) => (n === 6 ? 4 : (n === done && state !== 'end' ? S.dn / 2 + 19 : S.d / 2 + 9));
+    const p = [a[0] + ux * rad(k), a[1] + uy * rad(k)], q = [b[0] - ux * rad(k + 1), b[1] - uy * rad(k + 1)], played = k < done;
+    let d = `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+    if (played) { const s = 9, rot = (t) => [q[0] - s * (ux * Math.cos(t) - uy * Math.sin(t)), q[1] - s * (uy * Math.cos(t) + ux * Math.sin(t))], e = rot(.6), f = rot(-.6); d += `M${e[0].toFixed(1)} ${e[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}L${f[0].toFixed(1)} ${f[1].toFixed(1)}`; }
+    g += `<path class="pass ${played ? '' : 'todo'}" d="${d}"/>`;
   }
-  /* shorten each pass so it starts and ends clear of the nodes */
-  const trim = (a, b, r1, r2) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d; return [[a[0] + ux * r1, a[1] + uy * r1], [b[0] - ux * r2, b[1] - uy * r2]]; };
-  P.slice(0, -1).forEach((a, k) => {
-    const b = P[k + 1];
-    const [p, q] = trim(a, b, k === 0 ? 0 : 38, k === P.length - 2 ? 40 : 40);
-    const isDone = k <= done - 1 || (k === 0 && done > 0);
-    const c = kind === 'tac' ? `pass ${k < done ? '' : 'todo'}` : kind === 'ena' ? `pass ${k < done ? 'done' : ''}` : `cord ${k < done ? '' : 'todo'}`;
-    if (k === 0) return; /* the move starts at step 1 */
-    lines += `<path class="${c}" d="${seg(p, q, k)}" ${kind === 'tac' && k < done + 1 ? 'marker-end="url(#ah)"' : ''}/>`;
-  });
-  let html = `<svg class="lines" viewBox="0 0 ${W} ${H}">${lines}</svg>`;
-  if (kind === 'ena') html = `<div class="band"></div>` + html + `<div class="gloss"></div>`;
+
+  let html = `<svg class="draw" viewBox="0 0 ${S.w} ${H}">${g}</svg>`;
   ORDER.forEach((id, k) => {
-    const c = k < done ? 'done' : k === done && s !== 'end' ? 'next' : '';
-    const left = XS[k] < 195;
-    const mk = k < done ? `<span class="mk" style="${left ? 'left:72px' : 'right:72px'}">${SC[id]}</span>` : '';
-    html += `<div class="node step ${c}" style="left:${XS[k] - 29}px;top:${YS[k] - (kind === 'peg' ? 35 : 29)}px"><span class="n">${k + 1}</span>${icon(id)}${mk}</div>`;
+    const [x, y] = P[k], next = k === done && state !== 'end', out = SWING[k] < 0 ? -1 : 1;
+    html += `<div class="mag ${next ? 'next' : ''}" style="left:${x}px;top:${y}px">${icon(id)}${k < done ? tickOn(out < 0 ? 'l' : 'r') : ''}</div>`;
+    /* the mark goes on the outside of the move, clear of the arrows */
+    if (k < done) html += `<span class="mk" style="left:${x + out * (S.d / 2 + 29)}px;top:${y}px">${SC[id]}</span>`;
   });
-  const gw = kind === 'tac' ? 120 : kind === 'ena' ? 130 : 128, gh = kind === 'tac' ? 62 : kind === 'ena' ? 64 : 72;
-  html += `<div class="node goal" style="left:${GOAL[0] - gw / 2}px;top:${GOAL[1] - gh / 2}px">${s === 'end' ? `<span class="val">£28.1m${ring}</span>` : icon('report')}</div>`;
-  if (s === 'end') {
-    html += `<div class="foot"><div class="q">You’re worth £28.1m</div><div class="cd-line">Next daily in <span class="cd">05:12</span></div></div>`;
-  } else {
-    html += `<div class="foot"><div class="q">What are you worth today?</div><div class="sub">${s === 'mid' ? '3 of 6 done' : '6 games · 6 min'}</div><div class="go">${s === 'mid' ? 'Continue' : 'Start'}</div></div>`;
-  }
-  return bar + `<div class="board">${html}</div>` + (s === 'end' ? '<span class="after">After the reveal</span>' : '');
+  html += state === 'end' ? `<div class="val" style="left:${gx}px;top:${gy + gh / 2 + 2}px">£28.1m${RING}</div>` : `<div class="report" style="left:${gx}px;top:${gy + gh / 2 + 2}px">${icon('report')}</div>`;
+  html += state === 'end'
+    ? '<div class="foot rest"><div class="q">Next run in <span class="cd">08:33</span></div></div>'
+    : `<div class="foot"><div class="q">What are you worth today?</div><div class="sub">${done ? `${done} of 6 done` : '6 games · 6 min'}</div><div class="go">${done ? 'Continue' : 'Start'}</div></div>`;
+  return `<div class="ph ${S.cls}" style="width:${S.w}px;height:${S.h}px;--d:${S.d}px;--dn:${S.dn}px"><div class="bar"><div class="wm">Football<span>Scouted</span></div><div class="allg">All games</div></div><div class="board">${html}</div></div>`;
 }
 
-const caps = { start: 'Start', mid: 'Mid-run · 3 of 6', end: 'After the reveal' };
-for (const [row, kind] of [['row1', 'tac'], ['row2', 'ena'], ['row3', 'peg']])
-  document.getElementById(row).innerHTML = ['start', 'mid', 'end'].map((s) => `<figure><div class="ph ${kind}">${climb(s, kind)}</div><figcaption>${caps[s]}</figcaption></figure>`).join('');
+const CAP = { start: 'Opening', mid: 'Mid-run', end: 'After the reveal' };
+for (const id of ['big', 'small'])
+  document.getElementById(id).innerHTML = Object.keys(CAP).map((s) => `<figure>${lobby(s, SIZE[id])}<figcaption>${CAP[s]}</figcaption></figure>`).join('');
 
 const pad = (n) => String(n).padStart(2, '0');
 function tick() {

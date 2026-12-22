@@ -6,9 +6,10 @@ coordinator (board-journey session). This session owns this folder only; it does
 
 ## RESUME HERE
 
-Gate 1, round 3, 2026-12-21: C (the climb) redrawn on three code-drawn boards of our own (tactics board, enamel
-sign, pegboard), cork dropped. Waiting for Jonno to pick a board. Nothing generated, no credits spent (balance 572.5).
-Draft: `design-drafts/mobile-lobby/directions.html` (opens by double-click). Rounds 1-2 are in git history.
+2026-12-22: Jonno picked the **tactics board** (via the coordinator). The opening screen is redrawn with bright
+magnets and waits for his OK. After that: re-quote the icon set, he types the approval in this session, then build.
+Nothing generated, no credits spent. Draft: `design-drafts/mobile-lobby/directions.html` (opens by double-click):
+opening, mid-run and after the reveal, at 390x844 and 375x667. Earlier rounds are in git history.
 
 ## Brief
 
@@ -56,7 +57,41 @@ String, type, icons in code/SVG. The one raster is the cork background (4k high,
 Icons in the draft are placeholders. Per the brand rule (hand-coded marks read "computer coded"), the six icons are
 generated as a set, then pixel-fitted to SVG.
 
-## Round 3 (2026-12-21): Jonno's verdict and the boards
+## Round 4 (2026-12-22): the tactics board, opening screen fixed
+
+Jonno's pick, with one fix: unplayed games were dark magnets on a dark board, so the opening was the dullest state.
+- **Every magnet is cream with an ink icon from the start.** The board is a step lighter than the brand ink (#26334a,
+  stripes #2b3951) so the bar, the goal and the magnets separate from it. That tone is new, not in `style.html`.
+- **Unplayed:** plain cream magnet, dotted line on to the next. **Played:** a tick clipped to its outer edge, the mark
+  handwritten outside it, a solid arrow onward. **Next:** bigger, cream ring, yellow.
+- Yellow is on two things, the next magnet and Start/Continue. They do the same thing, and the brand rule already
+  allows yellow on the Next flag. If he wants one yellow only, the magnet goes cream and keeps its size and ring.
+- The report sits in a real goal on the goal line; after the reveal the goal holds the ringed value. The foot then
+  shows only the countdown. A played magnet reopens its game; the goal reopens the report.
+- Checked in the browser: headline, marks and buttons fit at both sizes, sharp at 3x. Safari's bars leave a 390x844
+  phone about 664 px of height, so the 667 layout is the one many players will really see.
+- Step icons are still placeholders.
+
+**Hand-over to the reveal:** after game 6 the lobby shows Crowd, planned (not built yet) as `games/journey/Reveal.tsx` on
+`claude/value-reveal-1f06a2` (self-contained, sized by its container, cream ring). When it finishes, the value lands
+in the goal. How it travels there is still to agree with that session.
+
+### Surfaces still on cork (not to be touched until Jonno decides)
+
+- `games/journey/Journey.tsx`: `plate.webp` (the room), `.jy-cork` and `.jy-grain` (`cork-detail.webp`), the
+  keepsakes, the clouds, steam and bobblehead, the panel's pin.
+- `games/journey/journey.css`: `.jy-cork`, `.jy-grain`, and the six "Skins" sections. Every pinned piece draws
+  `pin-head.webp` in a `::before`; shadows are cork brown (`rgba(40,20,5,...)`). Spoofed's arrows and Chain's links are
+  ink marker lines, which would need to turn cream on a dark board.
+- `games/journey/camera.ts`: the phone fly-in closes in until the cork fills the window (`cork` rect).
+- `games/journey/board.ts`: `CORK`, `FRAME`, `STOPWATCH`, item positions, and the painted pieces (`print-*`, `card-*`,
+  `pitch-sheet`, `graph-blank`, `string`). `Defs.tsx`: the pitch sheet and pin head as SVG fills.
+- `games/journey/Clipboard.tsx`: `memo.webp`; its `Report` is replaced by the reveal.
+- `games/journey/skins-preview.css`: the dev preview's cork. Wording only: `app/page.tsx`, `app/journey/page.tsx`
+  (the page description says "cork board").
+- The games' own code (`games/<name>/run`) has no cork in it.
+
+## Round 3 (2026-12-21): Jonno's verdict and the boards (tactics board picked, see round 4)
 
 Jonno ranked the round-2 directions C, B, A: "A looks cramped. B is weak because we are pushing the curve at the
 beginning which is silly, but the colours covering the screen look kind of nice and crisp. C if assets were invested
@@ -81,7 +116,7 @@ lobby hands over to it, and lands on that finished state afterwards.
 Knock-on outside this folder, for the coordinator: the games' in-game surface is cork (`.jy-grain`, journey skins).
 If the lobby leaves cork, the games should land on the same board, or the fly-in changes world on the way in.
 
-## Generation plan (round 3, quoted 2026-12-21, nothing spent)
+## Generation plan (quoted 2026-12-21, nothing spent, not approved; re-quote first)
 
 Every board is code, so there is no cork tile and no background plate.
 1. **Icon set (needed whatever board):** seven icons on one sheet, the six games plus the report, GPT Image 2.6
