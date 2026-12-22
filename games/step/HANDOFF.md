@@ -11,6 +11,26 @@ reverted the British grade words (keep Basic … Elite) and asked for the merge
 to `main`, same day. He took every recommendation in the spec: 4 steps, five grades site-wide, one
 shot, run = average rounded to the nearest (was rounded down until 2026-11-16), automatic daily. Points per card from 2026-11-17 (`cardPoints`: a band per grade placed by depth, total under the plaque and in the share line, no maximum shown).
 
+## The middle card without a photo: draft, waiting for Jonno (2026-12-22)
+
+`/journey/trace` (dev only, `app/journey/trace/`), on a real question judged
+by the game's own rule: Hazard to AC Milan. Three options, each open, name
+chosen, right, wrong and at all five grades. **Nothing is built into the game.**
+
+- **A. The link (recommended):** name large, two crests above it. The unknown
+  club is a dashed ring; right, the crests close and lock, and the grade case
+  goes round it as now.
+- **B. The record:** name, then games for each club in biro. More to read.
+- **C. The bridge:** no middle card, one wide strip under both. Biggest name,
+  but it needs about 90 px more height on a phone.
+
+The given player should keep a photo, with givens limited to players who have
+one: the public pool has 479 and 30 of the next 36 givens already do. The
+obvious answer shows its linking crest instead of a face.
+
+**Name plates** size their type to the name (`src/lib/name-fit.ts`, sizes in
+journey.css), here and in Spoofed, the order, pin and mole games.
+
 ## Card ground: grade material (2026-10-28, live)
 
 Jonno picked it on `/grounds` (photo-pipeline branch, dev only). A player

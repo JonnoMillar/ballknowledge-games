@@ -12,6 +12,36 @@ lines, 4 the top scorer with tally. Team locks green once right; season feedback
 After the last guess: the answer and that year's champion. Daily from
 2000/01; endless mode over a year range the player picks.
 
+## In the daily run: the season is given (2026-12-22, branch `claude/games-pass-c3b15d`)
+
+Jonno: guessing the exact year was the weak part. Only the run's task
+changed; `/season-line` keeps its own rules.
+
+- **Rules** (`run/`, `lib/run.ts`): season and whole line shown from the
+  start. Club: three guesses from that season's clubs; miss 1 names the
+  nearest rival and its line, miss 2 a squad player. Scorer: five real squad
+  players, two goes. Then club, scorer, goals and one true line (`fact.ts`).
+  Out of 100, the club worth most. A missed club still gets the scorer step.
+- **No early answers:** the browser holds only guesses. Every reply comes from
+  `/api/season-line/run`, which never sends the club, the scorer or a joint
+  scorer before it is earned (tests).
+- **Difficulty:** Easy, Medium or Hard, worked out from the data, with bars.
+- **Boards:** `data/run-boards.json` (132) and `data/run.json` (schedule),
+  topped up by the same daily job (`npm run run:days`). 2026-12-22 and 12-23
+  are old-schedule boards; new ones from 12-24. If `main` changed `run.json`
+  meanwhile, take this branch's and rerun `npm run run:days`.
+- **Spread, 2026-12-24 to 2027-02-21:** 49 of 60 since 2015, none before
+  2010. Easy 22, Medium 17, Hard 21.
+- **Report:** the saved item holds `{date, clubs, scorers}`; POST it to
+  `/api/season-line/run` for everything the day showed. Old saves still open.
+- **Goals** are league goals from Wikipedia, checked against the FPL archive
+  on 75 boards. One differs: Kane 2017-18, 29 there and 30 here (a disputed
+  goal).
+- **Dev:** `/journey/day?game=season&date=2026-12-27` plays one game of the
+  run (any of the six by id; only the season opens future dates).
+  `/journey/skins` shows its states. Both 404 in production.
+- Stale: `docs/daily-run.md` section 2 still describes the old rules.
+
 ## Gate 1: data check (2026-10-15)
 
 All free, no keys, no cost.
