@@ -30,8 +30,10 @@ changed; `/season-line` keeps its own rules.
   topped up by the same daily job (`npm run run:days`). 2026-12-22 and 12-23
   are old-schedule boards; new ones from 12-24. If `main` changed `run.json`
   meanwhile, take this branch's and rerun `npm run run:days`.
-- **Spread, 2026-12-24 to 2027-02-21:** 49 of 60 since 2015, none before
-  2010. Easy 22, Medium 17, Hard 21.
+- **Spread:** 27 days are scheduled (2026-12-24 to 2027-01-19), 22 of them
+  since 2015, none before 2010. Running the scheduler on to 2027-02-21 gives
+  49 of 60 since 2015 (Easy 22, Medium 17, Hard 21); those later days can
+  still change when the daily job adds them.
 - **Report:** the saved item holds `{date, clubs, scorers}`; POST it to
   `/api/season-line/run` for everything the day showed. Old saves still open.
 - **Goals** are league goals from Wikipedia, checked against the FPL archive
