@@ -41,7 +41,7 @@ export default function Pitch({
       </svg>
       <div className="bf-pitch__crest" title={team}><TeamBadge team={team} size={38} /></div>
       {lines.map((line, l) => (
-        <div key={l} className={`bf-pitch__line${reveal && reveal.at[0] === l ? ' has-tab' : ''}`}>
+        <div key={l} className={`bf-pitch__line${reveal && reveal.at[0] === l ? ' has-tab' : ''}`} style={{ ['--n' as string]: line.length, ['--row' as string]: letters(line) }}>
           {line.map((s, k) => {
             const at: At = [l, k];
             const data = `${l}:${k}`;
@@ -78,6 +78,9 @@ function Flip({ data, fake, real, caught, edge }: { data: string; fake: Slot; re
     </span>
   );
 }
+
+/** The line's names side by side, in letters of the big type (first names are written at about three fifths of it). */
+const letters = (line: Slot[]) => Math.round(line.reduce((n, s) => n + Math.max(last(s.name).length, 0.62 * s.name.indexOf(' ')), 0));
 
 const last = (name: string) => name.slice(name.indexOf(' ') + 1);
 

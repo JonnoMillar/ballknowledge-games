@@ -1,6 +1,7 @@
 'use client';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { crestPath } from '../../../src/lib/clubs';
+import { plateFit } from '../../../src/lib/name-fit';
 import ClubBadge, { shortClubName } from '../../../components/ClubBadge';
 import type { ItkStop } from '../lib/types';
 import type { Pick } from '../lib/progress';
@@ -65,6 +66,7 @@ export default function Trail({ stops, picks, fakeIndex, real, pending, locked, 
   /** One side of a crest sticker: year and loan tag, crest, name. */
   const face = (clubId: string, clubName: string, s: ItkStop, cls: string) => {
     const name = shortClubName(clubName);
+    const plate = plateFit(name);
     return (
       <span className={`tcard__face ${cls}`}>
         <span className="tcard__top">
@@ -78,7 +80,7 @@ export default function Trail({ stops, picks, fakeIndex, real, pending, locked, 
             <img src={crestPath(clubId)} alt="" draggable={false} onError={() => setBroken((b) => new Set(b).add(clubId))} />
           )}
         </span>
-        <span className={`tcard__name display ${name.length > 14 ? 'tcard__name--long' : ''}`}>{name}</span>
+        <span className={`tcard__name display ${name.length > 14 ? 'tcard__name--long' : ''} ${plate.className}`} style={plate.style}>{name}</span>
       </span>
     );
   };

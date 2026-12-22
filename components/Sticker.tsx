@@ -5,6 +5,7 @@ import { useDraggable } from '@dnd-kit/core';
 import type { Named } from '../src/lib/chain/client';
 import type { PortraitImage } from '../src/lib/portraits';
 import { plateName } from '../src/lib/short-name';
+import { plateFit } from '../src/lib/name-fit';
 import { crestPath } from '../src/lib/clubs';
 
 /**
@@ -97,6 +98,7 @@ export function StickerFace({
   const name = plateName(player.id, player.name).toUpperCase();
   const seam = ground.liveA && ground.liveB && ground.a !== ground.b;
   const fit = !image ? 'kit' : image.fit;
+  const plate = plateFit(name);
   return (
     <div ref={ref} {...rest} className={`sticker${fit !== 'kit' ? ' sticker--shot' : ''} ${className}`} title={player.name}>
       <div className={`sticker__photo sticker__photo--${fit}`}>
@@ -107,7 +109,7 @@ export function StickerFace({
         {flag && process.env.NODE_ENV === 'development' && image?.fit === 'box' ? <FlagPhoto id={player.id} /> : null}
       </div>
       <div className="sticker__plate">
-        <span className={`sticker__name ${name.length > 10 ? 'sticker__name--long' : ''}`}>{name}</span>
+        <span className={`sticker__name ${name.length > 10 ? 'sticker__name--long' : ''} ${plate.className}`} style={plate.style}>{name}</span>
         {index !== undefined ? <span className="sticker__no">{index}</span> : null}
       </div>
     </div>

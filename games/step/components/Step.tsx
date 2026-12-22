@@ -12,6 +12,7 @@ import { recordCards, type CardNews } from '../../../src/lib/collection';
 import { localDate } from '../../../src/lib/daily';
 import { GRADE_WORD, gradeRank } from '../../../src/lib/chain/grade';
 import { plateName } from '../../../src/lib/short-name';
+import { plateFit } from '../../../src/lib/name-fit';
 import { cardPoints, NAME, runPoints, STEPS, runGrade, shareLine } from '../lib/rules';
 import Slam from './Slam';
 import { loadRun, saveRun, type Run } from '../lib/progress';
@@ -352,13 +353,14 @@ function Tally({ to, run }: { to: number; run: boolean }) {
 /** A club as a sticker: its crest on its colour, its name on the plate. */
 function ClubSticker({ c }: { c: StepClub }) {
   const name = shortClubName(c.club.name);
+  const plate = plateFit(name);
   return (
     <div className="sticker sticker--still step-club" title={c.club.name}>
       <div className="sticker__photo" style={{ background: c.colour }}>
         <span className="step-club__crest"><ClubBadge clubId={c.id} club={c.club} size={56} /></span>
       </div>
       <div className="sticker__plate">
-        <span className={`sticker__name ${name.length > 10 ? 'sticker__name--long' : ''}`}>{name.toUpperCase()}</span>
+        <span className={`sticker__name ${name.length > 10 ? 'sticker__name--long' : ''} ${plate.className}`} style={plate.style}>{name.toUpperCase()}</span>
       </div>
     </div>
   );

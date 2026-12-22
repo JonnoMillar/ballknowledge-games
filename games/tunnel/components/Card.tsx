@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Figure } from '../../../components/Sticker';
+import { nameLetters, plateFit } from '../../../src/lib/name-fit';
 import type { PortraitImage } from '../../../src/lib/portraits';
 import type { Category } from '../lib/rules';
 import type { TunnelPlayer } from '../lib/types';
@@ -57,6 +58,7 @@ export function Card({ player, idx, cat, value, shown: out = true, roll, right, 
   disabled?: boolean;
 }) {
   const v = value === null ? null : shown(cat, value);
+  const name = plateFull(player.name), plate = plateFit(name);
   const cls = ['tn-card', 'vt', selected ? 'is-selected' : '', dragging ? 'is-dragging' : '', out && roll && v ? 'is-new' : '', right === true ? 'is-right' : right === false ? 'is-wrong' : ''].filter(Boolean).join(' ');
   return (
     <li className="tn-slot">
@@ -65,7 +67,7 @@ export function Card({ player, idx, cat, value, shown: out = true, roll, right, 
           <Photo image={player.image} />
         </span>
         {badge && right !== null ? <span className={`tn-card__badge${right ? ' is-right' : ''}`} aria-label={right ? 'Right spot' : 'Wrong spot'}>{right ? '✓' : '✕'}</span> : null}
-        <span className="tn-card__name display">{player.name}</span>
+        <span className={`tn-card__name display ${plate.className}`} style={plate.style}>{name}</span>
         {v ? (
           <span className="tn-card__value" style={out ? undefined : { visibility: 'hidden' }} title={cat === 'followers' ? value!.toLocaleString('en-GB') : undefined}>
             <b className="display">{roll && out && cat !== 'age' ? <Roll to={value!} cat={cat} /> : v.big}</b> <span>{v.unit}</span>
@@ -75,6 +77,9 @@ export function Card({ player, idx, cat, value, shown: out = true, roll, right, 
     </li>
   );
 }
+
+/** The whole name, or an initial for the first where the rest needs the room: T. Alexander-Arnold. */
+const plateFull = (name: string) => (nameLetters(name, 2) > 14 ? name.replace(/^(\S)\S* /, '$1. ') : name);
 
 /** A number that counts up to its value as it lands. */
 function Roll({ to, cat }: { to: number; cat: Category }) {
