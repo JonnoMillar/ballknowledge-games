@@ -1,3 +1,4 @@
+import { reportValue } from './score';
 import type { TaskId, TaskResult } from './tasks';
 
 /**
@@ -17,6 +18,9 @@ export interface RunDay {
 }
 
 const KEY = 'run.progress.v1';
+
+/** The first day with a run: the archive goes back to here. */
+export const RUN_START = '2026-11-13';
 
 export const allRuns = (): Record<string, RunDay> => {
   try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, RunDay>; } catch { return {}; }
@@ -45,13 +49,24 @@ export function bestThisMonth(runs: Record<string, RunDay>, today: string): numb
   return rs.length ? Math.max(...rs) : null;
 }
 
+/** The player's record over every filed run, archive days included; the streak counts days played on the day. Values in £m. */
+export function recordOf(runs: Record<string, RunDay>, today: string): { streak: number; played: number; average: number; best: number } {
+  const values = Object.values(runs).flatMap((r) => (r.score !== undefined ? [reportValue(r.score)] : []));
+  return {
+    streak: streakOf(streakDates(runs), today).current,
+    played: values.length,
+    average: values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0,
+    best: Math.max(0, ...values),
+  };
+}
+
 /** A rest day is banked for every REST_EVERY days in a row played, at most REST_MAX banked. */
 export const REST_EVERY = 7;
 export const REST_MAX = 2;
 
 export interface Streak { current: number; best: number; banked: number; rests: string[] }
 
-const addDay = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+export const addDay = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 /**
  * Days with a finished run, on the player's own dates (section 6). A missed

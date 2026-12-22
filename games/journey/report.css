@@ -1,0 +1,66 @@
+/* The Report (Report.tsx): the reveal's ink and cream, carried on. It takes --bg, --fg, --h and --b from .rv (reveal.css).
+   Yellow is Share's alone. */
+.rp { --line: rgba(251,246,234,.16); --soft: rgba(251,246,234,.7); display: grid; gap: 26px; font-family: var(--b); color: var(--fg); user-select: text; -webkit-user-select: text; }
+.rp :is(h2, h3, h4, p, ul, dl, dd) { margin: 0; padding: 0; }
+.rp ul { list-style: none; }
+.rp button, .rp a { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+.rp :is(button, a):focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 4px; }
+.rp-share { height: 52px; border: 0; border-radius: 6px; background: #F5AF3E; cursor: pointer; transition: transform 140ms ease-out; }
+.rp .rp-share { color: #1B2230; font: 800 17px/1 var(--b); }
+.rp-share:active { transform: scale(.98); }
+@media (hover: hover) { .rp-share:hover { background: #F9BE5C; } }
+
+.rp-list { border-top: 1px solid var(--line); }
+.rp-list > li { border-bottom: 1px solid var(--line); }
+.rp-row { width: 100%; min-height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; text-align: left; }
+.rp button.rp-row { cursor: pointer; font: 700 16px/1.2 var(--b); }
+.rp div.rp-row { font: 700 16px/1.2 var(--b); }
+.rp-name { flex: 1; min-width: 0; }
+.rp-mark { font: 900 21px/1 var(--h); }
+.rp-add { min-width: 4.4em; text-align: right; font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
+.rp-chev { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .7; transition: transform 240ms cubic-bezier(.2,.8,.2,1); }
+.is-open > .rp-row .rp-chev { transform: rotate(180deg); }
+
+.rp-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 280ms cubic-bezier(.2,.8,.2,1); }
+.is-open > .rp-fold { grid-template-rows: 1fr; }
+.rp-fold > div { overflow: hidden; visibility: hidden; transition: visibility 280ms; }
+.is-open > .rp-fold > div { visibility: visible; }
+.rp-wait { padding: 4px 0 18px; color: var(--soft); font-size: 15px; }
+.rp-wait button { padding: 6px 0; border: 0; background: none; color: var(--fg); font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+.rp-round { padding: 6px 0 20px; }
+.rp-round + .rp-round { padding-top: 18px; border-top: 1px dashed var(--line); }
+.rp-round h3 { font: 800 16px/1.25 var(--b); }
+.rp-sub { margin-top: 2px !important; color: var(--soft); font: 500 14px/1.3 var(--b); }
+.rp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+.rp-cols.is-one { grid-template-columns: 1fr; }
+.rp-cols h4 { margin-bottom: 6px; color: var(--soft); font: 700 13px/1.2 var(--b); }
+.rp-cols li { display: flex; gap: 7px; padding: 2px 0; font: 700 15px/1.3 var(--b); }
+.rp-cols li > span { min-width: 0; overflow-wrap: anywhere; }
+.rp-cols li.is-no > span { color: var(--soft); font-weight: 500; }
+.rp-cols li svg { flex: none; width: 14px; height: 14px; margin-top: 3px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.rp-cols small { font: 500 13px/1 var(--b); color: var(--soft); white-space: nowrap; }
+.rp-fact { margin-top: 12px !important; font: 500 15px/1.4 var(--b); color: var(--fg); opacity: .85; }
+.rp-pitch { display: block; width: 100%; max-width: 300px; margin-top: 14px; }
+.rp-pitch path { fill: none; stroke: var(--fg); stroke-opacity: .35; stroke-width: .4; }
+.rp-pitch line { stroke: var(--fg); stroke-opacity: .7; stroke-width: .35; stroke-dasharray: 1 1; }
+.rp-pitch circle { fill: var(--fg); }
+.rp-pitch circle.you { fill: var(--bg); stroke: var(--fg); stroke-width: .5; }
+.rp-pitch text { fill: var(--fg); font: 700 3.4px/1 var(--b); }
+
+.rp-sec h2 { margin-bottom: 8px; color: var(--soft); font: 700 14px/1.2 var(--b); }
+.rp-find { font: 800 19px/1.3 var(--b); text-wrap: balance; }
+.rp-rec { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 12px; }
+.rp-rec dt { color: var(--soft); font: 500 13px/1.2 var(--b); }
+.rp-rec dd { margin-top: 4px; font: 900 20px/1 var(--h); white-space: nowrap; }
+.rp-next, .rp-next p { font: 700 16px/1.3 var(--b); color: var(--fg); }
+.rp-next a { display: inline-block; padding: 8px 0; }
+/* On a phone this is the way to them: the bar only has room for one. */
+.rp-more { justify-self: start; padding: 8px 0; }
+.rp a.rp-more { font: 700 16px/1.3 var(--b); }
+@media (max-width: 599px) { .jy-bar nav > button + .jy-more { display: none; } }
+.rp-days { padding-bottom: 12px; }
+.rp-days a { min-height: 44px; display: flex; align-items: center; gap: 12px; text-decoration: none; font: 500 15px/1.2 var(--b); }
+.rp-days a:hover b { text-decoration: underline; }
+.rp-days a > span:first-child { min-width: 2.6em; color: var(--soft); }
+@media (prefers-reduced-motion: reduce) { .rp-fold, .rp-chev, .rp-share { transition: none; } }

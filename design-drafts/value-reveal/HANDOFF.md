@@ -5,8 +5,42 @@ coordinator. This session writes notes here only; it never merges or pushes.
 
 ## RESUME HERE
 
-**Gate 2 (build), 2026-12-22: Crowd is built on this branch, waiting for Jonno to watch it. Not merged, not pushed.**
-Watch: `/journey?reveal=74` and `/journey?reveal=48` (dev server on this worktree).
+**Gate 3 (value curve and the Report), 2026-12-22: built on this branch, waiting for Jonno. Not merged, not pushed.**
+Links, nothing to play and nothing saved: `/journey?reveal=74`, `?reveal=48` (the reveal, then the Report under it),
+`?report=74`, `?report=48` (straight to the Report). Any other R works too, with marks but no answers. After approval,
+the next piece here is the menu, archive and record pages.
+
+- **Value**: `reportValue(R) = 1 + 199 * (R/100)^4.2`. 48 is £10.1m, 60 £24.3m, 74 £57.2m, 85 £101.6m, 100 £200m.
+  Over about £149.5m (5% above our dearest fee) the deal line is "More than any transfer on our list", with no fee,
+  year or club; the old `/run` handles that too.
+- **The Report** (`games/journey/Report.tsx`, `report.css`): Share, the games (a row opens on its rounds), best find,
+  record, countdown (or today's assignment, if it is still to play), archive, other games. It knows nothing about any
+  one game: it draws `RecapRound`s (`src/lib/run/recap.ts`) from `POST /api/run/recap`, which gets only finished games.
+- **Layout** (`reveal.css`): under 600 px the card stops short of the foot so Share is in sight once it settles; up to
+  1059 px the Report sits under the card at its width; wider, the card steps left and the Report comes in beside it.
+- **Opening**: a filed day lands on its Report, no animation, with Replay on the card. `?date=YYYY-MM-DD` opens a past
+  day on the board (from 2026-11-13). A click on the filed sheet, or Report in the bar, goes back to it.
+- **Bar**: "Leave game", "Today's games" (a past day: "20 Dec games"), and on the board "Report" and "Other games". A
+  phone has room for one, so a filed day shows Report there and "Other games" is at the Report's foot.
+- **Answers**: all six games already kept the player's own. Rumours and Link keep them in their own progress, handed in
+  by `JourneyRoute.tsx` (`kept`); the rest are in the run's `items`. Where they are missing, the row shows the answer
+  alone; a game whose day is gone shows its mark and does not open.
+- **Archive** is the last 7 days in a fold, until its page is built.
+- **Merging games-pass**: it changes Read the season, so `app/api/run/recap/season.ts` may stop compiling (it calls
+  `runView`). Rewrite that one file to its new questions, one `RecapRound` each; the Report needs no change. The season
+  answers in `games/journey/sample.ts` need the same.
+
+**Checked 2026-12-22** at 390x844, 375x667, 1440x900 (and 1024x768): a run filed for real (five marks seeded, the sixth
+played), reopened, left and reopened from the sheet; an old day with every answer, one with two games and no answers,
+an unfinished day (no Report, no answers asked for), an unplayed past day, junk dates, a failed load and its retry,
+£200.0m at 375, reduced motion, Share's copy. `npx tsc --noEmit` clean,
+`npm test` 2268 passed, production build clean.
+**Not checked**: the native share sheet, a real phone, Safari, how the sound sounds.
+
+Seen, not touched: the pool names a goalkeeper "Antonio Mirante el flecheiro" (`data/pool.json`, Q603681), and he can
+come up as a best answer.
+
+### Gate 2 (2026-12-22): Crowd, not yet watched by Jonno. Its figures below are on the old curve.
 
 - `games/journey/Reveal.tsx`: the component. Card, clock, tap or Escape to skip, reduced motion (starts on the last
   frame), sound button (off by default, kept in `run.sound.v1`), deal line, screen-reader text.
@@ -16,8 +50,8 @@ Watch: `/journey?reveal=74` and `/journey?reveal=48` (dev server on this worktre
 - `src/lib/run/score.ts`: `boosts(marks)`. Tests: `tests/run/score.test.ts`, `games/journey/tests/reveal.test.ts`.
 
 **The hook, for the new lobby** (`claude/mobile-lobby-85ffe5`). One element in `Journey.tsx`:
-`<Reveal open r title games from />`. `open` true plays it, false sends it back; `from` gives the rectangle it grows out
-of and returns to. It sits below the site bar (`--bar`). `setReveal(r)` runs before the flight and Clipboard's `held`
+`<Reveal open how title games from>` with the Report as its child. `open` true opens it (`how`: play, open or land), false sends it back; `from` gives the rectangle it grows out
+of and returns to. It sits below the site bar (`--bar`). `setHeld(true)` runs before the flight and Clipboard's `held`
 hides the sheet's own figure until the reveal has played (it used to show the answer during the flight). The sheet
 that stays on the board (`Report` in `Clipboard.tsx`) is now still; its old count-up is gone, so `.rep.is-live` and
 `jy-draw` in `journey.css` are unused and can go when that file is next touched.
@@ -49,6 +83,8 @@ boosts the number ("+£3.6m"); then the final figure shimmers, locks in, shrinks
 on it.
 
 ## The maths: what each game adds
+
+(Worked out on the old curve, `1.0 × 1.05^R`. The split and its reasons carry over to the new one; the figures do not.)
 
 `reportValue(R) = 1.0 × 1.05^R`, and R is the mean of the six marks, so the value is a product of one factor per
 game (`1.05^(mark/6)`). Splitting it into six "+£Xm" needs care.

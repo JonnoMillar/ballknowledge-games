@@ -1,14 +1,17 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react';
-import { dayNumber, localDate } from '../../src/lib/daily';
+import { dayNumber, localDate, shortDate } from '../../src/lib/daily';
 import { markDone } from '../../src/lib/today';
-import { allRuns, loadRunDay, saveRunDay, streakDates, streakOf, type RunDay } from '../../src/lib/run/progress';
+import { addDay, allRuns, loadRunDay, RUN_START, saveRunDay, streakDates, streakOf, type RunDay } from '../../src/lib/run/progress';
 import { markOf, MARK_WORD, runScore } from '../../src/lib/run/score';
 import { RUN_TASKS, type RunTaskDef, type RunTaskProps, type TaskId, type TaskResult } from '../../src/lib/run/tasks';
 import { A, CORK, FRAME, H, heroRect, itemRect, ITEMS, PIECES, STOPWATCH, threadPaths, W, XI_LINES_URL } from './board';
 import { createCamera, type Camera, type ViewKey } from './camera';
 import { Clipboard } from './Clipboard';
-import { Reveal } from './Reveal';
+import { Report } from './Report';
+import { Reveal, type How } from './Reveal';
+import { marksFor } from './reveal-scene';
+import type { Preview } from './sample';
 import JourneyDefs from './Defs';
 import Wordmark from '../../components/Wordmark';
 import { Watch } from './Watch';
@@ -18,8 +21,10 @@ import { Shirt } from './Shirt';
  * The daily run played round the cork board (journey.md). The board is the
  * hub: Start on the clipboard, the camera flies along the string to each game
  * in turn, the game's real RunTask plays on a paper sheet pinned over its
- * pieces, and the report is filed on the clipboard. The route hands in the
- * RunTasks; this never imports a game.
+ * pieces, and the report is filed on the clipboard: the reveal plays, then
+ * the Report. A finished day opens on its Report. ?date= opens a past day.
+ * The route hands in the RunTasks, and `kept`, which reads what a game stores
+ * of the player's answers itself; this never imports a game.
  */
 type Fit = { hit: [number, number, number, number]; hs: number; hx: number; hy: number };
 const LEAVE_MS = 360;
@@ -44,7 +49,11 @@ const KEEPS: [string, number, number, number, number, number, boolean][] = [
 /** The window's clouds: [sprite, width % of the sky, top %, seconds to cross, where it starts, % of the sky]. */
 const CLOUDS: [number, number, number, number, number][] = [[1, 28, 0, 140, 10], [4, 18, 36, 110, 62], [6, 32, -8, 170, -30], [3, 22, 22, 125, 38]];
 
-export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, ComponentType<RunTaskProps>>> }) {
+export default function Journey({ tasks, kept }: {
+  tasks: Partial<Record<TaskId, ComponentType<RunTaskProps>>>;
+  /** The player's answers a date, for the games that keep them outside the run's record. */
+  kept: (date: string) => Partial<Record<TaskId, unknown>>;
+}) {
   const list = RUN_TASKS.filter((t) => tasks[t.id]);
   const order = list.map((t) => t.id);
   const [date, setDate] = useState<string | null>(null);
@@ -54,7 +63,9 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   const [leaving, setLeaving] = useState(false);
   const [atReport, setAtReport] = useState(false);
   const [review, setReview] = useState(false); // a finished game reopened to see how it went: nothing is filed again
-  const [reveal, setReveal] = useState<number | null>(null); // R to reveal (once per filing): set on the way to the report, so the sheet gives nothing away
+  const [held, setHeld] = useState(false); // on the way to the reveal and during it, so the sheet gives nothing away
+  const [how, setHow] = useState<How>('play');
+  const [preview, setPreview] = useState<Preview | null>(null); // a day nobody played, for looking at the reveal and the Report
   const [fits, setFits] = useState<Partial<Record<TaskId, Fit>>>({});
   const vpRef = useRef<HTMLDivElement>(null), worldRef = useRef<HTMLDivElement>(null), vigRef = useRef<HTMLDivElement>(null), threadRef = useRef<SVGSVGElement>(null);
   const cam = useRef<Camera | null>(null);
@@ -68,16 +79,19 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
     return () => mq.removeEventListener('change', on);
   }, []);
 
-  // The day and the run so far; ?reveal=74 previews the report at that R without touching the record (dev).
+  // The day and the run so far. A day already filed opens on its Report.
   useEffect(() => {
-    const d = localDate();
+    const today = localDate(), q = new URLSearchParams(location.search), asked = q.get('date') ?? '';
+    const real = /^\d{4}-\d{2}-\d{2}$/.test(asked) && !Number.isNaN(Date.parse(asked)) && addDay(asked, 0) === asked;
+    const d = real && asked >= RUN_START && asked < today ? asked : today, r = loadRunDay(d);
     setDate(d);
-    setRun(loadRunDay(d));
-  }, []);
+    setRun(r);
+    if (r.score !== undefined && !q.has('reveal') && !q.has('report')) land();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const done = (k: number) => !!run.results[order[k]!];
-  const nextIdx = order.findIndex((id) => !run.results[id]);
-  const finished = nextIdx === -1 && order.length > 0;
+  const finished = run.score !== undefined || order.every((id) => run.results[id]); // a filed day stays filed, whatever games the run has now
+  const nextIdx = finished ? -1 : order.findIndex((id) => !run.results[id]);
   const score = run.score ?? (finished ? runScore(order.map((id) => run.results[id]!.score)) : 0);
 
   // ---------- Camera ----------
@@ -228,18 +242,30 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
     window.setTimeout(() => {
       setRun(next); setLeaving(false); setPlaying(null);
       if (!last) void enter(i + 1);
-      else void report(next.score!);
+      else void report();
     }, LEAVE_MS);
   }
 
-  async function report(r: number) {
+  /** To the reveal, then the Report. */
+  async function report() {
     if (!cam.current) return;
     busy.current = true;
     setInGame(null);
-    setReveal(r);
+    setHeld(true);
+    setHow('play');
     await cam.current.fly('report', segs().slice(order.length, order.length + 1));
     busy.current = false;
     setAtReport(true);
+  }
+
+  /** The Report of a day already filed: straight there, or out of the sheet on the board. */
+  function land() {
+    cam.current?.set('report');
+    setHow('land'); setHeld(true); setAtReport(true);
+  }
+  function openReport() {
+    if (busy.current || atReport || inGame !== null) return;
+    setPreview(null); setHow('open'); setHeld(true); setAtReport(true);
   }
 
   async function toBoard() {
@@ -247,26 +273,38 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
     busy.current = true;
     // Narrow, the board pulls back to the game just left (it may sit off to one side).
     if (inGame !== null) { const [x, , w] = itemRect(order[inGame]!); cam.current.centreOn(x + w / 2); }
-    setPlaying(null); setInGame(null); setAtReport(false); setReveal(null); setReview(false);
+    setPlaying(null); setInGame(null); setAtReport(false); setHeld(false); setReview(false);
     await cam.current.fly('board');
     busy.current = false;
   }
 
-  // Dev: ?reveal=74 opens on the filed report at that R, played in full.
-  const revealed = useRef(false);
+  // ?reveal=74 plays a sample day's reveal, ?report=74 opens on its Report: nothing is saved. Any other R has marks but no answers.
+  const previewed = useRef(false);
   useEffect(() => {
-    const q = Number(new URLSearchParams(location.search).get('reveal'));
-    if (q > 0 && q <= 100 && !revealed.current) { revealed.current = true; window.setTimeout(() => void report(q), 400); }
+    const q = new URLSearchParams(location.search), key = q.has('reveal') ? 'reveal' : q.has('report') ? 'report' : null, r = key ? Number(q.get(key)) : 0;
+    if (!key || !(r > 0 && r <= 100) || previewed.current) return;
+    previewed.current = true;
+    void import('./sample').then(({ sampleAt }) => {
+      const marks = marksFor(r), today = localDate();
+      const bare: RunDay = { score: r, finishedOn: today, results: Object.fromEntries(order.map((id, k) => [id, { score: marks[k]! }])) };
+      setPreview(sampleAt(r) ?? { date: today, run: bare, runs: { [today]: bare }, kept: {} });
+      if (key === 'reveal') window.setTimeout(() => void report(), 400); else land();
+    });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- Render ----------
   const { segs: paths, pins } = threadPaths(order);
   const [hl, ht, hw, hh] = heroRect();
   const day = date ? dayNumber(date) : 0;
-  const label = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
-  const streak = date ? streakOf(streakDates(allRuns()), date).current : 0;
+  const today = localDate(), past = date !== null && date !== today;
+  const labelOf = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+  const label = date ? labelOf(date) : '';
+  const streak = date ? streakOf(streakDates(allRuns()), today).current : 0;
   const cur = playing !== null ? list[playing]! : inGame !== null ? list[inGame]! : null;
   const Task = playing !== null ? tasks[order[playing]!]! : null;
+  // What the reveal and the Report are of: this day, or a sample.
+  const of = preview ?? (date && finished ? { date, run, runs: allRuns(), kept: { ...run.items, ...kept(date) } } : null);
+  const filed = of ? list.filter((t) => of.run.results[t.id]) : [];
   const after = playing !== null ? list[playing + 1] : undefined;
 
   return (
@@ -323,17 +361,19 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
                 </div>
               ))}
             </div>
-            <div className="hero" style={{ left: hl, top: ht, width: hw, height: hh }}>
+            <div className={`hero ${finished ? 'is-filed' : ''}`} style={{ left: hl, top: ht, width: hw, height: hh }} {...(finished ? { role: 'button', 'aria-label': 'Open the report', onClick: openReport } : {})}>
               <Clipboard date={label} day={day} doneCount={order.filter((id) => run.results[id]).length} total={order.length} streak={streak}
-                finished={finished} score={score} held={reveal !== null} onStart={() => nextIdx >= 0 && void enter(nextIdx)} />
+                finished={finished} score={score} held={held} past={past} onStart={() => nextIdx >= 0 && void enter(nextIdx)} />
             </div>
           </div>
         </div>
       </div>
       <div className="jy-vig" ref={vigRef} />
       <JourneyDefs />
-      <Reveal open={atReport} r={reveal} title={`Report · ${label} · #${day}`} games={list.map((t) => ({ name: t.name, mark: run.results[t.id]?.score ?? 0 }))}
-        from={() => worldRef.current?.querySelector('.hero')?.getBoundingClientRect()} />
+      <Reveal open={atReport && of !== null} how={how} title={of ? `Report · ${labelOf(of.date)} · #${dayNumber(of.date)}` : ''} games={filed.map((t) => ({ name: t.name, mark: of!.run.results[t.id]!.score }))}
+        from={() => worldRef.current?.querySelector('.hero')?.getBoundingClientRect()}>
+        {of ? <Report key={of.date} {...of} games={filed} today={preview ? preview.date : today} /> : null}
+      </Reveal>
       <div className="jy-grain" style={{ backgroundImage: `url(${A}cork-detail.webp)` }} aria-hidden />
 
       <header className="jy-bar">
@@ -345,7 +385,9 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
           </div>
         ) : null}
         <nav>
-          {inGame !== null || atReport ? <button type="button" className="jy-board" onClick={() => void toBoard()}>Board</button> : <a className="jy-board" href="/games">All games</a>}
+          {inGame !== null ? <button type="button" className="jy-board" onClick={() => void toBoard()}>Leave game</button>
+            : atReport ? <button type="button" className="jy-board" onClick={() => void toBoard()}>{past ? `${shortDate(date!)} games` : 'Today’s games'}</button>
+              : <>{finished ? <button type="button" className="jy-board" onClick={openReport}>Report</button> : null}<a className="jy-board jy-more" href="/games">Other games</a></>}
         </nav>
       </header>
 
@@ -354,17 +396,18 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
           <section ref={panelRef} className={`jy-panel run ${skinned ? `jy-panel--skin jy-skin-${order[playing]}` : ''} ${leaving ? 'is-leaving' : ''}`} key={order[playing]}
             style={skinned ? ({ ...(phone ? {} : { width: SKIN_W, zoom, '--z': zoom }), '--jy-half': XI_LINES_URL } as CSSProperties) : undefined}>
             {skinned ? null : <img className="jy-panel__pin" src={`${A}pin-head.webp`} alt="" />}
-            <Task date={date} def={list[playing]!} next={review ? 'Back to board' : after ? `Next: ${after.name}` : 'File the report'}
+            <Task date={date} def={list[playing]!} next={review ? 'Done' : after ? `Next: ${after.name}` : 'File the report'}
               onDone={(res) => (review ? void toBoard() : file(playing, list[playing]!, res))} />
           </section>
         </div>
       ) : null}
 
-      {process.env.NODE_ENV !== 'production' ? (
+      {process.env.NODE_ENV !== 'production' && !atReport ? (
         <div className="jy-dev">
           <button type="button" onClick={() => { if (date) { saveRunDay(date, { results: {} }); location.href = '/journey'; } }}>Reset today</button>
           <button type="button" onClick={() => { location.href = '/journey?reveal=74'; }}>Reveal 74</button>
           <button type="button" onClick={() => { location.href = '/journey?reveal=48'; }}>Reveal 48</button>
+          <button type="button" onClick={() => { location.href = '/journey?report=74'; }}>Report 74</button>
         </div>
       ) : null}
     </div>

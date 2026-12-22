@@ -24,20 +24,27 @@ export function runScore(scores: readonly number[]): number {
   return scores.length === 0 ? 0 : one(scores.reduce((a, b) => a + b, 0) / scores.length);
 }
 
-/** report value (£m) = VALUE_BASE × VALUE_GROWTH ^ R. No ceiling to read against. */
-export const VALUE_BASE = 1.0;
-export const VALUE_GROWTH = 1.05;
+/**
+ * report value (£m) = VALUE_BASE + (VALUE_TOP - VALUE_BASE) × (R / 100) ^ VALUE_POWER.
+ * £1m for nothing, £24.3m for the scale's middle (R 60), £200m for a perfect
+ * day (Jonno, 2026-12-22: "your valuation can actually reach the higher
+ * numbers"; the first curve, 1.05 ^ R, stopped at £131.5m and gave 85 only
+ * £63.3m). The top is never printed.
+ */
+export const VALUE_BASE = 1;
+export const VALUE_TOP = 200;
+export const VALUE_POWER = 4.2;
 
-export const reportValue = (r: number): number => VALUE_BASE * VALUE_GROWTH ** r;
-/** "£37.0m". */
+export const reportValue = (r: number): number => VALUE_BASE + (VALUE_TOP - VALUE_BASE) * (r / 100) ** VALUE_POWER;
+/** "£57.2m". */
 export const money = (m: number): string => `£${m.toFixed(1)}m`;
 
 /**
  * What each game added (£m, to 0.1): the value gained over VALUE_BASE, split
  * by mark. R is linear in the marks, so a game's share of the marks is its
- * share of the gain. Not the running value game by game: the growth is
- * exponential, so the last game would look worth many times the first for the
- * same mark. Tenths are shared by largest remainder (ties to the higher mark,
+ * share of the gain. Not the running value game by game: the curve steepens
+ * with R, so the last game would look worth many times the first for the same
+ * mark. Tenths are shared by largest remainder (ties to the higher mark,
  * then the earlier game), so the boosts sum exactly to the figure shown, and
  * two equal marks differ by £0.1m at most.
  */
@@ -89,19 +96,23 @@ export const MARK_GLYPH: Record<TaskMark, string> = { clean: '✅', partial: '�
 export const MARK_WORD: Record<TaskMark, string> = { clean: 'Clean', partial: 'Partial', miss: 'Miss' };
 
 /**
- * The best moment of the run: the find whose own item scored highest (a
- * Sharp pick beats a task average dragged down by a timeout), ties broken by
- * FIND_ORDER. With no find, the best task named plainly.
+ * The best find of the run: the one whose own item scored highest (a Sharp
+ * pick beats a task average dragged down by a timeout), ties broken by
+ * FIND_ORDER. Null when no task had one.
  */
+export function bestFind(results: Partial<Record<TaskId, TaskResult>>): string | null {
+  const at = (r: TaskResult) => r.findScore ?? r.score;
+  const finds = RUN_TASKS.flatMap((t) => (results[t.id]?.find ? [{ t, r: results[t.id]! }] : []));
+  finds.sort((a, b) => at(b.r) - at(a.r) || FIND_ORDER.indexOf(a.t.id) - FIND_ORDER.indexOf(b.t.id));
+  return finds[0]?.r.find ?? null;
+}
+
+/** The best moment of the run: its best find, or with none the best task named plainly. */
 export function bestMoment(results: Partial<Record<TaskId, TaskResult>>): string | null {
   const done = RUN_TASKS.flatMap((t) => (results[t.id] ? [{ t, r: results[t.id]! }] : []));
   if (done.length === 0) return null;
-  const finds = done.filter((d) => d.r.find);
-  if (finds.length > 0) {
-    const at = (r: TaskResult) => r.findScore ?? r.score;
-    finds.sort((a, b) => at(b.r) - at(a.r) || FIND_ORDER.indexOf(a.t.id) - FIND_ORDER.indexOf(b.t.id));
-    return finds[0]!.r.find!;
-  }
+  const find = bestFind(results);
+  if (find) return find;
   const best = done.reduce((a, b) => (b.r.score > a.r.score ? b : a));
   return `Best task: ${best.t.name}`;
 }

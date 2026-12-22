@@ -2,11 +2,36 @@
    is the main button's). From its page it takes the two faces (Valley Sans, and Onest as --font-onest) and the height of the
    site's bar (--bar), which it sits under. */
 .rv { --bg: #1B2230; --fg: #FBF6EA; --hi: #C9B78E; --h: 'Valley Sans', system-ui, sans-serif; --b: var(--font-onest), 'Onest', system-ui, sans-serif;
-  position: absolute; inset: var(--bar, 0px) 0 0; z-index: 5; display: grid; place-items: center; color: var(--fg); font-family: var(--b); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  position: absolute; inset: var(--bar, 0px) 0 0; z-index: 5; color: var(--fg); font-family: var(--b); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .rv.is-playing { cursor: pointer; }
 .rv-scrim { position: absolute; inset: 0; background: #10151f; opacity: .6; }
-.rv-card { position: relative; height: min(760px, 100% - 32px); aspect-ratio: 54 / 76; overflow: hidden; background: var(--bg); border-radius: 12px; box-shadow: inset 0 0 0 1.5px rgba(251,246,234,.2), 0 24px 60px rgba(8,11,18,.5); transform-origin: 0 0; }
-@media (max-width: 599px) { .rv-card { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; } }
+/* The card, and the Report after it. Narrow, one column: the card stops short of the foot, so Share is in sight once it has
+   settled. Wide, side by side: the card plays in the middle, then steps aside for the Report (a panel that scrolls itself). */
+.rv-scroll { position: absolute; inset: 0; container-type: size; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+.rv.is-playing .rv-scroll { overflow: hidden; }
+.rv-pair { --side: 440px; --gap: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100%; padding: 16px 0; box-sizing: border-box; }
+.rv-seat { flex: none; }
+.rv-card { position: relative; height: min(760px, 100cqh - 120px); aspect-ratio: 54 / 76; overflow: hidden; background: var(--bg); border-radius: 12px; box-shadow: inset 0 0 0 1.5px rgba(251,246,234,.2), 0 24px 60px rgba(8,11,18,.5); transform-origin: 0 0; }
+.rv-below { width: calc(min(760px, 100cqh - 120px) * 54 / 76); margin-top: 16px; box-sizing: border-box; background: var(--bg); border-radius: 12px; }
+.rv-in { padding: 20px 24px 28px; transition: opacity 420ms ease-out, transform 420ms cubic-bezier(.2,.8,.2,1); }
+.rv.is-playing .rv-in { opacity: 0; transform: translateY(12px); }
+@media (max-width: 599px) {
+  .rv-pair { padding: 0; }
+  .rv-seat, .rv-card, .rv-below { width: 100%; }
+  .rv-card { height: calc(100cqh - 84px); aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  .rv-below { flex: 1; margin: 0; border-radius: 0; }
+  .rv-in { padding: 12px 16px calc(32px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 1060px) {
+  .rv-pair { flex-direction: row; justify-content: center; gap: var(--gap); height: 100%; padding: 0; }
+  .rv-card { height: min(760px, 100cqh - 32px); }
+  .rv-seat { transition: transform 620ms cubic-bezier(.65,0,.35,1); }
+  .rv.is-playing .rv-seat { transform: translateX(calc((var(--side) + var(--gap)) / 2)); }
+  .rv-below { width: var(--side); height: min(760px, 100cqh - 32px); margin: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(251,246,234,.4) transparent; box-shadow: inset 0 0 0 1.5px rgba(251,246,234,.2), 0 24px 60px rgba(8,11,18,.5); transition: opacity 420ms ease-out 260ms, transform 520ms cubic-bezier(.2,.8,.2,1) 200ms; }
+  .rv.is-playing .rv-below { opacity: 0; transform: translateX(-32px); transition-delay: 0ms; }
+  .rv.is-playing .rv-in { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .rv-seat, .rv-below, .rv-in { transition: none !important; } }
 .rv-stage { position: absolute; inset: 0; }
 .rv-stage > *, .rv-stage svg { position: absolute; }
 .rv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -45,11 +70,13 @@
 .rv-top { font-family: var(--h); font-weight: 900; line-height: 1; white-space: nowrap; }
 .rv-lead { width: 1.5px; background: var(--fg); transform-origin: 50% 0; }
 
-/* Sound: off until the player turns it on. */
-.rv-sound { position: absolute; right: 10px; top: 8px; z-index: 1; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; background: none; border: 0; border-radius: 6px; color: var(--fg); opacity: .7; cursor: pointer; }
-.rv-sound:hover, .rv-sound:focus-visible { opacity: 1; }
-.rv-sound:focus-visible { outline: 2px solid var(--fg); outline-offset: -4px; }
-.rv-sound svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Replay (once it has settled) and Sound (off until the player turns it on). */
+.rv-tools { position: absolute; right: 10px; top: 8px; z-index: 1; display: flex; }
+.rv-tools button { min-width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; background: none; border: 0; border-radius: 6px; color: var(--fg); font: 700 14px/1 var(--b); opacity: .75; cursor: pointer; }
+.rv-tools button:hover, .rv-tools button:focus-visible { opacity: 1; }
+.rv-tools button:focus-visible { outline: 2px solid var(--fg); outline-offset: -4px; }
+.rv-tools svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 599px) { .rv-tools span { display: none; } }
 
 /* The filed sheet under the card keeps the figure back until the reveal has shown it. */
 .jy-scene .rep.is-held > :not(.eb) { visibility: hidden; }

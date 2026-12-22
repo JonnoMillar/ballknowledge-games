@@ -1,11 +1,12 @@
 'use client';
 import { useEffect, useState, type ComponentType } from 'react';
 import Back from '../Back';
+import { Countdown, Mark, useShare } from './parts';
 import { dayNumber, localDate } from '../../src/lib/daily';
 import { markDone } from '../../src/lib/today';
 import { RUN_TASKS, type RunTaskDef, type RunTaskProps, type TaskId, type TaskResult } from '../../src/lib/run/tasks';
 import {
-  bandOf, bandWord, bell, bestMoment, markOf, MARK_WORD, money, reportValue, runScore, shareLine, topPercent, type TaskMark,
+  bandOf, bandWord, bell, bestMoment, markOf, money, reportValue, runScore, shareLine, topPercent,
 } from '../../src/lib/run/score';
 import { allRuns, bestThisMonth, loadRunDay, saveRunDay, streakDates, streakOf, type RunDay } from '../../src/lib/run/progress';
 
@@ -109,17 +110,6 @@ function Checklist({ list, run, current, reveal = false }: { list: RunTaskDef[];
   );
 }
 
-/** Shape and lightness, never hue alone: a solid disc with a tick, a half disc, a hollow ring with a cross. */
-export function Mark({ mark }: { mark: TaskMark }) {
-  return (
-    <span className={`run-mark run-mark--${mark}`} role="img" aria-label={MARK_WORD[mark]}>
-      <svg viewBox="0 0 22 22" aria-hidden>
-        {mark === 'clean' ? <path d="M6.2 11.4l3.2 3.2 6.4-6.8" /> : mark === 'miss' ? <path d="M7.6 7.6l6.8 6.8M14.4 7.6l-6.8 6.8" /> : null}
-      </svg>
-    </span>
-  );
-}
-
 /** The report value, counting up from nothing as it lands. */
 function useCountUp(to: number, delay: number, ms = 1300): number {
   const [x, setX] = useState(to);
@@ -139,9 +129,10 @@ function useCountUp(to: number, delay: number, ms = 1300): number {
   return x;
 }
 
-/** A real transfer of about the report's value (section 4a), from /api/run/deal. */
-function useDeal(m: number): { line: string; fee: number; year: number; from: string } | null {
-  const [deal, setDeal] = useState<{ line: string; fee: number; year: number; from: string } | null>(null);
+/** A real transfer of about the report's value (section 4a), from /api/run/deal. `fee` and the rest are missing when the value beats every fee on the list: the line then stands alone. */
+interface DealSaid { line: string; fee?: number; year?: number; from?: string }
+function useDeal(m: number): DealSaid | null {
+  const [deal, setDeal] = useState<DealSaid | null>(null);
   useEffect(() => {
     fetch(`/api/run/deal?m=${m}`).then((r) => (r.ok ? r.json() : null)).then(setDeal, () => setDeal(null));
   }, [m]);
@@ -162,13 +153,8 @@ function Report({ day, archive, list, run }: { day: number; archive: boolean; li
   const top = topPercent(r);
   const best = bestThisMonth(runs, today);
   const find = bestMoment(run.results);
-  const [copied, setCopied] = useState(false);
-  async function share() {
-    const marks = list.map((t) => markOf(run.results[t.id]?.score ?? 0));
-    await navigator.clipboard?.writeText(shareLine({ day, archive, r, marks, streak: streak.current })).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
-  }
+  const marks = list.map((t) => markOf(run.results[t.id]?.score ?? 0));
+  const [said, share] = useShare(() => shareLine({ day, archive, r, marks, streak: streak.current }));
   const stage = (ms: number) => ({ ['--at' as string]: `${ms}ms` });
   return (
     <section className="run-report cards-grade">
@@ -180,9 +166,9 @@ function Report({ day, archive, list, run }: { day: number; archive: boolean; li
           <span className="run-eyebrow">Ball knowledge</span>
           <span className={`run-band display slab--${bandOf(r)}`}>{bandWord(r)}</span>
           <span className="run-value">Report valued at <b>{money(reportValue(shown))}</b></span>
-          {deal ? (
+          {deal && deal.fee === undefined ? <p className="run-deal">{deal.line}</p> : deal ? (
             <button type="button" className="run-deal" onClick={() => setDealOpen(!dealOpen)} aria-expanded={dealOpen}>
-              {deal.line}{dealOpen ? <span>, {money(deal.fee / 1e6)} from {deal.from}, {deal.year}</span> : null}
+              {deal.line}{dealOpen ? <span>, {money(deal.fee! / 1e6)} from {deal.from}, {deal.year}</span> : null}
             </button>
           ) : null}
         </div>
@@ -208,7 +194,7 @@ function Report({ day, archive, list, run }: { day: number; archive: boolean; li
           ) : null}
           {!archive ? <Countdown /> : null}
           <div className="run-actions">
-            <button type="button" className="lobby-play" onClick={share}>{copied ? 'Copied' : 'Share'}</button>
+            <button type="button" className="lobby-play" onClick={share}>{said ?? 'Share'}</button>
             <a className="lobby-quiet" href="/">Back to the board</a>
           </div>
         </div>
@@ -231,16 +217,4 @@ function Curve({ r }: { r: number }) {
       <text className="run-curve__label" x={Math.min(W - 30, Math.max(30, mx))} y={H - 2} textAnchor="middle">{money(reportValue(r))}</text>
     </svg>
   );
-}
-
-/** Time to the next assignment, on the player's own clock. */
-function Countdown() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(t);
-  }, []);
-  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  const mins = Math.ceil((midnight.getTime() - now.getTime()) / 60_000);
-  return <p className="run-next">Next assignment in {Math.floor(mins / 60)}h {mins % 60}m</p>;
 }

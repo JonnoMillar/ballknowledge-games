@@ -176,25 +176,26 @@ obscure score with no visible scale, then chose a fee for the *report*, not
 for the player: the scout files the day's dossier and the dossier is valued,
 the way a scouting department is judged by the transfers it sources. A fee on
 the player would read as if the player were the one being sold. The player
-sees "Report valued at £37.0m", never *R*:
+sees "Report valued at £57.2m", never *R*:
 
-> report value (£m) = `VALUE_BASE` × `VALUE_GROWTH` ^ *R*, with 1.0 and 1.05,
-> shown to one decimal: "£37.0m".
+> report value (£m) = 1 + 199 × (*R* / 100) ^ 4.2 (`VALUE_BASE`, `VALUE_TOP`,
+> `VALUE_POWER`), shown to one decimal: "£57.2m". Until 2026-12-22 it was
+> 1.05 ^ *R*, which stopped at £131.5m: Jonno wanted the high numbers in reach.
 
 | *R* | Report value | Band |
 |---|---|---|
 | 0 | £1.0m | Basic |
-| 22 (laziest run) | £2.9m | Basic |
-| 40 | £7.0m | Decent from here |
-| 55 | £14.6m | Solid from here |
-| 60 (the scale's middle) | £18.7m | Solid |
-| 70 | £30.4m | Sharp from here |
-| 74 | £37.0m | Sharp |
-| 85 | £63.3m | Elite from here |
-| 100 | £131.5m | Elite |
+| 22 (laziest run) | £1.3m | Basic |
+| 40 | £5.2m | Decent from here |
+| 55 | £17.2m | Solid from here |
+| 60 (the scale's middle) | £24.3m | Solid |
+| 70 | £45.5m | Sharp from here |
+| 74 | £57.2m | Sharp |
+| 85 | £101.6m | Elite from here |
+| 100 | £200.0m | Elite |
 
 Why a report value:
-- **No ceiling to read against.** Fees have no famous maximum, so £14.6m
+- **No ceiling to read against.** Fees have no famous maximum, so £17.2m
   reads as a real player, not as 55 out of 100. Nothing is hidden: the score
   is exact and the same play always gets the same fee; the page just never
   prints a maximum.
@@ -238,8 +239,8 @@ than 100 over the last 7 days):
 - The curve is **our scale's normal distribution** over *R*, mean
   `SCALE_MEAN` 60 and spread `SCALE_SD` 15, drawn with the report value under
   the player's mark and no axis numbers.
-- X = 100 × (1 − Φ((*R* − 60) / 15)), rounded up to a whole number. £37.0m
-  (*R* 74) is top 18%; £63.3m (*R* 85) is top 5%; £18.7m (*R* 60) is top 50%.
+- X = 100 × (1 − Φ((*R* − 60) / 15)), rounded up to a whole number. £57.2m
+  (*R* 74) is top 18%; £101.6m (*R* 85) is top 5%; £24.3m (*R* 60) is top 50%.
 - **The words say it is the scale:** "Top 18% on our scale". Until real
   players exist, "of scores" or "of players" would be a claim that is not
   true (research Q2).
@@ -270,7 +271,7 @@ The report runs in stages, one at a time, on one laptop screen at 1366×768.
 2. **The marks** tick in down the task list, 100 ms apart.
 3. **The result** lands alone and large: eyebrow "Ball knowledge", the band
    word ("Sharp") in Big Shoulders, in the band's material (the Steps case
-   textures), and under it "Report valued at £37.0m", the fee counting up as
+   textures), and under it "Report valued at £57.2m", the fee counting up as
    it lands. Under that, once the fee stops, a real transfer of about the
    same fee: "About what Newcastle paid for Harvey Barnes" (section 4a).
 4. **The find (the peak):** one card, the player's best moment today, in one
@@ -324,7 +325,7 @@ red; the hub's suggestion moves to the unfinished dailies).
 ```
 Today's assignment #55
 Ball knowledge: Sharp
-Report valued at £37.0m
+Report valued at £57.2m
 ✅✅🔸✅❌✅
 Top 18% on our scale
 🔥 12

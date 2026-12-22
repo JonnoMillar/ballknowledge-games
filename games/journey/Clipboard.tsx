@@ -14,8 +14,8 @@ import { A } from './board';
  * (`held`) the sheet keeps the figure back.
  */
 
-export function Clipboard({ date, day, doneCount, total, streak, finished, score, held, onStart }: {
-  date: string; day: number; doneCount: number; total: number; streak: number; finished: boolean; score: number; held: boolean; onStart: () => void;
+export function Clipboard({ date, day, doneCount, total, streak, finished, score, held, past, onStart }: {
+  date: string; day: number; doneCount: number; total: number; streak: number; finished: boolean; score: number; held: boolean; past: boolean; onStart: () => void;
 }) {
   const report = held || finished;
   return (
@@ -27,7 +27,7 @@ export function Clipboard({ date, day, doneCount, total, streak, finished, score
           {report ? <Report r={score} held={held} date={date} day={day} /> : (
             <>
               <div className="eb">{date} · #{day}</div>
-              <div className="t H">Today’s assignment</div>
+              <div className="t H">{past ? 'Assignment' : 'Today’s assignment'}</div>
               <div className="s">{doneCount ? `${doneCount} of ${total} done` : `${total} games · about 6 min`}</div>
               <div className="s s2">Each game out of 100</div>
               {streak ? <div className="s s2">{streak}-day streak</div> : null}
