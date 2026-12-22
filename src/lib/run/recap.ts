@@ -20,6 +20,8 @@ export interface RecapRound {
   /** Over the answers, when "Answer" will not do. */
   label?: string;
   answer: RecapLine[];
+  /** More lines under the answers, with a label of their own. */
+  also?: { label: string; lines: RecapLine[] };
   fact?: string;
   /** Log the shot: metres on the attacking half (goal at the top, x from the left touchline). */
   spot?: { at: { x: number; y: number }; pin: { x: number; y: number } | null };

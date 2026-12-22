@@ -37,6 +37,12 @@ played), reopened, left and reopened from the sheet; an old day with every answe
 an unfinished day (no Report, no answers asked for), an unplayed past day, junk dates, a failed load and its retry,
 £200.0m at 375, reduced motion, Share's copy. `npx tsc --noEmit` clean,
 `npm test` 2268 passed, production build clean.
+**After the coordinator's look at 390x664 (2026-12-22)**: the scene's width gives way on a short card, so the caption always
+clears its foot (`rv-fit`, every score); the card comes in blank and the sheet under it is blank while it is up (both ways);
+Trace the link lists only Sharp and Elite as best, with "The obvious one" (the game's own) under its own label. Checked at
+390x664, 375x667, 390x844, 1024x768 and 1440x900. Development runs the opening twice, which had hidden the card's growth
+out of the sheet on localhost; it now cancels the first.
+
 **Not checked**: the native share sheet, a real phone, Safari, how the sound sounds.
 
 Seen, not touched: the pool names a goalkeeper "Antonio Mirante el flecheiro" (`data/pool.json`, Q603681), and he can

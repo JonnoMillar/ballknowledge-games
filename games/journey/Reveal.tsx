@@ -46,6 +46,9 @@ function Card({ run, open, how, from, onGone, children }: { run: Run; open: bool
     return a && a.width ? `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})` : 'translateY(16px)';
   };
 
+  /** What is on the card: the scene and its buttons. */
+  const inside = () => [...card.current!.children];
+
   useEffect(() => {
     const host = stage.current!, still = reduced() || how !== 'play', grown = !reduced() && how !== 'land';
     let scene: Scene | null = null, t = still ? END : 0, raf = 0, last = 0, dead = false, line = '';
@@ -86,10 +89,9 @@ function Card({ run, open, how, from, onGone, children }: { run: Run; open: bool
     };
 
     const grow = !grown ? null : card.current!.animate({ transform: [tucked(), 'none'], opacity: [0, 1, 1], offset: [0, 0.3, 1] } as PropertyIndexedKeyframes, { duration: 700, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'backwards' });
-    if (grown) {
-      scrim.current!.animate({ opacity: [0, 0.6] }, { duration: 500, easing: 'ease-out', fill: 'backwards' });
-      below.current!.animate({ opacity: [0, 1] }, { duration: 400, delay: 350, easing: 'ease-out', fill: 'backwards' });
-    }
+    const comeIn = (e: Element, delay: number, duration: number, to = 1) => e.animate({ opacity: [0, to] }, { duration, delay, easing: 'ease-out', fill: 'backwards' });
+    // The card comes in blank and covers the sheet before anything is written on it: never two reports at once.
+    const entry = !grow ? [] : [grow, comeIn(scrim.current!, 0, 500, 0.6), comeIn(below.current!, 350, 400), ...inside().map((e) => comeIn(e, 260, 340))];
     // Measured in its own faces: wait for them, but never long.
     const own = getComputedStyle(host).fontFamily;
     const faces = Promise.all(['900 40px "Valley Sans"', `500 20px ${own}`, `700 20px ${own}`, `800 20px ${own}`].map((f) => document.fonts.load(f))).catch(() => {});
@@ -110,18 +112,18 @@ function Card({ run, open, how, from, onGone, children }: { run: Run; open: bool
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') skip.current(); };
     addEventListener('keydown', key);
     if (soundOn()) audio.current = new AudioContext();
-    return () => { dead = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', key); void audio.current?.close(); audio.current = null; };
+    return () => { dead = true; entry.forEach((a) => a.cancel()); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', key); void audio.current?.close(); audio.current = null; };
   }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Let go: the card goes back to where it came from.
+  // Let go: the card clears, then goes back to where it came from.
   useEffect(() => {
     if (open) return;
     if (reduced()) { onGone(); return; }
+    const fade = (e: Element, duration: number) => e.animate({ opacity: 0 }, { duration, easing: 'ease-in', fill: 'forwards' });
     const out = card.current!.animate({ transform: ['none', tucked()], opacity: [1, 1, 0], offset: [0, 0.8, 1] } as PropertyIndexedKeyframes, { duration: 460, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
-    scrim.current!.animate({ opacity: 0 }, { duration: 460, easing: 'ease-in', fill: 'forwards' });
-    below.current!.animate({ opacity: 0 }, { duration: 240, easing: 'ease-in', fill: 'forwards' });
+    const all = [out, fade(scrim.current!, 460), fade(below.current!, 240), ...inside().map((e) => fade(e, 240))];
     void out.finished.then(onGone, () => {});
-    return () => out.cancel();
+    return () => all.forEach((a) => a.cancel());
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function toggle() {

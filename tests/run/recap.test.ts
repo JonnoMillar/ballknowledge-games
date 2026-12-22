@@ -32,6 +32,18 @@ describe('the Report’s rounds', () => {
     for (const t of RUN_TASKS) for (const round of games[t.id]!) expect(round.you?.length, `${t.id}: ${round.title}`).toBeGreaterThan(0);
   });
 
+  it('Trace the link: best answers are top grades only, the obvious one stands apart', async () => {
+    const link = async (kept: unknown) => (await ask({ date: '2026-12-20', games: { step: kept } })).games.step!;
+    const rounds = await link(null);
+    for (const r of rounds) {
+      for (const a of r.answer) expect(['Sharp', 'Elite'], `${r.title}: ${a.text}`).toContain(a.note);
+      expect(r.also).toMatchObject({ label: 'The obvious one' });
+      expect(r.answer.map((a) => a.text)).not.toContain(r.also!.lines[0]!.text);
+    }
+    expect(rounds[0]!.also!.lines[0]!.text).toBe('Zlatan Ibrahimović');
+    expect((await link([{ id: 'Q46896', grade: 'basic' }]))[0]!.also).toBeUndefined(); // it was the pick
+  });
+
   it('survives anything a browser might send', async () => {
     for (const junk of [7, 'x', {}, [], [null, 3], { xis: 4 }, { lines: [[9, -1, 'a']] }, { clubs: 1, seasons: {} }, [[{ index: 99 }]], [{ id: '__proto__', grade: 'constructor' }]]) {
       const { status, games } = await ask({ date: '2026-12-20', games: Object.fromEntries(RUN_TASKS.map((t) => [t.id, junk])) });

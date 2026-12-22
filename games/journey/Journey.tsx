@@ -363,7 +363,7 @@ export default function Journey({ tasks, kept }: {
             </div>
             <div className={`hero ${finished ? 'is-filed' : ''}`} style={{ left: hl, top: ht, width: hw, height: hh }} {...(finished ? { role: 'button', 'aria-label': 'Open the report', onClick: openReport } : {})}>
               <Clipboard date={label} day={day} doneCount={order.filter((id) => run.results[id]).length} total={order.length} streak={streak}
-                finished={finished} score={score} held={held} past={past} onStart={() => nextIdx >= 0 && void enter(nextIdx)} />
+                finished={finished} score={score} held={held} soft={how === 'open'} past={past} onStart={() => nextIdx >= 0 && void enter(nextIdx)} />
             </div>
           </div>
         </div>

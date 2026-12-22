@@ -33,7 +33,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .rv-seat, .rv-below, .rv-in { transition: none !important; } }
 .rv-stage { position: absolute; inset: 0; }
-.rv-stage > *, .rv-stage svg { position: absolute; }
+.rv-fit, .rv-fit > *, .rv-fit svg { position: absolute; }
 .rv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .rv-eb { font-weight: 800; line-height: 1; letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; opacity: .62; }
@@ -78,5 +78,8 @@
 .rv-tools svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 599px) { .rv-tools span { display: none; } }
 
-/* The filed sheet under the card keeps the figure back until the reveal has shown it. */
-.jy-scene .rep.is-held > :not(.eb) { visibility: hidden; }
+/* The filed sheet under the card is blank while the card is up. Opened from the board it clears as the card comes; on the way to a
+   first reveal it is blank at once, so it never shows the figure early. */
+.jy-scene .rep { transition: opacity 240ms ease-out; }
+.jy-scene .rep.is-held { opacity: 0; visibility: hidden; transition: none; }
+.jy-scene .rep.is-held.is-soft { transition: opacity 180ms ease-out, visibility 180ms; }

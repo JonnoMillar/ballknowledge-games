@@ -11,11 +11,12 @@ import { A } from './board';
  * Before and mid-run: the day, how far you are, the one yellow button. Filed:
  * the valuation, the real deal it compares to, our scale's curve and the
  * standing. The filing itself plays on Reveal.tsx's card; until that is done
- * (`held`) the sheet keeps the figure back.
+ * (`held`) the sheet stays blank: `soft`, it was already showing the figure
+ * and fades instead.
  */
 
-export function Clipboard({ date, day, doneCount, total, streak, finished, score, held, past, onStart }: {
-  date: string; day: number; doneCount: number; total: number; streak: number; finished: boolean; score: number; held: boolean; past: boolean; onStart: () => void;
+export function Clipboard({ date, day, doneCount, total, streak, finished, score, held, soft, past, onStart }: {
+  date: string; day: number; doneCount: number; total: number; streak: number; finished: boolean; score: number; held: boolean; soft: boolean; past: boolean; onStart: () => void;
 }) {
   const report = held || finished;
   return (
@@ -24,7 +25,7 @@ export function Clipboard({ date, day, doneCount, total, streak, finished, score
       <img className="pin" src={`${A}pin-head.webp`} alt="" draggable={false} />
       <div className="sheet">
         <div className="in">
-          {report ? <Report r={score} held={held} date={date} day={day} /> : (
+          {report ? <Report r={score} held={held} soft={soft} date={date} day={day} /> : (
             <>
               <div className="eb">{date} · #{day}</div>
               <div className="t H">{past ? 'Assignment' : 'Today’s assignment'}</div>
@@ -40,7 +41,7 @@ export function Clipboard({ date, day, doneCount, total, streak, finished, score
   );
 }
 
-function Report({ r, held, date, day }: { r: number; held: boolean; date: string; day: number }) {
+function Report({ r, held, soft, date, day }: { r: number; held: boolean; soft: boolean; date: string; day: number }) {
   const [deal, setDeal] = useState<string | null>(null);
   useEffect(() => {
     fetch(`/api/run/deal?m=${Math.round(reportValue(r) * 10) / 10}`).then((x) => (x.ok ? x.json() : null)).then((d) => setDeal(d?.line ?? null), () => {});
@@ -48,7 +49,7 @@ function Report({ r, held, date, day }: { r: number; held: boolean; date: string
   const top = topPercent(r);
   const best = top > 50 ? bestThisMonth(allRuns(), localDate()) : null;
   return (
-    <div className={`rep ${held ? 'is-held' : ''}`}>
+    <div className={`rep ${held ? 'is-held' : ''} ${soft ? 'is-soft' : ''}`}>
       <div className="eb">Report · {date} · #{day}</div>
       <small>Valued at</small>
       <div className="fig H is-landed">

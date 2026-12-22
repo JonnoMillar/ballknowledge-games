@@ -115,7 +115,10 @@ function Round({ r }: { r: RecapRound }) {
       {r.sub ? <p className="rp-sub">{r.sub}</p> : null}
       <div className={`rp-cols ${r.you ? '' : 'is-one'}`}>
         {r.you ? <Lines label="You" lines={r.you} /> : null}
-        <Lines label={r.label ?? 'Answer'} lines={r.answer} />
+        <div>
+          <Lines label={r.label ?? 'Answer'} lines={r.answer} />
+          {r.also ? <Lines {...r.also} /> : null}
+        </div>
       </div>
       {r.spot ? <Spots {...r.spot} /> : null}
       {r.fact ? <p className="rp-fact">{r.fact}</p> : null}

@@ -118,17 +118,20 @@ function odometer(parent: Element, final: number, px: number, widths: readonly n
 export interface Scene { render(t: number): void; deal(line: string): void }
 
 /** Builds the reveal into `host` (its size is read once: build again on a resize). */
-export function buildScene(host: HTMLElement, { r, games, title }: { r: number; games: readonly RevealGame[]; title: string }): Scene {
-  host.replaceChildren();
-  const W = host.clientWidth, H = host.clientHeight, pad = W * 0.07;
+export function buildScene(card: HTMLElement, { r, games, title }: { r: number; games: readonly RevealGame[]; title: string }): Scene {
+  card.replaceChildren();
+  // Every length below is a share of W, the last frame's height with them: on a short card W gives way, so all of it fits.
+  const dots = crowd(r), tall = Math.max(...dots.map((d) => d.row)) + 1;
+  const H = card.clientHeight, W = Math.min(card.clientWidth, H / (0.69 + ((tall + 1) * 0.86 * BIN) / (AXIS1 - AXIS0))), pad = W * 0.07;
+  const host = el('rv-fit', card, { left: (card.clientWidth - W) / 2, top: 0, width: W, height: H });
   const tenths = (m: number) => Math.round(m * 10);
   const add = boosts(games.map((g) => g.mark)).map(tenths);
   const final = tenths(Number(reportValue(runScore(games.map((g) => g.mark))).toFixed(1)));
   const base = final - add.reduce((a, b) => a + b, 0);
 
   // The scale's dots first: their height decides where everything sits, so the last frame lands in the card's middle.
-  const dots = crowd(r), plotW = W - 2 * pad, unit = plotW / (AXIS1 - AXIS0), bw = unit * BIN, ds = bw * 0.76;
-  const tall = Math.max(...dots.map((d) => d.row)) + 1, plotH = (tall + 1) * bw;
+  const plotW = W - 2 * pad, unit = plotW / (AXIS1 - AXIS0), bw = unit * BIN, ds = bw * 0.76;
+  const plotH = (tall + 1) * bw;
   const SMALL = 0.62, figPx = W * 0.17;
   const block = figPx * SMALL + W * 0.3 + plotH + W * 0.08;
   const figY = Math.max(pad + W * 0.1, (H - block) / 2);
