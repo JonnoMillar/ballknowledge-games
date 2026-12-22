@@ -26,9 +26,11 @@ the next piece here is the menu, archive and record pages.
   by `JourneyRoute.tsx` (`kept`); the rest are in the run's `items`. Where they are missing, the row shows the answer
   alone; a game whose day is gone shows its mark and does not open.
 - **Archive** is the last 7 days in a fold, until its page is built.
-- **Merging games-pass**: it changes Read the season, so `app/api/run/recap/season.ts` may stop compiling (it calls
-  `runView`). Rewrite that one file to its new questions, one `RecapRound` each; the Report needs no change. The season
-  answers in `games/journey/sample.ts` need the same.
+- **Merging games-pass** (tried with its `099b0fe`): no conflicts, but `app/api/run/recap/season.ts` must be replaced in
+  the merge commit, since `runView` changed. The replacement is `value-reveal-season-after-merge.ts` in the
+  coordinator's shared notes folder. It reads the new saved shape (`clubs`, `scorers`) and both old ones (`seasons`,
+  `season`); with it the merged tree type-checks and passes all 2289 tests. Until then this branch's file takes the new
+  shape too: it shows the club guesses and leaves the scorer out. `games/journey/sample.ts` needs no change.
 
 **Checked 2026-12-22** at 390x844, 375x667, 1440x900 (and 1024x768): a run filed for real (five marks seeded, the sixth
 played), reopened, left and reopened from the sheet; an old day with every answer, one with two games and no answers,
