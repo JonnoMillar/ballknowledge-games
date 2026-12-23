@@ -24,11 +24,15 @@ export function Pic({ face, className = '', children }: { face: Face; className?
 }
 
 /** A crest, a flag, or the first letters of a side with neither. */
+/** `size` 0: whatever the disc it sits on gives it (report.css). */
 export function Crest({ team, size }: { team: Team; size: number }) {
   if (team.club) return <ClubBadge clubId={team.club.id} club={team.club.view} size={size} />;
-  if (team.flag) return <img className="rp-flag" src={`/flags/${team.flag}.svg`} alt="" style={{ height: size * 0.7 }} />;
-  return <span className="rp-code" style={{ fontSize: size * 0.4 }}>{team.name.slice(0, 3).toUpperCase()}</span>;
+  if (team.flag) return <img className="rp-flag" src={`/flags/${team.flag}.svg`} alt="" style={size ? { height: size * 0.7 } : undefined} />;
+  return <span className="rp-code" style={size ? { fontSize: size * 0.4 } : undefined}>{team.name.slice(0, 3).toUpperCase()}</span>;
 }
+
+/** A crest on its enamel ring. */
+export const Disc = ({ team }: { team: Team }) => <span className="rp-disc" title={team.name}><Crest team={team} size={0} /></span>;
 
 export type Verdict = 'right' | 'wrong' | 'out';
 const SIGN: Record<Verdict, [string, string]> = {

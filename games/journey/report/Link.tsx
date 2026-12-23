@@ -1,12 +1,12 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { decodeNames, type NameEntry, type NameRow } from '../../../src/lib/chain/client';
-import { GRADE_WORD, type Grade } from '../../../src/lib/chain/grade';
+import { GRADES, GRADE_WORD, type Grade } from '../../../src/lib/chain/grade';
 import type { PortraitImage } from '../../../src/lib/portraits';
 import type { LinkAnswer, LinkRound } from '../../../src/lib/run/recap';
 import { gradeScore, money } from '../../../src/lib/run/score';
 import { buildIndex, search, type SearchIndex } from '../../../src/lib/search/index';
-import { Arrow, Crest, lastName, Mark, Pic } from './bits';
+import { Arrow, Disc, lastName, Mark, Pic } from './bits';
 
 const PLAIN = '#3E639C';
 type Shown = { of: 'you' | 'obvious' | 'best' | 'try'; a: LinkAnswer };
@@ -26,19 +26,19 @@ export function Link({ r, date, worth, away }: { r: LinkRound; date: string; wor
   const more = now && r.kept && now.of !== 'you' ? worth(now.a.mark) : null;
   useEffect(() => { if (away) setAsking(false); }, [away]);
 
-  const ends = [<End key="p" name={lastName(r.given.name)}><Pic face={r.given} /></End>, <End key="c" name={r.club.name}><span className="rp-plate"><Crest team={r.club} size={58} /></span></End>];
+  const ends = [<End key="p" name={lastName(r.given.name)}><Pic face={r.given} /></End>, <End key="c" name={r.club.name}><Disc team={r.club} /></End>];
   return (
     <div className="rp-pg rp-link">
       <div className="rp-trio" inert={asking}>
-        {ends[r.playerFirst ? 0 : 1]}
+        <img className="rp-bridge" src="/journey/report/bridge.webp" alt="" draggable={false} />
+        {ends[r.playerFirst ? 0 : 1]}{ends[r.playerFirst ? 1 : 0]}
         <span className="rp-mid" key={now ? key(now) : 'out'}>
           {now ? <Pic face={now.a.face}><Mark is={now.a.held ? 'right' : 'wrong'} /></Pic> : <span className="rp-pic is-blank"><Mark is="out" /></span>}
           <b title={now?.a.face.name}>{now ? lastName(now.a.face.name) : ''}</b>
         </span>
-        {ends[r.playerFirst ? 1 : 0]}
       </div>
       <p className="rp-worth" aria-live="polite" inert={asking}>
-        {now?.a.grade ? <span>{GRADE_WORD[now.a.grade]}</span> : null}
+        {now?.a.grade ? <span><img src={`/journey/report/medal-${GRADES.indexOf(now.a.grade) + 1}.webp`} alt="" />{GRADE_WORD[now.a.grade]}</span> : null}
         {more !== null ? <b className={more >= 0.05 ? 'is-more' : undefined}>{more >= 0.05 ? '+' : more <= -0.05 ? '−' : ''}{money(Math.abs(more))}</b> : null}
       </p>
       <div className="rp-row6" inert={asking}>

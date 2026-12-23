@@ -17,6 +17,11 @@ for them to look. Not merged, not pushed.** The app still plays the old Crowd re
   games), `Link` (Trace the link and its search), `bits`. Data: `src/lib/run/recap.ts` has one type a game;
   `app/api/run/recap/pictures.ts` finds faces, crests and flags. The search asks the game's own `/api/step/pick`; the £ is the day's
   total with that mark in your answer's place, less what you got.
+- **The Report wears the approved room (2026-12-23)**: its parts are the coordinator's, cut from
+  `board-journey-a12d02/design-drafts/room/img/parts/` into `public/journey/report/` (board, plate, ring, frame, bridge, five
+  medals, pin, mole) and the six new icons into `public/journey/`. Plates are `border-image` slices with cream behind them, or the
+  joins show the board. Buttons are cream, not the target's amber: gold lettering here means money only. The medals are
+  grades 1 to 5, Basic to Elite.
 - **Crests**: `public/badges/` is a git-ignored cache. Without it every crest redirects to Wikimedia, and here some
   came up blank. The live site uses the same redirect: not checked there. It was copied into this worktree from the main checkout.
 - **Checked 2026-12-23**: every round at 390x664, 375x667 and 1440x900, both samples, and four other days' games with no
@@ -37,7 +42,7 @@ for them to look. Not merged, not pushed.** The app still plays the old Crowd re
 | B | Its front wall alone, to sit over the notes | Same camera, same place in the frame | 1440 wide |
 | B | Its lid, open | Same | 1440 wide |
 | B | The case shut | Same | 1440 wide |
-| Both | The room with a clear sunny desk, calm navy board behind (no goal net or stopwatch where the total sits) | As `room-desk.webp`; not transparent | 2400x2160 |
+| Both, optional | The room with a clear sunny desk and no goal net where the total sits (the takes darken it today) | As `room-desk.webp`; not transparent | 2400x2160 |
 
 ## Gate 3, 2026-12-22 (reveal and Report since rejected; the value curve, opening, layout and bar still stand)
 

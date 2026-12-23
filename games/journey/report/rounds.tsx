@@ -1,29 +1,29 @@
 'use client';
 import type { CSSProperties, ReactNode } from 'react';
 import type { MoleRound, OrderRound, RumoursRound, SeasonRound, ShotRound } from '../../../src/lib/run/recap';
-import { Crest, lastName, Mark, Pic, Swap } from './bits';
+import { Crest, Disc, lastName, Mark, Pic, Swap } from './bits';
 
 /** One round a page, one view a kind. Pictures first: a word only where a picture cannot say it. */
 
 /** Check the rumours: the career in crests, the move that never happened struck out, and where they really were. */
 export function Rumours({ r }: { r: RumoursRound }) {
-  const n = r.stops.length, cols = n <= 5 ? n : Math.ceil(n / 2), fake = r.stops[r.fake]!;
+  const n = r.stops.length, cols = Math.max(4, n <= 5 ? n : Math.ceil(n / 2)), fake = r.stops[r.fake]!;
   return (
     <div className="rp-pg rp-rum">
       <div className="rp-who">
         <Pic face={r.player} />
         <h3>{r.player.name}{r.out ? <Mark is="out" /> : null}</h3>
       </div>
-      <ol style={{ '--cols': Math.max(4, cols) } as CSSProperties} className={n > 5 ? 'is-two' : undefined}>
+      <ol style={{ '--cols': cols } as CSSProperties} className={n > 5 ? 'is-two' : n === 5 ? 'is-five' : undefined}>
         {r.stops.map((s, i) => (
-          <li key={i} className={`${i === r.fake ? 'is-false' : ''} ${r.picks.includes(i) ? 'is-mine' : ''}`} title={s.team.name}>
-            <Crest team={s.team} size={n > 5 ? 34 : 42} /><b>{s.year}</b>
+          <li key={i} className={`${i === r.fake ? 'is-false' : ''} ${i % cols === 0 ? 'is-first' : ''}`} title={s.team.name}>
+            <Disc team={s.team} /><b>{s.year}</b>
             <span className="rp-sr">{s.team.name}{i === r.fake ? ', never happened' : ''}</span>
             {r.picks.includes(i) ? <Mark is={i === r.fake ? 'right' : 'wrong'} /> : null}
           </li>
         ))}
       </ol>
-      {r.real ? <Swap wrong={<span className="rp-disc"><Crest team={fake.team} size={42} /></span>} right={<><span className="rp-disc"><Crest team={r.real} size={42} /></span><b>{r.real.name}</b></>} /> : null}
+      {r.real ? <Swap wrong={<Disc team={fake.team} />} right={<><Disc team={r.real} /><b>{r.real.name}</b></>} /> : null}
     </div>
   );
 }
@@ -39,18 +39,17 @@ export function Shot({ r }: { r: ShotRound }) {
     <div className="rp-pg rp-shot">
       <div className="rp-top">
         <h3>{r.scorer.name}</h3>
-        <span className="rp-tie">{r.teams.map((t, i) => <span key={i} className="rp-disc" title={t.name}><Crest team={t} size={25} /></span>)}<b>{r.year}</b></span>
+        <span className="rp-tie">{r.teams.map((t, i) => <Disc key={i} team={t} />)}<b>{r.year}</b></span>
       </div>
       <div className="rp-grass">
         <svg viewBox={`${left} ${top} ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label={r.off === null ? 'Where it was struck from' : `Your pin, ${r.off.toFixed(1)} metres off`}>
-          {Array.from({ length: 12 }, (_, i) => <rect key={i} x={-60} y={i * 11 - 11} width={190} height={5.5} />)}
           <path d="M30.34 0V-2.6H37.66V0" className="is-net" />
           <path d="M0 60V0H68V60M13.84 0V16.5H54.16V0M24.84 0V5.5H43.16V0M26.7 16.5A9.15 9.15 0 0 0 41.3 16.5" />
           <circle cx={34} cy={11} r={0.35} className="is-spot" />
           {r.pin ? <line x1={r.pin.x} y1={r.pin.y} x2={r.at.x} y2={r.at.y} /> : null}
         </svg>
         <span className={`rp-struck ${side}`} style={at(r.at)}><i /><Pic face={r.scorer} /></span>
-        {r.pin ? <span className="rp-pin" style={at(r.pin)}><svg viewBox="0 0 24 32" aria-hidden><path d="M12 31C5 21 1.5 16.5 1.5 11.5a10.5 10.5 0 0 1 21 0C22.5 16.5 19 21 12 31Z" /><circle cx="12" cy="11.5" r="4" /></svg></span> : null}
+        {r.pin ? <span className="rp-pin" style={at(r.pin)}><img src="/journey/report/pin.webp" alt="" /></span> : null}
         <span className="rp-off">{r.out ? <Mark is="out" /> : r.off !== null ? <b>{r.off.toFixed(1)} m</b> : null}</span>
       </div>
     </div>
@@ -68,7 +67,6 @@ export function Mole({ r }: { r: MoleRound }) {
       </div>
       <div className="rp-grass" style={{ '--n': r.lines.length } as CSSProperties}>
         <svg viewBox="0 0 100 74" preserveAspectRatio="none" aria-hidden>
-          {[0, 1, 2, 3].map((i) => <rect key={i} x={0} y={i * 18.5} width={100} height={9.25} />)}
           <path d="M3 -2V71H97V-2M27 71V58H73V71M38 -1a12 9 0 0 0 24 0" />
         </svg>
         {r.lines.map((line, l) => (
@@ -77,7 +75,7 @@ export function Mole({ r }: { r: MoleRound }) {
               const tap = r.taps.find((t) => t.at[0] === l && t.at[1] === k), mole = l === r.at[0] && k === r.at[1];
               return (
                 <span key={k} className={mole ? 'is-false' : undefined}>
-                  <Pic face={f}>{tap ? <Mark is={tap.right ? 'right' : 'wrong'} /> : null}</Pic><small title={f.name}>{lastName(f.name)}</small>
+                  <Pic face={f}>{mole ? <img className="rp-peek" src="/journey/report/mole.webp" alt="" /> : null}{tap ? <Mark is={tap.right ? 'right' : 'wrong'} /> : null}</Pic><small title={f.name}>{lastName(f.name)}</small>
                 </span>
               );
             })}
@@ -124,7 +122,7 @@ export function Season({ r }: { r: SeasonRound }) {
           {[1, 5, 10, 15, r.teams].map((p) => <g key={p}><path d={`M${L} ${y(p)}H${W - R + 6}`} /><text x={L - 7} y={y(p) + 4}>{p}</text></g>)}
           <path d={d} className="is-edge" /><path d={d} className="is-line" style={{ stroke: r.club.colour }} />
         </svg>
-        <span className="rp-end" style={{ left: `${((W - R / 2) / W) * 100}%`, top: `${(Math.min(H - 34, Math.max(30, y(end))) / H) * 100}%` }}><Crest team={r.club} size={38} /></span>
+        <span className="rp-end" style={{ left: `${((W - R / 2) / W) * 100}%`, top: `${(Math.min(H - 34, Math.max(30, y(end))) / H) * 100}%` }}><Disc team={r.club} /></span>
       </div>
       <div className="rp-foot">
         {r.top ? <span className="rp-top9">{r.top.faces.map((f) => <Pic key={f.name} face={f} />)}<span><b>{r.top.goals}</b><small>{r.top.faces.map((f) => lastName(f.name)).join(', ')}</small></span></span> : null}
@@ -133,7 +131,7 @@ export function Season({ r }: { r: SeasonRound }) {
             <span key={i}>
               {goes.map((g, k) => (
                 <span key={k} className="rp-go">
-                  {g.team ? <span title={g.team.name}><Crest team={g.team} size={34} /></span> : g.face ? <Pic face={g.face} /> : g.text ? <b>{g.text}</b> : <span />}
+                  {g.team ? <Disc team={g.team} /> : g.face ? <Pic face={g.face} /> : g.text ? <b>{g.text}</b> : <span />}
                   <Mark is={g.right ? 'right' : g.out ? 'out' : 'wrong'} />
                 </span>
               ))}
