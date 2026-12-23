@@ -9,6 +9,8 @@ equals main. Next is FINISH PLAN step 3; what's left is under Not done. Dev: lau
 
 ### MASTER PLAN (2026-12-22, from Jonno's phone play): make it a proper daily game
 
+**Art state (2026-12-23):** final-quality room, icons, bobblehead, shirt blank and all six in-game looks are in `design-drafts/room/` (README has the job ids). Waiting on Jonno's yes before the scene session builds it into the site.
+
 Replaces the LOBBY REBUILD section and FINISH PLAN steps 3 to 5. The coordinator merges and pushes.
 
 **What was found (live site, phone size, 2026-12-22):**
