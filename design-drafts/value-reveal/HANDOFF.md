@@ -6,12 +6,18 @@ coordinator. This session writes notes here only; it never merges or pushes.
 ## RESUME HERE
 
 **2026-12-23: Jonno rejected the gate 3 reveal (boring, two colours) and Report (far too much text). Both redone, waiting
-for them to look. Not merged, not pushed.** The app still plays the old Crowd reveal: it is replaced once a take is picked.
+for them to pick a reveal: the pour (my pick) or the case. Not merged, not pushed.**
+
+- **What the app plays until then is a stand-in**: the figure rolls up, silver coins drop into the curve, the gold one lands.
+  Its last frame is the pour's own (`reveal-scene.ts` copies the pour's numbers; under 0.11% of pixels differ), and the
+  Report's first screen is that frame, so the picked take can go in with no jump. If a take's last frame changes, change both.
 
 - **Reveal, two takes in motion** (double-click, phone frame, nothing in the app yet): `money/take-a.html` "The pour" (coins
   onto a pile that spreads into the curve, yours the one gold coin) and `money/take-b.html` "The case" (cash packed
-  into a case). A/B, 48/74/92, Replay, Sound (off). Gold is money and nothing else. Shared: `stage.js`, `calc.js`. The coins, notes and
-  case are stand-ins (`money/bake/`); the room and the magnets are the coordinator's.
+  into a case). A/B, 48/74/92, Replay, Sound (off). Gold is money and nothing else. Shared: `stage.js`, `calc.js`. The coins
+  are baked from the coordinator's coin art (`art/coin.webp`, `bake/coins.py`, run from `bake/`; it writes the Report's two coins as
+  well). The notes and case are stand-ins, with no art made until the case is picked. The room and magnets are the coordinator's.
+- **Watch a take play on the clock before calling it done.** `seek()` strips missed a crash on the first frame of real playback.
 - **Report, in the app**: `/journey?report=74` and `?report=48`. Six magnets with what each game earned, one round at a
   time under them, arrow or swipe, on into the next game. `games/journey/report/`: `Board` (the pages), `rounds` (five
   games), `Link` (Trace the link and its search), `bits`. Data: `src/lib/run/recap.ts` has one type a game;
@@ -20,8 +26,12 @@ for them to look. Not merged, not pushed.** The app still plays the old Crowd re
 - **The Report wears the approved room (2026-12-23)**: its parts are the coordinator's, cut from
   `board-journey-a12d02/design-drafts/room/img/parts/` into `public/journey/report/` (board, plate, ring, frame, bridge, five
   medals, pin, mole) and the six new icons into `public/journey/`. Plates are `border-image` slices with cream behind them, or the
-  joins show the board. Buttons are cream, not the target's amber: gold lettering here means money only. The medals are
+  joins show the board. Share is amber, the one next move on the
+  screen; every other button is cream. The medals are
   grades 1 to 5, Basic to Elite.
+- **First screen and foot (2026-12-23)**: the deal is crest, player and fee on a plate; it is left out when the buyer has no crest
+  (`ABROAD` in `pictures.ts` adds nine foreign clubs; Al-Hilal has none, the crest found was another club's). A fake you
+  spotted has one green tick and no strike. The record is on plates, the last seven days are binders on a shelf.
 - **Crests**: `public/badges/` is a git-ignored cache. Without it every crest redirects to Wikimedia, and here some
   came up blank. The live site uses the same redirect: not checked there. It was copied into this worktree from the main checkout.
 - **Checked 2026-12-23**: every round at 390x664, 375x667 and 1440x900, both samples, and four other days' games with no
@@ -35,7 +45,7 @@ for them to look. Not merged, not pushed.** The app still plays the old Crowd re
 
 | For | Object | View | Size |
 |---|---|---|---|
-| A | One gold coin, plain rim, no real currency | Flat, face straight on. Spin angles and the dull silver ones are made from it | 1024x1024 |
+| Both | One gold coin: **delivered and in** | | |
 | B | One £50-style banknote, invented design | Flat, straight on | 1600x800 |
 | B | One bundle of those notes, gold paper band | From above at 33 degrees, long side to us | 600x600 |
 | B | Open case: tray with its lining, empty | Same 33 degree camera | 1440 wide |
@@ -65,7 +75,7 @@ the next piece here is the menu, archive and record pages.
 - **Answers**: all six games already kept the player's own. Rumours and Link keep them in their own progress, handed in
   by `JourneyRoute.tsx` (`kept`); the rest are in the run's `items`. Where they are missing, the row shows the answer
   alone; a game whose day is gone shows its mark and does not open.
-- **Archive** is the last 7 days in a fold, until its page is built.
+- **Archive** is the last 7 days, until its page is built.
 - **Merging games-pass** (old rounds; tried with its `099b0fe`): no conflicts, but `app/api/run/recap/season.ts` must be replaced in
   the merge commit, since `runView` changed. The replacement is `value-reveal-season-after-merge.ts` in the
   coordinator's shared notes folder. It reads the new saved shape (`clubs`, `scorers`) and both old ones (`seasons`,

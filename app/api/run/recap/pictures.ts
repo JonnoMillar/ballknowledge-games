@@ -40,8 +40,11 @@ const inEngland = () => english ??= readFile('games/season-line/data/seasons.jso
 });
 const ALSO: Record<string, string> = { 'AC Milan': 'Milan', 'West Bromwich Albion': 'West Brom', 'Wolverhampton Wanderers': 'Wolves' };
 
+/** Buyers abroad that neither list above names, for the deal beside a value. */
+const ABROAD: Record<string, string> = { Galatasaray: 'Q495299', Benfica: 'Q131499', 'Fenerbahçe': 'Q19648', 'RB Leipzig': 'Q702455', 'Los Angeles FC': 'Q18380286', 'Sporting CP': 'Q75729', 'Real Betis': 'Q8723', Napoli: 'Q2641', Marseille: 'Q132885' };
+
 /** A side by the name its match gives it. */
 export async function teamByName(name: string): Promise<Team> {
-  const called = ALSO[name] ?? name, mark = teamMark(called), id = mark?.kind === 'club' ? mark.id : mark ? undefined : (await inEngland()).get(called);
+  const called = ALSO[name] ?? name, mark = teamMark(called), id = mark?.kind === 'club' ? mark.id : mark ? undefined : (await inEngland()).get(called) ?? ABROAD[called];
   return id ? clubTeam(id, name) : { name, ...(mark ? { flag: mark.id } : {}), colour: PLAIN };
 }

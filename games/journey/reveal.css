@@ -1,7 +1,7 @@
-/* The end-of-run reveal (Reveal.tsx, reveal-scene.ts). Its own card over whatever the lobby is: ink, cream, no yellow (that
-   is the main button's). From its page it takes the two faces (Valley Sans, and Onest as --font-onest) and the height of the
+/* The end-of-run reveal (Reveal.tsx, reveal-scene.ts). Its own card over whatever the lobby is: the room's navy board, gold
+   only on money. From its page it takes the two faces (Valley Sans, and Onest as --font-onest) and the height of the
    site's bar (--bar), which it sits under. */
-.rv { --bg: #1B2230; --fg: #FBF6EA; --hi: #C9B78E; --h: 'Valley Sans', system-ui, sans-serif; --b: var(--font-onest), 'Onest', system-ui, sans-serif;
+.rv { --bg: #052148; --fg: #FBF6EA; --h: 'Valley Sans', system-ui, sans-serif; --b: var(--font-onest), 'Onest', system-ui, sans-serif;
   position: absolute; inset: var(--bar, 0px) 0 0; z-index: 5; color: var(--fg); font-family: var(--b); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .rv.is-playing { cursor: pointer; }
 .rv-scrim { position: absolute; inset: 0; background: #10151f; opacity: .6; }
@@ -32,46 +32,18 @@
   .rv.is-playing .rv-in { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .rv-seat, .rv-below, .rv-in { transition: none !important; } }
-.rv-stage { position: absolute; inset: 0; }
-.rv-fit, .rv-fit > *, .rv-fit svg { position: absolute; }
+.rv-stage { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rv-eb { position: absolute; left: 16px; top: 14px; margin: 0; font: 800 11px/1 var(--b); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; opacity: .75; }
 
-.rv-eb { font-weight: 800; line-height: 1; letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; opacity: .62; }
-.rv-scale { text-align: center; }
-.rv-deal { font-weight: 500; line-height: 1.25; text-align: center; text-wrap: balance; }
-
-/* The figure: one drum a digit, a strip of 0-9-0 that slides. */
-.rv-fig { transform-origin: 50% 0; }
-.rv-odo { display: inline-flex; font-family: var(--h); font-weight: 900; line-height: 1; white-space: nowrap; }
-.rv-odo > span { display: block; height: 1em; overflow: hidden; }
-.rv-odo > .ch { overflow: visible; padding: 0 .015em; }
-.rv-odo .dr { text-align: center; }
-.rv-odo i, .rv-odo i > span { display: block; font-style: normal; }
-.rv-odo i > span { height: 1em; }
-.rv-shine { position: absolute; left: 0; top: 0; color: var(--hi); --m: linear-gradient(100deg, transparent 38%, #000 50%, transparent 62%); -webkit-mask: var(--m) 100% 0 / 300% 100%; mask: var(--m) 100% 0 / 300% 100%; }
-.rv-ring { overflow: visible; }
-.rv-ring path { fill: none; stroke: var(--fg); stroke-linecap: round; stroke-dasharray: 1 2; }
-
-/* The build: a block a game, its name and mark on the left, what it added on the right. */
-.rv-seg { background: var(--fg); transform-origin: 50% 100%; }
-.rv-seg.is-base { background: repeating-linear-gradient(135deg, rgba(251,246,234,.6) 0 1.5px, transparent 1.5px 6px); }
-.rv-row { display: flex; align-items: center; justify-content: space-between; gap: .6em; line-height: 1; white-space: nowrap; }
-.rv-row .nm { font-weight: 700; }
-.rv-row .mk { font-family: var(--h); font-weight: 900; }
-.rv-add { display: flex; align-items: center; font-weight: 800; line-height: 1; white-space: nowrap; }
-
-/* Our scale in dots: filled behind you, hollow ahead, you solid in a ring. */
-.rv-dot { border-radius: 50%; background: rgba(251,246,234,.34); }
-.rv-dot.is-ahead { background: none; box-shadow: inset 0 0 0 1.5px rgba(251,246,234,.7); }
-.rv-you { background: var(--fg); }
-.rv-halo { border-radius: 50%; box-shadow: inset 0 0 0 2px var(--fg); }
-.rv-bell { overflow: visible; }
-.rv-bell path { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-opacity: .5; stroke-dasharray: 1 2; }
-.rv-top { font-family: var(--h); font-weight: 900; line-height: 1; white-space: nowrap; }
-.rv-lead { width: 1.5px; background: var(--fg); transform-origin: 50% 0; }
+/* A real deal of about this value, on a plate under the figure: who paid, for whom, how much. In last, once the board has settled. */
+.rv-beside { --d: 42px; position: absolute; left: 50%; top: 24.5%; height: 34px; box-sizing: border-box; margin: 0; padding: 0 5px 0 0; display: flex; align-items: center; gap: 8px; transform: translate(-50%, -50%); border: 8px solid transparent; border-image: url(/journey/report/plate.webp) 40 fill / 8px; background: #F1D2A8; border-radius: 8px; color: #06204A; font: 800 16px/1 var(--b); white-space: nowrap; opacity: 0; }
+.rv-beside .rp-disc { margin-left: -20px; }
+.rv-beside.is-on { opacity: 1; transition: opacity 380ms ease-out 120ms; }
+.rv-beside b { font: 900 18px/1 var(--h); }
 
 /* Replay (once it has settled) and Sound (off until the player turns it on). */
-.rv-tools { position: absolute; right: 10px; top: 8px; z-index: 1; display: flex; }
+.rv-tools { position: absolute; right: 8px; top: -2px; z-index: 1; display: flex; }
 .rv-tools button { min-width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; background: none; border: 0; border-radius: 6px; color: var(--fg); font: 700 14px/1 var(--b); opacity: .75; cursor: pointer; }
 .rv-tools button:hover, .rv-tools button:focus-visible { opacity: 1; }
 .rv-tools button:focus-visible { outline: 2px solid var(--fg); outline-offset: -4px; }

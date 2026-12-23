@@ -44,7 +44,7 @@ export function Mark({ is }: { is: Verdict }) {
 
 export const Arrow = ({ className = '' }: { className?: string }) => <svg className={`rp-arrow ${className}`} viewBox="0 0 24 24" aria-hidden><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5" /></svg>;
 
-/** What was false, and what was true. */
-export function Swap({ wrong, right }: { wrong: ReactNode; right: ReactNode }) {
-  return <span className="rp-swap"><span className="is-false">{wrong}</span><Arrow /><span>{right}</span></span>;
+/** What was false, and what was true. Struck out only if it got past you: a find has its tick, and one mark is enough. */
+export function Swap({ wrong, right, caught }: { wrong: ReactNode; right: ReactNode; caught: boolean }) {
+  return <span className="rp-swap"><span className={`is-false ${caught ? 'is-caught' : ''}`}>{wrong}</span><Arrow /><span>{right}</span></span>;
 }

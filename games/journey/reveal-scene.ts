@@ -1,14 +1,15 @@
-import { bandWord, bell, boosts, money, phi, reportValue, runScore, SCALE_MEAN, SCALE_SD, topPercent } from '../../src/lib/run/score';
+import { bandWord, boosts, phi, reportValue, runScore, SCALE_MEAN, SCALE_SD, topPercent } from '../../src/lib/run/score';
 
 /**
- * The end-of-run reveal ("Crowd", design-drafts/value-reveal/HANDOFF.md), as
- * one function of time. Each game's boost drops onto a column and the figure
- * rolls up; the column locks into one bar; the bar collapses into one dot,
- * you, on our scale's curve drawn in dots. No clock and no React in here:
- * Reveal.tsx owns those. Everything is laid out from the host's own size, so
- * it sits on any card.
+ * The Report's first screen, drawn on a canvas as one function of time: the
+ * navy board, the value in gold, our scale in coins with yours the gold one.
+ * Its last frame is the last frame of "The pour" (design-drafts/value-reveal/
+ * money, take-a.js and stage.js, same numbers), so whichever money reveal is
+ * picked hands over to it with no jump. What plays before that here is a plain
+ * stand-in: the figure rolls, the coins drop in. No clock and no React:
+ * Reveal.tsx owns those.
  *
- * The dots are our scale (its percentiles), not other players' results: no
+ * The coins are our scale (its percentiles), not other players' results: no
  * copy may call them players.
  */
 
@@ -46,201 +47,121 @@ const edge = (r: number) => Math.max(AXIS0 + BIN, r);
 
 // ---------- Time ----------
 
-/** Six beats, quickening; then the lock, the shrink and the scale (ms). */
-const BEAT = [650, 1600, 2450, 3210, 3900, 4540];
-const LAND = 700, ROLL = 420, LOCK = 6050, SHRINK = 7350, SCALE = 7900;
-export const END = 9900;
-/** When each boost lands, and when the figure locks: for sound. */
-export const LANDS: readonly number[] = BEAT.map((b) => b + LAND);
-export const LOCK_HIT = LOCK + 250;
+/** The figure rolls up a game at a time, locks, and the coins come in; yours last (ms). */
+const LOCK = 2300, COINS = 2850, MINE = 4000, FALL = 380;
+/** When each game's money is on, and when the figure locks: for sound. */
+export const LANDS: readonly number[] = [600, 900, 1180, 1440, 1690, 1930];
+export const LOCK_HIT = LOCK;
+export const END = MINE + FALL + 700;
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const seg = (t: number, a: number, d: number) => clamp((t - a) / d);
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 const easeOut = (u: number) => 1 - (1 - u) ** 3, easeIn = (u: number) => u ** 3;
-const easeInOut = (u: number) => (u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2);
-const easeBack = (u: number) => 1 + 2.9 * (u - 1) ** 3 + 1.9 * (u - 1) ** 2;
+const easeBack = (u: number) => 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2;
 
-// ---------- DOM ----------
+// ---------- The board ----------
 
-type Px = Partial<Record<'left' | 'top' | 'width' | 'height' | 'fontSize', number>>;
-function el(cls: string, parent: Element, px: Px = {}, text?: string): HTMLElement {
-  const e = document.createElement('div');
-  e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  size(e, px);
-  parent.append(e);
-  return e;
-}
-function size(e: HTMLElement, px: Px): void { for (const [k, v] of Object.entries(px)) e.style[k as keyof Px] = `${v}px`; }
-function svg(tag: string, attrs: Record<string, string | number>, parent: Element): SVGElement {
-  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-  parent.append(e);
-  return e;
-}
-const put = (e: HTMLElement, text: string) => { if (e.textContent !== text) e.textContent = text; };
+const CREAM = '#FFFDF5', EDGE = '#1B2230';
+type G = CanvasRenderingContext2D;
 
-/**
- * The figure on drums, in tenths of £1m: a high digit turns only as the one
- * below passes 9. While it rolls every drum is as wide as the widest digit, so
- * nothing jitters; `snug` (0 to 1) draws each in to its own digit's width.
- */
-function odometer(parent: Element, final: number, px: number, widths: readonly number[]): { e: HTMLElement; set: (x: number, snug: number) => void } {
-  const widest = Math.max(...widths);
-  const e = el('rv-odo', parent, { fontSize: px });
-  const cell = (cls: string, text = '') => { const s = document.createElement('span'); s.className = cls; s.textContent = text; e.append(s); return s; };
-  const drum = (p: number) => {
-    const d = cell('dr'), strip = document.createElement('i');
-    for (const g of '01234567890') { const s = document.createElement('span'); s.textContent = g; strip.append(s); }
-    d.append(strip);
-    return { p, d, strip };
-  };
-  cell('ch', '£');
-  const drums: ReturnType<typeof drum>[] = [];
-  for (let p = String(Math.floor(final / 10)).length; p >= 1; p--) drums.push(drum(p));
-  cell('ch', '.');
-  drums.push(drum(0));
-  cell('ch', 'm');
+/** The board as the pour's camera ends on it. wall.webp is that part of the room's plate: 800 x 1470, from (1528, 130). */
+function wall(W: number, H: number) {
+  const k = Math.max(W / 800, H / 1470), w = W / k, h = H / k, top = 1431 - (H * 0.885) / k;
   return {
-    e,
-    set(x, snug) {
-      for (const { p, d, strip } of drums) {
-        const m = 10 ** p, pos = p === 0 ? x % 10 : (Math.floor(x / m) + Math.max(0, (x % m) - (m - 1))) % 10;
-        strip.style.transform = `translateY(${-pos}em)`;
-        const open = p >= 2 ? clamp(x - (m - 1)) : 1; // a new leading digit opens as it turns in
-        d.style.width = `${open * lerp(widest, widths[Math.round(pos) % 10]!, snug)}em`;
-      }
+    floor: (1431 - top - 40) * k, rail: (1505 - top) * k,
+    draw(g: G, plate: HTMLImageElement) {
+      g.save(); g.scale(1.03, 1.03); g.translate(-W * 0.015, -H * 0.015);
+      g.drawImage(plate, 400 - w / 2, top - 130, w, h, 0, 0, W, H);
+      const q = g.createLinearGradient(0, 0, 0, H * 0.27);
+      q.addColorStop(0, 'rgba(6,26,66,.92)'); q.addColorStop(0.6, 'rgba(6,26,66,.7)'); q.addColorStop(1, 'rgba(6,26,66,0)');
+      g.fillStyle = q; g.fillRect(0, 0, W, H * 0.27); g.restore();
     },
   };
 }
 
-export interface Scene { render(t: number): void; deal(line: string): void }
-
-/** Builds the reveal into `host` (its size is read once: build again on a resize). */
-export function buildScene(card: HTMLElement, { r, games, title }: { r: number; games: readonly RevealGame[]; title: string }): Scene {
-  card.replaceChildren();
-  // Every length below is a share of W, the last frame's height with them: on a short card W gives way, so all of it fits.
+/** Where each coin of the scale stands, and how big one is. */
+function stand(r: number, W: number, H: number, floor: number) {
   const dots = crowd(r), tall = Math.max(...dots.map((d) => d.row)) + 1;
-  const H = card.clientHeight, W = Math.min(card.clientWidth, H / (0.69 + ((tall + 1) * 0.86 * BIN) / (AXIS1 - AXIS0))), pad = W * 0.07;
-  const host = el('rv-fit', card, { left: (card.clientWidth - W) / 2, top: 0, width: W, height: H });
-  const tenths = (m: number) => Math.round(m * 10);
-  const add = boosts(games.map((g) => g.mark)).map(tenths);
-  const final = tenths(Number(reportValue(runScore(games.map((g) => g.mark))).toFixed(1)));
-  const base = final - add.reduce((a, b) => a + b, 0);
+  const pw = W * 0.88, bw = (pw * BIN) / (AXIS1 - AXIS0), rise = Math.min(bw * 0.93, (H * 0.4) / tall);
+  const at = (d: { col: number; row: number }) => ({ x: (W - pw) / 2 + ((edge(r) - BIN + d.col * BIN - AXIS0) / (AXIS1 - AXIS0)) * pw + bw / 2, y: floor - (d.row + 0.5) * rise, row: d.row });
+  return { u: bw * 0.485, top: floor - tall * rise, you: at(dots.find((d) => d.you)!), others: dots.filter((d) => !d.you).map(at).sort((a, b) => a.row - b.row || a.x - b.x) };
+}
 
-  // The scale's dots first: their height decides where everything sits, so the last frame lands in the card's middle.
-  const plotW = W - 2 * pad, unit = plotW / (AXIS1 - AXIS0), bw = unit * BIN, ds = bw * 0.76;
-  const plotH = (tall + 1) * bw;
-  const SMALL = 0.62, figPx = W * 0.17;
-  const block = figPx * SMALL + W * 0.3 + plotH + W * 0.08;
-  const figY = Math.max(pad + W * 0.1, (H - block) / 2);
+/** A word on the board: cream, edged in ink. */
+function word(g: G, s: string, x: number, y: number, px: number, a: number): void {
+  if (a <= 0 || px <= 0) return;
+  g.save(); g.globalAlpha = a; g.font = `900 ${px}px "Valley Sans", system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = px * 0.18; g.strokeStyle = EDGE; g.strokeText(s, x, y + px * 0.03);
+  g.fillStyle = CREAM; g.fillText(s, x, y); g.restore();
+}
 
-  el('rv-eb', host, { left: pad, top: pad, fontSize: W * 0.032 }, title);
+/** The value: cream while it rolls, in equal cells so nothing jitters; gold once it locks. */
+function figure(g: G, x: number, y: number, px: number, value: number, gold: number, pop: number): void {
+  const text = `£${value.toFixed(1)}m`;
+  g.save(); g.translate(x, y); g.scale(pop, pop); g.font = `900 ${px}px "Valley Sans", system-ui`; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const own = (c: string) => g.measureText(c).width, wide = Math.max(...[...'0123456789'].map(own)), cell = (c: string) => (/\d/.test(c) ? lerp(wide, own(c), gold) : own(c));
+  const w = [...text].reduce((a, c) => a + cell(c), 0);
+  const each = (f: (c: string, x: number) => void) => { let at = -w / 2; for (const c of text) { const k = cell(c); f(c, at + (k - own(c)) / 2); at += k; } };
+  g.strokeStyle = EDGE;
+  g.lineWidth = px * 0.17; each((c, a) => g.strokeText(c, a, px * 0.035));
+  g.lineWidth = px * 0.12; each((c, a) => g.strokeText(c, a, px * 0.08));
+  g.fillStyle = CREAM; each((c, a) => g.fillText(c, a, 0));
+  if (gold > 0) {
+    const q = g.createLinearGradient(0, -px * 0.45, 0, px * 0.45);
+    q.addColorStop(0, '#FFE58A'); q.addColorStop(0.5, '#FFC22E'); q.addColorStop(1, '#F09A12');
+    g.globalAlpha = gold; g.fillStyle = q; each((c, a) => g.fillText(c, a, 0));
+  }
+  g.restore();
+}
 
-  // The figure: drums, the light that crosses them on the lock, the ring.
-  const probe = el('rv-odo', host, { fontSize: 100 });
-  const widths = [...'0123456789'].map((g) => { probe.textContent = g; return probe.offsetWidth / 100; });
-  probe.remove();
-  const fig = el('rv-fig', host, { left: W / 2, top: figY });
-  const main = odometer(fig, final, figPx, widths), shine = odometer(fig, final, figPx, widths);
-  shine.e.classList.add('rv-shine');
-  main.set(final, 1);
-  const fw = main.e.offsetWidth, fh = main.e.offsetHeight;
-  const rw = fw * 1.28, rh = fh * 1.56;
-  const ringBox = svg('svg', { class: 'rv-ring', viewBox: '0 0 100 60', preserveAspectRatio: 'none', width: rw, height: rh, style: `left:${-fw * 0.14}px;top:${-fh * 0.28}px` }, fig);
-  const ring = svg('path', { d: 'M58 4C30 1 6 9 4 27s20 30 50 29 44-12 42-29C94 9 70 2 44 6', pathLength: 1, 'stroke-width': Math.max(2, figPx * 0.04) / Math.sqrt((rw / 100) * (rh / 60)) }, ringBox);
+/** A glint: four thin points of light. */
+function glint(g: G, x: number, y: number, s: number, a: number): void {
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.translate(x, y);
+  const q = g.createRadialGradient(0, 0, 0, 0, 0, s * 0.5);
+  q.addColorStop(0, 'rgba(255,250,225,1)'); q.addColorStop(1, 'rgba(255,220,140,0)');
+  g.fillStyle = q; g.beginPath(); g.arc(0, 0, s * 0.5, 0, 7); g.fill(); g.fillStyle = '#FFFBE9';
+  for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(0, 0, 0, -s * 0.07); g.quadraticCurveTo(0, 0, s, 0); g.quadraticCurveTo(0, 0, 0, s * 0.07); g.quadraticCurveTo(0, 0, -s, 0); g.fill(); g.rotate(Math.PI / 2); }
+  g.restore();
+}
 
-  const dealY = figY + fh * SMALL + W * 0.045;
-  const deal = el('rv-deal', host, { left: pad, top: dealY, width: plotW, fontSize: W * 0.036 });
-  const floor = dealY + W * 0.265 + plotH; // the dots stand here
+// ---------- The scene ----------
 
-  // The column, as tall as the card allows; each game's line level with its block.
-  const top = figY + fh + W * 0.1, foot = H - pad - W * 0.02, full = (foot - top) * 0.94, hv = (x: number) => (x / final) * full;
-  const cx = W * 0.6, cw = W * 0.14;
-  const baseBlock = el('rv-seg is-base', host, { left: cx, top: foot - hv(base), width: cw, height: hv(base) });
-  let sum = base;
-  const segs = add.map((b) => { const y1 = foot - hv(sum), h = hv(b); sum += b; return { e: el('rv-seg', host, { left: cx, top: y1 - h, width: cw, height: Math.max(0, h - 2) }), y: y1 - h, h, mid: y1 - h / 2 }; });
-  const line = W * 0.066, ys = segs.map((s) => s.mid);
-  for (let k = 1; k < ys.length; k++) ys[k] = Math.min(ys[k]!, ys[k - 1]! - line); // lines never touch
-  ys[ys.length - 1] = Math.max(ys[ys.length - 1]!, top);
-  for (let k = ys.length - 2; k >= 0; k--) ys[k] = Math.max(ys[k]!, ys[k + 1]! + line); // nor reach the figure
-  const rows = games.map((g, k) => {
-    const e = el('rv-row', host, { left: pad, top: ys[k]! - line / 2, width: cx - W * 0.035 - pad, height: line, fontSize: W * 0.038 });
-    el('nm', e, {}, g.name);
-    return { e, mark: el('mk', e, { fontSize: W * 0.052 }) };
-  });
-  const adds = add.map((b, k) => el('rv-add', host, { left: cx + cw + W * 0.025, top: ys[k]! - line / 2, height: line, fontSize: W * 0.038 }, `+${money(b / 10)}`));
+export interface Art { wall: HTMLImageElement; coin: HTMLImageElement; silver: HTMLImageElement }
+const one = (name: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = `/journey/report/${name}.webp`; });
+export const loadArt = async (): Promise<Art> => { const [w, coin, silver] = await Promise.all([one('wall'), one('coin'), one('coin-silver')]); return { wall: w!, coin: coin!, silver: silver! }; };
 
-  // The scale: the dots, the bell they make, you.
-  const X = (v: number) => pad + (v - AXIS0) * unit;
-  const box = (d: { col: number; row: number }) => ({ x: X(edge(r) - BIN + d.col * BIN) + (bw - ds) / 2, y: floor - (d.row + 1) * bw + (bw - ds) / 2 });
-  const others = dots.filter((d) => !d.you).map((d) => { const b = box(d); return { e: el(`rv-dot ${d.ahead ? 'is-ahead' : ''}`, host, { left: b.x, top: b.y, width: ds, height: ds }), col: d.col }; });
-  const me = dots.find((d) => d.you)!, you = box(me);
-  const bellBox = svg('svg', { class: 'rv-bell', width: plotW, height: plotH, viewBox: `0 0 ${plotW} ${plotH}`, style: `left:${pad}px;top:${floor - plotH}px` }, host);
-  const pts: string[] = [];
-  for (let v = AXIS0; v <= AXIS1; v++) pts.push(`${((v - AXIS0) * unit).toFixed(1)},${(plotH - bell(v) * (tall + 0.4) * bw).toFixed(1)}`);
-  const bellLine = svg('path', { d: `M${pts.join('L')}`, pathLength: 1 }, bellBox);
-  const youDot = el('rv-you', host), youRing = el('rv-halo', host);
-  const standing = el('rv-top', host, { fontSize: W * 0.095 }, standingOf(r));
-  const sx = you.x + ds / 2, sy = floor - plotH - W * 0.125, sw = standing.offsetWidth;
-  size(standing, { left: clamp(sx - sw / 2, pad, W - pad - sw), top: sy });
-  const lead0 = sy + standing.offsetHeight + W * 0.012, lead1 = you.y - ds * 0.5;
-  const lead = el('rv-lead', host, { left: sx - 0.75, top: lead0, height: Math.max(0, lead1 - lead0) });
-  const scale = el('rv-eb rv-scale', host, { left: pad, top: floor + W * 0.035, width: plotW, fontSize: W * 0.03 }, 'On our scale');
+export interface Scene { render(t: number): void }
+
+/** Builds the screen on `cv`, W x H (build again on a resize). */
+export function buildScene(cv: HTMLCanvasElement, W: number, H: number, art: Art, games: readonly RevealGame[]): Scene {
+  const g = cv.getContext('2d')!, dpr = Math.min(3, devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingQuality = 'high';
+  const marks = games.map((x) => x.mark), r = runScore(marks), add = boosts(marks), total = Number(reportValue(r).toFixed(1)), base = total - add.reduce((a, b) => a + b, 0);
+  const board = wall(W, H), scale = stand(r, W, H, board.floor), { you, u } = scale, said = standingOf(r);
+  const coin = (im: HTMLImageElement, x: number, y: number, k: number) => g.drawImage(im, x - k, y - k, k * 2, k * 2);
+  const figPx = Math.min(W * 0.17, H * 0.1) * 0.9, px = Math.min(W * 0.098, H * 0.06), sy = Math.max(scale.top - px * 1.25, H * 0.25);
 
   return {
-    deal: (text) => put(deal, text),
     render(t) {
-      // The figure.
-      const x = add.reduce((a, b, k) => a + b * easeOut(seg(t, LANDS[k]!, ROLL)), base);
-      const snug = easeInOut(seg(t, LOCK, 320));
-      main.set(x, snug); shine.set(x, snug);
-      const sweep = seg(t, LOCK, 750), hit = seg(t, LOCK_HIT, 420);
-      shine.e.style.opacity = sweep > 0 && sweep < 1 ? '1' : '0';
-      const pos = `${100 - sweep * 100}% 0`;
-      shine.e.style.setProperty('-webkit-mask-position', pos); shine.e.style.setProperty('mask-position', pos);
-      const drawn = easeInOut(seg(t, LOCK + 380, 650));
-      ring.style.strokeDashoffset = String(1.02 * (1 - drawn)); ring.style.opacity = drawn > 0 ? '1' : '0';
-      fig.style.transform = `translateX(-50%) scale(${(1 + 0.07 * Math.sin(Math.PI * easeOut(hit))) * lerp(1, SMALL, easeInOut(seg(t, SHRINK, 650)))})`;
-
-      // The build.
-      const morph = easeInOut(seg(t, SHRINK + 150, 750));
-      baseBlock.style.opacity = morph > 0 ? '0' : String(easeOut(seg(t, 150, 400)));
-      segs.forEach((s, k) => {
-        const at = BEAT[k]!, squash = seg(t, at + LAND, 260);
-        s.e.style.opacity = t >= at + 380 && morph === 0 ? '1' : '0';
-        s.e.style.transform = `translateY(${-(1 - easeIn(seg(t, at + 380, 320))) * (s.y - top + W * 0.1)}px) scaleY(${1 - 0.16 * Math.sin(Math.PI * squash) * (1 - squash)})`;
-        const inn = easeOut(seg(t, at, 300)), out = easeIn(seg(t, SHRINK - 150 + k * 40, 300)), row = rows[k]!;
-        row.e.style.opacity = String(inn * (1 - out));
-        row.e.style.transform = `translateX(${-(1 - inn) * W * 0.03}px)`;
-        put(row.mark, String(Math.round(games[k]!.mark * easeOut(seg(t, at + 120, 420)))));
-        adds[k]!.style.opacity = String(easeOut(seg(t, at + LAND + 20, 220)) * (1 - out));
-      });
-
-      // The bar, lit from the foot up; then it becomes you.
-      size(youDot, { left: lerp(cx, you.x, morph), top: lerp(foot - full, you.y, morph), width: lerp(cw, ds, morph), height: lerp(full, ds, morph) });
-      youDot.style.borderRadius = `${(ds / 2) * morph}px`;
-      youDot.style.opacity = String(snug); // over the blocks: the joins close
-      const lit = seg(t, LOCK + 120, 800) * 136 - 18;
-      youDot.style.background = lit > -18 && lit < 118 ? `linear-gradient(0deg, var(--fg) ${lit - 18}%, var(--hi) ${lit}%, var(--fg) ${lit + 18}%)` : '';
-
-      // The scale.
-      const c = t - SCALE;
-      for (const o of others) {
-        const u = easeOut(seg(c, Math.abs(o.col) * 45, 320));
-        o.e.style.opacity = String(u); o.e.style.transform = `translateY(${(1 - u) * bw * 1.2}px)`;
+      board.draw(g, art.wall);
+      for (const c of scale.others) {
+        const p = seg(t, COINS + c.row * 44 + Math.abs(c.x - W / 2) * 0.5, FALL);
+        if (p > 0) coin(art.silver, c.x, lerp(-u * 2, c.y, easeIn(p)), u);
       }
-      const curve = easeInOut(seg(c, 500, 800));
-      bellLine.style.strokeDashoffset = String(1.02 * (1 - curve)); bellLine.style.opacity = curve > 0 ? '' : '0';
-      const halo = seg(c, 900, 500), hd = ds * (1 + 0.62 * easeBack(halo));
-      size(youRing, { left: sx - hd / 2, top: you.y + ds / 2 - hd / 2, width: hd, height: hd });
-      youRing.style.opacity = halo > 0 ? '1' : '0';
-      const down = easeInOut(seg(c, 1150, 400)), word = easeOut(seg(c, 1000, 450));
-      lead.style.transform = `scaleY(${down})`;
-      standing.style.opacity = String(word); standing.style.transform = `translateY(${(1 - word) * W * 0.025}px)`;
-      const last = seg(c, 1500, 450);
-      scale.style.opacity = String(last * 0.62); deal.style.opacity = String(last * 0.85);
+      const p = seg(t, MINE, FALL), hit = t - MINE - FALL;
+      if (p > 0) coin(art.coin, you.x, lerp(-u * 3, you.y, easeIn(p)), u * 1.12 * (hit > 0 ? 1 + 0.5 * Math.exp(-hit / 160) : 1));
+      if (hit > 0) glint(g, you.x - u * 0.55, you.y - u * 0.6, u * 1.3, 0.55 * seg(hit, 0, 300));
+      if (hit > 60) {
+        g.font = `900 ${px}px "Valley Sans", system-ui`;
+        const half = g.measureText(said).width / 2 + 14;
+        word(g, said, clamp(you.x, half, W - half), sy, px * easeBack(seg(hit, 60, 320)), seg(hit, 60, 160));
+        g.save(); g.strokeStyle = CREAM; g.lineWidth = 2; g.globalAlpha = seg(hit, 200, 200); g.beginPath(); g.moveTo(you.x, sy + px * 0.72); g.lineTo(you.x, you.y - u * 1.5); g.stroke(); g.restore();
+      }
+      word(g, 'On our scale', W / 2, (board.rail + H) / 2, W * 0.036, seg(t, COINS, 300));
+      const v = add.reduce((a, b, k) => a + b * easeOut(seg(t, LANDS[k]! - 40, 220)), base), lock = t - LOCK;
+      figure(g, W / 2, H * 0.115, figPx, t >= LOCK ? total : v, seg(lock, 0, 120), lock > 0 && t < END ? 1 + 0.2 * Math.exp(-lock / 150) * Math.cos(lock / 75) : 1);
     },
   };
 }

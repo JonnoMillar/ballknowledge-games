@@ -7,7 +7,7 @@ import { Crest, Disc, lastName, Mark, Pic, Swap } from './bits';
 
 /** Check the rumours: the career in crests, the move that never happened struck out, and where they really were. */
 export function Rumours({ r }: { r: RumoursRound }) {
-  const n = r.stops.length, cols = Math.max(4, n <= 5 ? n : Math.ceil(n / 2)), fake = r.stops[r.fake]!;
+  const n = r.stops.length, cols = Math.max(4, n <= 5 ? n : Math.ceil(n / 2)), fake = r.stops[r.fake]!, caught = r.picks.includes(r.fake);
   return (
     <div className="rp-pg rp-rum">
       <div className="rp-who">
@@ -16,14 +16,14 @@ export function Rumours({ r }: { r: RumoursRound }) {
       </div>
       <ol style={{ '--cols': cols } as CSSProperties} className={n > 5 ? 'is-two' : n === 5 ? 'is-five' : undefined}>
         {r.stops.map((s, i) => (
-          <li key={i} className={`${i === r.fake ? 'is-false' : ''} ${i % cols === 0 ? 'is-first' : ''}`} title={s.team.name}>
+          <li key={i} className={`${i === r.fake ? 'is-false' : ''} ${i === r.fake && caught ? 'is-caught' : ''} ${i % cols === 0 ? 'is-first' : ''}`} title={s.team.name}>
             <Disc team={s.team} /><b>{s.year}</b>
             <span className="rp-sr">{s.team.name}{i === r.fake ? ', never happened' : ''}</span>
             {r.picks.includes(i) ? <Mark is={i === r.fake ? 'right' : 'wrong'} /> : null}
           </li>
         ))}
       </ol>
-      {r.real ? <Swap wrong={<Disc team={fake.team} />} right={<><Disc team={r.real} /><b>{r.real.name}</b></>} /> : null}
+      {r.real ? <Swap caught={caught} wrong={<Disc team={fake.team} />} right={<><Disc team={r.real} /><b>{r.real.name}</b></>} /> : null}
     </div>
   );
 }
@@ -58,12 +58,12 @@ export function Shot({ r }: { r: ShotRound }) {
 
 /** Find the mole: the XI on its pitch, your taps marked, the mole struck out and who really started. */
 export function Mole({ r }: { r: MoleRound }) {
-  const fake = r.lines[r.at[0]]![r.at[1]]!;
+  const fake = r.lines[r.at[0]]![r.at[1]]!, caught = r.taps.some((t) => t.right);
   return (
     <div className="rp-pg rp-mole">
       <div className="rp-top">
         <span className="rp-tie is-game" title={r.match}><Crest team={r.team} size={34} /><b>{r.score ?? 'v'}</b><Crest team={r.opponent} size={34} /></span>
-        <Swap wrong={<Pic face={fake} />} right={<><Pic face={r.real} /><b>{lastName(r.real.name)}</b></>} />
+        <Swap caught={caught} wrong={<Pic face={fake} />} right={<><Pic face={r.real} /><b>{lastName(r.real.name)}</b></>} />
       </div>
       <div className="rp-grass" style={{ '--n': r.lines.length } as CSSProperties}>
         <svg viewBox="0 0 100 74" preserveAspectRatio="none" aria-hidden>
@@ -74,7 +74,7 @@ export function Mole({ r }: { r: MoleRound }) {
             {line.map((f, k) => {
               const tap = r.taps.find((t) => t.at[0] === l && t.at[1] === k), mole = l === r.at[0] && k === r.at[1];
               return (
-                <span key={k} className={mole ? 'is-false' : undefined}>
+                <span key={k} className={mole ? `is-false ${caught ? 'is-caught' : ''}` : undefined}>
                   <Pic face={f}>{mole ? <img className="rp-peek" src="/journey/report/mole.webp" alt="" /> : null}{tap ? <Mark is={tap.right ? 'right' : 'wrong'} /> : null}</Pic><small title={f.name}>{lastName(f.name)}</small>
                 </span>
               );

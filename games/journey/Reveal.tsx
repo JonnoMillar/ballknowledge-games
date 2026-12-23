@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { money, reportValue, runScore } from '../../src/lib/run/score';
-import { buildScene, END, LANDS, LOCK_HIT, standingOf, type RevealGame, type Scene } from './reveal-scene';
+import type { Team } from '../../src/lib/run/recap';
+import { Crest, lastName } from './report/bits';
+import { buildScene, END, LANDS, loadArt, LOCK_HIT, standingOf, type Art, type RevealGame, type Scene } from './reveal-scene';
 import './reveal.css';
 
 /**
@@ -13,6 +15,8 @@ import './reveal.css';
  * it from the top. A tap skips to the last frame; reduced motion starts on it.
  * What it draws is reveal-scene.ts; this is the clock, the card and the sound.
  */
+/** A real deal of about this value (/api/run/deal): the club that paid, for whom, how much (£). */
+interface Beside { team: Team; player: string; fee: number; more: boolean }
 interface Run { r: number; games: readonly RevealGame[]; title: string }
 export type How = 'play' | 'open' | 'land';
 
@@ -34,11 +38,12 @@ const SOUND = 'run.sound.v1';
 const soundOn = () => { try { return localStorage.getItem(SOUND) === 'on'; } catch { return false; } };
 
 function Card({ run, open, how, from, onGone, children }: { run: Run; open: boolean; how: How; from: (() => DOMRect | undefined) | undefined; onGone: () => void; children?: ReactNode }) {
-  const card = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), scrim = useRef<HTMLDivElement>(null), below = useRef<HTMLDivElement>(null), scroll = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null), stage = useRef<HTMLCanvasElement>(null), scrim = useRef<HTMLDivElement>(null), below = useRef<HTMLDivElement>(null), scroll = useRef<HTMLDivElement>(null);
   const skip = useRef<() => void>(() => {}), again = useRef<() => void>(() => {});
   const audio = useRef<AudioContext | null>(null);
   const [playing, setPlaying] = useState(() => how === 'play' && !reduced());
   const [sound, setSound] = useState(soundOn);
+  const [beside, setBeside] = useState<Beside | null>(null);
 
   /** The card laid over `from`: where it comes out of, and goes back to. */
   const tucked = () => {
@@ -51,8 +56,8 @@ function Card({ run, open, how, from, onGone, children }: { run: Run; open: bool
 
   useEffect(() => {
     const host = stage.current!, still = reduced() || how !== 'play', grown = !reduced() && how !== 'land';
-    let scene: Scene | null = null, t = still ? END : 0, raf = 0, last = 0, dead = false, line = '';
-    const draw = () => { scene = buildScene(host, run); scene.deal(line); scene.render(t); };
+    let scene: Scene | null = null, art: Art | null = null, t = still ? END : 0, raf = 0, last = 0, dead = false;
+    const draw = () => { if (!art) return; if (!scene) host.animate({ opacity: [0, 1] }, { duration: 200, easing: 'ease-out' }); scene = buildScene(host, host.clientWidth, host.clientHeight, art, run.games); scene.render(t); };
     const tick = (now: number) => {
       const was = t;
       t = Math.min(END, t + Math.min(100, now - last)); // a hidden tab stops the clock, it does not skip the show
@@ -92,11 +97,11 @@ function Card({ run, open, how, from, onGone, children }: { run: Run; open: bool
     const comeIn = (e: Element, delay: number, duration: number, to = 1) => e.animate({ opacity: [0, to] }, { duration, delay, easing: 'ease-out', fill: 'backwards' });
     // The card comes in blank and covers the sheet before anything is written on it: never two reports at once.
     const entry = !grow ? [] : [grow, comeIn(scrim.current!, 0, 500, 0.6), comeIn(below.current!, 350, 400), ...inside().map((e) => comeIn(e, 260, 340))];
-    // Measured in its own faces: wait for them, but never long.
-    const own = getComputedStyle(host).fontFamily;
-    const faces = Promise.all(['900 40px "Valley Sans"', `500 20px ${own}`, `700 20px ${own}`, `800 20px ${own}`].map((f) => document.fonts.load(f))).catch(() => {});
-    void Promise.race([faces, new Promise((ok) => window.setTimeout(ok, 1500))]).then(async () => {
+    // Drawn in its own face: wait for it, but never long.
+    const face = document.fonts.load('900 40px "Valley Sans"').catch(() => {});
+    void Promise.all([loadArt(), Promise.race([face, new Promise((ok) => window.setTimeout(ok, 1500))])]).then(async ([got]) => {
       if (dead) return;
+      art = got;
       draw();
       if (t >= END) { setPlaying(false); return; }
       await grow?.finished.catch(() => {});
@@ -105,14 +110,18 @@ function Card({ run, open, how, from, onGone, children }: { run: Run; open: bool
       raf = requestAnimationFrame(tick);
     });
 
+    // A face that came in later than that: written again in it.
+    const late = () => { if (!dead && scene) draw(); };
+    document.fonts.addEventListener('loadingdone', late);
+
     let w = host.clientWidth, h = host.clientHeight;
     const ro = new ResizeObserver(() => { if (scene && (host.clientWidth !== w || host.clientHeight !== h)) { w = host.clientWidth; h = host.clientHeight; draw(); } });
     ro.observe(host);
-    fetch(`/api/run/deal?m=${reportValue(run.r).toFixed(1)}`).then((x) => (x.ok ? x.json() : null)).then((d) => { line = d?.line ?? ''; scene?.deal(line); }, () => {});
+    fetch(`/api/run/deal?m=${reportValue(run.r).toFixed(1)}`).then((x) => (x.ok ? x.json() : null)).then((d) => { if (!dead) setBeside(d?.team ? d : null); }, () => {});
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') skip.current(); };
     addEventListener('keydown', key);
     if (soundOn()) audio.current = new AudioContext();
-    return () => { dead = true; entry.forEach((a) => a.cancel()); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', key); void audio.current?.close(); audio.current = null; };
+    return () => { dead = true; entry.forEach((a) => a.cancel()); cancelAnimationFrame(raf); ro.disconnect(); document.fonts.removeEventListener('loadingdone', late); removeEventListener('keydown', key); void audio.current?.close(); audio.current = null; };
   }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Let go: the card clears, then goes back to where it came from.
@@ -141,7 +150,14 @@ function Card({ run, open, how, from, onGone, children }: { run: Run; open: bool
         <div className="rv-pair">
           <div className="rv-seat">
             <div className="rv-card" ref={card}>
-              <div className="rv-stage" ref={stage} aria-hidden />
+              <canvas className="rv-stage" ref={stage} aria-hidden />
+              <p className="rv-eb" aria-hidden>{run.title}</p>
+              {beside ? (
+                <p className={`rv-beside ${playing ? '' : 'is-on'}`}>
+                  <span className="rv-sr">{beside.more ? 'More than' : 'About what'} {beside.team.name} paid for {beside.player}: </span>
+                  <span className="rp-disc" aria-hidden><Crest team={beside.team} size={0} /></span><span aria-hidden>{lastName(beside.player)}</span><b>{money(beside.fee / 1e6).replace('.0m', 'm')}</b>
+                </p>
+              ) : null}
               <div className="rv-tools">
                 {playing || reduced() ? null : (
                   <button type="button" aria-label="Replay" onClick={(e) => { e.stopPropagation(); again.current(); }}>

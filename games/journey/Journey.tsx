@@ -370,7 +370,7 @@ export default function Journey({ tasks, kept }: {
       </div>
       <div className="jy-vig" ref={vigRef} />
       <JourneyDefs />
-      <Reveal open={atReport && of !== null} how={how} title={of ? `Report · ${labelOf(of.date)} · #${dayNumber(of.date)}` : ''} games={filed.map((t) => ({ name: t.name, mark: of!.run.results[t.id]!.score }))}
+      <Reveal open={atReport && of !== null} how={how} title={of ? `${labelOf(of.date)} · #${dayNumber(of.date)}` : ''} games={filed.map((t) => ({ name: t.name, mark: of!.run.results[t.id]!.score }))}
         from={() => worldRef.current?.querySelector('.hero')?.getBoundingClientRect()}>
         {of ? <Report key={of.date} {...of} games={filed} today={preview ? preview.date : today} /> : null}
       </Reveal>

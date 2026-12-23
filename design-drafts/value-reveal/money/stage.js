@@ -93,7 +93,7 @@ async function run(names, build) {
   makeShade();
   const cv = $('canvas'), g = cv.getContext('2d'), q = new URLSearchParams(location.search);
   let M = sums(Number(q.get('r')) || 74), sc, t0 = 0, last = -1, raf = 0;
-  const size = () => { const b = $('#stage').getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); cv.width = b.width * d; cv.height = b.height * d; g.setTransform(d, 0, 0, d, 0, 0); $('#stage').style.setProperty('--w', `${Math.min(b.width, b.height * 0.62)}px`); return { W: b.width, H: b.height }; };
+  const size = () => { const b = $('#stage').getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); cv.width = b.width * d; cv.height = b.height * d; g.setTransform(d, 0, 0, d, 0, 0); g.imageSmoothingQuality = 'high'; $('#stage').style.setProperty('--w', `${Math.min(b.width, b.height * 0.62)}px`); return { W: b.width, H: b.height }; };
   const make = () => { sc = build(size(), M); };
   const paint = (t) => { const b = $('#stage'); g.clearRect(0, 0, b.clientWidth, b.clientHeight); sc.draw(g, t); };
   const tick = (now) => { const t = Math.max(0, Math.min(now - t0, sc.end + 6000)); for (const [ms, f] of sc.cues) if (ms > last && ms <= t) f(); last = t; paint(t); if (t < sc.end + 6000) raf = requestAnimationFrame(tick); };
