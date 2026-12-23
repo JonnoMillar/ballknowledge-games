@@ -2,18 +2,14 @@ import { notFound } from 'next/navigation';
 import { Onest } from 'next/font/google';
 import { traceDraft } from './data';
 import TraceDraft from './TraceDraft';
-import '../../../games/step/step.css';
-import '../../../components/run/run.css';
-import '../../../games/journey/journey.css';
-import '../../../games/journey/skins-preview.css';
 import './trace.css';
 
 const onest = Onest({ subsets: ['latin'], weight: ['500', '700', '800'], variable: '--font-onest', display: 'swap' });
 
-export const metadata = { title: 'Trace the link: the middle card', robots: { index: false } };
+export const metadata = { title: 'Trace the link: the bridge', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
-/** Dev only: what could stand in the middle of Trace the link instead of a photo, for Jonno to pick from. */
+/** Dev only: the bridge and the link on the new board, each with two ways to show the grade, for Jonno to pick from. */
 export default async function TracePage() {
   if (process.env.NODE_ENV !== 'development') notFound();
   const draft = await traceDraft();

@@ -1,147 +1,177 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties } from 'react';
 import ClubBadge, { shortClubName } from '../../../components/ClubBadge';
-import { StickerFace, solid } from '../../../components/Sticker';
-import JourneyDefs from '../../../games/journey/Defs';
-import { GRADE_WORD } from '../../../src/lib/chain/grade';
+import { GRADES, GRADE_WORD, type Grade } from '../../../src/lib/chain/grade';
 import { plateFit } from '../../../src/lib/name-fit';
 import { plateName } from '../../../src/lib/short-name';
 import type { Draft, DraftClub, DraftPick } from './data';
 
-type Look = 'link' | 'record' | 'bridge';
-type State = 'open' | 'picked' | 'right' | 'wrong';
+type Look = 'bridge' | 'link';
+type Reward = 'medal' | 'lights';
+type Phase = 'open' | 'named' | 'done';
 
-const OPTIONS: { look: Look; title: string; line: string }[] = [
-  { look: 'link', title: 'A. The link', line: 'The two clubs that connect him close up when you are right. My pick.' },
-  { look: 'record', title: 'B. The record', line: 'His games for each club, written in.' },
-  { look: 'bridge', title: 'C. The bridge', line: 'No middle card. The biggest name of the three, across both.' },
+const LOOKS: { look: Look; title: string }[] = [
+  { look: 'bridge', title: 'C. The bridge' },
+  { look: 'link', title: 'A. The link' },
 ];
-const STATES: State[] = ['open', 'picked', 'right', 'wrong'];
-const WORD: Record<State, string> = { open: 'Open', picked: 'Name chosen', right: 'Right', wrong: 'Wrong' };
+const REWARDS: { reward: Reward; title: string }[] = [
+  { reward: 'medal', title: 'Medal' },
+  { reward: 'lights', title: 'Lights' },
+];
+/** How long the name stands on the line before a grade picked at the top is judged. */
+const NAMED_MS = 900;
 
 export default function TraceDraft({ draft }: { draft: Draft }) {
+  const [show, setShow] = useState<{ pick: DraftPick; run: number }>({ pick: draft.picks[2]!, run: 0 });
+  const play = (pick: DraftPick) => setShow({ pick, run: show.run + 1 });
   return (
-    <main className="jy-prev tl">
-      <JourneyDefs />
-      <h1>Trace the link: the middle card</h1>
-      <p className="jy-prev__lede">Hazard to AC Milan. Real answers, real grades.</p>
-      {OPTIONS.map((o) => <Option key={o.look} {...o} draft={draft} />)}
+    <main className="tl">
+      <h1>Trace the link</h1>
+      <nav className="tl-pick" aria-label="Play an answer">
+        {[...draft.picks, draft.miss].map((p) => (
+          <button key={p.id} type="button" aria-pressed={show.run > 0 && p.id === show.pick.id} onClick={() => play(p)}>
+            {p.grade ? GRADE_WORD[p.grade] : 'Wrong'}
+          </button>
+        ))}
+      </nav>
+      {LOOKS.map(({ look, title }) => (
+        <section key={look} className="tl-opt">
+          <h2>{title}</h2>
+          <div className="tl-row">
+            {REWARDS.map(({ reward, title: name }) => (
+              <div key={reward} className="tl-way">
+                <h3>{name}</h3>
+                <Phone key={show.run} look={look} reward={reward} draft={draft} pick={show.pick} auto={show.run > 0} />
+                <div className="tl-five">
+                  {draft.picks.map((p) => (
+                    <div key={p.id} className={`tl-mini tl-mini--${look}`}><Scene look={look} reward={reward} draft={draft} pick={p} phase="done" still /></div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
     </main>
   );
 }
 
-function Option({ look, title, line, draft }: { look: Look; title: string; line: string; draft: Draft }) {
-  const [play, setPlay] = useState(0);
-  const solidPick = draft.picks[2]!;
-  return (
-    <section className="jy-prev__opt">
-      <h2>{title}</h2>
-      <p>{line} <button type="button" onClick={() => setPlay(play + 1)}>Play it again</button></p>
-      <div className="tl-row">
-        {STATES.map((s) => (
-          <figure key={s} className="tl-phone">
-            <figcaption>{WORD[s]}</figcaption>
-            <Phone key={s === 'right' || s === 'wrong' ? play : 0} look={look} state={s} draft={draft} pick={s === 'wrong' ? draft.miss : solidPick} />
-          </figure>
-        ))}
-      </div>
-      <div className={`tl-grades tl-grades--${look}`}>
-        <div className="jy-panel--skin jy-skin-step tl-panel">
-          {draft.picks.map((p) => <Middle key={p.id} look={look} state="right" pick={p} club={draft.club} still />)}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Phone({ look, state, draft, pick }: { look: Look; state: State; draft: Draft; pick: DraftPick }) {
-  const given = plateName(draft.given.id, draft.given.name), club = shortClubName(draft.club.club.name);
+function Phone({ look, reward, draft, pick, auto }: { look: Look; reward: Reward; draft: Draft; pick: DraftPick; auto: boolean }) {
+  const [phase, setPhase] = useState<Phase>(auto ? 'named' : 'open');
+  const [hand, setHand] = useState(!auto);
   const obvious = draft.picks[0]!;
-  const link = <span className={`tl-line is-${state}`} aria-hidden />;
   return (
-    <div className="tl-screen">
-      <div className="jy-panel--skin jy-skin-step tl-panel">
-        <div className={`step-track tl-track tl-track--${look}`}>
-          <StickerFace player={draft.given} image={draft.given.image ?? undefined} ground={solid(draft.given.ground)} className="sticker--still" flag={false} />
-          {look === 'bridge' ? null : <>{link}<Middle look={look} state={state} pick={pick} club={draft.club} />{link}</>}
-          <ClubCard c={draft.club} />
-          {look === 'bridge' ? <Middle look={look} state={state} pick={pick} club={draft.club} /> : null}
-        </div>
-        <section className="step-act tl-act">
-          {state === 'open' ? (
-            <>
-              <p className="step-act__rule">Played for one of <b>{given}’s</b> clubs and for <b>{club}</b></p>
-              <button type="button" className="lobby-play">Name a player</button>
-            </>
-          ) : state === 'picked' ? (
-            <>
-              <button type="button" className="lobby-play">Lock it in</button>
-              <button type="button" className="lobby-quiet lobby-small">Change</button>
-            </>
-          ) : (
-            <>
-              <div className="step-verdict tl-verdict">
-                {state === 'right' ? <p className="step-points display">+{pick.points} <span>points</span></p> : <p className="step-verdict__head display">Doesn’t fit</p>}
-                <div className="step-obvious">
-                  {obvious.via ? <ClubBadge clubId={obvious.via.id} club={obvious.via.club} size={34} /> : null}
-                  <div className="step-obvious__text">
-                    <span className="step-via__kicker">The obvious one</span>
-                    <b>{obvious.name}</b>
-                    {obvious.via ? <span className="step-obvious__via">via {shortClubName(obvious.via.club.name)}</span> : null}
-                  </div>
-                </div>
-              </div>
-              <button type="button" className="lobby-play">Next step</button>
-            </>
-          )}
-        </section>
+    <div
+      className={`tl-phone is-${phase}`}
+      onAnimationEnd={(e) => { if (!hand && phase === 'named' && e.animationName === 'tl-wait') setPhase('done'); }}
+      style={{ ['--wait' as string]: `${NAMED_MS}ms` }}
+    >
+      {!hand && phase === 'named' ? <i className="tl-timer" /> : null}
+      <Scene look={look} reward={reward} draft={draft} pick={pick} phase={phase} onName={() => setPhase('named')} />
+      <div className="tl-act">
+        {phase === 'open' ? (
+          <>
+            <p className="tl-rule">Played for one of <b>{plateName(draft.given.id, draft.given.name)}’s</b> clubs and for <b>{shortClubName(draft.club.club.name)}</b></p>
+            <button type="button" className="tl-btn" onClick={() => setPhase('named')}>Name a player</button>
+          </>
+        ) : phase === 'named' ? (
+          <button type="button" className="tl-btn" onClick={() => setPhase('done')}>Lock it in</button>
+        ) : (
+          <>
+            {pick.id !== obvious.id && obvious.via ? (
+              <p className="tl-obvious"><ClubBadge clubId={obvious.via.id} club={obvious.via.club} size={30} /><span><small>The obvious one</small>{obvious.name}</span></p>
+            ) : null}
+            <button type="button" className="tl-btn" onClick={() => { setHand(true); setPhase('open'); }}>Next step</button>
+          </>
+        )}
       </div>
     </div>
   );
 }
 
-function ClubCard({ c }: { c: DraftClub }) {
-  const name = shortClubName(c.club.name), plate = plateFit(name);
+/** The board itself: the given player and the club as magnets, the name between them, and what a right answer does. */
+function Scene({ look, reward, draft, pick, phase, still = false, onName }: {
+  look: Look; reward: Reward; draft: Draft; pick: DraftPick; phase: Phase; still?: boolean; onName?: () => void;
+}) {
+  const done = phase === 'done', right = done && pick.grade !== null;
+  const level = right ? GRADES.indexOf(pick.grade!) + 1 : 0;
+  const name = plateName(pick.id, pick.name), fit = plateFit(name);
+  const state = !done ? phase : right ? 'right' : 'wrong';
+  const Name = onName && phase === 'open' ? 'button' : 'div';
   return (
-    <div className="sticker sticker--still step-club">
-      <div className="sticker__photo"><span className="step-club__crest"><ClubBadge clubId={c.id} club={c.club} size={52} /></span></div>
-      <div className="sticker__plate"><span className={`sticker__name ${plate.className}`} style={plate.style}>{name.toUpperCase()}</span></div>
+    <div className={`tl-scene tl-scene--${look} tl-scene--${reward} is-${state} ${still ? 'is-still' : ''}`} data-level={level} style={{ ['--level' as string]: level } as CSSProperties}>
+      <i className="tl-rays" aria-hidden />
+      <Join look={look} right={right} />
+      <div className="tl-mag tl-mag--given">
+        <span className="tl-mag__face">{draft.given.image?.url ? <img className="tl-photo" src={draft.given.image.url} alt="" /> : null}</span>
+        <b>{plateName(draft.given.id, draft.given.name)}</b>
+      </div>
+      <div className="tl-mag tl-mag--club">
+        <span className="tl-mag__face"><ClubBadge clubId={draft.club.id} club={draft.club.club} size={look === 'bridge' ? 62 : 46} /></span>
+        <b>{shortClubName(draft.club.club.name)}</b>
+      </div>
+      <Name className="tl-plate" {...(Name === 'button' ? { type: 'button' as const, onClick: onName, 'aria-label': 'Name a player' } : {})}>
+        <span className={`tl-name ${phase === 'open' ? 'is-blank' : fit.className}`} style={fit.style}>{phase === 'open' ? null : <span>{name.toUpperCase()}</span>}</span>
+      </Name>
+      <div className="tl-crests" aria-hidden={!right}>
+        {right || look === 'link' ? <Crest side="a" c={right ? pick.via : null} /> : null}
+        {right || look === 'link' ? <Crest side="b" c={draft.club} /> : null}
+        {right ? <i className="tl-spark" /> : null}
+      </div>
+      {reward === 'lights' ? (
+        <div className="tl-lamps" role="img" aria-label={right ? `${level} of 5` : undefined}>
+          {GRADES.map((g, i) => <i key={g} className={i < level ? 'is-lit' : ''} style={{ ['--i' as string]: i }} />)}
+        </div>
+      ) : right ? <Medal grade={pick.grade!} /> : null}
+      {state === 'wrong' ? <span className="tl-cross" role="img" aria-label="Doesn’t fit" /> : null}
+      {done ? <p className="tl-word">{right ? <>{GRADE_WORD[pick.grade!]} <b>+{pick.points}</b></> : 'Doesn’t fit'}</p> : null}
     </div>
   );
 }
 
-/** The middle: the pick as the thing that joins the two, in its grade's case once it holds, crossed out when it does not. */
-function Middle({ look, state, pick, club, still = false }: { look: Look; state: State; pick: DraftPick; club: DraftClub; still?: boolean }) {
-  const right = state === 'right', named = state !== 'open';
-  const name = plateName(pick.id, pick.name), plate = plateFit(name);
-  const via = right ? pick.via : null;
-  const label = <span className={`tl-name ${named ? plate.className : 'is-blank'}`} style={plate.style}>{named ? name.toUpperCase() : null}</span>;
-  const disc = (c: DraftClub | null, side: string) => (
-    <span className={`tl-disc tl-disc--${side} ${c ? '' : 'is-blank'}`}>{c ? <ClubBadge clubId={c.id} club={c.club} size={look === 'bridge' ? 34 : 36} /> : '?'}</span>
+function Crest({ side, c }: { side: 'a' | 'b'; c: DraftClub | null }) {
+  return <span className={`tl-crest tl-crest--${side} ${c ? '' : 'is-blank'}`}>{c ? <ClubBadge clubId={c.id} club={c.club} size={36} /> : '?'}</span>;
+}
+
+/** What joins the two: chalk until it holds, gold when it does. The light runs the same way, end to end. */
+function Join({ look, right }: { look: Look; right: boolean }) {
+  const path = look === 'bridge' ? 'M103 231 Q187.5 197 272 231 M187.5 214 V306' : 'M84 232 H291';
+  return (
+    <>
+      <svg className="tl-chalk" viewBox="0 0 375 480" aria-hidden><path d={path} /></svg>
+      {right ? (
+        look === 'bridge'
+          ? <><i className="tl-rod tl-rod--drop" /><i className="tl-arch tl-arch--a" /><i className="tl-arch tl-arch--b" /></>
+          : <><i className="tl-rod tl-rod--a" /><i className="tl-rod tl-rod--b" /></>
+      ) : null}
+      {right ? <svg className="tl-beam" viewBox="0 0 375 480" aria-hidden><path pathLength={1} d={path} /></svg> : null}
+    </>
   );
-  const row = (c: DraftClub | null, games: number | undefined) => (
-    <span className="tl-rec">
-      {c ? <ClubBadge clubId={c.id} club={c.club} size={30} /> : <span className="tl-rec__q">?</span>}
-      <span className={`tl-rec__n ${games === undefined ? 'is-blank' : ''}`}>{games === undefined ? null : games === 1 ? '1 game' : `${games} games`}</span>
+}
+
+const STAR = 'M0-10 2.9-3.5 10-2.8 4.7 1.9 6.2 8.9 0 5.2-6.2 8.9-4.7 1.9-10-2.8-2.9-3.5Z';
+/** Where each star sits and how big, on a face 100 across. */
+const STARS: Record<Grade, [number, number, number][]> = {
+  basic: [[50, 50, 2]],
+  decent: [[34, 50, 1.4], [66, 50, 1.4]],
+  solid: [[50, 36, 1.4], [32, 63, 1.4], [68, 63, 1.4]],
+  sharp: [[50, 29, 1.2], [29, 50, 1.2], [71, 50, 1.2], [50, 71, 1.2]],
+  elite: [[50, 50, 1.9], [50, 21, .75], [79, 50, .75], [50, 79, .75], [21, 50, .75]],
+};
+
+/** Stand-in for the enamel medal the art will be: a star more and a size up each grade, cream, then navy, then gold. */
+function Medal({ grade }: { grade: Grade }) {
+  return (
+    <span className={`tl-medal tl-medal--${grade}`} role="img" aria-label={GRADE_WORD[grade]}>
+      {grade === 'elite' ? <svg className="tl-medal__burst" viewBox="-50 -50 100 100" aria-hidden><path d={burst(16, 49, 38)} /></svg> : null}
+      <svg className="tl-medal__face" viewBox="0 0 100 100" aria-hidden>
+        {STARS[grade].map(([x, y, s]) => <path key={`${x},${y}`} d={STAR} transform={`translate(${x} ${y}) scale(${s})`} />)}
+      </svg>
     </span>
   );
-  const face: ReactNode = look === 'link'
-    ? <span className="tl-card tl-card--link"><span className="tl-discs">{disc(via, 'a')}{disc(club, 'b')}</span>{label}</span>
-    : look === 'record'
-      ? <span className="tl-card tl-card--record">{label}{row(via, right ? pick.games?.[0] : undefined)}{row(club, right ? pick.games?.[1] : undefined)}</span>
-      : <span className="tl-card tl-card--bridge">{disc(via, 'a')}{label}{disc(club, 'b')}</span>;
-  return (
-    <div className={`tl-mid tl-mid--${look} is-${state} ${still ? 'is-still' : ''}`}>
-      {look === 'bridge' && !still ? <><i className={`tl-drop tl-drop--a is-${state}`} /><i className={`tl-drop tl-drop--b is-${state}`} /></> : null}
-      {right && pick.grade ? (
-        <div className={`slab slab--${pick.grade} tl-case`}>
-          <span className="slab__face" aria-hidden><span className="slab__inlay" /><span className="slab__glint" /></span>
-          <span className="slab__label display">{GRADE_WORD[pick.grade]}</span>
-          <span className="slab__well">{face}</span>
-        </div>
-      ) : (
-        <div className="step-gap">{face}{state === 'wrong' ? <span className="step-miss step-miss--sm" aria-label="Doesn’t fit" /> : null}</div>
-      )}
-    </div>
-  );
+}
+
+function burst(points: number, out: number, inn: number): string {
+  const at = (i: number) => { const a = (Math.PI * i) / points, r = i % 2 ? inn : out; return `${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`; };
+  return `M${Array.from({ length: points * 2 }, (_, i) => at(i)).join('L')}Z`;
 }
