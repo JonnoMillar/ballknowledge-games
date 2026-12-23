@@ -27,7 +27,7 @@ Replaces the LOBBY REBUILD section and FINISH PLAN steps 3 to 5. The coordinator
 
 **Jonno's decisions, 2026-12-22:** Suarez bobblehead in Liverpool kit, lightly caricatured, real motion (he has weighed the likeness risk). Shirt: iconic player shirts, a new one daily if it can be templated, else weekly. Season game: the season is given, guess the club, then its top scorer; rivals and a squad player are the clues; a difficulty mark. Trace the link may lose player photos in the middle. Every object in the scene needs a reason to be there; the chair, booklet and pitch lines are wrong today.
 
-**Approved 2026-12-23:** the room layout (`mobile-lobby` 156a3f7, `scene.html`): one wall, one shelf, every object with a job. The stopwatch is one fixed size, always there, always six digits (HH:MM:SS). Still open: the reveal and Report, the season game, the Trace middle card (A recommended).
+**Approved 2026-12-23:** the room layout (`mobile-lobby` 156a3f7, `scene.html`): one wall, one shelf, every object with a job. The stopwatch is one fixed size, always there, always six digits (HH:MM:SS). Everything else he saw that day was sent back: see the feedback below.
 
 **Value curve:** `1 + 199 x (R/100)^4.2`: 50 = 11.8m, 60 = 24.3m, 74 = 57.2m, 85 = 101.6m, 100 = 200m.
 
@@ -37,7 +37,16 @@ Replaces the LOBBY REBUILD section and FINISH PLAN steps 3 to 5. The coordinator
 - `games-pass`: Read the season's new rules, then Trace the link without photos, then text that overflows its button or box.
 - Order to merge: value-reveal, games-pass, scene. The games move off cork with the scene, in one release.
 
-**Asset rule:** hard edges, text and lighting are code; generated art is only for textures and soft physical things, sized for the biggest it is ever shown.
+**Asset rule (changed 2026-12-23):** generated art carries the room, its objects and its lighting. Code does live text, motion and tap targets only. The old rule (hard edges and lighting in code) is what made the room look "CSS coded"; Jonno rejected that look. Generate at the biggest size it is ever shown.
+
+**Jonno's feedback, 2026-12-23 (the current direction):**
+- **Room:** the layout stands, the look is rejected. He wants final-product quality: real light, a rich wall, a window view worth looking at. The laptop view is the weak one; the phone has about the right amount in it.
+- **Art is generated in the coordinator session**, where he typed the credit approval ("I approve all credits"). Use references whenever they help.
+- **Icons and in-game look:** never planned properly. One icon set and one in-game look for all six games, shown to him before any build.
+- **Reveal:** no stacked rectangles, not two colours. Money you can see (coins, cash), with a reward colour used only for value.
+- **Report:** pictures over sentences: crests, faces, icons. One round at a time with a right arrow (Log the shot, Find the mole on the pitch); tabs for age and height in Line them up; a search in Trace the link to see what any answer would have scored.
+- **Read the season:** no rival. Guess 1 sees the season, its line and the finish; then a squad player, hard but gettable; each step also shows other clubs and where they finished; then the club is revealed and you guess the top scorer.
+- **Trace the link:** A and C liked. C: the blank name line sits in the middle of the bridge's card. The shiny grade cards may not fit this world: try another visual reward.
 
 ### FINISH PLAN (2026-12-17): polish and publish the board as the home page
 
