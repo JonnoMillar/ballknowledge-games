@@ -150,29 +150,7 @@ function Join({ look, right }: { look: Look; right: boolean }) {
   );
 }
 
-const STAR = 'M0-10 2.9-3.5 10-2.8 4.7 1.9 6.2 8.9 0 5.2-6.2 8.9-4.7 1.9-10-2.8-2.9-3.5Z';
-/** Where each star sits and how big, on a face 100 across. */
-const STARS: Record<Grade, [number, number, number][]> = {
-  basic: [[50, 50, 2]],
-  decent: [[34, 50, 1.4], [66, 50, 1.4]],
-  solid: [[50, 36, 1.4], [32, 63, 1.4], [68, 63, 1.4]],
-  sharp: [[50, 29, 1.2], [29, 50, 1.2], [71, 50, 1.2], [50, 71, 1.2]],
-  elite: [[50, 50, 1.9], [50, 21, .75], [79, 50, .75], [50, 79, .75], [21, 50, .75]],
-};
-
-/** Stand-in for the enamel medal the art will be: a star more and a size up each grade, cream, then navy, then gold. */
+/** The medal for the grade earned, a size up at the top grades. */
 function Medal({ grade }: { grade: Grade }) {
-  return (
-    <span className={`tl-medal tl-medal--${grade}`} role="img" aria-label={GRADE_WORD[grade]}>
-      {grade === 'elite' ? <svg className="tl-medal__burst" viewBox="-50 -50 100 100" aria-hidden><path d={burst(16, 49, 38)} /></svg> : null}
-      <svg className="tl-medal__face" viewBox="0 0 100 100" aria-hidden>
-        {STARS[grade].map(([x, y, s]) => <path key={`${x},${y}`} d={STAR} transform={`translate(${x} ${y}) scale(${s})`} />)}
-      </svg>
-    </span>
-  );
-}
-
-function burst(points: number, out: number, inn: number): string {
-  const at = (i: number) => { const a = (Math.PI * i) / points, r = i % 2 ? inn : out; return `${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`; };
-  return `M${Array.from({ length: points * 2 }, (_, i) => at(i)).join('L')}Z`;
+  return <span className={`tl-medal tl-medal--${grade}`} role="img" aria-label={GRADE_WORD[grade]} />;
 }

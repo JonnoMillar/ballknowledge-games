@@ -14,6 +14,7 @@ import { GRADE_WORD, gradeRank } from '../../../src/lib/chain/grade';
 import { plateName } from '../../../src/lib/short-name';
 import { plateFit } from '../../../src/lib/name-fit';
 import { cardPoints, NAME, runPoints, STEPS, runGrade, shareLine } from '../lib/rules';
+import Medal from './Medal';
 import Slam from './Slam';
 import { loadRun, saveRun, type Run } from '../lib/progress';
 import type { StepCard, StepClub, StepDay, StepGiven, Verdict } from '../lib/types';
@@ -211,9 +212,10 @@ function Game({ day }: { day: StepDay }) {
  * screen is in the middle. Moving on is the strip sliding one club along.
  * `hidden` is the gap whose verdict is being revealed: the reveal plays in it.
  * `reveal` is for the step on screen (its card's New tag, the end of its reveal).
+ * `medals`: the run's board gives a medal on the pick's frame in place of the graded case.
  */
-export function Track({ day, run, view, chosen, hidden, reveal, onOpen }: {
-  day: StepDay; run: Run; view: number; chosen: NameEntry | null; hidden: number; reveal: Reveal; onOpen: () => void;
+export function Track({ day, run, view, chosen, hidden, reveal, medals = false, onOpen }: {
+  day: StepDay; run: Run; view: number; chosen: NameEntry | null; hidden: number; reveal: Reveal; medals?: boolean; onOpen: () => void;
 }) {
   const items: ({ kind: 'player'; p: StepGiven } | { kind: 'club'; c: StepClub } | { kind: 'gap'; i: number })[] = [];
   day.steps.forEach((s, i) => {
@@ -236,7 +238,7 @@ export function Track({ day, run, view, chosen, hidden, reveal, onOpen }: {
             ? <StickerFace player={it.p} image={it.p.image ?? undefined} ground={solid(it.p.ground)} className="sticker--still" />
             : it.kind === 'club'
               ? <ClubSticker c={it.c} />
-              : <Gap index={it.i} verdict={run[it.i] ?? null} reveal={it.i === view ? { ...reveal, play: reveal.play && it.i === hidden } : null} live={it.i === view} chosen={it.i === view ? chosen : null} playerFirst={day.steps[it.i]!.playerFirst} onOpen={onOpen} />;
+              : <Gap index={it.i} verdict={run[it.i] ?? null} reveal={it.i === view ? { ...reveal, play: reveal.play && it.i === hidden } : null} live={it.i === view} chosen={it.i === view ? chosen : null} playerFirst={day.steps[it.i]!.playerFirst} medals={medals} onOpen={onOpen} />;
           const els = [<div key={`c${k}`} className={`step-track__cell ${near(k) ? 'is-near' : ''}`}>{cell}</div>];
           // The link after cell k joins it to cell k + 1; both touch gap floor(k / 2).
           if (k < items.length - 1) {
@@ -260,9 +262,17 @@ type Reveal = { play: boolean; news?: CardNews; cap?: number; onDone: () => void
  * A verdict opens here (Slam over the pick) and a card that held stays here
  * in its case; a miss is the greyed pick with a ✕.
  */
-function Gap({ index, verdict, reveal, live, chosen, playerFirst, onOpen }: {
-  index: number; verdict: Verdict | null; reveal: Reveal | null; live: boolean; chosen: NameEntry | null; playerFirst: boolean; onOpen: () => void;
+function Gap({ index, verdict, reveal, live, chosen, playerFirst, medals, onOpen }: {
+  index: number; verdict: Verdict | null; reveal: Reveal | null; live: boolean; chosen: NameEntry | null; playerFirst: boolean; medals: boolean; onOpen: () => void;
 }) {
+  if (verdict && medals) {
+    return (
+      <div className="step-gap step-gap--medal" aria-label={verdict.held && verdict.grade ? `${verdict.pick.name}, ${GRADE_WORD[verdict.grade]}` : undefined}>
+        <StickerFace player={verdict.pick} image={verdict.pick.image ?? undefined} ground={neutral()} className={`sticker--still ${verdict.held ? '' : 'step-gap--missed'}`} />
+        <Medal key={index} verdict={verdict} news={reveal?.news} play={reveal?.play ?? false} cap={reveal?.cap} onDone={reveal?.onDone ?? (() => {})} />
+      </div>
+    );
+  }
   // The hidden copy keeps the gap's room, on the pick's final ground: after a miss React keeps it as the gap's sticker, so nothing re-develops.
   if (verdict && (reveal?.play || verdict.held)) {
     return (

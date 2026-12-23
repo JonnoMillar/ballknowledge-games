@@ -13,6 +13,7 @@ This replaces the look of every skin described further down (cork, biro, index c
 - `XI_LINES_URL` and `--jy-half` (board.ts, Journey.tsx) are no longer read by any style.
 - **Fits**: no scrolling at 375x667, 390x844, 360x740 and 1440x900. The short-phone block at the end of `skins.css` does the smallest one.
 - **Look at it**: `/journey/day?game=season|step|spoofed|pin|mole|order&date=YYYY-MM-DD` (tomorrow at the latest; the season opens later days too) and `/journey/skins`.
+- **Trace's reward** is a medal on the pick's frame with its grade word (`games/step/components/Medal.tsx`, `<Track medals>`); `/step` keeps the graded cards. The bridge versions on `/journey/trace` are still Jonno's pick.
 - **Drawn plain, no picture supplied**: the ruler beside Line them up, the chart's frame, the rings on the photo plate, the table's 20 cells.
 
 ## RESUME HERE (2026-12-18): the board is the live home page, phone included

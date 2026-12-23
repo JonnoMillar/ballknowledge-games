@@ -230,7 +230,7 @@ function Chain({ day, run, chosen = null, act }: { day: StepDay; run: (Verdict |
     <div className="jy-panel--skin jy-skin-step">
       <div className="step cards-grade run-task run-steps">
         <div className="run-clock" role="timer"><span className="run-clock__ink" style={{ transform: 'scaleX(.6)', animation: 'none' }} /></div>
-        <Track day={shown} run={run} view={0} chosen={chosen} hidden={-1} reveal={{ play: false, onDone: () => {} }} onOpen={() => {}} />
+        <Track day={shown} run={run} view={0} chosen={chosen} hidden={-1} medals reveal={{ play: false, onDone: () => {} }} onOpen={() => {}} />
         <section className="step-act">{act}</section>
       </div>
     </div>

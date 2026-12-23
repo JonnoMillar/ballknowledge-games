@@ -88,23 +88,16 @@ button.tl-plate { cursor: pointer; }
 /* Reward 1: the medal, stuck on over the edge of the plate. */
 .tl-medal { --s: 66px; z-index: 8; left: 187.5px; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); background: url(./img/magnet.webp) center / 100% 100% no-repeat; filter: drop-shadow(4px 7px 5px rgba(0,6,26,.6)); animation: tl-slam 340ms cubic-bezier(.5,0,.3,1.25) 1000ms backwards; }
 .tl-scene--bridge .tl-medal { top: 416px; } .tl-scene--link .tl-medal { top: 334px; }
-.tl-medal__face { position: absolute; inset: 9%; fill: var(--gold); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; overflow: visible; }
 .tl-medal--decent { --s: 72px; } .tl-medal--solid { --s: 78px; } .tl-medal--sharp { --s: 84px; } .tl-medal--elite { --s: 84px; }
 .tl-scene--bridge .tl-medal--elite { top: 430px; } .tl-scene--link .tl-medal--elite { top: 348px; }
-.tl-medal--solid .tl-medal__face, .tl-medal--sharp .tl-medal__face { border-radius: 50%; background: #0d2150; box-shadow: inset 0 3px 5px rgba(0,0,0,.55); stroke-width: 0; }
-.tl-medal--sharp, .tl-medal--elite { background-image: url(./img/gold.webp); }
-.tl-medal--sharp .tl-medal__face { inset: 15%; }
-.tl-medal--elite .tl-medal__face { fill: var(--ink); stroke: none; inset: 8%; }
-.tl-medal__burst { position: absolute; z-index: -1; inset: -17%; fill: var(--gold); stroke: #8d5600; stroke-width: 1.4; stroke-linejoin: round; animation: tl-turn 700ms var(--go) 1000ms backwards; }
+.tl-medal--basic { background-image: url(/journey/parts/medal-1-stone.webp); } .tl-medal--decent { background-image: url(/journey/parts/medal-2-bronze.webp); } .tl-medal--solid { background-image: url(/journey/parts/medal-3-silver.webp); } .tl-medal--sharp { background-image: url(/journey/parts/medal-4-gold.webp); } .tl-medal--elite { background-image: url(/journey/parts/medal-5-rainbow.webp); }
 @keyframes tl-slam { from { transform: scale(2.6) rotate(-14deg); opacity: 0; } 60% { opacity: 1; } }
-@keyframes tl-turn { from { transform: rotate(-60deg); } }
 
 /* The target picture's own way: a smaller plate hung from the bridge, all five medals under it. The one won jumps up; the rest step back. */
 .tl-scene--row .tl-plate { left: 76px; width: 223px; height: 71px; --room: 194px; --tall: 52px; --max: 34px; }
 .tl-set { z-index: 7; left: 0; top: 399px; width: 375px; display: flex; justify-content: center; gap: 17px; }
 .tl-set i { width: 43px; height: 43px; background: url(./img/lamp-off.webp) center / contain no-repeat; filter: drop-shadow(3px 5px 4px rgba(0,6,26,.6)); }
-.tl-set .tl-set__decent { background-image: url(./img/copper.webp); } .tl-set .tl-set__solid { background-image: url(./img/silver.webp); }
-.tl-set .tl-set__sharp { background-image: url(./img/gold.webp); } .tl-set .tl-set__elite { background-image: url(./img/pearl.webp); }
+.tl-set .tl-set__basic { background-image: url(/journey/parts/medal-1-stone.webp); } .tl-set .tl-set__decent { background-image: url(/journey/parts/medal-2-bronze.webp); } .tl-set .tl-set__solid { background-image: url(/journey/parts/medal-3-silver.webp); } .tl-set .tl-set__sharp { background-image: url(/journey/parts/medal-4-gold.webp); } .tl-set .tl-set__elite { background-image: url(/journey/parts/medal-5-rainbow.webp); }
 .is-right .tl-set i:not(.is-won) { opacity: .32; transform: scale(.8); animation: tl-back 300ms var(--go) 1000ms backwards; }
 @keyframes tl-back { from { opacity: 1; transform: none; } }
 .tl-set .is-won { position: relative; z-index: 1; transform: translateY(-4px) scale(1.6); animation: tl-won 520ms var(--go) 1000ms backwards; }
