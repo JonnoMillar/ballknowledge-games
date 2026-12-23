@@ -23,14 +23,18 @@ every phone; each phone can also be tapped through. **Nothing is built into the 
   connect them ride in and lock, and the plate hangs from the join. Wrong: the
   chalk stays and a cross lands on the join.
 - **A. The link**, updated the same way: name and crests on one card between.
-- **Rewards, no rarity cases** (Jonno: they may not fit this world). *Medal*:
+- **Rewards, no rarity cases** (Jonno: they may not fit this world). *Five
+  medals* (C only, as in the target picture `game-link.webp`): a smaller plate
+  hung from the bridge, all five under it from the start; the one won jumps up
+  and the rest step back. *One medal*:
   stuck on the plate, one star more and a size up per grade, cream, navy, then
   gold; Elite is a sunburst. *Lights*: five lamps along the bridge, unlit from
   the start; light runs end to end, then one lamp per grade. Elite, either
   way: rays behind, both magnets ringed in gold, the plate glowing.
 - **Recommended: C with lights.** The five unlit lamps say what there is to
-  win before you answer, and four of five needs no words. A medal alone does
-  not say how high it goes.
+  win before you answer, and four of five needs no words. One medal alone does
+  not say how high it goes; five medals do, but grey and silver sit close and
+  the pearl Elite is still a rarity shine.
 - B (games for each club) is dropped.
 
 The pieces in `app/journey/trace/img/` are cut from the approved in-game
@@ -42,7 +46,7 @@ mock-up (`design-drafts/room/img/src`, coordinator branch) and stand in for the 
 3. Cream magnet, blank face: 480 x 480.
 4. Gold arch with its two end balls and hub: 720 x 140. Gold rod: 40 x 340.
 5. For lights: lamp unlit and lamp lit, same angle: 160 x 160 each. Lit glow, soft: 480 x 480.
-6. For medals instead: five enamel medals, Basic to Elite: 400 x 400 each, Elite 520 x 520.
+6. For either medal version instead: five enamel medals, Basic to Elite: 400 x 400 each, Elite 520 x 520.
 7. Elite rays, soft gold on transparent: 1290 x 1290.
 8. Amber button, blank: 960 x 240.
 

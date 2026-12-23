@@ -7,17 +7,14 @@ import { plateName } from '../../../src/lib/short-name';
 import type { Draft, DraftClub, DraftPick } from './data';
 
 type Look = 'bridge' | 'link';
-type Reward = 'medal' | 'lights';
+type Reward = 'row' | 'medal' | 'lights';
 type Phase = 'open' | 'named' | 'done';
 
-const LOOKS: { look: Look; title: string }[] = [
-  { look: 'bridge', title: 'C. The bridge' },
-  { look: 'link', title: 'A. The link' },
+const LOOKS: { look: Look; title: string; rewards: Reward[] }[] = [
+  { look: 'bridge', title: 'C. The bridge', rewards: ['row', 'medal', 'lights'] },
+  { look: 'link', title: 'A. The link', rewards: ['medal', 'lights'] },
 ];
-const REWARDS: { reward: Reward; title: string }[] = [
-  { reward: 'medal', title: 'Medal' },
-  { reward: 'lights', title: 'Lights' },
-];
+const REWARD: Record<Reward, string> = { row: 'Five medals', medal: 'One medal', lights: 'Lights' };
 /** How long the name stands on the line before a grade picked at the top is judged. */
 const NAMED_MS = 900;
 
@@ -34,13 +31,13 @@ export default function TraceDraft({ draft }: { draft: Draft }) {
           </button>
         ))}
       </nav>
-      {LOOKS.map(({ look, title }) => (
+      {LOOKS.map(({ look, title, rewards }) => (
         <section key={look} className="tl-opt">
           <h2>{title}</h2>
           <div className="tl-row">
-            {REWARDS.map(({ reward, title: name }) => (
+            {rewards.map((reward) => (
               <div key={reward} className="tl-way">
-                <h3>{name}</h3>
+                <h3>{REWARD[reward]}</h3>
                 <Phone key={show.run} look={look} reward={reward} draft={draft} pick={show.pick} auto={show.run > 0} />
                 <div className="tl-five">
                   {draft.picks.map((p) => (
@@ -121,6 +118,10 @@ function Scene({ look, reward, draft, pick, phase, still = false, onName }: {
       {reward === 'lights' ? (
         <div className="tl-lamps" role="img" aria-label={right ? `${level} of 5` : undefined}>
           {GRADES.map((g, i) => <i key={g} className={i < level ? 'is-lit' : ''} style={{ ['--i' as string]: i }} />)}
+        </div>
+      ) : reward === 'row' ? (
+        <div className="tl-set" role="img" aria-label={right ? GRADE_WORD[pick.grade!] : undefined}>
+          {GRADES.map((g, i) => <i key={g} className={`tl-set__${g} ${i === level - 1 ? 'is-won' : ''}`} />)}
         </div>
       ) : right ? <Medal grade={pick.grade!} /> : null}
       {state === 'wrong' ? <span className="tl-cross" role="img" aria-label="Doesn’t fit" /> : null}

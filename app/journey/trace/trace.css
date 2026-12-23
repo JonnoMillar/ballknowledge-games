@@ -99,6 +99,18 @@ button.tl-plate { cursor: pointer; }
 @keyframes tl-slam { from { transform: scale(2.6) rotate(-14deg); opacity: 0; } 60% { opacity: 1; } }
 @keyframes tl-turn { from { transform: rotate(-60deg); } }
 
+/* The target picture's own way: a smaller plate hung from the bridge, all five medals under it. The one won jumps up; the rest step back. */
+.tl-scene--row .tl-plate { left: 76px; width: 223px; height: 71px; --room: 194px; --tall: 52px; --max: 34px; }
+.tl-set { z-index: 7; left: 0; top: 399px; width: 375px; display: flex; justify-content: center; gap: 17px; }
+.tl-set i { width: 43px; height: 43px; background: url(./img/lamp-off.webp) center / contain no-repeat; filter: drop-shadow(3px 5px 4px rgba(0,6,26,.6)); }
+.tl-set .tl-set__decent { background-image: url(./img/copper.webp); } .tl-set .tl-set__solid { background-image: url(./img/silver.webp); }
+.tl-set .tl-set__sharp { background-image: url(./img/gold.webp); } .tl-set .tl-set__elite { background-image: url(./img/pearl.webp); }
+.is-right .tl-set i:not(.is-won) { opacity: .32; transform: scale(.8); animation: tl-back 300ms var(--go) 1000ms backwards; }
+@keyframes tl-back { from { opacity: 1; transform: none; } }
+.tl-set .is-won { position: relative; z-index: 1; transform: translateY(-4px) scale(1.6); animation: tl-won 520ms var(--go) 1000ms backwards; }
+@keyframes tl-won { from { transform: none; } 45% { transform: translateY(-20px) scale(1.95); } }
+.is-wrong .tl-set i { opacity: .32; }
+
 /* Reward 2: five lamps along the bridge. The light runs from end to end, then they come on one by one. */
 .tl-lamps { z-index: 7; left: 0; width: 375px; display: flex; justify-content: center; }
 .tl-scene--bridge .tl-lamps { top: 377px; gap: 34px; } .tl-scene--link .tl-lamps { top: 299px; gap: 3px; }
@@ -140,7 +152,7 @@ button.tl-plate { cursor: pointer; }
 .tl .tl-word { z-index: 8; left: 0; width: 375px; text-align: center; font: 900 25px/1 var(--h); animation: tl-rise 300ms var(--go) var(--said, 1240ms) backwards; }
 .tl-word b { margin-left: 8px; color: #ffc64d; font: inherit; }
 .tl-scene--bridge .tl-word { top: 492px; } .tl-scene--link .tl-word { top: 412px; }
-.tl-scene--bridge.is-wrong .tl-word { top: 440px; } .tl-scene--link.is-wrong .tl-word { top: 352px; }
+.tl-scene--bridge.is-wrong .tl-word { top: 440px; } .tl-scene--bridge.tl-scene--row .tl-word { top: 476px; } .tl-scene--link.is-wrong .tl-word { top: 352px; }
 .tl-scene--bridge.tl-scene--lights .tl-word { top: 440px; } .tl-scene--link.tl-scene--lights .tl-word { top: 350px; }
 .tl-scene--lights.is-right { --said: calc(1100ms + var(--level) * 150ms); } .is-wrong { --said: 480ms; }
 @keyframes tl-rise { from { opacity: 0; transform: translateY(8px); } }
