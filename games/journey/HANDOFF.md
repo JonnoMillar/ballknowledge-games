@@ -7,6 +7,49 @@ Live on main (2026-12-18): footballscouted.vercel.app/ is the board (the old bal
 equals main. Next is FINISH PLAN step 3; what's left is under Not done. Dev: launch config `recall-xi` (npm run dev, port 3000),
 `/journey`; the draft server is `brand-concepts-journey` (port 4340, `journey.html`).
 
+### MASTER PLAN (2026-12-22, from Jonno's phone play): make it a proper daily game
+
+**Art state (2026-12-23):** final-quality room, icons, bobblehead, shirt blank and all six in-game looks are in `design-drafts/room/` (README has the job ids). Waiting on Jonno's yes before the scene session builds it into the site.
+
+Replaces the LOBBY REBUILD section and FINISH PLAN steps 3 to 5. The coordinator merges and pushes.
+
+**What was found (live site, phone size, 2026-12-22):**
+- After the last game the board has no Share, no streak, no best report, no answers and no archive. The old `/run` report (`components/run/Run.tsx`) has Share, streak, best this month and the best find; they were left behind when the board became home.
+- "All games" (`/games`) looks like another website: red "FOOTBALL GAMES" masthead and other game names (Trace the link vs Chain, Find the mole vs Odd Man Out).
+- A 74 average is worth 37m and only a perfect day reaches 131m, so big numbers never appear.
+- Krillion's end screen (seen by the coordinator): score, curve, "better than 92% of today's players", log of the seven, share, archive, keep playing, "The Catch" (every prompt, your answer, how many others chose it, tap for all answers), logbook (streak, played, average, best), countdown. Menu: daily, unlimited, archive, packs, profile, friends, settings, FAQ.
+
+**The game's map:**
+1. Arrive: the scene, one line, Start. First visit only: how it works in one card.
+2. Play: six games.
+3. Reveal: Crowd, per-game boosts, lock-in, curve.
+4. Report (new, scrolls under the reveal): Share; the six games with your answer, the right answer and one fact each; best find; streak, played, average, best; countdown; Archive.
+5. Menu, the same on every page: Today, Archive, Your record, All games, How to play, Settings (sound, motion), Credits.
+6. Later: optional sign-in to save a streak across devices, then real "better than X% of today's players", then friends. Never a login wall. Needs a database: Jonno approves the service first.
+
+**Jonno's decisions, 2026-12-22:** Suarez bobblehead in Liverpool kit, lightly caricatured, real motion (he has weighed the likeness risk). Shirt: iconic player shirts, a new one daily if it can be templated, else weekly. Season game: the season is given, guess the club, then its top scorer; rivals and a squad player are the clues; a difficulty mark. Trace the link may lose player photos in the middle. Every object in the scene needs a reason to be there; the chair, booklet and pitch lines are wrong today.
+
+**Approved 2026-12-23:** the room layout (`mobile-lobby` 156a3f7, `scene.html`): one wall, one shelf, every object with a job. The stopwatch is one fixed size, always there, always six digits (HH:MM:SS). Everything else he saw that day was sent back: see the feedback below.
+
+**Value curve:** `1 + 199 x (R/100)^4.2`: 50 = 11.8m, 60 = 24.3m, 74 = 57.2m, 85 = 101.6m, 100 = 200m.
+
+**Work, by session:**
+- `mobile-lobby`: the whole scene plan (phone and laptop), tactics board in it, every object with a job; then the bobblehead and the shirt template.
+- `value-reveal`: the value curve, then the Report page, then the menu, archive and record.
+- `games-pass`: Read the season's new rules, then Trace the link without photos, then text that overflows its button or box.
+- Order to merge: value-reveal, games-pass, scene. The games move off cork with the scene, in one release.
+
+**Asset rule (changed 2026-12-23):** generated art carries the room, its objects and its lighting. Code does live text, motion and tap targets only. The old rule (hard edges and lighting in code) is what made the room look "CSS coded"; Jonno rejected that look. Generate at the biggest size it is ever shown.
+
+**Jonno's feedback, 2026-12-23 (the current direction):**
+- **Room:** the layout stands, the look is rejected. He wants final-product quality: real light, a rich wall, a window view worth looking at. The laptop view is the weak one; the phone has about the right amount in it.
+- **Art is generated in the coordinator session**, where he typed the credit approval ("I approve all credits"). Use references whenever they help.
+- **Icons and in-game look:** never planned properly. One icon set and one in-game look for all six games, shown to him before any build.
+- **Reveal:** no stacked rectangles, not two colours. Money you can see (coins, cash), with a reward colour used only for value.
+- **Report:** pictures over sentences: crests, faces, icons. One round at a time with a right arrow (Log the shot, Find the mole on the pitch); tabs for age and height in Line them up; a search in Trace the link to see what any answer would have scored.
+- **Read the season:** no rival. Guess 1 sees the season, its line and the finish; then a squad player, hard but gettable; each step also shows other clubs and where they finished; then the club is revealed and you guess the top scorer.
+- **Trace the link:** A and C liked. C: the blank name line sits in the middle of the bridge's card. The shiny grade cards may not fit this world: try another visual reward.
+
 ### FINISH PLAN (2026-12-17): polish and publish the board as the home page
 
 Run in an Opus session in this worktree, as coordinator (`docs/coordinator.md`). Order is by player impact; stop at each gate and check in with Jonno.
