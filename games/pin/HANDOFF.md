@@ -127,3 +127,6 @@ only, not emulated), a real phone, the Share sheet.
 - Screenshots at an emulated 1440 px width come back garbled in the preview
   pane; measure with JS or use the pane's own width.
 
+## On the run's navy board (2026-12-23)
+
+Look and sizes in the daily run: `games/journey/skins.css` and "The navy board" in `games/journey/HANDOFF.md`.

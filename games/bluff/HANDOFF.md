@@ -11,6 +11,11 @@ main and live, with a mole miniature on its hub tile (see Icon, last
 section). Next: any playtest round 3 notes; the icon and the name are not
 final."
 
+## On the run's navy board (2026-12-23)
+
+Look and sizes in the daily run: `games/journey/skins.css` and "The navy board" in `games/journey/HANDOFF.md`.
+Shirts take their colour from `SHIRT` in `lib/team.ts`; a test fails if a new team in `sides.json` has none.
+
 ## The game (Jonno, 2026-10-15)
 
 Two or more players, one phone, turns. The bluffer sees a real starting XI

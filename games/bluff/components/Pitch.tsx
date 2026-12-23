@@ -1,5 +1,6 @@
 'use client';
 import { sameAt, type At } from '../lib/match';
+import { teamShirt } from '../lib/team';
 import type { Slot } from '../lib/types';
 import TeamBadge from './TeamBadge';
 
@@ -29,8 +30,9 @@ export default function Pitch({
   /** The round is over: the fake's slot turns its card to show who really played. */
   reveal?: { at: At; real: Slot; caught: boolean } | null;
 }) {
+  const kit = teamShirt(team);
   return (
-    <div className="bf-pitch" role="group" aria-label="The XI">
+    <div className="bf-pitch" role="group" aria-label="The XI" style={{ ['--rows' as string]: lines.length, ['--kit' as string]: kit.home, ['--kit-gk' as string]: kit.keeper }}>
       <svg className="bf-pitch__lines" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden>
         <rect x="2" y="2" width="96" height="136" rx="1" />
         <path d="M2 2h96" />
@@ -54,10 +56,10 @@ export default function Pitch({
             const tappable = onTap && m !== 'real';
             return tappable ? (
               <button key={`${l}-${k}`} type="button" data-at={data} className={cls} aria-pressed={m === 'picked' || m === 'swapped'} onClick={() => onTap(at)}>
-                <Name name={s.name} />
+                <Shirt /><Name name={s.name} />
               </button>
             ) : (
-              <span key={`${l}-${k}`} data-at={data} className={cls}><Name name={s.name} /></span>
+              <span key={`${l}-${k}`} data-at={data} className={cls}><Shirt /><Name name={s.name} /></span>
             );
           })}
         </div>
@@ -71,13 +73,16 @@ function Flip({ data, fake, real, caught, edge }: { data: string; fake: Slot; re
   return (
     <span className="bf-flip" data-at={data}>
       <span className="bf-flip__in">
-        <span className={`bf-slot bf-flip__face ${caught ? 'is-caught' : 'is-fake'}`} aria-hidden><Name name={fake.name} /></span>
+        <span className={`bf-slot bf-flip__face ${caught ? 'is-caught' : 'is-fake'}`} aria-hidden><Shirt /><Name name={fake.name} /></span>
         <span className="bf-slot bf-flip__face bf-flip__back"><Name name={real.name} /></span>
       </span>
       <span className={`bf-flip__tab${caught ? ' is-caught' : ''}${edge ? ` is-${edge}` : ''}`}>Fake · {last(fake.name)}</span>
     </span>
   );
 }
+
+/** The player's shirt magnet in the team's colour: on the run's board only (journey/skins.css; hidden in bluff.css). */
+const Shirt = () => <span className="bf-slot__shirt" aria-hidden><i /></span>;
 
 /** The line's names side by side, in letters of the big type (first names are written at about three fifths of it). */
 const letters = (line: Slot[]) => Math.round(line.reduce((n, s) => n + Math.max(last(s.name).length, 0.62 * s.name.indexOf(' ')), 0));
@@ -87,11 +92,12 @@ const last = (name: string) => name.slice(name.indexOf(' ') + 1);
 /** "Steven" small over "Gerrard" big; a one-word name is all big. */
 export function Name({ name }: { name: string }) {
   const sp = name.indexOf(' ');
-  if (sp < 0) return <span className="bf-slot__last display">{name}</span>;
+  const fit = { ['--l' as string]: last(name).length };
+  if (sp < 0) return <span className="bf-slot__last display" style={fit}>{name}</span>;
   return (
     <>
       <span className="bf-slot__first">{name.slice(0, sp)}</span>
-      <span className="bf-slot__last display">{name.slice(sp + 1)}</span>
+      <span className="bf-slot__last display" style={fit}>{name.slice(sp + 1)}</span>
     </>
   );
 }

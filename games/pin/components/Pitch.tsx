@@ -140,6 +140,7 @@ export default function Pitch({ label, pin = null, onPin, onEnter, reveal = null
           </g>
         ))}
 
+        {pin && !reveal ? <line className="pitch__aim" x1={pin.x} y1={pin.y} x2={34} y2={0} /> : null}
         {pin && !reveal ? <PinMark at={pin} /> : null}
 
         {mag && pin ? (

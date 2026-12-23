@@ -1,5 +1,20 @@
 # Board journey (`/journey`): hand-over
 
+## The navy board (2026-12-23, branch claude/games-pass-c3b15d)
+
+This replaces the look of every skin described further down (cork, biro, index cards); the rules and components there still hold.
+
+- **`skins.css`** is the whole look of the six games: plates, holders, buttons and pins are the supplied pictures in
+  `public/journey/parts/`, set with `border-image` or as backgrounds. Colours and parts are the tokens on `.jy-panel--skin`.
+  Import it after `journey.css`. A `border-image` plate shows its seams when scaled or turned: only slide it.
+- **`GameHead.tsx` + `game-head.css`**: the shared header (icon, name, six pips). `/journey/day` uses it; `Journey.tsx` still has its own `jy-note`:
+  swap it for `<GameHead id={cur.id} at={list.indexOf(cur)} />`.
+- **Until the room's board is navy**, `.jy.is-skin .jy-vig` in `skins.css` lays the navy board over the cork as a game opens. Delete that rule (and its phone block) with the cork.
+- `XI_LINES_URL` and `--jy-half` (board.ts, Journey.tsx) are no longer read by any style.
+- **Fits**: no scrolling at 375x667, 390x844, 360x740 and 1440x900. The short-phone block at the end of `skins.css` does the smallest one.
+- **Look at it**: `/journey/day?game=season|step|spoofed|pin|mole|order&date=YYYY-MM-DD` (tomorrow at the latest; the season opens later days too) and `/journey/skins`.
+- **Drawn plain, no picture supplied**: the ruler beside Line them up, the chart's frame, the rings on the photo plate, the table's 20 cells.
+
 ## RESUME HERE (2026-12-18): the board is the live home page, phone included
 
 Live on main (2026-12-18): footballscouted.vercel.app/ is the board (the old ballknowledge-games and football-chain addresses redirect) (`/journey` is an alias). Branch

@@ -101,6 +101,8 @@ function Careers({ day, items, clockMs, next, onDone }: { day: ItkDay; items: nu
     <div className="itk run-task">
       <RunClock key={`clock${view}`} ms={clockMs} running={!mark && pending === null} onEnd={timeUp} />
       <div className="itk__bar">
+        <span className="jy-only run-count">{view + 1} of {items}</span>
+        <p className="jy-only run-ask" aria-live="polite">{mark ? (picks.some((p) => p.index === -1) ? 'Out of time' : VERDICT[mark]) : picks.length ? 'That move is real. One pick left.' : 'One move never happened. Which?'}</p>
         <ol className="itk-pips" aria-label="Careers">
           {marks.map((m, i) => (
             <li key={i}>
@@ -116,7 +118,7 @@ function Careers({ day, items, clockMs, next, onDone }: { day: ItkDay; items: nu
         <div className={`itk-stage__who ${mark ? `is-${mark}` : ''}`}>
           <StickerFace player={r.player} image={r.image ?? undefined} ground={solid(r.ground)} className="sticker--still" />
         </div>
-        <Trail stops={r.stops} picks={picks} fakeIndex={played.fakes[view] ?? null} real={played.reals[view] ?? null} pending={pending} locked={Boolean(mark)} onPick={pick} />
+        <Trail stops={r.stops} picks={picks} fakeIndex={played.fakes[view] ?? null} real={played.reals[view] ?? null} pending={pending} locked={Boolean(mark)} onPick={pick} board />
       </section>
       <div className="itk-status" aria-live="polite">
         {mark ? (

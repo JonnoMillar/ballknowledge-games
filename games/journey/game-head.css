@@ -3,9 +3,9 @@
 .gh__icon { flex: none; width: 44px; height: auto; display: block; }
 .gh__name { margin: 0; min-width: 0; font: 900 21px/1 'Valley Sans', system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
 .gh__pips { flex: none; display: flex; align-items: center; gap: 6px; margin-left: 8px; }
-.gh__pips i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .3; }
+.gh__pips i { width: 8px; height: 8px; border-radius: 50%; background: url(/journey/parts/pip-off.webp) center / 100% 100% no-repeat; opacity: .32; }
 .gh__pips .is-done { opacity: 1; }
-.gh__pips .is-now { width: 13px; height: 13px; background: #F5A81C; opacity: 1; }
+.gh__pips .is-now { width: 13px; height: 13px; background-image: url(/journey/parts/pip-on.webp); opacity: 1; }
 /* A phone: the pips sit under the name, so the longest name keeps its size beside the button. */
 @media (max-width: 599px) {
   .gh { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 5px; align-items: center; }

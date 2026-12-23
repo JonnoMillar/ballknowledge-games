@@ -1,14 +1,12 @@
-/* Dev preview of the board skins in their states (app/journey/skins): the frame stands in for the cork in play. */
+/* Dev preview of the board skins in their states (app/journey/skins): the frame stands in for the board in play. */
 .jy-prev { min-height: 100vh; padding: 28px 32px 80px; background: #2a2118; color: var(--paper); font: 500 15px/1.4 var(--b); }
 .jy-prev h1 { margin: 0 0 6px; font: 900 30px/1 var(--h); letter-spacing: .02em; text-transform: uppercase; }
 .jy-prev__lede { margin: 0 0 28px; opacity: .75; }
 .jy-prev__opt { margin: 0 0 40px; }
 .jy-prev__opt h2 { margin: 0 0 4px; font: 900 22px/1 var(--h); letter-spacing: .03em; text-transform: uppercase; }
 .jy-prev__opt > p { margin: 0 0 12px; opacity: .75; }
-/* The cork as it is in play: the plate close in, the screen-resolution grain over it. */
 .jy-prev__frame { position: relative; isolation: isolate; overflow: hidden; margin: 0 0 12px; padding: 34px 24px 30px; border-radius: 8px;
-  background: url(/journey/plate.webp) 27% 21% / 720% auto no-repeat; }
-.jy-prev__frame::before { content: ''; position: absolute; inset: 0; background: url(/journey/cork-detail.webp) 0 0 / 420px auto; mix-blend-mode: overlay; opacity: .9; pointer-events: none; }
+  background: #042246 url(/journey/parts/board-empty.webp) 50% 60% / cover no-repeat; }
 .jy-prev__frame > .jy-panel--skin { position: relative; width: 960px; margin: 0 auto; padding-top: 6px; zoom: 1.15; }
 .jy-prev .itk.run-task { display: block; }
 

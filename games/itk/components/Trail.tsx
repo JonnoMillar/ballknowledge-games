@@ -15,13 +15,17 @@ import type { Pick } from '../lib/progress';
  * lone straggler. The route is drawn from geometry, not measured from the
  * DOM, so it cannot drift from the cards.
  */
-const SMALL = { w: 92, h: 118, gx: 16, gy: 28 };
-const LARGE = { w: 116, h: 142, gx: 44, gy: 46 };
+const SMALL = { w: 92, h: 118, gx: 16, gy: 28, cy: 59 };
+const LARGE = { w: 116, h: 142, gx: 44, gy: 46, cy: 71 };
+/** On the run's navy board (journey/skins.css) a stop is a crest in a round holder over its plate: `cy` is the holder's middle, where the route runs. */
+const BOARD_SMALL = { w: 100, h: 116, gx: 16, gy: 12, cy: 38 };
+const BOARD_LARGE = { w: 128, h: 156, gx: 48, gy: 26, cy: 52 };
 
 type Pt = { x: number; y: number; row: number; col: number };
 
-export default function Trail({ stops, picks, fakeIndex, real, pending, locked, onPick }: {
+export default function Trail({ stops, picks, fakeIndex, real, pending, locked, onPick, board = false }: {
   stops: ItkStop[];
+  board?: boolean;
   picks: Pick[];
   fakeIndex: number | null;
   /** The club the fake was covering, once the round is over. */
@@ -45,7 +49,8 @@ export default function Trail({ stops, picks, fakeIndex, real, pending, locked, 
   }, []);
 
   const n = stops.length;
-  const g = width !== null && width < 600 ? SMALL : LARGE;
+  const small = width !== null && width < 600;
+  const g = board ? (small ? BOARD_SMALL : BOARD_LARGE) : small ? SMALL : LARGE;
   const maxCols = Math.max(2, Math.min(5, Math.floor(((width ?? 0) + g.gx) / (g.w + g.gx))));
   const rows = Math.ceil(n / maxCols);
   const cols = Math.ceil(n / rows);
@@ -53,7 +58,7 @@ export default function Trail({ stops, picks, fakeIndex, real, pending, locked, 
     const row = Math.floor(i / cols);
     const c = i % cols;
     const col = row % 2 === 0 ? c : cols - 1 - c;
-    return { row, col, x: col * (g.w + g.gx) + g.w / 2, y: row * (g.h + g.gy) + g.h / 2 };
+    return { row, col, x: col * (g.w + g.gx) + g.w / 2, y: row * (g.h + g.gy) + g.cy };
   });
   const W = cols * g.w + (cols - 1) * g.gx;
   const H = rows * g.h + (rows - 1) * g.gy;
@@ -75,7 +80,7 @@ export default function Trail({ stops, picks, fakeIndex, real, pending, locked, 
         </span>
         <span className="tcard__crest">
           {broken.has(clubId) ? (
-            <ClubBadge clubId={clubId} club={{ name: clubName }} size={g === SMALL ? 54 : 64} />
+            <ClubBadge clubId={clubId} club={{ name: clubName }} size={small ? 54 : 64} />
           ) : (
             <img src={crestPath(clubId)} alt="" draggable={false} onError={() => setBroken((b) => new Set(b).add(clubId))} />
           )}
@@ -116,7 +121,7 @@ export default function Trail({ stops, picks, fakeIndex, real, pending, locked, 
                 key={i}
                 type="button"
                 className={`tcard ${state} ${circled ? 'is-circled' : ''} ${pending === i ? 'is-pending' : ''} ${locked || verdict !== undefined ? 'is-locked' : ''}`}
-                style={{ left: p.x - g.w / 2, top: p.y - g.h / 2, ['--i' as string]: i }}
+                style={{ left: p.x - g.w / 2, top: p.y - g.cy, ['--i' as string]: i }}
                 onClick={() => onPick(i)}
                 disabled={locked || pending !== null || verdict !== undefined}
                 aria-label={peeled

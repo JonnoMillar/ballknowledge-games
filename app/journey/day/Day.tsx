@@ -8,7 +8,6 @@ import OrderRunTask from '../../../games/tunnel/run/RunTask';
 import SeasonRunTask from '../../../games/season-line/run/RunTask';
 import JourneyDefs from '../../../games/journey/Defs';
 import GameHead from '../../../games/journey/GameHead';
-import { XI_LINES_URL } from '../../../games/journey/board';
 import { localDate } from '../../../src/lib/daily';
 import { RUN_TASKS, type TaskId } from '../../../src/lib/run/tasks';
 
@@ -39,7 +38,7 @@ export default function Day() {
     location.reload();
   };
   return (
-    <div className="jy is-ingame is-playing is-skin" style={{ background: '#d9964f url(/journey/cork-detail.webp) 0 0 / 420px auto', backgroundBlendMode: 'soft-light' }}>
+    <div className="jy jy-board-bg is-ingame is-playing is-skin">
       <JourneyDefs />
       <header className="jy-bar">
         <GameHead id={def.id} at={i} />
@@ -47,7 +46,7 @@ export default function Day() {
       </header>
       <div className="jy-panel-wrap">
         {score !== null ? <p className="H" style={{ font: '900 60px/1 var(--h)', textAlign: 'center' }}>{Math.round(score)} / 100</p> : (
-          <section ref={panel} className={`jy-panel run jy-panel--skin jy-skin-${def.id}`} style={{ ...(phone ? {} : { width: SKIN_W, zoom, '--z': zoom }), '--jy-half': XI_LINES_URL } as CSSProperties}>
+          <section ref={panel} className={`jy-panel run jy-panel--skin jy-skin-${def.id}`} style={{ ...(phone ? {} : { width: SKIN_W, zoom, '--z': zoom }) } as CSSProperties}>
             <Task date={date} def={def} next={RUN_TASKS[i + 1] ? `Next: ${RUN_TASKS[i + 1]!.name}` : 'File the report'} onDone={(r) => setScore(r.score)} />
           </section>
         )}

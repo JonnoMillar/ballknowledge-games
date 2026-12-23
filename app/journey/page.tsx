@@ -8,6 +8,7 @@ import '../../games/tunnel/tunnel.css';
 import '../../games/season-line/season-line.css';
 import '../../components/run/run.css';
 import '../../games/journey/journey.css';
+import '../../games/journey/skins.css';
 
 const onest = Onest({ subsets: ['latin'], weight: ['500', '700', '800'], variable: '--font-onest', display: 'swap' });
 
