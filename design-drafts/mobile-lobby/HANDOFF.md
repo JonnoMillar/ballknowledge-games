@@ -6,13 +6,12 @@ coordinator (board-journey session). This session owns this folder only; it does
 
 ## RESUME HERE
 
-2026-12-22, later: the job grew to the **whole scene**, phone and laptop (coordinator, after Jonno played the run on
-their phone). **Gate A is drawn and waits for Jonno's pick:** `design-drafts/mobile-lobby/scene.html` (double-click; a
-switch for first visit / mid-run / finished; `?s=mid` or `?s=end` opens on a state). Nothing generated or spent, no app
-code touched. The opening screen in `directions.html` was never OK'd on its own; the scene replaces it.
-Next is Gate B: bobblehead and shirt (brief below). Do not touch `games/journey` while `value-reveal` works in it.
+2026-12-23: Jonno approved the room layout (via the coordinator) with one change, the fixed stopwatch. The draft now has it,
+plus real light and material. **Stopped at the Gate B quote: nothing generated, no credits spent, no approval given yet.**
+Draft: `scene.html` (double-click; `?s=mid`, `?s=end`), objects and shirt template in `scene-art.js`.
+Next: Jonno types the approval in this session, then run step 1 below. No edits to `games/journey` yet.
 
-## Scene plan (Gate A, 2026-12-22)
+## Scene plan (Gate A, room layout approved 2026-12-23)
 
 - **Assumption, stated on the draft:** the office stays as a place and the tactics board is the board in it.
 - **One wall, one shelf, one sideboard front.** Same order on both sizes: bobblehead, notepad (record), binders
@@ -23,25 +22,55 @@ Next is Gate B: bobblehead and shirt (brief below). Do not touch `games/journey`
 - **Phone: room recommended over board only.** Cost: at 390x664 magnets drop from 52 to 44 px (still a full tap
   target). Gain: shirt, record and archive one tap away, and the same place as the laptop.
 - **Zooming:** Start goes into the board, games follow arrow to arrow (the app already goes straight to the next game:
-  `Journey.tsx` `enter(i + 1)`), and the room returns only at the end.
+  `Journey.tsx` `enter(i + 1)`), then reveal, then the Report
+  (`value-reveal`), then the room when they leave the report. The finished room keeps "See your report".
 - **Laptop board** is the same half pitch, wider; the pass pattern is hand-placed (`pts` in `scene()`).
-- **Stopwatch:** HTML, the case is padding round the text. Shown at 9:05, 08:33 and 23:59:59.
+- **Stopwatch (Jonno, 2026-12-23):** "dont make stopwatch change size, just have the 6 sigit clock always there". One size,
+  always HH:MM:SS, always in the scene. Seven-segment digits drawn in code, each in a fixed cell. Label "New run in", true
+  in every state. Left of the goal, about 8 px clear of it at 390x664, 375x667 and 390x844.
 - **Menu** (Today's run, Archive, Your record, Shirt of the day, All games, How to play, Settings, Credits) matches the
   master plan's list; `value-reveal` builds it.
 - **Cut:** chair, pitch view, booklet, keepsakes, framed print, binoculars, mug, trophy, box, plants, bookcase, rug,
   floor. The window keeps sky, treetops and a floodlight, no pitch.
 - Object, job, place, how made and largest size: the table on the draft.
-- Stand-ins in the draft: bobblehead, shirt (Hazard 10, Chelsea) and icons. Sample data throughout.
+- Stand-ins in the draft: bobblehead, shirt cloth and icons. Sample data throughout.
 
-## Gate B brief (after the pick; quote every generation, Jonno types each approval in this session)
+## Room treatment (2026-12-23)
 
-1. **Bobblehead:** Luis Suarez in Liverpool kit, higher quality, slightly caricatured, "real motion". Reference
-   `img/bobblehead-ref.png` (gitignored; never commit or ship). Must read as a painted toy, oversized head, warm, never
-   photoreal, never a joke at his expense. Head and body are separate layers; damped spring on the neck, idle sway,
-   stronger nod on tap, still under reduced motion.
-2. **Shirt:** one blank shirt with folds and light as its own layer; kit design, name and number in code from a data
-   row. Prove it on three very different kits (stripes; plain with sleeves; hoops or a sash) and say how close each
-   gets. If it looks fake, weekly instead of daily. Players 16-26s know, no regular hand upkeep.
+- One light, high from the left: window shaft on the wall, contact shadows, mitred oak frame, shelf with a top face and a
+  front edge, steel board with a sheen, magnets with a bevel. No ink outlines on objects.
+- Paint and oak grain are live SVG noise filters, free and sharp at any size. **Before the build, bake them to WebP**:
+  filters this large are slow on phones. No generated textures needed.
+- Neck: a damped spring in JS (`sway()` in `scene.html`), a small push for idle, a kick on tap, held at 0 under reduced
+  motion. It runs on the stand-in now; the real head drops into the same `.bob` group.
+- Not checked: an iPhone SE in Safari shows only about 550 px of its 667. The room is not planned for that height.
+
+## Gate B plan and quote (quoted 2026-12-23, balance 569)
+
+GPT Image 2.6, high, 2k, transparent background, one variant each: 2 credits an image. Re-quote if it goes stale.
+
+| Step | Image | Credits |
+| --- | --- | --- |
+| 1 | Bobblehead, whole figure, from the reference photo | 2 |
+| 1 | Blank white shirt on a hanger, back view | 2 |
+| 2, only if they like the figure | Same figure: head alone | 2 |
+| 2 | Same figure: body and spring, no head | 2 |
+
+- The reference photo has to be uploaded to Higgsfield; say so when asking. Never commit or ship it.
+- **Figure prompt:** a hand-painted resin bobblehead toy of the man in the reference, oversized head about 45% of the
+  height, gently caricatured (strong brows, thick dark swept hair, stubble, big warm smile showing teeth), plain red football
+  shirt with white collar trim, red shorts and socks, black boots, hands on hips, steel spring at the neck, round black
+  gloss plinth. Visible paint and soft gloss, clearly a toy, not a photo of a person. Front view, light high from the left.
+  No crest, no logos, no text. The crest is added in code from the real asset if it is wanted.
+- **Shirt prompt:** back of a plain white short-sleeved modern football shirt on a wooden hanger, straight on, soft natural
+  folds, light high from the left, sleeves clear of the body, no logos, no text, no pattern.
+- **How the shirt works:** the generated blank gives folds and light as one neutral layer (multiply and screen). Under it,
+  code draws the kit from a row in `KITS`: pattern, two colours, sleeve, trim, collar, name, number, number edge.
+- **Test kits, checked against shop photos on 2026-12-23:** Messi 2014-15 (front seen, yellow back print from a seller's
+  text only), Saka 2022-23 and Kyogo 2022-23 (backs seen). Colours and layout match. Not matched: the real number fonts,
+  sponsor on the back, printed texture in the cloth, and collar shapes, since every shirt shares one cut.
+- **Daily or weekly:** decide on the real blank. Daily works with one batch of about 60 rows written and checked once, then
+  looped. If the cloth looks fake, go weekly with fewer, better shirts.
 
 ## Brief
 
