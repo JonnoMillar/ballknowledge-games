@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The room</title>
+<link href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&family=Onest:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--h:'Valley Sans',system-ui,sans-serif;--b:'Onest',system-ui,sans-serif;--ink:#101B33;--cream:#FBF1DD;--gold:#F7A911}
+*{box-sizing:border-box}body{margin:0;background:#0B2B30;color:var(--cream);font:700 15px/1.4 var(--b)}
+h2{font:900 26px/1 var(--h);margin:56px 0 18px;padding:0 24px}
+.frame{position:relative;margin:0 auto;overflow:hidden;background:#2a130b url(img/walnut.webp) center bottom/cover}
+.laptop{width:100%;max-width:1536px;container-type:inline-size}.phone{width:390px;border-radius:26px;container-type:inline-size;flex:none}
+/* every size below is in units of the room picture: 1u = 1/1536 of the laptop art, 1/760 of the phone art */
+.laptop .room{--u:calc(100cqw/1536);height:calc(864*var(--u))}.phone .room{--u:calc(100cqw/760);height:calc(1351*var(--u))}
+.room{position:relative;width:100%}.room>img.bg{position:absolute;inset:0;width:100%;height:100%}
+.room *{position:absolute}
+.cord{inset:0;width:100%;height:100%;filter:drop-shadow(0 calc(2*var(--u)) calc(1.5*var(--u)) rgba(0,8,30,.7))}
+.mag{border:0;padding:0;background:none;cursor:pointer;width:calc(var(--s)*var(--u));height:calc(var(--s)*var(--u));left:calc((var(--x) - var(--s)/2)*var(--u));top:calc((var(--y) - var(--s)/2)*var(--u));transition:transform .22s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(calc(5*var(--u)) calc(8*var(--u)) calc(6*var(--u)) rgba(0,6,26,.62))}
+.mag img{inset:0;width:100%;height:100%;object-fit:contain}.mag:hover{transform:translateY(-4%) scale(1.06)}.mag:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:50%}
+.mag.next::before{content:'';position:absolute;inset:-9%;border-radius:50%;border:calc(6*var(--u)) solid var(--gold);box-shadow:0 0 calc(26*var(--u)) rgba(247,169,17,.75)}
+.lcd{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#131c14;line-height:1}
+.lcd svg{position:static;width:84%;height:auto;fill:#131c14}
+.lab{white-space:nowrap;transform:translate(-50%,-50%);font:800 calc(var(--fs)*var(--u))/1 var(--b);left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u))}
+.shirt{isolation:isolate;filter:drop-shadow(calc(12*var(--u)) calc(9*var(--u)) calc(8*var(--u)) rgba(0,30,34,.55));container-type:inline-size;cursor:pointer;transform-origin:50% 3.4%}
+.shirt i{inset:0;-webkit-mask:var(--m) center/100% 100%;mask:var(--m) center/100% 100%}.shirt img{inset:0;width:100%;height:100%;mix-blend-mode:multiply}
+.shirt b{left:50%;transform:translateX(-50%);color:#fff;font:900 8cqw/1 var(--h);top:25%;letter-spacing:.02em}.shirt b+b{font-size:32cqw;top:34%;letter-spacing:-.02em}
+.shirt:hover{animation:sway 1.4s ease-out}@keyframes sway{20%{transform:rotate(2.2deg)}50%{transform:rotate(-1.4deg)}78%{transform:rotate(.6deg)}}
+.bob{cursor:pointer;border:0;background:none;padding:0;filter:drop-shadow(calc(13*var(--u)) calc(5*var(--u)) calc(8*var(--u)) rgba(30,10,0,.5))}
+.bob img{left:0;top:0;width:100%;height:100%}.bob .hd{transform-origin:50% 48.5%}
+.bob::before{content:'';position:absolute;left:4%;right:-14%;bottom:-1.5%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(30,10,0,.75),transparent)}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:18px;background:none}
+.cta h1{margin:0;font:900 38px/1 var(--h);text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.start{border:0;border-radius:7px;background:linear-gradient(#FFC23B,#F5A50C);color:var(--ink);font:900 25px/1 var(--h);padding:17px 46px;cursor:pointer;box-shadow:inset 0 2px 0 #ffe09a,inset 0 -3px 0 #c97f00,0 6px 14px rgba(0,0,0,.45)}
+.laptop .cta{padding:16px 48px 20px}.phone .cta{position:absolute;left:0;right:0;bottom:0;height:86px;padding:0 18px}.phone .cta h1{font-size:23px}.phone .start{font-size:20px;padding:15px 26px}
+.two{display:flex;flex-wrap:wrap;gap:34px;padding:0 24px;justify-content:center}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px;padding:0 24px 70px;max-width:1240px;margin:0 auto}.games img{width:100%;display:block;border-radius:16px}
+@media(prefers-reduced-motion:reduce){.shirt:hover{animation:none}}
+</style>
+<div class="frame laptop"><div class="room" id="desk"></div><div class="cta"><h1>What are you worth today?</h1><button class="start">Start</button></div></div>
+<h2>Phone</h2><div class="two"><div class="frame phone"><div class="room" id="phone"></div><div class="cta"><h1>What are you<br>worth today?</h1><button class="start">Start</button></div></div></div>
+<h2>In the games</h2><div class="games" id="games"></div>
+<script src="masks.js"></script>
+<script>
+const G=['rumours','link','shot','mole','order','season'],N=['Check the rumours','Trace the link','Log the shot','Find the mole','Line them up','Read the season'];
+const R={
+ desk:{bg:'room-desk',w:1536,h:864,mags:[[566,500],[856,507],[1062,405],[776,382],[478,400],[634,292]],s:88,n:112,goal:[768,206],lcd:[388.4,205.6,105.2,38.4],
+  shirt:[1176,65,400],bob:[106,452,134],rec:[757,700,17],arch:[1362,786,15],recl:null,days:[[1242,1282,1321,1361,1401,1441,1481],619,20]},
+ phone:{bg:'room-phone',w:760,h:1351,mags:[[222,745],[528,694],[238,580],[540,534],[224,420],[498,376]],s:122,n:146,goal:[379,232],lcd:[102,230.8,88.4,33.4],
+  shirt:[591,929,190],bob:[42,893,96],rec:[242,1046,21],arch:[460,1141,20],days:[[337,378,420,460,502,543,583],987,22]}};
+const seg={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'};
+const S={a:'2,0 12,0 10,3 4,3',d:'4,21 10,21 12,24 2,24',g:'3,10.6 11,10.6 12,12 11,13.4 3,13.4 2,12',f:'1,1 4,4 4,10 1,11.4',b:'13,1 13,11.4 10,10 10,4',e:'1,12.6 4,14 4,20 1,23',c:'13,12.6 13,23 10,20 10,14'};
+function lcd(t){let x=0,o='';for(const c of t){if(c===':'){o+=`<rect x="${x+1}" y="6" width="3" height="3"/><rect x="${x+1}" y="15" width="3" height="3"/>`;x+=7;continue}
+ for(const k in S)o+=`<polygon transform="translate(${x})" points="${S[k]}" opacity="${seg[c].includes(k)?1:.07}"/>`;x+=16}return `<svg viewBox="0 0 ${x-2} 24">${o}</svg>`}
+const left=()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);let s=Math.max(0,(m-n)/1000|0);return [s/3600|0,(s%3600)/60|0,s%60].map(v=>String(v).padStart(2,'0')).join(':')};
+const px=v=>`calc(${v}*var(--u))`;
+for(const id in R){const r=R[id],el=document.getElementById(id),pts=[...r.mags,r.goal];
+ el.innerHTML=`<img class="bg" src="img/${r.bg}.webp" alt="">
+ <svg class="cord" viewBox="0 0 ${r.w} ${r.h}"><polyline points="${pts.map(p=>p.join()).join(' ')}" fill="none" stroke="#FBEFD6" stroke-width="${id==='desk'?4:5}" stroke-linecap="round" stroke-dasharray="0 ${id==='desk'?9:12}"/></svg>
+ ${r.mags.map((p,i)=>`<button class="mag${i?'':' next'}" aria-label="${N[i]}" title="${N[i]}" style="--x:${p[0]};--y:${p[1]};--s:${i?r.s:r.n}"><img src="img/icon-${G[i]}.webp" alt=""></button>`).join('')}
+ <div class="lcd" style="left:${px(r.lcd[0])};top:${px(r.lcd[1])};width:${px(r.lcd[2])};height:${px(r.lcd[3])}"></div>
+ <div class="shirt" role="button" tabindex="0" aria-label="Shirt of the day" style="left:${px(r.shirt[0])};top:${px(r.shirt[1])};width:${px(r.shirt[2])};height:${px(r.shirt[2])}">
+  <i style="--m:url(${MASK.cloth});background:#D3101F"></i><i style="--m:url(${MASK.sleeves});background:#fff"></i><b>SAKA</b><b>7</b><img src="img/shirt-blank.webp" alt=""></div>
+ <button class="bob" aria-label="Bobblehead" style="left:${px(r.bob[0])};top:${px(r.bob[1])};width:${px(r.bob[2])};height:${px(r.bob[2]*2048/822)}"><img src="img/bob-body.webp" alt=""><img class="hd" src="img/bob-head.webp" alt=""></button>
+ <span class="lab" style="--x:${r.rec[0]};--y:${r.rec[1]};--fs:${r.rec[2]};color:var(--ink);text-align:center;line-height:1.15">Your<br>record</span>
+ <span class="lab" style="--x:${r.arch[0]};--y:${r.arch[1]};--fs:${r.arch[2]};text-shadow:0 1px 2px #000">Archive</span>
+ ${r.days[0].map((x,i)=>`<span class="lab" style="--x:${x};--y:${r.days[1]};--fs:${r.days[2]};color:var(--ink)">${'WTFSSMT'[i]}</span>`).join('')}`}
+const tick=()=>document.querySelectorAll('.lcd').forEach(e=>e.innerHTML=lcd(left()));tick();setInterval(tick,1000);
+/* the head on its spring: tilt and bounce, each a damped spring; a tap flicks it */
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.querySelectorAll('.bob').forEach(b=>{const h=b.querySelector('.hd');let a=0,va=0,y=0,vy=0,on=false,t0=0;
+ const run=t=>{const dt=Math.min(.03,(t-t0)/1000||.016);t0=t;va+=(-190*a-2.1*va)*dt;a+=va*dt;vy+=(-420*y-4*vy)*dt;y+=vy*dt;h.style.transform=`translateY(${y}%) rotate(${a}deg)`;
+  if(Math.abs(a)+Math.abs(va)/14+Math.abs(y)>.05)requestAnimationFrame(run);else{on=false;h.style.transform=''}};
+ const flick=(p=105)=>{if(calm)return;va+=(Math.random()<.5?-1:1)*p;vy+=p*.11;if(!on){on=true;t0=performance.now();requestAnimationFrame(run)}};
+ b.onclick=()=>flick(150);b.onpointerenter=()=>flick(60);setTimeout(()=>flick(80),700);setInterval(()=>flick(26),9000)});
+document.getElementById('games').innerHTML=G.map((g,i)=>`<img src="img/game-${g}.webp" alt="${N[i]}">`).join('');
+</script></html>
