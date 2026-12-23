@@ -39,13 +39,15 @@ function useTween(target: number, ms = 850) {
   return v;
 }
 
-export default function Chart({ games, teams, line, me, rivals = [] }: {
+export default function Chart({ games, teams, line, me, rivals = [], plain = false }: {
   games: number;
   teams: number;
   line: number[];
   /** The main line's colour and badge; `q` null is the hidden club. */
   me: { colour: string; q: string | null; name?: string; mark?: string };
   rivals?: { club: string; line: number[]; colour: string; q: string | null; name?: string }[];
+  /** Thinned out for the board: a rule every five places and ten games, no axis words. */
+  plain?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 600, h: 400 });
@@ -65,8 +67,8 @@ export default function Chart({ games, teams, line, me, rivals = [] }: {
   const t = useTween(Math.max(2, shown));
   const { w, h } = size;
   // Too low for an axis title: the numbers alone.
-  const low = h < 115;
-  const L = 44, Rt = R * 2 + 14, T = 12, B = low ? 26 : 46;
+  const low = plain || h < 115;
+  const L = plain ? 26 : 44, Rt = R * 2 + 14, T = 12, B = low ? 26 : 46;
   const PW = w - L - Rt, PH = h - T - B;
   const idx = t - 1;
   const x = (i: number) => L + (i / idx) * PW;
@@ -102,7 +104,7 @@ export default function Chart({ games, teams, line, me, rivals = [] }: {
   }
 
   const last = Math.round(t);
-  const ticks = [1, ...Array.from({ length: Math.floor(last / 5) }, (_, i) => (i + 1) * 5)].filter((g) => g === 1 || g <= last - 2);
+  const ticks = [1, ...Array.from({ length: Math.floor(last / (plain ? 10 : 5)) }, (_, i) => (i + 1) * (plain ? 10 : 5))].filter((g) => g === 1 || g <= last - 2);
   const labelled = [...new Set([...ticks, last])];
   const rows = [1, 5, 10, 15, 20].filter((p) => p <= teams);
 
@@ -113,8 +115,8 @@ export default function Chart({ games, teams, line, me, rivals = [] }: {
         <rect className="sl-chart__band" x={L} y={T - row / 2} width={PW} height={row * 4} />
         <rect className="sl-chart__band sl-chart__band--drop" x={L} y={y(teams - 2) - row / 2} width={PW} height={row * 3} />
         <g className="sl-chart__grid" shapeRendering="crispEdges">
-          {Array.from({ length: teams }, (_, i) => <line key={`r${i}`} x1={L} x2={L + PW} y1={Math.round(y(i + 1)) + 0.5} y2={Math.round(y(i + 1)) + 0.5} />)}
-          {Array.from({ length: Math.floor(idx + 1e-6) + 1 }, (_, i) => <line key={`c${i}`} x1={Math.round(x(i)) + 0.5} x2={Math.round(x(i)) + 0.5} y1={T - row / 2} y2={T + PH + row / 2} />)}
+          {Array.from({ length: teams }, (_, i) => i).filter((i) => !plain || rows.includes(i + 1)).map((i) => <line key={`r${i}`} x1={L} x2={L + PW} y1={Math.round(y(i + 1)) + 0.5} y2={Math.round(y(i + 1)) + 0.5} />)}
+          {Array.from({ length: Math.floor(idx + 1e-6) + 1 }, (_, i) => i).filter((i) => !plain || labelled.includes(i + 1)).map((i) => <line key={`c${i}`} x1={Math.round(x(i)) + 0.5} x2={Math.round(x(i)) + 0.5} y1={T - row / 2} y2={T + PH + row / 2} />)}
         </g>
         {(
           <>
@@ -123,7 +125,7 @@ export default function Chart({ games, teams, line, me, rivals = [] }: {
               <text key={g} className={`sl-chart__axis${g === last ? ' is-end' : ''}`} x={x(g - 1)} y={T + PH + row / 2 + 13} textAnchor="middle">{g}</text>
             ))}
             {low ? null : <text className="sl-chart__title" x={L + PW / 2} y={h - 4} textAnchor="middle">Games</text>}
-            <text className="sl-chart__title" transform={`translate(10 ${T + PH / 2}) rotate(-90)`} textAnchor="middle">Position</text>
+            {plain ? null : <text className="sl-chart__title" transform={`translate(10 ${T + PH / 2}) rotate(-90)`} textAnchor="middle">Position</text>}
           </>
         )}
         {drawn.map(({ r, p }, k) => ({ r, p, k })).sort((a, b) => Number(a.r.key === hot) - Number(b.r.key === hot)).map(({ r, p, k }) => (

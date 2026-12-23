@@ -28,6 +28,10 @@ changed; `/season-line` keeps its own rules.
   start, 7 after a miss, 12 after two, furthest from the club's place first,
   so its neighbours stay possible. A wrong guess drops into its real place.
   By the last guess about six clubs are left.
+- **Thinned out (2026-12-23):** season and bars sit on the chart, a rule every
+  five places and ten games, no axis words (`plain` on `Chart`); a miss's player
+  is one line under the ask (`run-season__squad`), not two cards; the marks are
+  ticks on the answer. The table stays from the start (Jonno).
 - **Why three guesses, not two:** each guess has its own step (nothing, a hard
   name, a known name with six clubs left). With two, one name has to be both
   the hard one and the one that lets most people finish. It also keeps the

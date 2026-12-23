@@ -4,7 +4,7 @@ import RunClock from '../../../components/run/RunClock';
 import { loadItems, saveItems } from '../../../src/lib/run/progress';
 import { SEASON_PICK_MS, type RunTaskProps } from '../../../src/lib/run/tasks';
 import Chart from '../components/Chart';
-import { Clue, Crest } from '../components/Clue';
+import { Crest } from '../components/Clue';
 import Level from '../components/Level';
 import Table from '../components/Table';
 import { INK, seasonLabel } from '../lib/clubs';
@@ -105,26 +105,25 @@ export function Board({ v, clock, club, busy, next, onClub, onGuess, onScorer, o
     <div className="sl run-task run-season">
       {clock}
       <div className="sl-play run-season__grid">
-        <header className="run-season__given">
-          <b className="run-season__year display">{seasonLabel(v.start)}</b>
-          <Level level={v.level} />
-        </header>
         <section className="sl-card sl-chartcard" aria-label="The season">
-          <img className="sl-lion" src="/season-line/pl-lion.png" alt="Premier League" width={27} height={34} />
-          <Chart games={v.games} teams={v.teams} line={v.line} me={me} />
+          <header className="run-season__given">
+            <b className="run-season__year display">{seasonLabel(v.start)}</b>
+            <Level level={v.level} bare />
+          </header>
+          <Chart plain games={v.games} teams={v.teams} line={v.line} me={me} />
         </section>
         <Table v={v} />
         <div className="sl-side">
-          <ul className="sl-clues" aria-label="Clues">
-            <Clue kind="squad" label="Squad player" name={v.squad[0] ?? null} />
-            <Clue kind="squad" label="Bigger name" name={v.squad[1] ?? null} />
-          </ul>
           <section className={`sl-card sl-guesses is-${step}`}>
             {step === 'club' ? (
               <form key="club" className="run-season__step" onSubmit={(e) => { e.preventDefault(); onGuess(); }}>
                 <p className="run-season__ask" aria-live="polite">
                   {!last ? `Who finished ${ord(v.finish)}?` : `${last.name ? `Not ${last.club}.` : 'Out of time.'} ${goes(RUN_GUESSES - v.guesses.length)}`}
                 </p>
+                {/* A miss earns a player from the squad, the second a bigger name: one line, opened when there is one. */}
+                <div className={`run-season__squad${v.squad.length ? ' is-on' : ''}`} aria-live="polite">
+                  <p>{v.squad.length ? <>In the squad: {v.squad.map((n, i) => <span key={n}>{i ? ', ' : ''}<b>{n}</b></span>)}</> : null}</p>
+                </div>
                 <div className="run-season__clubs" role="radiogroup" aria-label="Clubs">
                   {v.clubs.map((c) => {
                     const no = tried.has(c.club), out = placed.has(c.club);
@@ -156,16 +155,11 @@ export function Board({ v, clock, club, busy, next, onClub, onGuess, onScorer, o
                 <div className="sl-answer">
                   <Crest q={v.club!.q} size={48} />
                   <div>
-                    <p className="sl-answer__name display">{v.club!.name}</p>
-                    <p className="run-season__scorer">{v.answer!.names.join(' & ')}<span>{v.answer!.goals} league goals{v.answer!.names.length > 1 ? ' each' : ''}</span></p>
+                    <p className="sl-answer__name display">{v.club!.name}{'\u00a0'}<Tick ok={v.clubAt !== null} say={v.clubAt === null ? 'missed' : `named on guess ${v.clubAt}`} /></p>
+                    <p className="run-season__scorer">{v.answer!.names.join(' & ')}{v.answer!.clubOnly || !v.picks.length ? null : <>{'\u00a0'}<Tick ok={v.answer!.at !== null} say={v.answer!.at === null ? 'missed' : `named on go ${v.answer!.at}`} /></>}<span>{v.answer!.goals} league goals{v.answer!.names.length > 1 ? ' each' : ''}</span></p>
                   </div>
                 </div>
                 <p className="run-season__fact">{v.answer!.fact}</p>
-                <ul className="run-season__marks">
-                  <li><Tick ok={v.clubAt !== null} />{v.clubAt === null ? 'Club missed' : v.clubAt === 1 ? 'Club first guess' : `Club on guess ${v.clubAt}`}</li>
-                  {v.answer!.clubOnly || !v.picks.length ? null
-                    : <li><Tick ok={v.answer!.at !== null} />{v.answer!.at === null ? 'Top scorer missed' : v.answer!.at === 1 ? 'Top scorer first go' : 'Top scorer second go'}</li>}
-                </ul>
                 <button type="button" className="lobby-play" onClick={onFinish}>{next}</button>
               </div>
             )}
@@ -176,4 +170,4 @@ export function Board({ v, clock, club, busy, next, onClub, onGuess, onScorer, o
   );
 }
 
-const Tick = ({ ok }: { ok: boolean }) => <b className={`run-season__tick${ok ? ' is-ok' : ''}`} aria-hidden>{ok ? '✓' : '✕'}</b>;
+const Tick = ({ ok, say }: { ok: boolean; say?: string }) => <b className={`run-season__tick${ok ? ' is-ok' : ''}`} role={say ? 'img' : undefined} aria-label={say} aria-hidden={say ? undefined : true}>{ok ? '✓' : '✕'}</b>;

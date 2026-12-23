@@ -1,0 +1,17 @@
+/* The header the six games share (GameHead.tsx). Cream on navy; it takes the width it is given. */
+.gh { display: flex; align-items: center; gap: 10px; min-width: 0; color: #FBF1DD; }
+.gh__icon { flex: none; width: 44px; height: auto; display: block; }
+.gh__name { margin: 0; min-width: 0; font: 900 21px/1 'Valley Sans', system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+.gh__pips { flex: none; display: flex; align-items: center; gap: 6px; margin-left: 8px; }
+.gh__pips i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .3; }
+.gh__pips .is-done { opacity: 1; }
+.gh__pips .is-now { width: 13px; height: 13px; background: #F5A81C; opacity: 1; }
+/* A phone: the pips sit under the name, so the longest name keeps its size beside the button. */
+@media (max-width: 599px) {
+  .gh { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 5px; align-items: center; }
+  .gh__icon { grid-row: 1 / span 2; width: 42px; }
+  .gh__name { align-self: end; font-size: 17px; }
+  .gh__pips { align-self: start; margin-left: 0; height: 11px; }
+  .gh__pips i { width: 7px; height: 7px; }
+  .gh__pips .is-now { width: 11px; height: 11px; }
+}

@@ -7,6 +7,7 @@ import MoleRunTask from '../../../games/bluff/run/RunTask';
 import OrderRunTask from '../../../games/tunnel/run/RunTask';
 import SeasonRunTask from '../../../games/season-line/run/RunTask';
 import JourneyDefs from '../../../games/journey/Defs';
+import GameHead from '../../../games/journey/GameHead';
 import { XI_LINES_URL } from '../../../games/journey/board';
 import { localDate } from '../../../src/lib/daily';
 import { RUN_TASKS, type TaskId } from '../../../src/lib/run/tasks';
@@ -41,8 +42,7 @@ export default function Day() {
     <div className="jy is-ingame is-playing is-skin" style={{ background: '#d9964f url(/journey/cork-detail.webp) 0 0 / 420px auto', backgroundBlendMode: 'soft-light' }}>
       <JourneyDefs />
       <header className="jy-bar">
-        <span className="jy-wm H">{date.slice(5)}</span>
-        <div className="jy-note"><span className="jy-eb">{i + 1} of {RUN_TASKS.length} · {def.name}</span><span className="jy-rule">{def.rule}</span></div>
+        <GameHead id={def.id} at={i} />
         <nav><button type="button" className="jy-board" onClick={again}>Again</button></nav>
       </header>
       <div className="jy-panel-wrap">

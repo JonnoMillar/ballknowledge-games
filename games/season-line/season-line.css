@@ -230,8 +230,10 @@
 .run-season__scorer { margin: 6px 0 0; font-weight: 700; }
 .run-season__scorer span { display: block; font-weight: 500; }
 .run-season__fact { margin: 0; }
-.run-season__marks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
-.run-season__marks li { display: flex; align-items: center; gap: 8px; }
-@media (prefers-reduced-motion: reduce) { .run-season__step { animation: none; } }
+/* The clue line: shut until a miss earns a name, then it opens. */
+.run-season__squad { display: grid; grid-template-rows: 0fr; margin-top: -12px; opacity: 0; transition: grid-template-rows 320ms var(--ease-out), margin 320ms var(--ease-out), opacity 320ms var(--ease-out); }
+.run-season__squad.is-on { grid-template-rows: 1fr; margin-top: 0; opacity: 1; }
+.run-season__squad p { min-height: 0; overflow: hidden; margin: 0; } .run-season__squad b { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .run-season__step { animation: none; } .run-season__squad { transition: none; } }
 .run-season .sl-locked { overflow: visible; white-space: normal; text-wrap: balance; }
 .run-season .sl-locked > span { min-width: 0; overflow-wrap: anywhere; }
