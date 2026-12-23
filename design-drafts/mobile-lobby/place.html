@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Place the room</title>
+<style>
+body{margin:0;padding:20px 24px 60px;background:#E9E3D6;color:#1B2230;font:600 15px/1.4 Onest,system-ui,sans-serif}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}button,label.f{font:inherit;border:2px solid #1B2230;background:#FBF6EA;border-radius:6px;padding:8px 14px;cursor:pointer}button[aria-pressed=true]{background:#1B2230;color:#FBF6EA}
+#stage,.view .art{position:relative}#stage{background:#cfc7b6;user-select:none;touch-action:none;margin-bottom:28px}#stage img,.art img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.h{position:absolute;box-sizing:border-box;border:2px solid #E0004D;color:#fff;font-size:11px;line-height:1.1;cursor:move;box-shadow:0 0 0 1px #fff8}.h b{position:absolute;left:0;top:0;background:#E0004D;padding:1px 4px;white-space:nowrap;pointer-events:none}
+.h.p{border-radius:50%;translate:-50% -50%}.h.p b{left:50%;top:100%;translate:-50% 0}.h.dot{width:12px;height:12px;background:#E0004D}.h:focus{outline:3px solid #23408E}.h i{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#E0004D;cursor:nwse-resize}
+.h.ln{border:0;background:#23408E;box-shadow:none}.h.ln b{background:#23408E}.h.hz{left:0;width:100%;height:3px;cursor:ns-resize}.h.vt{top:0;height:100%;width:3px;cursor:ew-resize}
+.views{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}.view{margin:0}.scr{position:relative;overflow:hidden;background:repeating-linear-gradient(45deg,#E0004D 0 8px,#fff 8px 16px)}.scr>*{position:absolute}.scr .art{position:absolute}
+.hd{left:0;right:0;top:0;background:#1B2230;color:#FBF6EA;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:800;font-size:18px}.ft{left:0;right:0;bottom:0;background:#1B2230d9;color:#FBF6EA;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;font-weight:800}.ft u{text-decoration:none;background:#F5AF3E;color:#1B2230;border-radius:8px;padding:12px 20px}
+.k{position:absolute;box-sizing:border-box;border:1.5px solid #1B2230;background:#fff6;display:grid;place-items:center;font-size:10px;overflow:hidden;white-space:nowrap}.k.r{border-radius:50%;translate:-50% -50%;background:#F5AF3E;font-size:13px}.k.t{border:0;background:none;translate:-50% -50%;font-size:12px;overflow:visible}figcaption{margin-top:6px;max-width:420px}
+textarea{width:100%;height:260px;box-sizing:border-box;font:13px/1.5 monospace;margin-top:28px}
+</style>
+<div class="row"><span id="tabs" class="row" style="margin:0"></span><label class="f">Load art<input type="file" accept="image/*" hidden></label><button id="copy">Copy data</button><span id="msg"></span></div>
+<div id="stage"></div><div class="views" id="views"></div><textarea id="out" readonly aria-label="Data for placement.js"></textarea>
+<script src="placement.js"></script>
+<script>
+/* ?room=laptop&phone=path&laptop=path preloads art by relative path */
+const Q = new URLSearchParams(location.search), ART = { phone: Q.get('phone'), laptop: Q.get('laptop') }, $ = (id) => document.getElementById(id), stage = $('stage');
+const BOXES = ['board', 'goal', 'clock', 'shirt', 'bob', 'record', 'archive', 'window'], r4 = (n) => +n.toFixed(4), pc = (n) => n * 100 + '%';
+const SIZES = { phone: [[375, 550], [390, 664], [375, 667], [430, 740], [390, 844]], laptop: [[1366, 650], [1536, 730], [1440, 790], [1440, 900], [1920, 950]] };
+let key = Q.get('room') === 'laptop' ? 'laptop' : 'phone';
+const img = () => ART[key] ? `<img src="${ART[key]}" alt="" draggable="false">` : '';
+function handles() {
+  const m = ROOMS[key], out = [];
+  const add = (cls, name, style, move, size) => out.push({ cls, name, style, move, size });
+  BOXES.filter((b) => m[b]).forEach((b) => add('', b, () => `left:${pc(m[b][0])};top:${pc(m[b][1])};width:${pc(m[b][2])};height:${pc(m[b][3])}`, (x, y) => { m[b][0] += x; m[b][1] += y; }, (x, y) => { m[b][2] += x; m[b][3] += y; }));
+  m.mags.forEach((p, i) => add('p', 'magnet ' + (i + 1), () => `left:${pc(p[0])};top:${pc(p[1])};width:${pc(m.mag)};aspect-ratio:1`, (x, y) => { p[0] += x; p[1] += y; }));
+  [['neck', m.neck], ['streak', m.streak], ...Object.entries(m.labels).map(([k, v]) => [k + ' label', v])].forEach(([n, p]) => add('p dot', n, () => `left:${pc(p[0])};top:${pc(p[1])}`, (x, y) => { p[0] += x; p[1] += y; }));
+  [0, 1].forEach((i) => add('ln hz', i ? 'shelf edge, bottom' : 'board frame, top', () => `top:${pc(m.band[i])}`, (x, y) => { m.band[i] += y; }));
+  [0, 1].forEach((i) => add('ln vt', i ? 'keep, right' : 'keep, left', () => `left:${pc(m.core[i])}`, (x) => { m.core[i] += x; }));
+  return out;
+}
+function measure() {
+  const m = ROOMS[key], w = Math.min(document.body.clientWidth - 48, key === 'phone' ? 720 : 1700);
+  stage.style.cssText = `width:${w}px;height:${(w * m.art[1]) / m.art[0]}px`; stage.innerHTML = img();
+  const list = handles();
+  list.forEach((h) => {
+    const el = document.createElement('div'); el.className = 'h ' + h.cls; el.tabIndex = 0; el.dataset.n = h.name; el.innerHTML = `<b>${h.name}</b>${h.size ? '<i></i>' : ''}`; el.style.cssText = h.style(); stage.append(el);
+    const go = (fn, x, y) => { fn(x, y); el.style.cssText = h.style(); preview(); };
+    el.onpointerdown = (e) => {
+      const fn = e.target.tagName === 'I' ? h.size : h.move; let px = e.clientX, py = e.clientY; e.stopPropagation(); el.setPointerCapture(e.pointerId);
+      el.onpointermove = (v) => { go(fn, (v.clientX - px) / stage.clientWidth, (v.clientY - py) / stage.clientHeight); px = v.clientX; py = v.clientY; };
+      el.onpointerup = el.onpointercancel = () => { el.onpointermove = null; };
+    };
+    el.onkeydown = (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); go(e.shiftKey && h.size ? h.size : h.move, d[0] / stage.clientWidth, d[1] / stage.clientHeight); };
+  });
+}
+function preview() {
+  const m = ROOMS[key], z = key === 'phone' ? 1 : .45;
+  $('views').innerHTML = SIZES[key].map(([W, H]) => {
+    const f = fit(key, W, H), shelf = f.mode === 'room', box = (n, t = n) => `<div class="k" style="left:${pc(m[n][0])};top:${pc(m[n][1])};width:${pc(m[n][2])};height:${pc(m[n][3])}">${t}</div>`;
+    const inner = box('goal', '£28.1m') + box('clock', '00:00:00') + (m.window ? box('window') : '') + (shelf || key === 'laptop' ? ['shirt', 'bob', 'record', 'archive'].map((n) => box(n)).join('') + Object.entries(m.labels).map(([k, p]) => `<div class="k t" style="left:${pc(p[0])};top:${pc(p[1])}">${k}</div>`).join('') : '')
+      + m.mags.map((p, i) => `<div class="k r" style="left:${pc(p[0])};top:${pc(p[1])};width:${i ? f.mag : f.next}px;height:${i ? f.mag : f.next}px">${i + 1}</div>`).join('');
+    return `<figure class="view"><div style="width:${W * z}px;height:${H * z}px"><div class="scr" style="width:${W}px;height:${H}px;transform:scale(${z});transform-origin:0 0"><div class="art" style="left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px;background:#e8dcc0">${img()}${inner}</div><div class="hd" style="height:${f.head}px"><span>FootballScouted</span><span>Menu</span></div><div class="ft" style="height:${f.foot}px"><span>What are you worth today?</span><u>Start</u></div></div></div><figcaption>${W} × ${H}: ${shelf ? 'whole room' : 'board only, shelf covered'}${f.gap[0] + f.gap[1] > .5 ? `. BARE: ${Math.round(f.gap[0])} side, ${Math.round(f.gap[1])} bottom` : ''}. Magnet ${Math.round(f.mag)} px</figcaption></figure>`;
+  }).join('');
+  const v = (o) => Array.isArray(o) ? '[' + o.map(v).join(', ') + ']' : typeof o === 'object' ? '{ ' + Object.entries(o).map(([a, b]) => a + ': ' + v(b)).join(', ') + ' }' : r4(o);
+  $('out').value = `  ${key}: {\n` + Object.entries(m).map(([a, b]) => `    ${a}: ${v(b)},\n`).join('') + '  },';
+}
+function draw() {
+  $('tabs').innerHTML = ['phone', 'laptop'].map((k) => `<button aria-pressed="${k === key}" onclick="key='${k}';draw()">${k === 'phone' ? 'Phone' : 'Laptop'}</button>`).join('');
+  measure(); preview();
+}
+/* the art's own shape replaces the assumed one, so a 4K file that is not exactly 9:16 still measures true */
+function shape(k) { if (!ART[k]) return; const i = new Image(); i.onload = () => { ROOMS[k].art = [i.naturalWidth, i.naturalHeight]; $('msg').textContent = `${k}: ${i.naturalWidth} × ${i.naturalHeight}`; draw(); }; i.onerror = () => { $('msg').textContent = 'Could not load ' + ART[k]; }; i.src = ART[k]; }
+document.querySelector('input').onchange = (e) => { if (e.target.files[0]) { ART[key] = URL.createObjectURL(e.target.files[0]); shape(key); } };
+$('copy').onclick = () => { $('out').select(); document.execCommand('copy'); $('msg').textContent = 'Copied'; };
+addEventListener('resize', measure); draw(); shape('phone'); shape('laptop');
+</script></html>

@@ -6,10 +6,34 @@ coordinator (board-journey session). This session owns this folder only; it does
 
 ## RESUME HERE
 
-2026-12-23: Jonno approved the room layout (via the coordinator) with one change, the fixed stopwatch. The draft now has it,
-plus real light and material. **Stopped at the Gate B quote: nothing generated, no credits spent, no approval given yet.**
-Draft: `scene.html` (double-click; `?s=mid`, `?s=end`), objects and shirt template in `scene-art.js`.
-Next: Jonno types the approval in this session, then run step 1 below. No edits to `games/journey` yet.
+2026-12-23: Jonno kept the room layout and **rejected the code-drawn look** (reads as CSS coded, flat wall, no real light, bad
+window). **New rule: generated art carries the room, its objects and its lighting; code does live text, motion and tap targets
+only.** The coordinator session generates the art (laptop room 16:9 4K, phone room 9:16 4K, bobblehead, blank white shirt, six
+enamel magnets). This session generates nothing; its quote is withdrawn. **No building until the final files arrive.**
+
+Ready for them:
+- `placement.js`: where everything sits, per room, as fractions of the image, plus `fit()`, which places a room on any screen.
+  **The numbers are seeds from the approved layout, not measured on any art.**
+- `place.html` (double-click): Load art, drag the outlines onto it (arrow keys nudge, shift resizes), see it at five screen
+  sizes, Copy data, paste over that room in `placement.js`. `?room=laptop&laptop=relative/path` preloads.
+
+Next: measure both rooms on the final art, then build. `scene.html` and `scene-art.js` stay only as the layout record; `KITS`,
+`lcd()` and the bobblehead spring in them are worth reusing.
+
+## The smallest iPhones (375 x 550 visible)
+
+- **The whole room fits.** Header 56 to 48 px, footer 144 to 104 px, spare wall above the board and cabinet below the shelf crop.
+- **Stays:** all six magnets, the value, the six-digit clock, bobblehead, record, archive, shirt, labels, headline, button.
+- **Shrinks with the room:** magnets draw at 38 px (next one 48), nearest pair 57 px apart, so a 44 px tap circle fits
+  without overlap. Clock window 64 x 19 px.
+- **Depends on the art:** from the top of the board frame to the bottom of the shelf edge must be **at most 59% of the phone
+  image's height** (65% on the laptop image, for 1366 x 650). Anything outside that needs to be plain wall or cabinet, because
+  it gets cropped. About 7% each side of the phone image must be plain wall too.
+- **If the art comes taller than that:** the footer rises to cover the whole shelf and the board gets the space (magnets
+  42 px). Never half a shelf. Record, archive and shirt are still in Menu.
+- Seen at 375x550, 390x664, 375x667, 430x740 and 390x844, laptop 1366x650 to 1920x950, with outlines on a flat colour and on the
+  old laptop plate. Not checked: real art, the scores beside the magnets, a real phone. At 1440x900 the 16:9 art ends about
+  17 px above the bottom, behind the footer, so the footer must be solid there.
 
 ## Scene plan (Gate A, room layout approved 2026-12-23)
 
@@ -35,7 +59,7 @@ Next: Jonno types the approval in this session, then run step 1 below. No edits 
 - Object, job, place, how made and largest size: the table on the draft.
 - Stand-ins in the draft: bobblehead, shirt cloth and icons. Sample data throughout.
 
-## Room treatment (2026-12-23)
+## Room treatment (2026-12-23, REJECTED: code-drawn look)
 
 - One light, high from the left: window shaft on the wall, contact shadows, mitred oak frame, shelf with a top face and a
   front edge, steel board with a sheen, magnets with a bevel. No ink outlines on objects.
@@ -45,7 +69,7 @@ Next: Jonno types the approval in this session, then run step 1 below. No edits 
   motion. It runs on the stand-in now; the real head drops into the same `.bob` group.
 - Not checked: an iPhone SE in Safari shows only about 550 px of its 667. The room is not planned for that height.
 
-## Gate B plan and quote (quoted 2026-12-23, balance 569)
+## Gate B plan and quote (WITHDRAWN, art is made in the coordinator session; quoted 2026-12-23, balance 569)
 
 GPT Image 2.6, high, 2k, transparent background, one variant each: 2 credits an image. Re-quote if it goes stale.
 
@@ -187,7 +211,7 @@ Every board is code, so there is no cork tile and no background plate.
 3. A faint surface grain tile only if the picked board reads flat once built (quote then).
 Quotes from `estimate_image_cost`; prices move, re-quote before generating. Jonno types each approval here.
 
-## Asset rule (Jonno with the coordinator, 2026-12-21)
+## Asset rule (DROPPED 2026-12-23, see RESUME HERE; Jonno with the coordinator, 2026-12-21)
 
 Why the board is blurry today: `plate.webp` is 2688 px wide, a retina laptop needs ~2880 device px, and the fly-in
 `scale(s)` enlarges the stage ~3x (~8,000 px needed). The art is shown far bigger than it was made.
