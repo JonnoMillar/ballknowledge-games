@@ -27,6 +27,8 @@ Replaces the LOBBY REBUILD section and FINISH PLAN steps 3 to 5. The coordinator
 
 **Jonno's decisions, 2026-12-22:** Suarez bobblehead in Liverpool kit, lightly caricatured, real motion (he has weighed the likeness risk). Shirt: iconic player shirts, a new one daily if it can be templated, else weekly. Season game: the season is given, guess the club, then its top scorer; rivals and a squad player are the clues; a difficulty mark. Trace the link may lose player photos in the middle. Every object in the scene needs a reason to be there; the chair, booklet and pitch lines are wrong today.
 
+**Approved 2026-12-23:** the room layout (`mobile-lobby` 156a3f7, `scene.html`): one wall, one shelf, every object with a job. The stopwatch is one fixed size, always there, always six digits (HH:MM:SS). Still open: the reveal and Report, the season game, the Trace middle card (A recommended).
+
 **Value curve:** `1 + 199 x (R/100)^4.2`: 50 = 11.8m, 60 = 24.3m, 74 = 57.2m, 85 = 101.6m, 100 = 200m.
 
 **Work, by session:**
