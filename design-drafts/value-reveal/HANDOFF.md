@@ -5,7 +5,42 @@ coordinator. This session writes notes here only; it never merges or pushes.
 
 ## RESUME HERE
 
-**Gate 3 (value curve and the Report), 2026-12-22: built on this branch, waiting for Jonno. Not merged, not pushed.**
+**2026-12-23: Jonno rejected the gate 3 reveal (boring, two colours) and Report (far too much text). Both redone, waiting
+for them to look. Not merged, not pushed.** The app still plays the old Crowd reveal: it is replaced once a take is picked.
+
+- **Reveal, two takes in motion** (double-click, phone frame, nothing in the app yet): `money/take-a.html` "The pour" (coins
+  onto a pile that spreads into the curve, yours the one gold coin) and `money/take-b.html` "The case" (cash packed
+  into a case). A/B, 48/74/92, Replay, Sound (off). Gold is money and nothing else. Shared: `stage.js`, `calc.js`. The coins, notes and
+  case are stand-ins (`money/bake/`); the room and the magnets are the coordinator's.
+- **Report, in the app**: `/journey?report=74` and `?report=48`. Six magnets with what each game earned, one round at a
+  time under them, arrow or swipe, on into the next game. `games/journey/report/`: `Board` (the pages), `rounds` (five
+  games), `Link` (Trace the link and its search), `bits`. Data: `src/lib/run/recap.ts` has one type a game;
+  `app/api/run/recap/pictures.ts` finds faces, crests and flags. The search asks the game's own `/api/step/pick`; the £ is the day's
+  total with that mark in your answer's place, less what you got.
+- **Crests**: `public/badges/` is a git-ignored cache. Without it every crest redirects to Wikimedia and some come up
+  blank, as they do on the live site. It was copied into this worktree from the main checkout.
+- **Checked 2026-12-23**: every round at 390x664, 375x667 and 1440x900, both samples, and four other days' games with no
+  answers kept (careers of nine clubs, double names); swipe, magnets, the search (right, wrong, on the board, nobody). `tsc`
+  clean, 2,271 tests, production build clean. Not checked: a real phone, Safari, the search with a real keyboard up.
+- **No flag file** for Scotland, China, Saudi Arabia or Serbia: those sides show three letters.
+- **After games-pass merges**: replace `app/api/run/recap/season.ts` with `value-reveal-season-after-merge.ts` from the
+  coordinator's shared notes folder (rewritten for the picture rounds).
+
+### Sprites wanted (all transparent, lit from the upper left, no text except where said)
+
+| For | Object | View | Size |
+|---|---|---|---|
+| A | One gold coin, plain rim, no real currency | Flat, face straight on. Spin angles and the dull silver ones are made from it | 1024x1024 |
+| B | One £50-style banknote, invented design | Flat, straight on | 1600x800 |
+| B | One bundle of those notes, gold paper band | From above at 33 degrees, long side to us | 600x600 |
+| B | Open case: tray with its lining, empty | Same 33 degree camera | 1440 wide |
+| B | Its front wall alone, to sit over the notes | Same camera, same place in the frame | 1440 wide |
+| B | Its lid, open | Same | 1440 wide |
+| B | The case shut | Same | 1440 wide |
+| Both | The room with a clear sunny desk, calm navy board behind (no goal net or stopwatch where the total sits) | As `room-desk.webp`; not transparent | 2400x2160 |
+
+## Gate 3, 2026-12-22 (reveal and Report since rejected; the value curve, opening, layout and bar still stand)
+
 Links, nothing to play and nothing saved: `/journey?reveal=74`, `?reveal=48` (the reveal, then the Report under it),
 `?report=74`, `?report=48` (straight to the Report). Any other R works too, with marks but no answers. After approval,
 the next piece here is the menu, archive and record pages.
@@ -26,7 +61,7 @@ the next piece here is the menu, archive and record pages.
   by `JourneyRoute.tsx` (`kept`); the rest are in the run's `items`. Where they are missing, the row shows the answer
   alone; a game whose day is gone shows its mark and does not open.
 - **Archive** is the last 7 days in a fold, until its page is built.
-- **Merging games-pass** (tried with its `099b0fe`): no conflicts, but `app/api/run/recap/season.ts` must be replaced in
+- **Merging games-pass** (old rounds; tried with its `099b0fe`): no conflicts, but `app/api/run/recap/season.ts` must be replaced in
   the merge commit, since `runView` changed. The replacement is `value-reveal-season-after-merge.ts` in the
   coordinator's shared notes folder. It reads the new saved shape (`clubs`, `scorers`) and both old ones (`seasons`,
   `season`); with it the merged tree type-checks and passes all 2289 tests. Until then this branch's file takes the new
