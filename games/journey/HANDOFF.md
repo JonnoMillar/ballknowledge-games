@@ -9,7 +9,15 @@ equals main. Next is FINISH PLAN step 3; what's left is under Not done. Dev: lau
 
 ### MASTER PLAN (2026-12-22, from Jonno's phone play): make it a proper daily game
 
-**Art state (2026-12-23):** final-quality room, icons, bobblehead, shirt blank and all six in-game looks are in `design-drafts/room/` (README has the job ids). Waiting on Jonno's yes before the scene session builds it into the site.
+**The scene (2026-12-23):** Jonno approved the art ("Yes, build it"); the room is built as the home page on `claude/mobile-lobby-85ffe5`, not merged.
+- **Files:** `Room.tsx` (the page, and the flight in and out), `room-layout.ts` (every position, and `fitRoom`), `room.css`, `Bobblehead.tsx`, `RoomShirt.tsx`, `server.ts` (the shirts), art in `public/journey/room/`.
+- **Swap the laptop picture:** new `desk-*.webp` files, then `ART.desk.pic` (its box) and `widths` in `room-layout.ts`. Units are 1/1536 of the approved 16:9 picture's width, 1/760 of the phone one, so nothing else moves.
+- **Fit:** laptop scales by height and the walls fill the width. Phone is the whole shelf when it fits; otherwise `mode: 'board'`: the footer covers the shelf, and the shirt goes in Menu.
+- **In `Journey.tsx`:** `home` says the room is up. `room.leave(i)` flies into magnet i, `toRoom()` flies back out. Game to game is still the cork camera.
+- **For the value-reveal merge:** its `openReport()` and `land()` meet `openReport()` and `toRoom()` here. The goal is `.rm-goal`, if the reveal wants to start from it.
+- **Add a shirt:** one line in `SHIRTS` (`server.ts`). Plain bodies only, since the blank has two colour masks. One a day, 12 so far.
+- **The gold button** is the shared `public/journey/parts/button.webp` as a border-image. Its slices let the wood show through as hairlines when the button lands on part pixels, so `.rm-start` has a gold backing under them.
+- **No page yet, so not a button:** Your record and Archive. Pass `record` / `archive` hrefs to `<Room>` and they become links, in Menu too.
 
 Replaces the LOBBY REBUILD section and FINISH PLAN steps 3 to 5. The coordinator merges and pushes.
 

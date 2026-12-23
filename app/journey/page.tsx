@@ -8,16 +8,17 @@ import '../../games/tunnel/tunnel.css';
 import '../../games/season-line/season-line.css';
 import '../../components/run/run.css';
 import '../../games/journey/journey.css';
+import '../../games/journey/room.css';
 
 const onest = Onest({ subsets: ['latin'], weight: ['500', '700', '800'], variable: '--font-onest', display: 'swap' });
 
 export const metadata = {
   title: 'Today’s assignment',
-  description: 'The daily run, played round the scout’s cork board.',
+  description: 'Six quick football games a day. What are you worth?',
   robots: { index: false },
 };
 
-/** The board journey MVP: the daily run played on the cork board (games/journey). */
+/** The home page: the scout's room, and the daily run behind it (games/journey). */
 export default function JourneyPage() {
   return (
     <div className={onest.variable}>

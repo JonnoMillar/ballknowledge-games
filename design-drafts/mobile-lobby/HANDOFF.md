@@ -6,19 +6,14 @@ coordinator (board-journey session). This session owns this folder only; it does
 
 ## RESUME HERE
 
-2026-12-23: Jonno kept the room layout and **rejected the code-drawn look** (reads as CSS coded, flat wall, no real light, bad
-window). **New rule: generated art carries the room, its objects and its lighting; code does live text, motion and tap targets
-only.** The coordinator session generates the art (laptop room 16:9 4K, phone room 9:16 4K, bobblehead, blank white shirt, six
-enamel magnets). This session generates nothing; its quote is withdrawn. **No building until the final files arrive.**
+2026-12-23: **the room is built as the real home page** (`games/journey/Room.tsx` and friends; how it works is in the scene section of
+`games/journey/HANDOFF.md`). The coordinator merges and ships. Everything below, `placement.js`, `place.html` and `scene.html` are the
+record of how the layout got here; the live positions are in `games/journey/room-layout.ts`.
 
-Ready for them:
-- `placement.js`: where everything sits, per room, as fractions of the image, plus `fit()`, which places a room on any screen.
-  **The numbers are seeds from the approved layout, not measured on any art.**
-- `place.html` (double-click): Load art, drag the outlines onto it (arrow keys nudge, shift resizes), see it at five screen
-  sizes, Copy data, paste over that room in `placement.js`. `?room=laptop&laptop=relative/path` preloads.
+The laptop picture that ships is the coordinator's final wide room (`desk-wide-final.png`, 2012 units wide). Its plain outer wall is mirrored out another
+160 units a side, because 1366 x 650 and 1536 x 730 need about 2170.
 
-Next: measure both rooms on the final art, then build. `scene.html` and `scene-art.js` stay only as the layout record; `KITS`,
-`lcd()` and the bobblehead spring in them are worth reusing.
+`built-room.jpg` is the built page at 390 x 664, 375 x 550, 1440 x 780, 1366 x 650 and 1920 x 950.
 
 ## The smallest iPhones (375 x 550 visible)
 

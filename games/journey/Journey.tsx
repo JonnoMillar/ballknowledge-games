@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Compone
 import { dayNumber, localDate } from '../../src/lib/daily';
 import { markDone } from '../../src/lib/today';
 import { allRuns, loadRunDay, saveRunDay, streakDates, streakOf, type RunDay } from '../../src/lib/run/progress';
-import { markOf, MARK_WORD, runScore } from '../../src/lib/run/score';
+import { markOf, MARK_WORD, money, reportValue, runScore } from '../../src/lib/run/score';
 import { RUN_TASKS, type RunTaskDef, type RunTaskProps, type TaskId, type TaskResult } from '../../src/lib/run/tasks';
 import { A, CORK, FRAME, H, heroRect, itemRect, ITEMS, PIECES, STOPWATCH, threadPaths, W, XI_LINES_URL } from './board';
 import { createCamera, type Camera, type ViewKey } from './camera';
@@ -11,12 +11,12 @@ import { Clipboard } from './Clipboard';
 import JourneyDefs from './Defs';
 import Wordmark from '../../components/Wordmark';
 import { Watch } from './Watch';
-import { Shirt } from './Shirt';
+import Room, { type RoomHandle } from './Room';
 
 /**
- * The daily run played round the cork board (journey.md). The board is the
- * hub: Start on the clipboard, the camera flies along the string to each game
- * in turn, the game's real RunTask plays on a paper sheet pinned over its
+ * The daily run (journey.md). The room (Room.tsx) is the home page: tap the next
+ * magnet and you fly into it. Behind it the games still sit on the cork board:
+ * the camera flies along the string from game to game, the game's real RunTask plays on a paper sheet pinned over its
  * pieces, and the report is filed on the clipboard. The route hands in the
  * RunTasks; this never imports a game.
  */
@@ -52,6 +52,8 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   const [playing, setPlaying] = useState<number | null>(null); // the panel is up
   const [leaving, setLeaving] = useState(false);
   const [atReport, setAtReport] = useState(false);
+  const [home, setHome] = useState(true); // the room is up, in front of the board
+  const room = useRef<RoomHandle>(null);
   const [review, setReview] = useState(false); // a finished game reopened to see how it went: nothing is filed again
   const [reveal, setReveal] = useState<number | null>(null); // R to reveal on the clipboard (once per filing)
   const [fits, setFits] = useState<Partial<Record<TaskId, Fit>>>({});
@@ -208,6 +210,13 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
     busy.current = true;
     setAtReport(false);
     setReview(again);
+    if (home) { // from the room: into its magnet, the game already in place behind it
+      cam.current.set(i);
+      setInGame(i);
+      await room.current!.leave(i, () => { setHome(false); setPlaying(i); });
+      busy.current = false;
+      return;
+    }
     setInGame(i);
     const seg = segs()[i];
     await cam.current.fly(i, !again && seg && seg.style.strokeDashoffset !== '0' ? [seg] : []);
@@ -234,6 +243,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   async function report(r: number) {
     if (!cam.current) return;
     busy.current = true;
+    if (home) await room.current!.leave('goal', () => setHome(false));
     setInGame(null);
     await cam.current.fly('report', segs().slice(order.length, order.length + 1));
     busy.current = false;
@@ -241,13 +251,24 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
     setReveal(r);
   }
 
-  async function toBoard() {
+  /** The filed report again, from the room: no reveal this time. */
+  async function openReport() {
     if (busy.current || !cam.current) return;
     busy.current = true;
-    // Narrow, the board pulls back to the game just left (it may sit off to one side).
-    if (inGame !== null) { const [x, , w] = itemRect(order[inGame]!); cam.current.centreOn(x + w / 2); }
+    cam.current.set('report');
+    setReveal(null);
+    await room.current!.leave('goal', () => { setHome(false); setAtReport(true); });
+    busy.current = false;
+  }
+
+  /** Back to the room, out of the magnet (or the goal) you went in by; what is behind clears once it is covered. */
+  async function toRoom() {
+    if (busy.current || !cam.current) return;
+    busy.current = true;
+    await room.current!.arrive(inGame ?? 'goal');
+    setHome(true);
     setPlaying(null); setInGame(null); setAtReport(false); setReveal(null); setReview(false);
-    await cam.current.fly('board');
+    cam.current.set('board');
     busy.current = false;
   }
 
@@ -269,8 +290,8 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   const after = playing !== null ? list[playing + 1] : undefined;
 
   return (
-    <div className={`jy ${inGame !== null ? 'is-ingame' : ''} ${playing !== null ? 'is-playing' : ''} ${skinned ? 'is-skin' : ''}`}>
-      <div className="jy-vp" ref={vpRef}>
+    <div className={`jy ${inGame !== null ? 'is-ingame' : ''} ${playing !== null ? 'is-playing' : ''} ${skinned ? 'is-skin' : ''} ${home ? 'is-home' : ''}`}>
+      <div className="jy-vp" ref={vpRef} inert={home}>
         <div className="jy-scene" ref={worldRef} style={{ width: W, height: H }}>
           <img className="jy-plate" src={`${A}plate.webp`} alt="" draggable={false} />
           <div className="jy-cork" style={{ left: `${CORK.x0}%`, top: `${CORK.y0}%`, width: `${CORK.x1 - CORK.x0}%`, height: `${CORK.y1 - CORK.y0}%`, backgroundImage: `url(${A}cork-detail.webp)` }} />
@@ -301,7 +322,6 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
               );
             })}
             <Watch />
-            <Shirt date={date} />
             {/* The bobblehead on the cabinet: its head (cut from the plate, the wall filled behind it) nods on a spring. */}
             <div className="jy-bob" aria-hidden>
               <img className="wall" src={`${A}bobble-wall.webp`} alt="" draggable={false} />
@@ -333,7 +353,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
       <JourneyDefs />
       <div className="jy-grain" style={{ backgroundImage: `url(${A}cork-detail.webp)` }} aria-hidden />
 
-      <header className="jy-bar">
+      <header className="jy-bar" inert={home}>
         <a className="jy-wm H" href="/" aria-label="FootballScouted"><Wordmark /></a>
         {cur ? (
           <div className="jy-note" key={cur.id} aria-live="polite">
@@ -342,7 +362,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
           </div>
         ) : null}
         <nav>
-          {inGame !== null || atReport ? <button type="button" className="jy-board" onClick={() => void toBoard()}>Board</button> : <a className="jy-board" href="/games">All games</a>}
+          {inGame !== null || atReport ? <button type="button" className="jy-board" onClick={() => void toRoom()}>Back</button> : <a className="jy-board" href="/games">All games</a>}
         </nav>
       </header>
 
@@ -351,11 +371,15 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
           <section ref={panelRef} className={`jy-panel run ${skinned ? `jy-panel--skin jy-skin-${order[playing]}` : ''} ${leaving ? 'is-leaving' : ''}`} key={order[playing]}
             style={skinned ? ({ ...(phone ? {} : { width: SKIN_W, zoom, '--z': zoom }), '--jy-half': XI_LINES_URL } as CSSProperties) : undefined}>
             {skinned ? null : <img className="jy-panel__pin" src={`${A}pin-head.webp`} alt="" />}
-            <Task date={date} def={list[playing]!} next={review ? 'Back to board' : after ? `Next: ${after.name}` : 'File the report'}
-              onDone={(res) => (review ? void toBoard() : file(playing, list[playing]!, res))} />
+            <Task date={date} def={list[playing]!} next={review ? 'Back' : after ? `Next: ${after.name}` : 'File the report'}
+              onDone={(res) => (review ? void toRoom() : file(playing, list[playing]!, res))} />
           </section>
         </div>
       ) : null}
+
+      <Room ref={room} list={list} date={date} next={nextIdx} hidden={!home} value={finished ? money(reportValue(score)) : null}
+        scores={Object.fromEntries(Object.entries(run.results).map(([id, x]) => [id, x.score]))}
+        onPlay={(i) => void enter(i, done(i))} onReport={() => void openReport()} />
 
       {process.env.NODE_ENV !== 'production' ? (
         <div className="jy-dev">

@@ -1,0 +1,131 @@
+/* The room (Room.tsx): the home page in front of the games. The picture carries the room and its light; this only
+   lays live things on it. Positions come from room-layout.ts, in --u (one unit of the picture). */
+.rm { --gold: #F7A911; --rink: #101B33; --cream: #FBF1DD; --wood: url(/journey/room/walnut.webp);
+  position: absolute; inset: 0; z-index: 9; overflow: hidden; overflow: clip; /* clip: focus inside it must never scroll the room */ background: #0B4A4F; color: var(--cream); font: 700 15px/1.4 var(--b); user-select: none; -webkit-user-select: none; }
+.rm button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rm :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.rm img { display: block; }
+
+/* A window the picture cannot fill (an upright tablet): the same picture, out of focus, either side of it. */
+.rm-sides { position: absolute; inset: -40px; background: center / cover; filter: blur(22px) brightness(.72); }
+.rm-world { position: absolute; width: 0; height: 0; will-change: transform; opacity: 0; transition: opacity 360ms var(--ease); }
+.rm.is-ready .rm-world { opacity: 1; }
+.rm-world > * { position: absolute; }
+.rm-pic { max-width: none; }
+.rm-cord { left: 0; top: 0; overflow: visible; pointer-events: none; filter: drop-shadow(0 calc(2 * var(--u)) calc(1.5 * var(--u)) rgba(0,8,30,.7)); }
+.rm-cord polyline { fill: none; stroke: #FBEFD6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The magnets. */
+.rm-mag { transition: transform 220ms var(--ease); filter: drop-shadow(calc(5 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u)) rgba(0,6,26,.62)); }
+.rm-mag > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.rm-mag:focus-visible { border-radius: 50%; }
+.rm-mag .ring { position: absolute; inset: -9%; border-radius: 50%; border: calc(6 * var(--u)) solid var(--gold); box-shadow: 0 0 calc(26 * var(--u)) rgba(247,169,17,.75); }
+.rm-mag .ring.is-nudged { animation: rm-nudge 620ms var(--ease); }
+@keyframes rm-nudge { 30% { transform: scale(1.16); } 60% { transform: scale(.97); } }
+.rm-score { position: absolute; left: 50%; top: 100%; transform: translate(-50%, calc(3 * var(--u))); display: flex; align-items: center; gap: .22em; white-space: nowrap;
+  font: 900 calc(24 * var(--u))/1 var(--h); color: #FBEFD6; text-shadow: 0 0 4px #071A3F, 0 0 4px #071A3F, 0 0 6px #071A3F, 0 1px 3px rgba(0,8,30,.9); }
+.rm--phone .rm-score { font-size: calc(33 * var(--u)); transform: translate(-50%, 0); }
+.rm-score svg { width: .72em; height: .72em; overflow: visible; }
+.rm-score path { fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.rm-goal { display: grid; place-items: center; }
+.rm button.rm-goal { font: 900 calc(43 * var(--u))/1 var(--h); letter-spacing: -.01em; color: var(--gold); text-shadow: 0 0 calc(10 * var(--u)) #061536, 0 0 calc(10 * var(--u)) #061536, 0 calc(2 * var(--u)) calc(3 * var(--u)) #061536; }
+.rm--phone button.rm-goal { font-size: calc(47 * var(--u)); }
+.rm button.rm-goal::after { content: ''; position: absolute; inset: 50% 0; min-height: 44px; transform: translateY(-50%); }
+
+.rm-lcd { display: grid; place-items: center; }
+.rm-lcd svg { width: 84%; height: auto; fill: #131C14; }
+
+/* The shirt: colour through two masks, the lettering, then the blank cloth multiplied over it all. */
+.rm-kit { position: absolute; inset: 0; display: block; isolation: isolate; container-type: inline-size; }
+.rm-kit i { position: absolute; inset: 0; -webkit-mask: var(--m) center / 100% 100%; mask: var(--m) center / 100% 100%; }
+.rm-kit img { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; }
+.rm-kit b { position: absolute; left: 50%; top: 29%; transform: translate(-50%, -50%); font: 900 8cqw/1 var(--h); letter-spacing: .02em; white-space: nowrap; }
+.rm-kit b.no { top: 50%; font-size: 32cqw; letter-spacing: -.02em; }
+.rm-kit b.is-two { top: 48.5%; font-size: 27cqw; letter-spacing: -.04em; }
+.rm-shirt { transform-origin: 50% 3.4%; filter: drop-shadow(calc(12 * var(--u)) calc(9 * var(--u)) calc(8 * var(--u)) rgba(0,30,34,.55)); }
+.rm-shirt.is-up { visibility: hidden; }
+
+.rm-bob { filter: drop-shadow(calc(13 * var(--u)) calc(5 * var(--u)) calc(8 * var(--u)) rgba(30,10,0,.5)); }
+.rm-bob img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rm-bob .hd { transform-origin: 50% 48.5%; }
+.rm-bob::before { content: ''; position: absolute; left: 4%; right: -14%; bottom: -1.5%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(30,10,0,.75), transparent); }
+
+.rm-lab { transform: translate(-50%, -50%); font-family: var(--b); font-weight: 800; line-height: 1; text-align: center; white-space: nowrap; color: var(--cream); pointer-events: none; }
+.rm-lab.is-ink { color: var(--rink); line-height: 1.15; }
+.rm-lab.is-shelf { text-shadow: 0 1px 2px #000; }
+.rm-lab.is-link { pointer-events: auto; text-decoration: none; }
+.rm-lab.is-link::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+
+/* Walnut above and below. */
+.rm-bar, .rm-foot { position: absolute; left: 0; right: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; background: #2A130B var(--wood) center / cover; }
+.rm-bar { top: 0; height: var(--head); padding: 0 24px; box-shadow: 0 2px 10px rgba(20,6,0,.5), inset 0 -1px 0 rgba(255,214,160,.16); }
+.rm-wm { display: flex; align-items: center; min-height: 44px; font: 900 28px/1 var(--h); text-decoration: none; }
+.rm .rm-link { height: 44px; display: flex; align-items: center; padding: 0 4px; font: 800 15px/1 var(--b); color: var(--cream); text-decoration: none; }
+.rm-foot { bottom: 0; height: var(--foot); padding: 0 48px; gap: 18px; box-shadow: 0 -6px 14px rgba(20,6,0,.45), inset 0 1px 0 rgba(255,214,160,.2); }
+.rm-foot h1 { margin: 0; font: 900 clamp(28px, 2.6vw, 38px)/1 var(--h); text-shadow: 0 2px 0 rgba(0,0,0,.45); text-wrap: balance; }
+.rm--desk .rm-foot br { display: none; }
+.rm .rm-start { flex: none; box-sizing: border-box; min-height: 56px; min-width: 176px; padding: 0 22px 3px; border: 10px solid transparent; border-width: 10px 14px; border-image: url(/journey/parts/button.webp) 50 fill / 14px stretch;
+  background: linear-gradient(#F9A103, #F9A103) center / calc(100% - 8px) calc(100% - 22px) no-repeat border-box, linear-gradient(#FFC04A, #F9A103 20%, #F9A103 80%, #C67A05) center / calc(100% - 24px) calc(100% - 8px) no-repeat border-box; /* shows, not the wood, where the picture's slices meet on a part pixel */
+  color: var(--rink); font: 900 25px/1 var(--h); transition: transform 120ms var(--ease), filter 120ms var(--ease); }
+.rm .rm-start:active { transform: translateY(2px); border-image-source: url(/journey/parts/button-pressed.webp); }
+.rm--phone .rm-bar { padding: 0 14px; }
+.rm--phone .rm-wm { font-size: 22px; }
+.rm--phone .rm-foot { padding: 0 18px; }
+.rm--phone .rm-foot h1 { font-size: 22px; }
+.rm--phone .rm-start { min-height: 50px; min-width: 0; padding: 0 12px 2px; font-size: 20px; }
+
+/* Short phones: what the shelf held. */
+.rm-shade { position: absolute; inset: 0; }
+.rm-menu { position: absolute; right: 10px; top: calc(var(--head) + 6px); min-width: 200px; padding: 6px; border-radius: 8px; background: var(--cream); box-shadow: 0 14px 34px rgba(0,10,20,.55); animation: rm-drop 180ms var(--ease) both; }
+.rm-menu > * { display: flex; align-items: center; width: 100%; box-sizing: border-box; height: 46px; padding: 0 12px; border-radius: 5px; color: var(--rink); font: 800 16px/1 var(--b); text-decoration: none; }
+.rm .rm-menu > button { color: var(--rink); height: 46px; padding: 0 12px; font: 800 16px/1 var(--b); }
+@keyframes rm-drop { from { opacity: 0; transform: translateY(-8px); } }
+
+/* The shirt taken down, his card beside it. */
+.rm-story { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 3vw; padding: 24px; background: rgba(6,22,26,.82); }
+.rm-story .held { position: relative; flex: none; width: min(46vw, 78vh); aspect-ratio: 1; transform-origin: 0 0; filter: drop-shadow(0 22px 26px rgba(0,0,0,.5)); }
+.rm-story article { position: relative; box-sizing: border-box; width: min(360px, 38vw); max-height: 100%; overflow: auto; padding: 26px 26px 20px; border-radius: 10px; background: var(--cream); color: var(--rink); box-shadow: 0 18px 40px rgba(0,0,0,.45); user-select: text; }
+.rm-story .crest { position: absolute; right: 22px; top: 22px; width: 48px; height: 48px; object-fit: contain; }
+.rm-story h2 { margin: 0 60px 0 0; font: 900 32px/1 var(--h); text-wrap: balance; }
+.rm-story .who { margin: 8px 0 0; font: 700 14px/1.2 var(--b); opacity: .75; }
+.rm-story .big { margin: 18px 0 0; font: 700 15px/1.3 var(--b); }
+.rm-story .big b { display: block; font: 900 52px/1 var(--h); }
+.rm-story ol { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1.5px solid rgba(16,27,51,.16); display: grid; gap: 7px; }
+.rm-story li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; font: 700 14px/1.2 var(--b); }
+.rm-story li.is-shirt { font-weight: 800; }
+.rm-story li img { width: 22px; height: 22px; object-fit: contain; }
+.rm-story li em { font-style: normal; font-variant-numeric: tabular-nums; }
+.rm .rm-story article button { margin-top: 20px; width: 100%; min-height: 46px; border-radius: 7px; background: var(--rink); color: var(--cream); font: 900 17px/1 var(--h); }
+@media (max-aspect-ratio: 85/100) {
+  .rm-story { flex-direction: column; gap: 4px; padding: 12px 16px; }
+  .rm-story .held { width: min(66vw, 40vh); }
+  .rm-story article { width: min(380px, 100%); max-height: none; flex: 0 1 auto; padding: 18px 18px 16px; }
+  .rm-story .crest { right: 18px; top: 18px; width: 42px; height: 42px; }
+  .rm-story h2 { margin-right: 50px; font-size: 24px; }
+  .rm-story .who { margin-top: 5px; }
+  .rm-story .big { margin-top: 10px; display: flex; align-items: baseline; gap: 8px; }
+  .rm-story .big b { font-size: 36px; }
+  .rm-story ol { grid-template-columns: 1fr 1fr; gap: 5px 18px; margin-top: 10px; padding-top: 10px; }
+  .rm-story li { grid-template-columns: 18px minmax(0, 1fr) auto; gap: 7px; font-size: 13px; }
+  .rm-story li img { width: 18px; height: 18px; }
+  .rm-story li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rm .rm-story article button { margin-top: 13px; }
+}
+
+@media (hover: hover) {
+  button.rm-mag:hover { transform: translateY(-4%) scale(1.06); }
+  .rm .rm-start:hover { filter: brightness(1.06); }
+  .rm .rm-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  .rm .rm-menu > :hover { background: rgba(16,27,51,.09); }
+  .rm-shirt:hover { animation: rm-sway 1.4s ease-out; }
+}
+@keyframes rm-sway { 20% { transform: rotate(2.2deg); } 50% { transform: rotate(-1.4deg); } 78% { transform: rotate(.6deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .rm *, .rm *::before { animation: none !important; transition: none !important; }
+}
+
+/* Dev buttons stay out of the picture until pointed at. */
+.jy.is-home .jy-dev { z-index: 10; opacity: 0; bottom: auto; top: 60px; }
+.jy.is-home .jy-dev:hover { opacity: 1; }
+@media (max-width: 700px) { .jy.is-home .jy-dev { display: none; } }
