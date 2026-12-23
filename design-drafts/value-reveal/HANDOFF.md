@@ -17,8 +17,8 @@ for them to look. Not merged, not pushed.** The app still plays the old Crowd re
   games), `Link` (Trace the link and its search), `bits`. Data: `src/lib/run/recap.ts` has one type a game;
   `app/api/run/recap/pictures.ts` finds faces, crests and flags. The search asks the game's own `/api/step/pick`; the £ is the day's
   total with that mark in your answer's place, less what you got.
-- **Crests**: `public/badges/` is a git-ignored cache. Without it every crest redirects to Wikimedia and some come up
-  blank, as they do on the live site. It was copied into this worktree from the main checkout.
+- **Crests**: `public/badges/` is a git-ignored cache. Without it every crest redirects to Wikimedia, and here some
+  came up blank. The live site uses the same redirect: not checked there. It was copied into this worktree from the main checkout.
 - **Checked 2026-12-23**: every round at 390x664, 375x667 and 1440x900, both samples, and four other days' games with no
   answers kept (careers of nine clubs, double names); swipe, magnets, the search (right, wrong, on the board, nobody). `tsc`
   clean, 2,271 tests, production build clean. Not checked: a real phone, Safari, the search with a real keyboard up.
