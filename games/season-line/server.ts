@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { dayNumber } from '../../src/lib/daily';
 import { COLOUR, INK, seasonLabel } from './lib/clubs';
 import { addDays, dailyPool, EPOCH, FIRST_DAILY_SEASON } from './lib/day';
-import { fifths, rivals } from './lib/table';
+import { fifths, filled, finalTable, rivals } from './lib/table';
 import { RUN_GUESSES, SCORER_PICKS, type RunSlDay } from './lib/run';
 import type { Level, RunBoard } from './lib/run-boards';
 import { fact } from './lib/fact';
@@ -184,8 +184,12 @@ export interface RunSeasonView {
   line: number[];
   /** Each club guess: '' when the clock ran out. */
   guesses: { club: string; name: string | null; right: boolean }[];
-  rival: (Card & { line: number[] }) | null;
-  squad: string | null;
+  /** Where the club finished. */
+  finish: number;
+  /** The final table, 1st first: null where a place is not filled in yet, the club's own until it is named. */
+  table: (Card | null)[];
+  /** The squad players earned so far, a miss each: hard but gettable, then a bigger name. */
+  squad: string[];
   club: Card | null;
   /** 1 to 3: the guess that named the club, or null. */
   clubAt: number | null;
@@ -230,6 +234,9 @@ export async function runView(date: string, clubs: readonly unknown[], scorers: 
   const misses = guesses.filter((g) => !g.right).length;
   const clubDone = closed || clubAt !== null || misses >= RUN_GUESSES;
 
+  // A wrong guess drops into its own place; each miss fills a few more.
+  const shown = new Set([...filled(s.table, b.club, misses), ...guesses.map((g) => g.club)]);
+
   const clubOnly = b.others.length === 0;
   const five = clubDone && !clubOnly ? [b.scorer, ...b.others].sort((x, y) => x.localeCompare(y)) : [];
   const picks: RunSeasonView['picks'] = [];
@@ -247,8 +254,9 @@ export async function runView(date: string, clubs: readonly unknown[], scorers: 
     clubs: Object.keys(s.table).map(card).sort((x, y) => x.name.localeCompare(y.name)),
     line: s.table[b.club]!,
     guesses,
-    rival: misses >= 1 ? { ...card(b.rival), line: s.table[b.rival]! } : null,
-    squad: misses >= 2 ? b.squad || null : null,
+    finish: s.table[b.club]!.at(-1)!,
+    table: finalTable(s.table).map((c) => (clubDone || shown.has(c) ? card(c) : null)),
+    squad: b.squad.slice(0, misses),
     club: clubDone ? card(b.club) : null,
     clubAt, five, picks,
     answer: done ? { scorer: b.scorer, names: b.top.names, goals: b.top.goals, at, clubOnly, fact: fact(s.table[b.club]!, teams, before) } : null,

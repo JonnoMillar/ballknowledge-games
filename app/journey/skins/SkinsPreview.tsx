@@ -254,7 +254,7 @@ function SeasonSkins() {
       const over = await post(['', '', ''], [null, null]);
       if (!over) return setV(false);
       const right = over.club!.club, names = over.five, who = over.answer!.scorer;
-      const [w1, w2] = over.clubs.map((c) => c.club).filter((c) => c !== right && c !== over.rival!.club) as [string, string];
+      const [w1, w2] = over.clubs.map((c) => c.club).filter((c) => c !== right) as [string, string];
       const other = names.find((n) => n !== who) ?? null;
       const [open, two, scorer, miss, done] = await Promise.all([post([]), post([w1, w2]), post([right]), post([w1, right], names.length ? [other] : []), post([right], names.length ? [who] : [])]);
       setV(open && two && scorer && miss && done ? { open, two, scorer, miss, done, lost: over } : false);
@@ -265,8 +265,8 @@ function SeasonSkins() {
   return (
     <>
       <h1>Season Line on the board</h1>
-      <Frame title="Open" note="The season given, with its difficulty. Pick a crest (nothing is sent)."><Season v={v.open} /></Frame>
-      <Frame title="Two misses" note="The rival’s line in pencil, then a squad player."><Season v={v.two} /></Frame>
+      <Frame title="Open" note="The season, the line and the finish. Pick a crest (nothing is sent)."><Season v={v.open} /></Frame>
+      <Frame title="Two misses" note="A squad player, then a bigger name; the table fills."><Season v={v.two} /></Frame>
       <Frame title="Top scorer" note="Club named first time."><Season v={v.scorer} /></Frame>
       <Frame title="Top scorer, one miss" note="Club on the second guess."><Season v={v.miss} /></Frame>
       <Frame title="Answer, all right" note="Club and scorer first time."><Season v={v.done} /></Frame>

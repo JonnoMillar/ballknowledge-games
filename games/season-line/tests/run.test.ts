@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CLUB_GAP, clashes, extendRun, problems, RECENT_SEASONS, runScore, RUN_SL_GIVEN, RUN_SL_START, type RunSlDay } from '../lib/run';
 import { five, inSquad, runBoards, RUN_SEASONS, telling, type RunBoard, type Spell } from '../lib/run-boards';
 import { fact } from '../lib/fact';
+import { FILLED, filled, finalTable, positions } from '../lib/table';
 import { extend } from '../lib/day';
 import { runView } from '../server';
 import { readSpells } from '../../../scripts/season-line/spells';
@@ -18,10 +19,11 @@ const pool = boards.filter((b) => b.pool);
 const given = run.filter((d) => d.date >= RUN_SL_GIVEN);
 
 const spell = (id: string, more: Partial<Spell> = {}): Spell =>
-  ({ id, name: id, from: 2015, to: 2020, apps: 150, goals: 30, positions: ['FWD'], views: 500_000, began: 2008, loans: [], ...more });
+  ({ id, name: id, from: 2015, to: 2020, apps: 150, goals: 30, positions: ['FWD'], views: 500_000, fame: 0.5, share: 1, began: 2008, loans: [], ...more });
 const squad = [
   spell('Ace', { goals: 90 }), spell('Second', { goals: 80 }), spell('Wide', { goals: 40 }), spell('Playmaker', { positions: ['MID'], goals: 25 }),
-  spell('Ten', { positions: ['MID'], goals: 24 }), spell('Reserve', { goals: 20 }), spell('Keeper', { positions: ['GK'], goals: 0, views: 900_000 }),
+  spell('Ten', { positions: ['MID'], goals: 24 }), spell('Reserve', { goals: 20 }), spell('Keeper', { positions: ['GK'], goals: 0, views: 900_000, fame: 0.95 }), spell('Regular', { positions: ['DEF'], goals: 1, fame: 0.72 }),
+  spell('Passing', { positions: ['DEF'], goals: 0, fame: 0.7, apps: 20, from: 2016, to: 2017, share: 0.1 }), spell('Nobody', { positions: ['DEF'], goals: 0, fame: 0.1 }),
 ];
 const top = (names: string[], goals = 15) => ({ names, goals });
 
@@ -33,15 +35,17 @@ describe('the five names', () => {
     expect(f.others).not.toContain('Ace');
     expect(f.others).not.toContain('Keeper');
   });
+  it('gives a squad player who is hard but gettable, then a bigger name', () => {
+    expect(five(squad, 2016, top(['Ace']), 2026)!.squad).toEqual(['Regular', 'Keeper']);
+  });
   it('never offers a joint top scorer as a wrong answer, or as the clue', () => {
     const f = five(squad, 2016, top(['Ace', 'Second']), 2026)!;
     expect(f.others).not.toContain('Second');
-    expect(f.squad).not.toBe('Second');
+    expect(f.squad).not.toContain('Second');
   });
-  it('never gives one of the five away as the squad clue', () => {
+  it('never gives one of the five away as a squad clue, or a name nobody could place', () => {
     const f = five(squad, 2016, top(['Ace']), 2026)!;
-    expect(f.squad).toBe('Keeper');
-    expect([f.scorer, ...f.others]).not.toContain(f.squad);
+    for (const n of [f.scorer, ...f.others, 'Nobody']) expect(f.squad).not.toContain(n);
   });
   it('gives up rather than pad: too few fair names, or a top scorer it cannot place', () => {
     expect(five(squad.filter((s) => s.id !== 'Ten' && s.id !== 'Reserve'), 2016, top(['Ace']), 2026)).toBeNull();
@@ -62,15 +66,12 @@ describe('the run boards', () => {
     const newest = data.seasons.at(-1)!.start;
     for (const b of pool) expect(b.start).toBeGreaterThan(newest - RUN_SEASONS);
   });
-  it('each has five different names, a rival from the league, and no clue that is an answer', () => {
+  it('each has five different names, two squad players, and no clue that is an answer', () => {
     for (const b of pool) {
-      const table = data.seasons.find((s) => s.id === b.season)!.table;
       expect(new Set([b.scorer, ...b.others]).size, b.id).toBe(5);
-      expect(b.top.names.some((n) => b.others.includes(n) || b.squad === n), b.id).toBe(false);
-      expect([b.scorer, ...b.others], b.id).not.toContain(b.squad);
-      expect(b.squad, b.id).not.toBe('');
-      expect(Object.keys(table), b.id).toContain(b.rival);
-      expect(b.rival, b.id).not.toBe(b.club);
+      expect(b.top.names.some((n) => b.others.includes(n) || b.squad.includes(n)), b.id).toBe(false);
+      expect(b.squad, b.id).toHaveLength(2);
+      expect(new Set([b.scorer, ...b.others, ...b.squad]).size, b.id).toBe(7);
     }
   });
   it('splits the pool in thirds by difficulty', () => {
@@ -81,10 +82,40 @@ describe('the run boards', () => {
     expect(first).toBeGreaterThan(fourth!);
     expect(fourth).toBeGreaterThan(mid!);
   });
+  it('the first squad player is less known than the second, and still one a follower has heard of', () => {
+    const spells = readSpells(data.clubs);
+    const fame = (b: RunBoard, n: string) => Math.max(...spells.get(b.club)!.filter((s) => s.name.startsWith(n)).map((s) => s.fame));
+    const firsts = pool.map((b) => { expect(fame(b, b.squad[0]!), b.id).toBeLessThanOrEqual(fame(b, b.squad[1]!)); return fame(b, b.squad[0]!); });
+    expect(Math.min(...firsts)).toBeGreaterThanOrEqual(0.35);
+    expect(firsts.filter((f) => f >= 0.5 && f <= 0.9).length / firsts.length).toBeGreaterThan(0.85);
+  });
   it('is the same every time it is worked out', () => {
     const spells = readSpells(data.clubs);
     const keep = new Set(run.map((d) => d.board));
     expect(runBoards(data, spells, keep)).toEqual(runBoards(data, spells, keep));
+  });
+});
+
+describe('the final table', () => {
+  it('has every club in its own place, in every season', () => {
+    for (const s of data.seasons) finalTable(s.table).forEach((c, i) => expect(s.table[c]!.at(-1), `${s.id} ${c}`).toBe(i + 1));
+  });
+  it('a game after a club’s own last one still counts', () => {
+    const g = (date: string, home: string, away: string, hg: number, ag: number) => ({ date, home, away, hg, ag });
+    const t = positions([g('2020-01-01', 'A', 'B', 1, 0), g('2020-01-02', 'C', 'D', 0, 0), g('2020-01-03', 'D', 'C', 5, 0)], 'x');
+    expect(finalTable(t)).toEqual(['D', 'A', 'C', 'B']);
+  });
+  it('fills from the far end in, keeps the neighbours back, and never gives the club', () => {
+    for (const b of pool) {
+      const t = data.seasons.find((s) => s.id === b.season)!.table, order = finalTable(t), at = order.indexOf(b.club);
+      [0, 1, 2].forEach((m) => {
+        const f = filled(t, b.club, m);
+        expect(f, b.id).toHaveLength(FILLED[m]!);
+        expect(f, b.id).not.toContain(b.club);
+        for (const n of [order[at - 1], order[at + 1]]) if (n) expect(f, b.id).not.toContain(n);
+        if (m) expect(f.slice(0, FILLED[m - 1])).toEqual(filled(t, b.club, m - 1));
+      });
+    }
   });
 });
 
@@ -159,22 +190,41 @@ const short = opened.find((d) => byId.get(d.board)!.others.length === 0)!;
 
 describe('serving a board', () => {
   const b = byId.get(day.board)!;
-  const wrong = Object.keys(data.seasons.find((s) => s.id === b.season)!.table).filter((c) => c !== b.club && c !== b.rival);
+  const wrong = Object.keys(data.seasons.find((s) => s.id === b.season)!.table).filter((c) => c !== b.club);
+  const finish = finalTable(data.seasons.find((s) => s.id === b.season)!.table).indexOf(b.club) + 1;
   const names = [...new Set([b.scorer, ...b.top.names])];
 
-  it('gives the season, the line and the difficulty from the start, and nothing else', async () => {
+  it('gives the season, the line, the finish and three clubs from the start, and nothing else', async () => {
     const v = (await runView(day.date, []))!;
-    expect(v).toMatchObject({ start: b.start, level: b.level, rival: null, squad: null, club: null, five: [], answer: null });
+    expect(v).toMatchObject({ start: b.start, level: b.level, finish, squad: [], club: null, five: [], answer: null });
+    expect(v.table).toHaveLength(20);
+    expect(v.table.filter(Boolean)).toHaveLength(3);
+    expect(v).not.toHaveProperty('rival');
     expect(v.line).toHaveLength(v.games);
     expect(v.clubs.map((c) => c.club).sort()).toEqual(Object.keys(data.seasons.find((s) => s.id === b.season)!.table).sort());
   });
-  it('a miss earns the rival, a second the squad player', async () => {
-    const one = (await runView(day.date, [wrong[0]]))!;
-    expect(one.rival).toMatchObject({ club: b.rival });
-    expect(one.squad).toBeNull();
+  it('a miss earns the squad player, a second the bigger name', async () => {
+    expect((await runView(day.date, [wrong[0]]))!.squad).toEqual(b.squad.slice(0, 1));
+    expect((await runView(day.date, ['']))!.squad).toEqual(b.squad.slice(0, 1));
     const two = (await runView(day.date, [wrong[0], wrong[1]]))!;
-    expect(two.squad).toBe(b.squad);
+    expect(two.squad).toEqual(b.squad);
     expect(two.club).toBeNull();
+  });
+  it('a wrong guess drops into its real place, a miss fills more, and the club’s own stays empty until it is known', async () => {
+    const order = finalTable(data.seasons.find((s) => s.id === b.season)!.table);
+    // Its neighbour: never one of the places filled in for free.
+    const near = order[finish - 2] ?? order[finish]!;
+    let had = 3;
+    for (const clubs of [[near], [near, ''], [near, wrong.find((c) => c !== near)!]]) {
+      const v = (await runView(day.date, clubs))!;
+      v.table.forEach((c, i) => { if (c) expect(c.club).toBe(order[i]); });
+      expect(v.table[order.indexOf(near)]).toMatchObject({ club: near });
+      expect(v.table[finish - 1]).toBeNull();
+      const n = v.table.filter(Boolean).length;
+      expect(n).toBeGreaterThanOrEqual(had);
+      had = n;
+    }
+    expect((await runView(day.date, [b.club]))!.table.map((c) => c?.club)).toEqual(order);
   });
   it('sends no answer early: not the club, the scorer or the five', async () => {
     for (const clubs of [[], [wrong[0]], [wrong[0], wrong[1]], ['', '']]) {

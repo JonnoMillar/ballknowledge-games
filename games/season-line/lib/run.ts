@@ -3,9 +3,10 @@ import type { RunBoard } from './run-boards';
 
 /**
  * Read the season: the daily run's own board a day (docs/daily-run.md,
- * section 2). The season is given and the whole line shows. The player names
- * the club (three guesses; a miss shows a rival's line, then a squad player),
- * then picks its top scorer out of five (two goes).
+ * section 2). The season, the whole line and the finish are given, over the
+ * final table with a few clubs in it. The player names the club (three
+ * guesses; a miss shows a squad player, then a bigger name, and fills in more
+ * of the table), then picks its top scorer out of five (two goes).
  *
  * The boards are lib/run-boards.ts's. None is the run's and the daily's
  * within BOARD_GAP days of each other, either way.

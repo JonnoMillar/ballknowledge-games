@@ -7,8 +7,8 @@ import { crestPath } from '../../../src/lib/clubs';
  *
  * The games axis always ends at the last game shown, so the line runs to the
  * right edge; a guess that adds games stretches the axis and the line grows
- * into it. Each line ends in a badge on the right: a club's crest, or a
- * question mark for the club the player has not named yet. Drawn at the size
+ * into it. Each line ends in a badge on the right: a club's crest, or for the
+ * club the player has not named yet its place (`mark`), or a question mark. Drawn at the size
  * of its box, so the type stays small on a big screen.
  */
 export interface Runner { line: number[]; colour: string; q: string | null; name?: string }
@@ -44,7 +44,7 @@ export default function Chart({ games, teams, line, me, rivals = [] }: {
   teams: number;
   line: number[];
   /** The main line's colour and badge; `q` null is the hidden club. */
-  me: { colour: string; q: string | null; name?: string };
+  me: { colour: string; q: string | null; name?: string; mark?: string };
   rivals?: { club: string; line: number[]; colour: string; q: string | null; name?: string }[];
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -52,7 +52,7 @@ export default function Chart({ games, teams, line, me, rivals = [] }: {
   useLayout(() => {
     const el = box.current;
     if (!el) return;
-    const read = () => setSize({ w: Math.max(200, el.clientWidth), h: Math.max(120, el.clientHeight) });
+    const read = () => setSize({ w: Math.max(200, el.clientWidth), h: Math.max(80, el.clientHeight) });
     read();
     const ro = new ResizeObserver(read);
     ro.observe(el);
@@ -64,7 +64,9 @@ export default function Chart({ games, teams, line, me, rivals = [] }: {
   const shown = line.length;
   const t = useTween(Math.max(2, shown));
   const { w, h } = size;
-  const L = 44, Rt = R * 2 + 14, T = 12, B = 46;
+  // Too low for an axis title: the numbers alone.
+  const low = h < 115;
+  const L = 44, Rt = R * 2 + 14, T = 12, B = low ? 26 : 46;
   const PW = w - L - Rt, PH = h - T - B;
   const idx = t - 1;
   const x = (i: number) => L + (i / idx) * PW;
@@ -120,7 +122,7 @@ export default function Chart({ games, teams, line, me, rivals = [] }: {
             {labelled.map((g) => (
               <text key={g} className={`sl-chart__axis${g === last ? ' is-end' : ''}`} x={x(g - 1)} y={T + PH + row / 2 + 13} textAnchor="middle">{g}</text>
             ))}
-            <text className="sl-chart__title" x={L + PW / 2} y={h - 4} textAnchor="middle">Games</text>
+            {low ? null : <text className="sl-chart__title" x={L + PW / 2} y={h - 4} textAnchor="middle">Games</text>}
             <text className="sl-chart__title" transform={`translate(10 ${T + PH / 2}) rotate(-90)`} textAnchor="middle">Position</text>
           </>
         )}
@@ -133,7 +135,7 @@ export default function Chart({ games, teams, line, me, rivals = [] }: {
               <g transform={`translate(${L + PW + R + 6} ${by[k]!.toFixed(1)})`}>
                 <path className="sl-chart__lead" d={`M${-(R + 6)} ${(ends[k]! - by[k]!).toFixed(1)}L${-R} 0`} />
                 {r.q ? <image href={crestPath(r.q)} x={-R} y={-R} width={R * 2} height={R * 2} preserveAspectRatio="xMidYMid meet" />
-                  : <><circle className="sl-chart__q-disc" r={R - 1} /><text className="sl-chart__q" y={5.5} textAnchor="middle">?</text></>}
+                  : <><circle className="sl-chart__q-disc" r={R - 1} /><text className={`sl-chart__q${r.main && me.mark ? ' is-place' : ''}`} y={5.5} textAnchor="middle">{(r.main && me.mark) || '?'}</text></>}
                 {hot === r.key && r.name ? <text className="sl-chart__tag" x={-R - 8} y={4} textAnchor="end">{r.name}</text> : null}
               </g>
             )}

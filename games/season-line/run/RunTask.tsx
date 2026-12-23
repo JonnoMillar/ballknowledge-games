@@ -6,15 +6,17 @@ import { SEASON_PICK_MS, type RunTaskProps } from '../../../src/lib/run/tasks';
 import Chart from '../components/Chart';
 import { Clue, Crest } from '../components/Clue';
 import Level from '../components/Level';
+import Table from '../components/Table';
 import { INK, seasonLabel } from '../lib/clubs';
+import { ord } from '../lib/fact';
 import { RUN_GUESSES, runScore, SCORER_PICKS } from '../lib/run';
 import type { RunSeasonView } from '../server';
 
 /**
  * Read the season: the run's own board a day (games/season-line/data/run.json).
- * The season is given and the whole line shows. Name the club in three
- * guesses (a rival's line after one miss, a squad player after two), then
- * pick its top scorer out of five in two goes. A clock a guess, a shorter one
+ * The season, the whole line and the finish are given. Name the club in three
+ * guesses (a miss earns a squad player, then a bigger name, and fills in more
+ * of the final table), then pick its top scorer out of five in two goes. A clock a guess, a shorter one
  * for each go at the scorer. The standalone daily is untouched.
  *
  * What the player did is kept in the run's record: `clubs` are the club
@@ -83,7 +85,7 @@ export default function SeasonRunTask({ date, def, next, onDone }: RunTaskProps)
   );
 }
 
-const goes = (n: number) => (n === 1 ? 'One more go.' : `${n} more goes.`);
+const goes = (n: number) => (n === 1 ? 'One left.' : `${n} left.`);
 const surname = (n: string) => n.split(' ').slice(1).join(' ') || n;
 
 /** The board as drawn: the season, the chart, the clues, the ask (the run's state lives in SeasonRunTask; the journey's skins preview draws it on its own). */
@@ -91,8 +93,9 @@ export function Board({ v, clock, club, busy, next, onClub, onGuess, onScorer, o
   v: RunSeasonView; clock: ReactNode; club: string; busy: boolean; next: string;
   onClub: (c: string) => void; onGuess: () => void; onScorer: (name: string) => void; onFinish: () => void;
 }) {
-  const me = { q: v.club?.q ?? null, colour: v.club?.colour ?? INK, name: v.club?.name };
+  const me = { q: v.club?.q ?? null, colour: v.club?.colour ?? INK, name: v.club?.name, mark: String(v.finish) };
   const tried = new Set(v.guesses.filter((g) => !g.right).map((g) => g.club));
+  const placed = new Set(v.table.flatMap((c) => (c ? [c.club] : [])));
   const missed = new Set(v.picks.filter((p) => !p.right).map((p) => p.picked));
   const last = v.guesses.at(-1), lastPick = v.picks.at(-1);
   const chosen = v.clubs.find((c) => c.club === club);
@@ -108,26 +111,27 @@ export function Board({ v, clock, club, busy, next, onClub, onGuess, onScorer, o
         </header>
         <section className="sl-card sl-chartcard" aria-label="The season">
           <img className="sl-lion" src="/season-line/pl-lion.png" alt="Premier League" width={27} height={34} />
-          <Chart games={v.games} teams={v.teams} line={v.line} me={me} rivals={v.rival ? [v.rival] : []} />
+          <Chart games={v.games} teams={v.teams} line={v.line} me={me} />
         </section>
+        <Table v={v} />
         <div className="sl-side">
           <ul className="sl-clues" aria-label="Clues">
-            <Clue kind="rival" label="Rival" name={v.rival?.name ?? null} />
-            <Clue kind="squad" label="Squad" name={v.squad} />
+            <Clue kind="squad" label="Squad player" name={v.squad[0] ?? null} />
+            <Clue kind="squad" label="Bigger name" name={v.squad[1] ?? null} />
           </ul>
           <section className={`sl-card sl-guesses is-${step}`}>
             {step === 'club' ? (
               <form key="club" className="run-season__step" onSubmit={(e) => { e.preventDefault(); onGuess(); }}>
                 <p className="run-season__ask" aria-live="polite">
-                  {!last ? 'Which club?' : `${last.name ? `Not ${last.club}.` : 'Out of time.'} ${goes(RUN_GUESSES - v.guesses.length)}`}
+                  {!last ? `Who finished ${ord(v.finish)}?` : `${last.name ? `Not ${last.club}.` : 'Out of time.'} ${goes(RUN_GUESSES - v.guesses.length)}`}
                 </p>
                 <div className="run-season__clubs" role="radiogroup" aria-label="Clubs">
                   {v.clubs.map((c) => {
-                    const no = tried.has(c.club), out = no || c.club === v.rival?.club;
+                    const no = tried.has(c.club), out = placed.has(c.club);
                     return (
-                      <button key={c.club} type="button" role="radio" aria-checked={club === c.club} title={c.name}
-                        aria-label={no ? `${c.name}, wrong` : c.name} disabled={busy || out}
-                        className={`run-season__club${club === c.club ? ' is-picked' : ''}${no ? ' is-wrong' : ''}`} onClick={() => onClub(c.club)}>
+                      <button key={c.club} type="button" role="radio" aria-checked={club === c.club} title={c.name} data-club={c.club}
+                        aria-label={no ? `${c.name}, wrong` : out ? `${c.name}, in the table` : c.name} disabled={busy || out}
+                        className={`run-season__club${club === c.club ? ' is-picked' : ''}${no ? ' is-wrong' : ''}${out ? ' is-placed' : ''}`} onClick={() => onClub(c.club)}>
                         <Crest q={c.q} size={34} />
                       </button>
                     );

@@ -17,15 +17,33 @@ After the last guess: the answer and that year's champion. Daily from
 Jonno: guessing the exact year was the weak part. Only the run's task
 changed; `/season-line` keeps its own rules.
 
-- **Rules** (`run/`, `lib/run.ts`): season and whole line shown from the
-  start. Club: three guesses from that season's clubs; miss 1 names the
-  nearest rival and its line, miss 2 a squad player. Scorer: five real squad
-  players, two goes. Then club, scorer, goals and one true line (`fact.ts`).
+- **Rules** (`run/`, `lib/run.ts`), reworked 2026-12-23 after Jonno played it
+  (the rival clue was "up for debate", so no club is called a rival): season,
+  whole line and finishing place shown from the start. Club: three guesses
+  from that season's clubs; miss 1 names a squad player who is hard but
+  gettable, miss 2 a bigger name. Scorer: five real squad players, two goes. Then club, scorer, goals and one true line (`fact.ts`).
   Out of 100, the club worth most. A missed club still gets the scorer step.
+- **The final table** (`components/Table.tsx`, `filled` in `lib/table.ts`): a
+  strip of 20 places, this club's own marked. 3 places are filled at the
+  start, 7 after a miss, 12 after two, furthest from the club's place first,
+  so its neighbours stay possible. A wrong guess drops into its real place.
+  By the last guess about six clubs are left.
+- **Why three guesses, not two:** each guess has its own step (nothing, a hard
+  name, a known name with six clubs left). With two, one name has to be both
+  the hard one and the one that lets most people finish. It also keeps the
+  70/50/30 score and every saved day as they were.
+- **Hard but gettable** (`five` in `lib/run-boards.ts`): fame is a player's
+  rank among everyone in the league since 2010, by Wikipedia views or by
+  languages, whichever is higher. The first name is the one nearest the 70th
+  percentile, leaning to players who belonged to the club; the second is the
+  best known left. Never the scorer or one of the five. Read by eye on the 27
+  scheduled boards: Fred then De Gea, Winks then Lloris, Bednarek then Romeu.
+  Weakest: 2010-12 boards (Ryan Nelsen, Barry Ferguson), all marked Hard.
 - **No early answers:** the browser holds only guesses. Every reply comes from
   `/api/season-line/run`, which never sends the club, the scorer or a joint
   scorer before it is earned (tests).
 - **Difficulty:** Easy, Medium or Hard, worked out from the data, with bars.
+  The finish now leads it (35%), then the side's names, how recent, the scorer.
 - **Boards:** `data/run-boards.json` (132) and `data/run.json` (schedule),
   topped up by the same daily job (`npm run run:days`). 2026-12-22 and 12-23
   are old-schedule boards; new ones from 12-24. If `main` changed `run.json`
@@ -36,6 +54,9 @@ changed; `/season-line` keeps its own rules.
   still change when the daily job adds them.
 - **Report:** the saved item holds `{date, clubs, scorers}`; POST it to
   `/api/season-line/run` for everything the day showed. Old saves still open.
+- **Table fix:** 2015-16 had Man United and Southampton both 5th (United played
+  a late game). `positions` now takes the last place from the final table, and
+  the stored season says Southampton 6th.
 - **Goals** are league goals from Wikipedia, checked against the FPL archive
   on 75 boards. One differs: Kane 2017-18, 29 there and 30 here (a disputed
   goal).
