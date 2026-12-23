@@ -54,6 +54,9 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   const [atReport, setAtReport] = useState(false);
   const [home, setHome] = useState(true); // the room is up, in front of the board
   const room = useRef<RoomHandle>(null);
+  // The board behind the room is drawn (and its pictures fetched) from the first time a game or the report is opened.
+  const [wall, setWall] = useState(false), [lit, setLit] = useState(false);
+  if (!wall && (!home || inGame !== null || atReport)) setWall(true);
   const [review, setReview] = useState(false); // a finished game reopened to see how it went: nothing is filed again
   const [reveal, setReveal] = useState<number | null>(null); // R to reveal on the clipboard (once per filing)
   const [fits, setFits] = useState<Partial<Record<TaskId, Fit>>>({});
@@ -160,6 +163,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   // ---------- Hover fit (hub rule): each game grows up to 1.45 without covering another game, the clipboard or the stopwatch ----------
   // Measured again as each piece's art loads: before it has loaded a sheet is 0 px tall, and so would its hit box be.
   useLayoutEffect(() => {
+    if (!wall) return;
     const world = worldRef.current!;
     const measure = () => {
       const ext = order.map((id) => {
@@ -202,7 +206,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
     const waiting = [...world.querySelectorAll<HTMLImageElement>('.item img')].filter((img) => !img.complete);
     waiting.forEach((img) => img.addEventListener('load', again));
     return () => { cancelAnimationFrame(raf); waiting.forEach((img) => img.removeEventListener('load', again)); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [wall]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- The run ----------
   async function enter(i: number, again = false) {
@@ -243,6 +247,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   async function report(r: number) {
     if (!cam.current) return;
     busy.current = true;
+    setWall(true);
     if (home) await room.current!.leave('goal', () => setHome(false));
     setInGame(null);
     await cam.current.fly('report', segs().slice(order.length, order.length + 1));
@@ -256,6 +261,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
     if (busy.current || !cam.current) return;
     busy.current = true;
     cam.current.set('report');
+    setWall(true);
     setReveal(null);
     await room.current!.leave('goal', () => { setHome(false); setAtReport(true); });
     busy.current = false;
@@ -292,8 +298,9 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   return (
     <div className={`jy ${inGame !== null ? 'is-ingame' : ''} ${playing !== null ? 'is-playing' : ''} ${skinned ? 'is-skin' : ''} ${home ? 'is-home' : ''}`}>
       <div className="jy-vp" ref={vpRef} inert={home}>
-        <div className="jy-scene" ref={worldRef} style={{ width: W, height: H }}>
-          <img className="jy-plate" src={`${A}plate.webp`} alt="" draggable={false} />
+        <div className={`jy-scene ${lit ? 'is-lit' : ''}`} ref={worldRef} style={{ width: W, height: H }}>
+          {wall ? <>
+          <img className="jy-plate" src={`${A}plate.webp`} alt="" draggable={false} onLoad={() => setLit(true)} />
           <div className="jy-cork" style={{ left: `${CORK.x0}%`, top: `${CORK.y0}%`, width: `${CORK.x1 - CORK.x0}%`, height: `${CORK.y1 - CORK.y0}%`, backgroundImage: `url(${A}cork-detail.webp)` }} />
           <svg className="jy-thread" ref={threadRef} viewBox={`0 0 ${W} ${H}`} aria-hidden>
             {paths.map((d, k) => <path key={k} className="walk" pathLength={1} d={d} />)}
@@ -347,11 +354,12 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
                 finished={finished} score={score} reveal={atReport ? reveal : null} onStart={() => nextIdx >= 0 && void enter(nextIdx)} />
             </div>
           </div>
+          </> : null}
         </div>
       </div>
       <div className="jy-vig" ref={vigRef} />
-      <JourneyDefs />
-      <div className="jy-grain" style={{ backgroundImage: `url(${A}cork-detail.webp)` }} aria-hidden />
+      {wall ? <JourneyDefs /> : null}
+      {wall ? <div className="jy-grain" style={{ backgroundImage: `url(${A}cork-detail.webp)` }} aria-hidden /> : null}
 
       <header className="jy-bar" inert={home}>
         <a className="jy-wm H" href="/" aria-label="FootballScouted"><Wordmark /></a>

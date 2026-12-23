@@ -22,7 +22,7 @@ export const SHIRTS: readonly ShirtRow[] = [
   row('Q6147586', 'Q19481', 9, 'VARDY', BLUE),
   row('Q16056053', 'Q18711', 10, 'GREALISH', CLARET, SKY),
   row('Q439722', 'Q18741', 7, 'SON', WHITE, WHITE, NAVY),
-  row('Q99760796', 'Q9616', 20, 'PALMER', BLUE),
+  row('Q99760796', 'Q9616', 10, 'PALMER', BLUE),
   row('Q133903', 'Q1130849', 4, 'VIRGIL', RED),
   row('Q357984', 'Q50602', 17, 'DE BRUYNE', SKY),
   row('Q214204', 'Q9616', 10, 'HAZARD', BLUE),

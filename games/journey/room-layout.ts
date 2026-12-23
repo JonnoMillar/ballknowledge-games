@@ -1,17 +1,21 @@
 import type { TaskId } from '../../src/lib/run/tasks';
 
 /**
- * The room: two pictures (laptop, phone) and where everything on them sits. Pure data and arithmetic; Room.tsx draws it.
+ * The room: its pictures and where everything on them sits. Pure data and arithmetic; Room.tsx draws it.
+ * desk: a laptop. short: a sideways phone, the desk wall alone. phone: a phone or an upright tablet. tall: a long phone,
+ * the phone wall with a longer board.
  *
  * Units: u = 1/1536 of the laptop picture's middle, 1/760 of the phone picture's width. The placements were measured on
  * the art Jonno approved (design-drafts/room/index.html, `R`) and are never re-seeded by eye: to move something, move it here.
  */
-export type ArtKey = 'desk' | 'phone';
+export type ArtKey = 'desk' | 'short' | 'phone' | 'tall';
 type Pt = [x: number, y: number];
 type Box = [x: number, y: number, w: number, h: number];
 
 export interface Art {
-  /** Where the picture itself lies, in u. The laptop one is wider than the middle everything is measured from. To swap a
+  /** The laptop pictures; the others are the phone's. */
+  wide: boolean;
+  /** Where the picture itself lies, in u: more wall than the middle everything is measured from. To swap a
       picture, change `src`, `widths` and this box; the placements below stay. */
   pic: Box;
   src: string;
@@ -41,22 +45,35 @@ export interface Art {
   days: [xs: number[], y: number, size: number];
 }
 
+const DESK: Art = {
+  wide: true, pic: [-398, 0, 2332, 864], src: '/journey/room/desk', widths: [1600, 2400, 3600, 5200],
+  lamp: 2, board: 79, boardEnd: 604, shelf: 836, lip: 836, span: [84, 1564],
+  mags: [[566, 500], [856, 507], [1062, 405], [776, 382], [478, 400], [634, 292]], s: 88, n: 112,
+  goal: [768, 206], net: [669, 128, 199, 73], lcd: [388.4, 205.6, 105.2, 38.4],
+  shirt: [1176, 65, 400], bob: [106, 452, 134], record: [757, 700, 17], archive: [1362, 772, 20],
+  days: [[1242, 1282, 1321, 1361, 1401, 1441, 1481], 619, 20],
+};
+const PHONE: Art = {
+  wide: false, pic: [-211.1, -246.3, 1182.2, 1597.4], src: '/journey/room/phone', widths: [900, 1400, 1900, 2600],
+  lamp: 0, board: 92, boardEnd: 894, shelf: 1186, lip: 1165, span: [0, 760],
+  mags: [[222, 745], [528, 694], [238, 580], [540, 534], [224, 420], [498, 376]], s: 122, n: 146,
+  goal: [379, 232], net: [273, 146, 213, 81], lcd: [102, 230.8, 88.4, 33.4],
+  shirt: [591, 929, 190], bob: [42, 893, 96], record: [242, 1046, 21], archive: [460, 1131, 26],
+  days: [[337, 378, 420, 460, 502, 543, 583], 987, 22],
+};
+/** How much longer the tall picture's board is. */
+const D = 160;
+const down = <T extends number[]>(v: T): T => v.map((n, i) => (i === 1 ? n + D : n)) as T;
+
 export const ART: Record<ArtKey, Art> = {
-  desk: {
-    pic: [-398, 0, 2332, 864], src: '/journey/room/desk', widths: [1600, 2400, 3600, 5200],
-    lamp: 2, board: 79, boardEnd: 604, shelf: 836, lip: 836, span: [84, 1564],
-    mags: [[566, 500], [856, 507], [1062, 405], [776, 382], [478, 400], [634, 292]], s: 88, n: 112,
-    goal: [768, 206], net: [669, 128, 199, 73], lcd: [388.4, 205.6, 105.2, 38.4],
-    shirt: [1176, 65, 400], bob: [106, 452, 134], record: [757, 700, 17], archive: [1362, 786, 15],
-    days: [[1242, 1282, 1321, 1361, 1401, 1441, 1481], 619, 20],
-  },
-  phone: {
-    pic: [0, 0, 760, 1351], src: '/journey/room/phone', widths: [780, 1170, 1560, 2160],
-    lamp: 0, board: 92, boardEnd: 894, shelf: 1186, lip: 1165, span: [0, 760],
-    mags: [[222, 745], [528, 694], [238, 580], [540, 534], [224, 420], [498, 376]], s: 122, n: 146,
-    goal: [379, 232], net: [273, 146, 213, 81], lcd: [102, 230.8, 88.4, 33.4],
-    shirt: [591, 929, 190], bob: [42, 893, 96], record: [242, 1046, 21], archive: [460, 1141, 20],
-    days: [[337, 378, 420, 460, 502, 543, 583], 987, 22],
+  desk: DESK,
+  short: { ...DESK, pic: [-398, 0, 2332, 622], src: '/journey/room/short', widths: [1600, 2400, 3200] },
+  phone: PHONE,
+  tall: {
+    ...PHONE, pic: [-211.1, -246.3, 1182.2, 1757.5], src: '/journey/room/tall',
+    boardEnd: 894 + D, shelf: 1186 + D, lip: 1165 + D,
+    mags: [[222, 893], [528, 805], [238, 662], [540, 610], [224, 462], [498, 382]],
+    shirt: down(PHONE.shirt), bob: down(PHONE.bob), record: down(PHONE.record), archive: down(PHONE.archive), days: [PHONE.days[0], 987 + D, 22],
   },
 };
 
@@ -71,42 +88,41 @@ export interface RoomFit {
   y: number;
   head: number;
   foot: number;
-  /** 'board': the screen is too short for the shelf, so the footer covers all of it and its things move to the Menu. */
+  /** 'board': the screen is too short for the shelf, so the footer covers all of it and what stood on it moves to the Menu. */
   mode: 'room' | 'board';
 }
 
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+/** Turned over and laid against its own edge, a laptop picture carries its wall on this much further (Room.tsx draws them). */
+const MORE_WALL = 340;
 
-/** Fit the room to a window. Spare wall and shelf front are what gives; the board never does. */
+/** Fit the room to a window: lamp, board and shelf whole. Spare wall is what gives. */
 export function fitRoom(W: number, H: number): RoomFit {
   if (W / H >= 0.85) {
     const a = ART.desk, head = H < 700 ? 48 : 56, foot = H < 700 ? 72 : H < 800 ? 84 : 96;
     // By height: lamp to shelf edge. A narrow window goes by width instead, and the footer takes the height left over.
     const u = Math.min((H - head - foot) / (a.shelf - a.lamp), W / 2 / Math.max(a.span[1] - 768, 768 - a.span[0]));
     const x = W / 2 - 768 * u;
-    let y = H - foot - a.shelf * u;
-    if (y + a.pic[1] * u > head) y = head - a.pic[1] * u; // no gap above the picture
-    return { art: 'desk', u, x, y, head, foot: H - y - a.shelf * u, mode: 'room' };
+    if (H >= 540 && x + (a.pic[0] - MORE_WALL) * u <= 0) {
+      const y = Math.min(H - foot - a.shelf * u, head - a.pic[1] * u); // no gap above the picture
+      return { art: 'desk', u, x, y, head, foot: H - y - a.shelf * u, mode: 'room' };
+    }
+    // A sideways phone: the wall without its shelf, the footer straight under the board.
+    const HEAD = 40, FOOT = 56, END = a.boardEnd + 2, v = Math.min((H - HEAD - FOOT) / (END - a.lamp), W / 2 / (a.span[1] - 768));
+    return { art: 'short', u: v, x: W / 2 - 768 * v, y: HEAD - a.lamp * v, head: HEAD, foot: H - HEAD - (END - a.lamp) * v, mode: 'board' };
   }
 
-  const a = ART.phone, full = W / a.pic[2], MIN_HEAD = 40, MIN_FOOT = 62;
-  const roomy = H - MIN_HEAD - MIN_FOOT, whole = (a.lip - a.board) * full <= roomy;
-  if (whole || W >= 600) {
-    // The whole board and shelf. A tablet held upright is too short for full width, so it goes by height.
-    const u = whole ? full : (H - 56 - 90) / (a.shelf - a.board), x = whole ? 0 : (W - a.pic[2] * u) / 2;
-    const extra = Math.max(0, H - MIN_HEAD - MIN_FOOT - (a.shelf - a.board) * u);
-    const head = Math.round(MIN_HEAD + Math.min(16, extra * 0.2));
-    let foot = MIN_FOOT + Math.min(28, extra * 0.45);
-    const end = Math.min(a.shelf, a.board + (H - head - foot) / u);
-    let y = H - foot - end * u;
-    if (y > head) y = head;
-    foot = H - y - end * u;
-    return { art: 'phone', u, x, y, head, foot, mode: 'room' };
+  const full = W / 760, HEAD = W < 600 ? 40 : 48, FOOT = W < 600 ? 62 : 84, room = H - HEAD - FOOT;
+  const art: ArtKey = W < 600 && (ART.tall.shelf - ART.tall.lamp) * full <= room ? 'tall' : 'phone', a = ART[art];
+  const u = Math.min(full, room / (a.lip - a.lamp));
+  if (u >= full * 0.88 || W >= 600) {
+    const end = Math.min(a.shelf, a.lamp + room / u), extra = room - (end - a.lamp) * u;
+    const head = Math.round(HEAD + Math.min(16, extra * 0.2)), foot = FOOT + Math.min(28, extra * 0.45);
+    const y = Math.min(H - foot - end * u, head - a.pic[1] * u);
+    return { art, u, x: (W - 760 * u) / 2, y, head, foot: H - y - end * u, mode: 'room' };
   }
-  // Too short: the board alone, as much lamp above it as fits, the footer over the whole shelf.
-  const FOOT = 74, END = a.boardEnd + 6, u = Math.min(full, (H - MIN_HEAD - FOOT) / (END - a.board + 8)), x = (W - a.pic[2] * u) / 2;
-  const y = clamp(H - FOOT - END * u, MIN_HEAD - (a.board - 8) * u, MIN_HEAD);
-  return { art: 'phone', u, x, y, head: MIN_HEAD, foot: H - y - END * u, mode: 'board' };
+  // Too short: the lamp and board alone, the footer over the whole shelf.
+  const LOW = 74, END = a.boardEnd + 6, v = Math.min(full, (H - HEAD - LOW) / (END - a.lamp)), y = H - LOW - END * v;
+  return { art, u: v, x: (W - 760 * v) / 2, y, head: HEAD, foot: LOW, mode: 'board' };
 }
 
 /** The seven days on the binders, oldest first: the days just gone, today not among them. */

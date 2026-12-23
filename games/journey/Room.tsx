@@ -123,23 +123,24 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
   const a = ART[fit.art], u = fit.u, px = (v: number) => `${v * u}px`;
   const box = (x: number, y: number, w: number, h: number): CSSProperties => ({ left: px(x), top: px(y), width: px(w), height: px(h) });
   const lab = ([x, y, size]: [number, number, number]): CSSProperties => ({ left: px(x), top: px(y), fontSize: `max(${px(size)}, 11.5px)` });
-  const shelf = fit.mode === 'room', filed = value !== null, started = list.some((t) => scores[t.id] !== undefined);
+  const shelf = fit.mode === 'room', shirtUp = shelf || a.wide, filed = value !== null, started = list.some((t) => scores[t.id] !== undefined);
   const pts = [...a.mags.slice(0, list.length), a.goal], walked = filed ? pts.length : Math.max(0, next) + 1;
   const [picX, picY, picW, picH] = a.pic;
+  const pic = { className: 'rm-pic', alt: '', draggable: false, sizes: `${Math.ceil(picW * u)}px`, srcSet: a.widths.map((w) => `${a.src}-${w}.webp ${w}w`).join(', '), src: `${a.src}-${a.widths[1]}.webp` };
   const openShirt = (from: DOMRect | 'menu') => { setMenu(false); setStory(from); };
 
   return (
-    <div ref={root} className={`rm rm--${fit.art} rm--${fit.mode} ${ready ? 'is-ready' : ''}`} inert={hidden}
+    <div ref={root} className={`rm rm--${a.wide ? 'desk' : 'phone'} rm--${fit.mode} ${ready ? 'is-ready' : ''}`} inert={hidden}
       style={{ '--u': `${u}px`, '--head': `${fit.head}px`, '--foot': `${fit.foot}px` } as CSSProperties}>
-      {fit.x + picX * u > 1 ? <div className="rm-sides" style={{ backgroundImage: `url(${a.src}-${a.widths[0]}.webp)` }} /> : null}
       <div className="rm-world" ref={world} style={{ left: fit.x, top: fit.y }}>
-        <img key={fit.art} className="rm-pic" alt="" draggable={false} style={box(picX, picY, picW, picH)} onLoad={() => setReady(true)}
-          sizes={`${Math.ceil(picW * u)}px`} srcSet={a.widths.map((w) => `${a.src}-${w}.webp ${w}w`).join(', ')} src={`${a.src}-${a.widths[1]}.webp`} />
+        {/* A window wider than the picture: it lies turned over against each of its own edges, so the wall runs on. */}
+        {fit.x + picX * u > 0.5 ? [-1, 1].map((k) => <img key={fit.art + k} {...pic} className="rm-pic is-over" style={box(picX + k * (picW - 0.8), picY, picW, picH)} />) : null}
+        <img key={fit.art} {...pic} style={box(picX, picY, picW, picH)} onLoad={() => setReady(true)} />
 
         <svg className="rm-cord" aria-hidden width="1" height="1" viewBox="0 0 1 1">
           <g transform={`scale(${u})`}>
-            <polyline points={pts.map((p) => p.join()).join(' ')} strokeWidth={fit.art === 'desk' ? 4 : 5} strokeDasharray={fit.art === 'desk' ? '0 9' : '0 12'} />
-            {walked > 1 ? <polyline points={pts.slice(0, walked).map((p) => p.join()).join(' ')} strokeWidth={fit.art === 'desk' ? 4 : 5} /> : null}
+            <polyline points={pts.map((p) => p.join()).join(' ')} strokeWidth={a.wide ? 4 : 5} strokeDasharray={a.wide ? '0 9' : '0 12'} />
+            {walked > 1 ? <polyline points={pts.slice(0, walked).map((p) => p.join()).join(' ')} strokeWidth={a.wide ? 4 : 5} /> : null}
           </g>
         </svg>
 
@@ -164,15 +165,15 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
 
         <div className="rm-lcd" style={box(...a.lcd)}>{hidden ? null : <Lcd />}</div>
 
+        {shirtUp && shirt ? (
+          <button type="button" className={`rm-shirt ${story && story !== 'menu' ? 'is-up' : ''}`} style={box(a.shirt[0], a.shirt[1], a.shirt[2], a.shirt[2])}
+            onClick={(e) => openShirt(e.currentTarget.getBoundingClientRect())} aria-label={`Shirt of the day: ${shirt.name}`}><KitShirt file={shirt} /></button>
+        ) : null}
         {shelf ? (
           <>
-            {shirt ? (
-              <button type="button" className={`rm-shirt ${story && story !== 'menu' ? 'is-up' : ''}`} style={box(a.shirt[0], a.shirt[1], a.shirt[2], a.shirt[2])}
-                onClick={(e) => openShirt(e.currentTarget.getBoundingClientRect())} aria-label={`Shirt of the day: ${shirt.name}`}><KitShirt file={shirt} /></button>
-            ) : null}
             <Bobblehead style={box(a.bob[0], a.bob[1], a.bob[2], (a.bob[2] * 2048) / 822)} idle={!hidden} />
             <Label href={record} style={lab(a.record)} className="is-ink">Your<br />record</Label>
-            <Label href={archive} style={lab(a.archive)} className="is-shelf">Archive</Label>
+            <Label href={archive} style={lab(a.archive)} className="is-ink is-plate">Archive</Label>
             {date ? binderDays(date).map((d, i) => <span key={i} className="rm-lab is-ink" aria-hidden style={lab([a.days[0][i]!, a.days[1], a.days[2]])}>{d}</span>) : null}
           </>
         ) : null}
@@ -180,7 +181,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
 
       <header className="rm-bar">
         <a className="rm-wm" href="/" aria-label="FootballScouted"><Wordmark /></a>
-        {shelf ? <a className="rm-link" href="/games">All games</a>
+        {shelf || (shirtUp && !record && !archive) ? <a className="rm-link" href="/games">All games</a>
           : <button type="button" className="rm-link" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>Menu</button>}
       </header>
 
@@ -193,7 +194,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
         <>
           <div className="rm-shade" onClick={() => setMenu(false)} />
           <nav className="rm-menu" aria-label="Menu" onKeyDown={(e) => { if (e.key === 'Escape') setMenu(false); }}>
-            {shirt ? <button type="button" onClick={() => openShirt('menu')}>Shirt of the day</button> : null}
+            {shirt && !shirtUp ? <button type="button" onClick={() => openShirt('menu')}>Shirt of the day</button> : null}
             {record ? <a href={record}>Your record</a> : null}
             {archive ? <a href={archive}>Archive</a> : null}
             <a href="/games">All games</a>

@@ -6,18 +6,18 @@
 .rm :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .rm img { display: block; }
 
-/* A window the picture cannot fill (an upright tablet): the same picture, out of focus, either side of it. */
-.rm-sides { position: absolute; inset: -40px; background: center / cover; filter: blur(22px) brightness(.72); }
 .rm-world { position: absolute; width: 0; height: 0; will-change: transform; opacity: 0; transition: opacity 360ms var(--ease); }
 .rm.is-ready .rm-world { opacity: 1; }
 .rm-world > * { position: absolute; }
 .rm-pic { max-width: none; }
+.rm-pic.is-over { transform: scaleX(-1); }
 .rm-cord { left: 0; top: 0; overflow: visible; pointer-events: none; filter: drop-shadow(0 calc(2 * var(--u)) calc(1.5 * var(--u)) rgba(0,8,30,.7)); }
 .rm-cord polyline { fill: none; stroke: #FBEFD6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* The magnets. */
 .rm-mag { transition: transform 220ms var(--ease); filter: drop-shadow(calc(5 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u)) rgba(0,6,26,.62)); }
 .rm-mag > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.rm-mag::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 .rm-mag:focus-visible { border-radius: 50%; }
 .rm-mag .ring { position: absolute; inset: -9%; border-radius: 50%; border: calc(6 * var(--u)) solid var(--gold); box-shadow: 0 0 calc(26 * var(--u)) rgba(247,169,17,.75); }
 .rm-mag .ring.is-nudged { animation: rm-nudge 620ms var(--ease); }
@@ -53,7 +53,7 @@
 
 .rm-lab { transform: translate(-50%, -50%); font-family: var(--b); font-weight: 800; line-height: 1; text-align: center; white-space: nowrap; color: var(--cream); pointer-events: none; }
 .rm-lab.is-ink { color: var(--rink); line-height: 1.15; }
-.rm-lab.is-shelf { text-shadow: 0 1px 2px #000; }
+.rm-lab.is-plate { padding: .22em .5em .3em; border: 6px solid transparent; border-image: url(/journey/parts/label-plate.webp) 44 fill / 6px stretch; font: 900 1em/1 var(--h); filter: drop-shadow(1px 3px 2px rgba(30,10,0,.55)); }
 .rm-lab.is-link { pointer-events: auto; text-decoration: none; }
 .rm-lab.is-link::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 
@@ -75,7 +75,13 @@
 .rm--phone .rm-foot h1 { font-size: 22px; }
 .rm--phone .rm-start { min-height: 50px; min-width: 0; padding: 0 12px 2px; font-size: 20px; }
 
-/* Short phones: what the shelf held. */
+.rm--desk.rm--board .rm-bar { padding: 0 20px; }
+.rm--desk.rm--board .rm-wm { font-size: 22px; }
+.rm--desk.rm--board .rm-foot { padding: 0 20px; }
+.rm--desk.rm--board .rm-foot h1 { font-size: 24px; }
+.rm--desk.rm--board .rm-start { min-height: 46px; font-size: 20px; }
+
+/* Short screens: what the shelf held. */
 .rm-shade { position: absolute; inset: 0; }
 .rm-menu { position: absolute; right: 10px; top: calc(var(--head) + 6px); min-width: 200px; padding: 6px; border-radius: 8px; background: var(--cream); box-shadow: 0 14px 34px rgba(0,10,20,.55); animation: rm-drop 180ms var(--ease) both; }
 .rm-menu > * { display: flex; align-items: center; width: 100%; box-sizing: border-box; height: 46px; padding: 0 12px; border-radius: 5px; color: var(--rink); font: 800 16px/1 var(--b); text-decoration: none; }
@@ -129,3 +135,7 @@
 .jy.is-home .jy-dev { z-index: 10; opacity: 0; bottom: auto; top: 60px; }
 .jy.is-home .jy-dev:hover { opacity: 1; }
 @media (max-width: 700px) { .jy.is-home .jy-dev { display: none; } }
+
+/* The board behind the games: its pictures load only once a game or the report is opened, so it fades up when they land. */
+.jy-scene { transition: opacity 260ms var(--ease); }
+.jy-scene:not(.is-lit) { opacity: 0; }

@@ -12,10 +12,12 @@ equals main. Next is FINISH PLAN step 3; what's left is under Not done. Dev: lau
 **The scene (2026-12-23):** Jonno approved the art ("Yes, build it"); the room is built as the home page on `claude/mobile-lobby-85ffe5`, not merged.
 - **Files:** `Room.tsx` (the page, and the flight in and out), `room-layout.ts` (every position, and `fitRoom`), `room.css`, `Bobblehead.tsx`, `RoomShirt.tsx`, `server.ts` (the shirts), art in `public/journey/room/`.
 - **Swap the laptop picture:** new `desk-*.webp` files, then `ART.desk.pic` (its box) and `widths` in `room-layout.ts`. Units are 1/1536 of the approved 16:9 picture's width, 1/760 of the phone one, so nothing else moves.
-- **Fit:** laptop scales by height and the walls fill the width. Phone is the whole shelf when it fits; otherwise `mode: 'board'`: the footer covers the shelf, and the shirt goes in Menu.
-- **In `Journey.tsx`:** `home` says the room is up. `room.leave(i)` flies into magnet i, `toRoom()` flies back out. Game to game is still the cork camera.
+- **Fit (`fitRoom`):** four pictures. `desk` for laptops, `short` (no shelf) for phones on their side, `tall` (board 160 units taller) for tall phones, `phone` for the rest and upright tablets. Phones too short for the shelf get `mode: 'board'`: the footer covers it, and the shirt goes in Menu. Windows wider than the picture get flipped copies of it either side.
+- **Rebuild `short`, `tall` and `phone`:** `design-drafts/mobile-lobby/rooms.py` cuts them from the approved art in the board-journey worktree. No generation.
+- **Known:** 1024 x 768 fits by width, so its footer is deep (174 px).
+- **In `Journey.tsx`:** `home` says the room is up. `room.leave(i)` flies into magnet i, `toRoom()` flies back out. Game to game is still the cork camera. The cork wall (`wall`) is not drawn or downloaded until a game or the report first opens, then fades up.
 - **For the value-reveal merge:** its `openReport()` and `land()` meet `openReport()` and `toRoom()` here. The goal is `.rm-goal`, if the reveal wants to start from it.
-- **Add a shirt:** one line in `SHIRTS` (`server.ts`). Plain bodies only, since the blank has two colour masks. One a day, 12 so far.
+- **Add a shirt:** one line in `SHIRTS` (`server.ts`). Plain bodies only, since the blank has two colour masks. One a day, 12 so far. Numbers checked against sources 2026-12-23; Palmer is 10 (20 until June 2025).
 - **The gold button** is the shared `public/journey/parts/button.webp` as a border-image. Its slices let the wood show through as hairlines when the button lands on part pixels, so `.rm-start` has a gold backing under them.
 - **No page yet, so not a button:** Your record and Archive. Pass `record` / `archive` hrefs to `<Room>` and they become links, in Menu too.
 

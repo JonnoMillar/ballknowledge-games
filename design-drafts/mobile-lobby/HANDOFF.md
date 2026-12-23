@@ -11,9 +11,10 @@ coordinator (board-journey session). This session owns this folder only; it does
 record of how the layout got here; the live positions are in `games/journey/room-layout.ts`.
 
 The laptop picture that ships is the coordinator's final wide room (`desk-wide-final.png`, 2012 units wide). Its plain outer wall is mirrored out another
-160 units a side, because 1366 x 650 and 1536 x 730 need about 2170.
+160 units a side, because 1366 x 650 and 1536 x 730 need about 2170. The phone, tall phone and sideways pictures are cut from the approved art by
+`rooms.py <a temp folder>`, run from the worktree root; it reads `phone2.png` and `desk-wide-final.png` in the board-journey worktree.
 
-`built-room.jpg` is the built page at 390 x 664, 375 x 550, 1440 x 780, 1366 x 650 and 1920 x 950.
+`built-room.jpg` is the built page at 390 x 844, 430 x 932, 390 x 664, 375 x 550, 768 x 1024, 844 x 390, 1440 x 780 and 1920 x 950.
 
 ## The smallest iPhones (375 x 550 visible)
 
