@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 /**
  * One item's clock in the daily run: an ink bar that drains under the task's
@@ -21,7 +21,7 @@ export default function RunClock({ ms, running, onEnd }: { ms: number; running: 
   }, [running]);
   return (
     <div className="run-clock" role="timer" aria-label={`${Math.round(ms / 1000)} second clock`}>
-      <span className="run-clock__ink" style={spent ? { transform: 'scaleX(0)', animation: 'none' } : { animationDuration: `${ms}ms`, animationPlayState: running ? 'running' : 'paused' }} />
+      <span className="run-clock__ink" style={spent ? { transform: 'scaleX(0)', animation: 'none' } : { '--ms': `${ms}ms`, animationPlayState: running ? 'running' : 'paused' } as CSSProperties} />
     </div>
   );
 }

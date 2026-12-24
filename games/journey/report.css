@@ -231,6 +231,12 @@
 .rp-days b { font: 900 21px/1 var(--h); }
 .rp-days a > :is(em, span:last-child) { font: 800 12.5px/1.2 var(--b); font-style: normal; white-space: nowrap; }
 .rp-days em { color: var(--gold); }
+/* On a laptop it is one screen with nothing to scroll: the countdown, the week before and Other games are in the room, one Back away. They
+   join it only on a screen tall enough for the lot. A short laptop keeps Share and the board. */
+@media (min-width: 1060px) and (max-height: 1069px) { .rp > :is(.rp-next:not(:has(a)), .rp-sec:has(.rp-days), .rp-more) { display: none; } }
+@media (min-width: 1060px) and (max-height: 879px) { .rp:has(.rp-next a) .rp-sec { display: none; } }
+@media (min-width: 1060px) and (max-height: 789px) { .rp > .rp-sec { display: none; } }
+@media (min-width: 1060px) and (max-height: 729px) { .rp { gap: 10px; } .rp .rp-share { height: 46px; } .rp-mags img { height: 38px; } .rp-mags button { padding: 2px 0 10px; } .rp-head { margin-top: 8px; } .rp-nav { margin-top: 0; } .rp-nav button { height: 44px; } }
 /* On a phone Other games is the way to them: the bar only has room for one. */
 @media (max-width: 599px) { .jy-bar nav > button + .jy-more { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rp :is(.rp-days a, .rp-share, .rp-mags img, .rp-mags button, .rp-row6 button, .rp-tabs button) { transition: none; } .rp :is(.rp-head, .rp-mid, .rp-find, .is-loading img) { animation: none; } }

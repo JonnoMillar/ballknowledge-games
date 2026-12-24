@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from 'react';
 import Wordmark from '../../components/Wordmark';
-import { secondsToNextDaily } from '../../src/lib/daily';
+import { localDate, secondsToNextDaily } from '../../src/lib/daily';
 import { markOf, MARK_WORD } from '../../src/lib/run/score';
 import type { RunTaskDef, TaskId } from '../../src/lib/run/tasks';
 import { Bobblehead } from './Bobblehead';
@@ -246,7 +246,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
       </header>
 
       <div className="rm-foot">
-        <h1>{filed ? <>New run<br /> at midnight</> : <>What are you<br /> worth today?</>}</h1>
+        <h1>{filed ? <>New run<br /> at midnight</> : <>What are you<br /> worth{date && date !== localDate() ? '' : ' today'}?</>}</h1>
         <button type="button" className="rm-start" onClick={() => (filed ? onReport() : onPlay(next))}>{filed ? 'Report' : started ? 'Continue' : 'Start'}</button>
       </div>
 
