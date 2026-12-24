@@ -10,7 +10,6 @@ import { plateName } from '../../../src/lib/short-name';
 import { RUN_REVEAL_MS, type RunTaskProps } from '../../../src/lib/run/tasks';
 import { gradeScore } from '../../../src/lib/run/score';
 import type { NameEntry } from '../../../src/lib/chain/client';
-import { MEDAL } from '../components/Medal';
 import { After, Track, useAlbum } from '../components/Step';
 import { NAME, STEPS } from '../lib/rules';
 import { loadRun, saveRun, type Run } from '../lib/progress';
@@ -52,8 +51,6 @@ function Steps({ day, items, clockMs, next, onDone }: { day: StepDay; items: num
   const [revealing, setRevealing] = useState(false);
   const [news, setNews] = useState<CardNews>(null);
   const index = useAlbum();
-  // The medals are in hand before the first verdict.
-  useEffect(() => { for (const src of Object.values(MEDAL)) new Image().src = src; }, []);
   const shown = useMemo(() => ({ ...day, steps: day.steps.slice(0, items) }), [day, items]);
 
   const step = day.steps[view]!;

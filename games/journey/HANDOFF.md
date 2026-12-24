@@ -4,17 +4,20 @@
 
 This replaces the look of every skin described further down (cork, biro, index cards); the rules and components there still hold.
 
-- **`skins.css`** is the whole look of the six games: plates, holders, buttons and pins are the supplied pictures in
-  `public/journey/parts/`, set with `border-image` or as backgrounds. Colours and parts are the tokens on `.jy-panel--skin`.
-  Import it after `journey.css`. A `border-image` plate shows its seams when scaled or turned: only slide it.
-- **`GameHead.tsx` + `game-head.css`**: the shared header (icon, name, six pips). `/journey/day` uses it; `Journey.tsx` still has its own `jy-note`:
+- **`skins.css`** is the whole look of the six games. Since 2026-12-24 (Jonno's ratings: plates 2.2, badges, medals, frames and cream cards binned)
+  everything is written or cut out straight on the navy board: no plates, frames, holders, medals or shirt magnets. `--plate`, `--plate-lined`
+  and `--label` are `none` on purpose, their border widths still set the spacing. Crests get a white die-cut edge (`--die`); picked = an amber ring.
+  Do not bring the parts in `public/journey/parts/` back into the games; only the empty board is used.
+- **Line them up** is big photos left to right on laptop (his ask), rows on a phone. **Find the mole** is drawn shirts (`shirt-drawn.webp`, cut from
+  the old board print, washed in the kit colour) with handwritten names and a hand-drawn ring. **Log the shot**: amber dot, chalk cross (`chalk-x.svg`).
+- **`GameHead.tsx` + `game-head.css`**: the shared header (name, six dots). `/journey/day` uses it; `Journey.tsx` still has its own `jy-note`:
   swap it for `<GameHead id={cur.id} at={list.indexOf(cur)} />`.
 - **Until the room's board is navy**, `.jy.is-skin .jy-vig` in `skins.css` lays the navy board over the cork as a game opens. Delete that rule (and its phone block) with the cork.
 - `XI_LINES_URL` and `--jy-half` (board.ts, Journey.tsx) are no longer read by any style.
 - **Fits**: no scrolling at 375x667, 390x844, 360x740 and 1440x900. The short-phone block at the end of `skins.css` does the smallest one.
 - **Look at it**: `/journey/day?game=season|step|spoofed|pin|mole|order&date=YYYY-MM-DD` (tomorrow at the latest; the season opens later days too) and `/journey/skins`.
-- **Trace's reward** is a medal on the pick's frame with its grade word (`games/step/components/Medal.tsx`, `<Track medals>`); `/step` keeps the graded cards. The bridge versions on `/journey/trace` are still Jonno's pick.
-- **Drawn plain, no picture supplied**: the ruler beside Line them up, the chart's frame, the rings on the photo plate, the table's 20 cells.
+- **Trace's reward** is the grade's word over the pick, stepping up (`games/step/components/Medal.tsx`, `<Track medals>`); `/step` keeps the graded cards.
+- **Not rechecked after the 2026-12-24 change**: 375x667, 360x740 and 1440x900 (checked: 1440x810 and 390x844, start, picked and answered).
 
 ## RESUME HERE (2026-12-18): the board is the live home page, phone included
 

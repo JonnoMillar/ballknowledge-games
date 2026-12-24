@@ -29,6 +29,14 @@ function boardSmall(width: number, n: number) {
   return { w: Math.floor(b.w * k), h: Math.round(b.h * k), gx: b.gx, gy: Math.round(b.gy * k), cy: Math.round(b.cy * k) };
 }
 
+/** On a desk's board a short career's stops grow to fill the width its longer rows would use. */
+function boardLarge(width: number, n: number) {
+  const b = BOARD_LARGE, cols = Math.max(2, Math.min(5, Math.floor((width + b.gx) / (b.w + b.gx))));
+  const rows = Math.ceil(n / cols), c = Math.ceil(n / rows);
+  const k = Math.max(1, Math.min(rows > 1 ? 1.2 : 1.3, width / (c * b.w + (c - 1) * b.gx) - 0.001));
+  return { w: Math.floor(b.w * k), h: Math.round(b.h + b.cy * 2 * (k - 1)), gx: Math.floor(b.gx * k), gy: b.gy, cy: Math.round(b.cy * k) };
+}
+
 type Pt = { x: number; y: number; row: number; col: number };
 
 export default function Trail({ stops, picks, fakeIndex, real, pending, locked, onPick, board = false }: {
@@ -58,7 +66,7 @@ export default function Trail({ stops, picks, fakeIndex, real, pending, locked, 
 
   const n = stops.length;
   const small = width !== null && width < 600;
-  const g = board ? (small ? boardSmall(width, n) : BOARD_LARGE) : small ? SMALL : LARGE;
+  const g = board ? (small ? boardSmall(width, n) : boardLarge(width ?? 0, n)) : small ? SMALL : LARGE;
   const maxCols = Math.max(2, Math.min(5, Math.floor(((width ?? 0) + g.gx) / (g.w + g.gx))));
   const rows = Math.ceil(n / maxCols);
   const cols = Math.ceil(n / rows);
@@ -107,10 +115,12 @@ export default function Trail({ stops, picks, fakeIndex, real, pending, locked, 
               const b = pts[i + 1]!;
               const mx = (a.x + b.x) / 2;
               const my = (a.y + b.y) / 2;
+              // On the board a turn down to the next row leaves from under the name, never through it.
+              const y1 = board && a.row !== b.row ? a.y - g.cy + g.h : a.y;
               const angle = a.row !== b.row ? 90 : b.x > a.x ? 0 : 180;
               return (
                 <g key={i} className={`trail__leg ${touches(i) ? (real ? 'is-restored' : 'is-cut') : ''}`} style={{ ['--i' as string]: i }}>
-                  <path className="trail__line" d={`M${a.x} ${a.y} L${b.x} ${b.y}`} pathLength={1} />
+                  <path className="trail__line" d={`M${a.x} ${y1} L${b.x} ${b.y}`} pathLength={y1 === a.y ? 1 : (b.y - y1) / (g.w + g.gx)} />
                   <path className="trail__arrow" d="M-3.5 -5 L2.5 0 L-3.5 5" transform={`translate(${mx} ${my}) rotate(${angle})`} />
                 </g>
               );
