@@ -37,6 +37,21 @@ function boardLarge(width: number, n: number) {
   return { w: Math.floor(b.w * k), h: Math.round(b.h + b.cy * 2 * (k - 1)), gx: Math.floor(b.gx * k), gy: b.gy, cy: Math.round(b.cy * k) };
 }
 
+/**
+ * On the board: an arrow drawn by hand from one crest to the next, bowed a little, no two alike. It stops short of
+ * both crests, and a turn down to the next row leaves from under the name, never through it.
+ */
+function drawnArrow(a: Pt, b: Pt, g: { w: number; h: number; cy: number }, i: number) {
+  const down = a.row !== b.row, way = b.x > a.x ? 1 : -1, off = g.w * 0.37, bow = (i % 2 ? 1 : -1) * (down ? 2 : 4), slip = ((i * 7) % 5) - 2;
+  const from = down ? [a.x + slip, a.y - g.cy + g.h - 3] : [a.x + way * off, a.y + slip];
+  const to = down ? [b.x, b.y - off] : [b.x - way * off, b.y - slip / 2];
+  const [x1, y1, x2, y2] = [...from, ...to] as [number, number, number, number];
+  const cx = (x1 + x2) / 2 + (down ? bow : 0), cy = (y1 + y2) / 2 + (down ? 0 : bow);
+  const ang = Math.atan2(y2 - cy, x2 - cx), size = down ? 9 : 12;
+  const barb = (t: number, k: number) => `${(x2 - Math.cos(ang + t) * size * k).toFixed(1)} ${(y2 - Math.sin(ang + t) * size * k).toFixed(1)}`;
+  return { line: `M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}`, head: `M${barb(0.6, 1)} L${x2} ${y2} L${barb(-0.68, 0.92)}` };
+}
+
 type Pt = { x: number; y: number; row: number; col: number };
 
 export default function Trail({ stops, picks, fakeIndex, real, pending, locked, onPick, board = false }: {
@@ -115,13 +130,12 @@ export default function Trail({ stops, picks, fakeIndex, real, pending, locked, 
               const b = pts[i + 1]!;
               const mx = (a.x + b.x) / 2;
               const my = (a.y + b.y) / 2;
-              // On the board a turn down to the next row leaves from under the name, never through it.
-              const y1 = board && a.row !== b.row ? a.y - g.cy + g.h : a.y;
+              const arrow = drawnArrow(a, b, g, i);
               const angle = a.row !== b.row ? 90 : b.x > a.x ? 0 : 180;
               return (
                 <g key={i} className={`trail__leg ${touches(i) ? (real ? 'is-restored' : 'is-cut') : ''}`} style={{ ['--i' as string]: i }}>
-                  <path className="trail__line" d={`M${a.x} ${y1} L${b.x} ${b.y}`} pathLength={y1 === a.y ? 1 : (b.y - y1) / (g.w + g.gx)} />
-                  <path className="trail__arrow" d="M-3.5 -5 L2.5 0 L-3.5 5" transform={`translate(${mx} ${my}) rotate(${angle})`} />
+                  <path className="trail__line" d={board ? arrow.line : `M${a.x} ${a.y} L${b.x} ${b.y}`} pathLength={1} />
+                  <path className="trail__arrow" d={board ? arrow.head : 'M-3.5 -5 L2.5 0 L-3.5 5'} transform={board ? undefined : `translate(${mx} ${my}) rotate(${angle})`} />
                 </g>
               );
             })}

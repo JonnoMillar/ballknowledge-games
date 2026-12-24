@@ -125,7 +125,7 @@ export default function Pitch({ label, pin = null, onPin, onEnter, reveal = null
           {mag ? <clipPath id={magClip}><circle cx={mag.x} cy={mag.y} r={mag.r} /></clipPath> : null}
         </defs>
         <rect className="pitch__grass" x={FULL.x} y={FULL.y} width={FULL.w} height={FULL.h} />
-        <use href={`#${lines}`} />
+        <use className="pitch__drawn" href={`#${lines}`} />
 
         {reveal ? <Rings at={reveal.at} clip={half} /> : null}
         {reveal ? <line className="pitch__trail" x1={reveal.pin.x} y1={reveal.pin.y} x2={reveal.at.x} y2={reveal.at.y} /> : null}

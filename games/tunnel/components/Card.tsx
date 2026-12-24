@@ -16,13 +16,16 @@ export const ENDS: Record<Category, [string, string]> = {
   rating: ['Lowest', 'Highest'],
   followers: ['Fewest', 'Most'],
 };
-/** How each category reads on a card once its values are in. */
-export function shown(cat: Category, v: number): { big: string; unit: string } {
+/** Years old on `on` (YYYY-MM-DD), from the age value: days since 1970 to the birth date, negated. */
+export function yearsOld(v: number, on: string): number {
+  const born = new Date(-v * 86400000), [y, m, d] = on.split('-').map(Number) as [number, number, number];
+  const had = m > born.getUTCMonth() + 1 || (m === born.getUTCMonth() + 1 && d >= born.getUTCDate());
+  return y - born.getUTCFullYear() - (had ? 0 : 1);
+}
+/** How each category reads on a card once its values are in; `on` is the puzzle's day, which an age is counted to. */
+export function shown(cat: Category, v: number, on: string): { big: string; unit: string } {
   switch (cat) {
-    case 'age': {
-      const d = new Date(-v * 86400000);
-      return { big: String(d.getUTCFullYear()), unit: d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }) };
-    }
+    case 'age': return { big: String(yearsOld(v, on)), unit: 'yrs' };
     case 'height': return { big: String(v), unit: 'cm' };
     case 'apps': return { big: String(v), unit: v === 1 ? 'game' : 'games' };
     case 'goals': return { big: String(v), unit: v === 1 ? 'goal' : 'goals' };
@@ -38,11 +41,13 @@ export function shown(cat: Category, v: number): { big: string; unit: string } {
  * on a phone, a sticker on a desk (tunnel.css). Once the line is locked it
  * carries the value and whether it stood in the right place.
  */
-export function Card({ player, idx, cat, value, shown: out = true, roll, right, badge, selected, dragging, onPick, onDown, disabled }: {
+export function Card({ player, idx, cat, on, value, shown: out = true, roll, right, badge, selected, dragging, onPick, onDown, disabled }: {
   player: TunnelPlayer;
   /** The player's place in the day's five: how the line finds this card's element. */
   idx: number;
   cat: Category;
+  /** The puzzle's day. */
+  on: string;
   value: number | null;
   /** False while the value has come back but this card has not yet shown it. */
   shown?: boolean;
@@ -59,7 +64,7 @@ export function Card({ player, idx, cat, value, shown: out = true, roll, right, 
 }) {
   const [dead, setDead] = useState(false);
   const face = player.image && player.image.fit !== 'kit' && !dead ? player.image : null;
-  const v = value === null ? null : shown(cat, value);
+  const v = value === null ? null : shown(cat, value, on);
   const name = plateFull(player.name), plate = plateFit(name);
   const cls = ['tn-card', 'vt', selected ? 'is-selected' : '', dragging ? 'is-dragging' : '', face ? '' : 'is-named', out && roll && v ? 'is-new' : '', right === true ? 'is-right' : right === false ? 'is-wrong' : ''].filter(Boolean).join(' ');
   return (
@@ -70,7 +75,7 @@ export function Card({ player, idx, cat, value, shown: out = true, roll, right, 
         <span className={`tn-card__name display ${plate.className}`} style={{ ...plate.style, ['--all' as string]: name.length }}>{name}</span>
         {v ? (
           <span className="tn-card__value" style={out ? undefined : { visibility: 'hidden' }} title={cat === 'followers' ? value!.toLocaleString('en-GB') : undefined}>
-            <b className="display">{roll && out && cat !== 'age' ? <Roll to={value!} cat={cat} /> : v.big}</b> <span>{v.unit}</span>
+            <b className="display">{roll && out && cat !== 'age' ? <Roll to={value!} cat={cat} on={on} /> : v.big}</b> <span>{v.unit}</span>
           </span>
         ) : null}
       </button>
@@ -82,7 +87,7 @@ export function Card({ player, idx, cat, value, shown: out = true, roll, right, 
 const plateFull = (name: string) => (nameLetters(name, 2) > 14 ? name.replace(/^(\S)\S* /, '$1. ') : name);
 
 /** A number that counts up to its value as it lands. */
-function Roll({ to, cat }: { to: number; cat: Category }) {
+function Roll({ to, cat, on }: { to: number; cat: Category; on: string }) {
   const [n, setN] = useState(0);
   useEffect(() => {
     const t0 = performance.now();
@@ -95,7 +100,7 @@ function Roll({ to, cat }: { to: number; cat: Category }) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [to]);
-  return <>{shown(cat, n).big}</>;
+  return <>{shown(cat, n, on).big}</>;
 }
 
 /** The face. 'box' is one of our cutouts: head and shoulders, bottom-anchored. */

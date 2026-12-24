@@ -3,12 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { judgePick, loadDay, playable } from '../server';
 import { addDays, buildWorld, daysBetween, EPOCH, problems, type StoredDay } from '../lib/day';
 import { fieldOf, stepsOf } from '../lib/rules';
+import { checkedPhotos } from '../../../src/lib/portraits';
 import type { Player } from '../../../src/lib/chemistry/types';
 import config from '../../../next.config';
 
 const days = JSON.parse(readFileSync('games/step/data/days.json', 'utf8')) as StoredDay[];
 const pool = JSON.parse(readFileSync('data/pool.json', 'utf8')) as Player[];
-const world = buildWorld(pool, JSON.parse(readFileSync('data/player-views.json', 'utf8')), JSON.parse(readFileSync('games/step/data/ruler.json', 'utf8')).year);
+const world = buildWorld(pool, JSON.parse(readFileSync('data/player-views.json', 'utf8')), checkedPhotos(JSON.parse(readFileSync('data/portraits.json', 'utf8'))), JSON.parse(readFileSync('games/step/data/ruler.json', 'utf8')).year);
 
 describe('playable', () => {
   const now = new Date(`${EPOCH}T23:00:00Z`);

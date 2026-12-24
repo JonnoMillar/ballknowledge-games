@@ -85,10 +85,6 @@ export function composeDay(world: World, date: string, before: readonly RunOrder
   throw new Error(`run order: no five fit ${date}`);
 }
 
-/** The players with one of our checked photos (a processed cutout): what `photos` expects. */
-export const checkedPhotos = (portraits: Readonly<Record<string, { source: string; url?: string }>>): Set<string> =>
-  new Set(Object.entries(portraits).filter(([, p]) => p.source === 'processed' && p.url).map(([id]) => id));
-
 /** The schedule from RUN_ORDER_START through `through`, keeping the days already there. */
 export function extend(world: World, days: readonly RunOrderDay[], through: string, photos?: ReadonlySet<string>): RunOrderDay[] {
   const out = [...days];

@@ -40,6 +40,7 @@ export default function Day() {
   return (
     <div className="jy jy-board-bg is-ingame is-playing is-skin">
       <JourneyDefs />
+      <div className="jy-light" aria-hidden />
       <header className="jy-bar">
         <GameHead id={def.id} at={i} />
         <nav><button type="button" className="jy-board" onClick={again}>Again</button></nav>

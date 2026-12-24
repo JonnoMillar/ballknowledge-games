@@ -1,9 +1,15 @@
-/* The six games on the navy board: one look: chalk and photos straight on the board, no plates, frames or holders. Imported after journey.css.
+/* The six games on the navy board. Everything is ON the board, and is one of two things: a card fixed to it (a given
+   player's photo, one stock and one ground for all) or drawn on it in chalk (writing, lines, arrows, the pitch, the
+   chart). One layer of the window's light, .jy-light, falls over all of it. Imported after journey.css.
    CSS over each game's own RunTask classes, scoped to .jy-skin-<id>. On a laptop the panel is laid out at 960 px and
    zoomed (Journey.tsx); under 600 px it is the window's own width. Cream = what you read, amber = what you press or picked. */
 
 /* The empty board behind a game (the one-game page; the room brings its own). */
 .jy-board-bg { background: #042246 url(/journey/parts/board-empty.webp) 50% -26px / 100% auto no-repeat; }
+/* The window's light over what is on the board: the rays and the blind's shadow, cut from board-empty.webp, so it lines up with it. */
+.jy-light { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: url(/journey/parts/board-light.webp) 50% -26px / 100% auto no-repeat; }
+.jy:not(.jy-board-bg) .jy-light { inset: var(--bar) 0 0; background-position: 50% 0; background-size: cover; opacity: 0; transition: opacity 300ms var(--ease); }
+.jy.is-skin.is-playing:not(.jy-board-bg) .jy-light { opacity: 1; }
 .jy-board-bg .jy-bar { background: none; box-shadow: none; padding-top: 8px; }
 /* The run, until its board is the navy one: the layer that fades in over the cork as a game opens is the board. Delete this with the cork. */
 .jy.is-skin .jy-vig { background: #042246 url(/journey/parts/board-empty.webp) 50% 0 / cover no-repeat; }
@@ -19,6 +25,9 @@
   --plate: none 50; --plate-lined: none 50; --label: none 50;
   /* A crest is cut out like a sticker, so a navy one still shows. Picked: an amber ring round it. */
   --die: drop-shadow(1.5px 0 0 #FFF9EC) drop-shadow(-1.5px 0 0 #FFF9EC) drop-shadow(0 1.5px 0 #FFF9EC) drop-shadow(0 -1.5px 0 #FFF9EC);
+  /* The card: white stock, the photo on one studio grey, its shadow falling away from the window. */
+  --stock: #F1F1EE url(/journey/parts/card-stock.webp) 0 0 / 453px; --ground: url(/journey/parts/card-ground.webp) center / 100% 100% no-repeat;
+  --lift: 0 1px 1px rgba(1,8,22,.6), 3px 5px 7px rgba(1,8,22,.42); --lift-up: 0 1px 1px rgba(1,8,22,.4), 12px 18px 24px rgba(1,8,22,.5);
   --ring: none; --ring-picked: radial-gradient(circle closest-side, transparent 91%, #F5A81C 92.5% 98.5%, transparent 100%);
   color: var(--cream); }
 .jy-panel--skin .jy-only { display: block; }
@@ -45,20 +54,23 @@
 
 /* A name on a plate, sized from its own letters (name-fit.ts). */
 :is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker__plate { container-type: size; }
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker__name { --em: .9; overflow: visible; white-space: normal; text-align: center; text-wrap: balance; font: 900 15px/1 var(--h); letter-spacing: 0; color: var(--cream);
+:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker__name { --em: .9; overflow: visible; white-space: normal; text-align: center; text-wrap: balance; font: 900 15px/1 var(--h); letter-spacing: 0; color: var(--ink);
   font-size: min(var(--max), 100cqw / (var(--len) * var(--em)), 92cqh / var(--lines)); }
 :is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker__name.is-narrow { --em: .53; font-family: var(--font-display), Impact, sans-serif; font-weight: 800; }
-/* The player: the photo on the board, standing on a chalk line, the name under it. */
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker:not(.step-club) { width: var(--sticker-w); height: calc(var(--sticker-w) * 1.28); aspect-ratio: auto; padding: 0; border-radius: 0; box-shadow: none; background: none; }
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker:not(.step-club) .sticker__photo { position: absolute; left: 0; top: 0; width: 100%; height: var(--sticker-w); aspect-ratio: auto; box-sizing: border-box; border-radius: 0; border-bottom: 3px solid var(--cream); background: none; }
+/* The player: a card, his photo cut off square by its window and his name on the stock under it. */
+:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker:not(.step-club) { --edge: calc(var(--sticker-w) * .034); width: var(--sticker-w); height: calc(var(--sticker-w) * 1.24); aspect-ratio: auto; padding: 0; border-radius: 3px; box-shadow: var(--lift); background: var(--stock); }
+:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker:not(.step-club) .sticker__photo { position: absolute; left: var(--edge); right: var(--edge); top: var(--edge); width: auto; height: calc(var(--sticker-w) - 2 * var(--edge)); aspect-ratio: auto; box-sizing: border-box; border: 0; border-radius: 1px; overflow: hidden; background: var(--ground) !important; }
 :is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker__photo :is(.sticker__half, .sticker__seam) { display: none; }
 :is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker__photo::after { display: none; }
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker__plate { position: absolute; z-index: 2; left: -3%; right: -3%; bottom: 0; height: calc(var(--sticker-w) * .29); min-height: 0; box-sizing: border-box; padding: 0; display: grid; place-items: center; justify-content: center; border: solid transparent; border-width: 5px 8px; border-image: var(--label) / 8px stretch; }
-/* No photo: no frame either. The name stands alone on a bigger plate, its middle on the link's own line. */
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker--named:not(.step-club) { container-type: normal; background: none; }
+:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker__plate { position: absolute; z-index: 2; left: var(--edge); right: var(--edge); bottom: 0; height: calc(var(--sticker-w) * .24 + var(--edge)); min-height: 0; box-sizing: border-box; padding: 0; display: grid; place-items: center; justify-content: center; background: none; border: 0; }
+/* No photo. Rumours: a name card. Trace (the pick, always): his name, written on the board. */
+.jy-skin-spoofed .itk-stage__who .sticker--named { container-type: normal; height: calc(var(--sticker-w) * .5); }
+.jy-skin-step .step-track .sticker--named:not(.step-club) { container-type: normal; background: none; box-shadow: none; }
 :is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker--named .sticker__photo { display: none; }
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker--named .sticker__plate { left: -5%; right: -5%; top: calc(var(--sticker-w) * .38); bottom: auto; height: calc(var(--sticker-w) * .48); }
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker--named .sticker__name { --max: 30px; position: static; transform: none; padding: 0; background: none; }
+.jy-skin-spoofed .itk-stage__who .sticker--named .sticker__plate { inset: 0 var(--edge); height: auto; }
+.jy-skin-step .step-track .sticker--named:not(.step-club) .sticker__plate { left: -6%; right: -6%; top: 0; bottom: auto; height: var(--sticker-w); }
+.jy-skin-spoofed .itk-stage__who .sticker--named .sticker__name { --max: 30px; position: static; transform: none; padding: 0; background: none; }
+.jy-skin-step .step-track .sticker--named:not(.step-club) .sticker__name { --max: 64px; --em: .44; position: static; text-transform: none; transform: none; padding: 0; background: none; color: var(--cream); font-family: var(--hand); font-weight: 400; line-height: .86; -webkit-text-stroke: .8px currentColor; }
 
 /* ---------- Check the rumours: the player, then the career as crests in holders along a dotted line. ---------- */
 .jy-skin-spoofed .itk.run-task { display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -81,8 +93,8 @@
 .jy-skin-spoofed .tcard__face--front { overflow: visible; }
 .jy-skin-spoofed .tcard__top { position: absolute; z-index: 1; left: 10px; right: 10px; top: calc(var(--r) * .85 + 12px); height: 17px; justify-content: center; gap: 6px; }
 .jy-skin-spoofed .tcard__year { font: 900 18px/1 var(--h); color: var(--cream); font-variant-numeric: tabular-nums; }
-.jy-skin-spoofed .tcard__loan { padding: 0; border-radius: 0; background: none; box-shadow: none; font: 700 11px/1 var(--b); color: var(--cream); }
-.jy-skin-spoofed .tcard__name { position: absolute; z-index: 1; left: 8px; right: 8px; bottom: 7px; height: 32px; display: flex; align-items: center; justify-content: center; text-align: center; -webkit-line-clamp: unset; --max: 13px; --em: .82; color: var(--cream); font: 800 13px/1 var(--b); letter-spacing: 0; text-wrap: balance;
+.jy-skin-spoofed .tcard__loan { padding: 0; border-radius: 0; background: none; box-shadow: none; font: 700 12px/1 var(--b); color: var(--cream); }
+.jy-skin-spoofed .tcard__name { position: absolute; z-index: 1; left: 8px; right: 8px; bottom: 7px; height: 32px; display: flex; align-items: center; justify-content: center; text-align: center; -webkit-line-clamp: unset; --max: 14px; --em: .82; color: var(--cream); font: 800 14px/1 var(--b); letter-spacing: 0; text-wrap: balance;
   font-size: min(var(--max), (var(--cw) - 18px) / (var(--len) * var(--em)), 30px / var(--lines)); }
 .jy-skin-spoofed .tcard__name.is-narrow { --em: .53; --max: 15px; font-family: var(--font-display), Impact, sans-serif; }
 .jy-skin-spoofed .tcard__loop { display: none; }
@@ -91,10 +103,11 @@
 @media (hover: hover) { .jy-skin-spoofed .tcard:not(:disabled):hover { transform: translateY(-4px); box-shadow: none; } }
 
 /* The route. */
-.jy-skin-spoofed .trail__line, .jy-skin-spoofed .trail__leg.is-restored .trail__line, .jy-skin-spoofed .trail__leg.is-cut .trail__line { stroke: var(--cream); stroke-width: 5px; stroke-opacity: 1; stroke-linecap: round; stroke-dasharray: 0 .052; stroke-dashoffset: 0; animation: jy-dots 300ms var(--ease) both; animation-delay: calc(var(--i) * 70ms + 220ms); }
-@keyframes jy-dots { from { opacity: 0; } }
-.jy-skin-spoofed .trail__leg.is-cut .trail__line { stroke-opacity: .25; }
-.jy-skin-spoofed .trail__arrow { display: none; }
+.jy-skin-spoofed .trail__route { filter: url(#jy-chalk); }
+.jy-skin-spoofed .trail__line, .jy-skin-spoofed .trail__leg.is-restored .trail__line { stroke: var(--cream); stroke-width: 3.4px; stroke-opacity: 1; stroke-linecap: round; stroke-dasharray: 1 1.2; stroke-dashoffset: 1.1; }
+.jy-skin-spoofed .trail__leg.is-cut .trail__line { stroke: var(--cream); stroke-width: 3.4px; stroke-dasharray: .05 .09; stroke-opacity: .3; }
+.jy-skin-spoofed .trail__arrow, .jy-skin-spoofed .trail__leg.is-restored .trail__arrow { stroke: var(--cream); stroke-width: 3.4px; stroke-opacity: 1; }
+.jy-skin-spoofed .trail__leg.is-cut .trail__arrow { stroke-opacity: .3; }
 
 /* Picked: an amber ring. A real one steps back; the fake lifts off and the true club is under it. */
 .jy-skin-spoofed .tcard:is(.is-circled, .is-pending) .tcard__crest { background: var(--ring-picked) center / 87% 87% no-repeat; }
@@ -128,13 +141,15 @@
 .jy-skin-step .step-points { font: 900 28px/1 var(--h); color: var(--cream); }
 .jy-skin-step .step-track__cell:not(.is-near), .jy-skin-step .step-track__link:not(.is-near) { opacity: 0; }
 .jy-skin-step .step-track .sticker__no { display: none; }
-.jy-skin-step .step-track__link .link__rule { left: 10px; right: 10px; border: 0; height: 6px; background: radial-gradient(circle, var(--cream) 2.6px, transparent 3.1px) 0 50% / 13px 6px round; }
-.jy-skin-step .step-track__link.link--held .link__rule { height: 5px; border-radius: 3px; background: var(--amber); }
-.jy-skin-step .step-track__link.link--broken .link__rule { opacity: .3; }
+/* Drawn by hand at the height of the faces, so it runs into the name. */
+.jy-skin-step .link__drawn { position: absolute; left: 10px; top: calc(50% - 24px); width: calc(100% - 20px); height: 12px; margin-top: -6px; overflow: visible; filter: url(#jy-chalk); }
+.jy-skin-step .link__drawn path { fill: none; stroke: var(--cream); stroke-width: 4.5px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.jy-skin-step .step-track__link.link--held .link__drawn path { stroke: var(--amber); }
+.jy-skin-step .step-track__link.link--broken .link__drawn { opacity: .3; }
 /* The gap. */
-.jy-skin-step .step-track .sticker.sticker--empty { cursor: pointer; transition: transform 200ms var(--ease); }
+.jy-skin-step .step-track .sticker.sticker--empty { cursor: pointer; background: none; box-shadow: none; transition: transform 200ms var(--ease); }
 .jy-skin-step .step-track .sticker--empty :is(.sticker__photo, .sticker__plate) { display: none; }
-.jy-skin-step .step-track .sticker--empty::before { content: '?'; position: absolute; left: 0; top: 0; width: 100%; height: var(--sticker-w); display: grid; place-items: center; font: 900 calc(var(--sticker-w) * .46)/1 var(--h); color: var(--amber); }
+.jy-skin-step .step-track .sticker--empty::before { content: '?'; position: absolute; left: 0; top: 0; width: 100%; height: var(--sticker-w); display: grid; place-items: center; font: 400 calc(var(--sticker-w) * .74)/1 var(--hand); -webkit-text-stroke: 1.5px currentColor; color: var(--amber); }
 .jy-skin-step .step-track .sticker--empty.is-focused { outline: none; }
 @media (hover: hover) { .jy-skin-step .step-track button.sticker--empty:hover { transform: translateY(-4px); } }
 .jy-skin-step .step-track button:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
@@ -147,16 +162,15 @@
 /* A miss: the pick greys and is crossed. */
 .jy-skin-step .step-gap { position: relative; }
 .jy-skin-step .step-track .step-gap--missed { opacity: 1; filter: none; }
-.jy-skin-step .step-track .step-gap--missed .sticker__photo { filter: grayscale(1); opacity: .5; }
+.jy-skin-step .step-track .step-gap--missed .sticker__name { opacity: .45; }
 .jy-skin-step .step-gap > .step-miss { position: absolute; z-index: 5; left: 50%; top: calc(var(--sticker-w) * .5); width: 54px; height: 54px; margin: -27px 0 0 -27px; font-size: 28px; background: var(--cream); color: var(--navy); box-shadow: 0 0 0 4px var(--navy); }
-.jy-skin-step .step-gap:has(.sticker--named) > .step-miss { top: calc(var(--sticker-w) * .2); }
 /* Room for the tallest state, so the pieces never move as the words change. */
 .jy-skin-step .step-act { min-height: 210px; justify-content: flex-start; gap: 18px; padding: 0; }
 .jy-skin-step .step-act__rule { max-width: 560px; font: 500 20px/1.3 var(--b); color: var(--cream); text-wrap: balance; }
 .jy-skin-step .step-act__rule b { font-weight: 800; color: var(--cream); }
 .jy-skin-step .step-verdict { min-width: 380px; max-width: 560px; box-sizing: border-box; padding: 4px 8px; border: 14px solid transparent; border-image: var(--plate) / 14px stretch; color: var(--cream); }
 .jy-skin-step .step-verdict__head { font: 900 22px/1.2 var(--h); color: var(--cream); }
-.jy-skin-step .step-obvious { background: none; border: 0; border-top: 1.5px solid rgba(11,33,64,.2); border-radius: 0; padding: 10px 0 0; }
+.jy-skin-step .step-obvious { justify-content: center; text-align: center; background: none; border: 0; border-radius: 0; padding: 6px 0 0; }
 .jy-skin-step .step-verdict :is(.step-via__kicker, .step-obvious__via, .step-points span) { color: var(--faint); }
 .jy-skin-step .step-via__kicker { white-space: nowrap; }
 
@@ -169,28 +183,26 @@
 .jy-skin-order .run-order__cat span { font: 800 13px/1 var(--b); color: var(--faint); }
 .jy-skin-order .tn-line { display: grid; width: 944px; grid-template-columns: 22px minmax(0, 1fr) 22px; column-gap: 12px; align-items: center; }
 .jy-skin-order .tn-cards { flex-direction: row; gap: 14px; padding: 0; }
-.jy-skin-order .tn-end { justify-self: center; align-self: center; writing-mode: vertical-rl; transform: rotate(180deg); padding: 0; color: var(--cream); font: 900 16px/1 var(--h); letter-spacing: .04em; }
+.jy-skin-order .tn-end { justify-self: center; align-self: center; writing-mode: vertical-rl; transform: rotate(180deg); padding: 0; color: var(--cream); font: 400 32px/1 var(--hand); -webkit-text-stroke: .5px currentColor; }
 .jy-skin-order .tn-slot { flex: 1 1 0; min-width: 0; border-radius: 10px; }
-.jy-skin-order .tn-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; height: 306px; box-sizing: border-box; padding: 0; text-align: center; background: none; border: 0; border-radius: 10px; box-shadow: none; color: var(--cream); container-type: inline-size; }
-.jy-skin-order .tn-card__photo { flex: none; width: 100%; height: 206px; aspect-ratio: auto; box-sizing: border-box; border-radius: 0; border-bottom: 3px solid var(--cream); background: none !important; }
-.jy-skin-order .tn-card__name { flex: none; width: 100%; height: 42px; display: grid; place-items: center; color: var(--cream); font: 900 20px/1.02 var(--h); letter-spacing: 0; white-space: normal; text-wrap: balance; -webkit-line-clamp: unset; overflow: visible; font-size: min(20px, 100cqw / (var(--len) * .82)); }
+.jy-skin-order .tn-card { position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; width: 100%; height: 272px; box-sizing: border-box; padding: 6px 6px 0; text-align: center; background: var(--stock); border: 0; border-radius: 3px; box-shadow: var(--lift); color: var(--ink); container-type: inline-size; transition: transform 240ms var(--ease), box-shadow 160ms var(--ease); }
+.jy-skin-order .tn-card__photo { flex: none; width: 100%; height: 212px; aspect-ratio: auto; box-sizing: border-box; border-radius: 1px; overflow: hidden; background: var(--ground) !important; }
+.jy-skin-order .tn-card__name { flex: none; width: 100%; height: 54px; display: grid; place-items: center; color: var(--ink); font: 900 20px/1.02 var(--h); letter-spacing: 0; white-space: normal; text-wrap: balance; -webkit-line-clamp: unset; overflow: visible; font-size: min(20px, 100cqw / (var(--len) * .82)); }
 .jy-skin-order .tn-card__name.is-narrow { font-family: var(--h); font-weight: 900; }
 /* No photo: the name takes its place. */
-.jy-skin-order .tn-card.is-named .tn-card__name { height: 206px; border-bottom: 3px solid var(--cream); font-size: min(27px, 100cqw / (var(--len) * .82)); }
-.jy-skin-order .tn-card__value { order: 3; color: var(--cream); font: 700 14px/1 var(--b); }
-.jy-skin-order .tn-card__value b { color: var(--cream); font: 900 27px/1 var(--h); }
-.jy-skin-order .tn-card__badge { position: absolute; z-index: 2; right: 4px; top: 4px; width: 34px; height: 34px; font-size: 18px; background: var(--navy); color: var(--cream); box-shadow: inset 0 0 0 2.5px var(--cream); }
-.jy-skin-order .tn-card__badge.is-right { background: var(--cream); color: var(--navy); }
-.jy-skin-order .tn-card.is-wrong { opacity: 1; box-shadow: none; }
+.jy-skin-order .tn-card.is-named .tn-card__name { height: 260px; font-size: min(27px, 100cqw / (var(--len) * .82)); }
+/* What he was sorted by, on a tab of the card over the foot of the photo. */
+.jy-skin-order .tn-card__value { position: absolute; z-index: 1; left: 0; bottom: 54px; padding: 8px 11px 2px 9px; border-radius: 0 3px 0 0; background: var(--stock); color: var(--ink); font: 700 14px/1 var(--b); }
+.jy-skin-order .tn-card__value b { color: var(--ink); font: 900 30px/1 var(--h); }
+.jy-skin-order .tn-card__badge { position: absolute; z-index: 2; right: 0; top: 0; width: 36px; height: 36px; border-radius: 0 3px 0 3px; font-size: 19px; background: var(--navy); color: var(--cream); box-shadow: none; }
+.jy-skin-order .tn-card__badge.is-right { background: var(--stock); color: var(--navy); }
+.jy-skin-order .tn-card.is-wrong { opacity: 1; box-shadow: var(--lift); }
 .jy-skin-order .tn-card.is-wrong .tn-card__photo img { opacity: .6; }
-.jy-skin-order .tn-card.is-right { box-shadow: none; }
+.jy-skin-order .tn-card.is-right { box-shadow: var(--lift); }
 @media (hover: hover) { .jy-skin-order .tn-card:not(:disabled):hover { transform: translateY(-4px); } }
 .jy-skin-order .tn-card:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
-/* Lifted: the line under him goes amber and thick, and the slot he left is dashed. */
-.jy-skin-order .tn-card:is(.is-selected, .is-dragging) { transform: translateY(-8px); box-shadow: none; z-index: 5; }
-.jy-skin-order .tn-card:is(.is-selected, .is-dragging) :is(.tn-card__photo, .tn-card__name) { border-bottom-color: var(--amber); }
-.jy-skin-order .tn-card:is(.is-selected, .is-dragging) .tn-card__photo { border-bottom-width: 7px; }
-.jy-skin-order .tn-card:is(.is-selected, .is-dragging) .tn-card__name { color: var(--amber); }
+/* Lifted off the board: an amber edge, a longer shadow, and the slot he left is dashed. */
+.jy-skin-order .tn-card:is(.is-selected, .is-dragging) { transform: translateY(-8px); box-shadow: 0 0 0 4px var(--amber), var(--lift-up); z-index: 5; }
 .jy-skin-order .tn-slot:has(.is-dragging) { box-shadow: none; outline: 3px dashed var(--hair); outline-offset: 2px; }
 .jy-skin-order .run-order__act { min-height: 104px; justify-content: flex-start; gap: 12px; }
 .jy-skin-order .run-order__hint { font: 500 17px/1.25 var(--b); color: var(--cream); }
@@ -206,10 +218,11 @@
 .jy-skin-pin .pin__ticks ol { display: none; }
 .jy-skin-pin .pin__card, .jy-skin-pin .pin__card--small { box-sizing: border-box; padding: 6px 6px 8px; gap: 7px; background: none; box-shadow: none; border: 14px solid transparent; border-image: var(--plate) / 14px stretch; border-radius: 0; color: var(--cream); container-type: inline-size; }
 .jy-skin-pin .pin__comp { color: var(--faint); font: 700 13px/1.2 var(--b); }
-.jy-skin-pin .pin__scorer { --max: 36px; font: 900 36px/.95 var(--h); font-size: min(var(--max), 100cqw / (var(--len) * .9)); color: var(--cream); text-wrap: balance; }
-.jy-skin-pin .pin__card--small .pin__scorer { --max: 28px; }
-.jy-skin-pin .pin__match, .jy-skin-pin .pin__card--small .pin__match { font: 800 16px/1.3 var(--b); color: var(--cream); }
-.jy-skin-pin .pin__line { font: 500 15px/1.35 var(--b); color: var(--cream); }
+.jy-skin-pin .pin__scorer { --max: 62px; font-size: min(var(--max), 100cqw / (var(--len) * .47)); color: var(--cream); text-wrap: balance; font-family: var(--hand); font-weight: 400; line-height: .84; text-transform: none; -webkit-text-stroke: 1px currentColor; }
+.jy-skin-pin .pin__card--small .pin__scorer { --max: 46px; }
+.jy-skin-pin .pin__match, .jy-skin-pin .pin__card--small .pin__match { font: 400 27px/1 var(--hand); -webkit-text-stroke: .4px currentColor; color: var(--cream); }
+.jy-skin-pin .pin__line { font: 400 23px/1.05 var(--hand); -webkit-text-stroke: .3px currentColor; color: var(--cream); }
+.jy-skin-pin .pitch__drawn { filter: url(#jy-chalk-m); }
 .jy-skin-pin .pin__controls { margin-top: auto; gap: 12px; }
 .jy-skin-pin .pitch__svg:focus { outline: none; }
 .jy-skin-pin .pitch__svg:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
@@ -241,26 +254,22 @@
 .jy-skin-pin .pitch__magground { fill: var(--navy); }
 .jy-skin-pin .pitch__magring { stroke: var(--amber); stroke-width: 3; }
 
-/* ---------- Find the mole: the XI on the pitch in chalk, drawn shirts and handwritten names. ---------- */
+/* ---------- Find the mole: the pitch in chalk and the XI written on it, names only. ---------- */
 .jy-skin-mole .run-mole { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .jy-skin-mole .bf-stage { display: grid; width: 944px; grid-template-columns: 610px 300px; grid-template-rows: auto auto auto 1fr; column-gap: 34px; row-gap: 22px; grid-template-areas: 'pitch sheet' 'pitch ask' 'pitch controls' 'pitch .'; align-items: start; }
 .jy-skin-mole .bf-stage__head { display: contents; }
 .jy-skin-mole .bf-stage__pitch { grid-area: pitch; }
-.jy-skin-mole .bf-stage .bf-pitch { --h: 510px; --cell: calc((var(--h) - 20px) / var(--rows)); --tag: 50px; --shirt: min(62px, calc(var(--cell) - var(--tag) - 4px)); width: 610px; height: 510px; min-height: 0; max-height: none; box-sizing: border-box; padding: 10px 8px; gap: 0; justify-content: space-between; border-radius: 0; background: none; box-shadow: none; }
-.jy-skin-mole .bf-pitch__lines { inset: 0; width: 100%; height: 100%; stroke: rgba(251,241,221,.34); }
+.jy-skin-mole .bf-stage .bf-pitch { --h: 510px; --cell: calc((var(--h) - 20px) / var(--rows)); width: 610px; height: 510px; min-height: 0; max-height: none; box-sizing: border-box; padding: 10px 8px; gap: 0; justify-content: space-between; border-radius: 0; background: none; box-shadow: none; }
+.jy-skin-mole .bf-pitch__lines { inset: 0; width: 100%; height: 100%; stroke: rgba(251,241,221,.5); stroke-width: 3px; filter: url(#jy-chalk); }
+.jy-skin-mole .bf-pitch__lines * { vector-effect: non-scaling-stroke; stroke-width: 3px; }
 .jy-skin-mole .bf-pitch__crest { display: none; }
 .jy-skin-mole .bf-stage .bf-pitch__line { height: var(--cell); margin: 0; justify-content: space-evenly; align-items: center; gap: 4px; container-type: inline-size; }
 .jy-skin-mole .bf-pitch__line > * { flex: 1 1 0; max-width: 150px; min-width: 0; }
-.jy-skin-mole .bf-slot { --name: clamp(18px, calc((100cqw - var(--n) * 14px) / (var(--row) * .43)), 35px); position: relative; width: 100%; height: calc(var(--shirt) + var(--tag)); min-height: 0; box-sizing: border-box; padding: 0; gap: 0; justify-content: flex-start; background: none; box-shadow: none; border-radius: 8px; color: var(--cream); isolation: isolate; }
-/* The drawn shirt, washed in the team's colour. */
-.jy-skin-mole .bf-slot__shirt { display: block; flex: none; position: relative; height: var(--shirt); aspect-ratio: var(--shirt-ratio, .9); background: url(/journey/shirt-drawn.webp) center / contain no-repeat; isolation: isolate; transition: opacity 260ms var(--ease); }
-.jy-skin-mole .bf-slot__shirt i { position: absolute; inset: 0; background: var(--kit); mix-blend-mode: multiply; -webkit-mask: url(/journey/shirt-drawn.webp) center / contain no-repeat; mask: url(/journey/shirt-drawn.webp) center / contain no-repeat; }
-.jy-skin-mole .bf-pitch__line:nth-child(3) .bf-slot__shirt i { background: var(--kit-gk); }
+.jy-skin-mole .bf-slot { --name: clamp(18px, calc((100cqw - var(--n) * 14px) / (var(--row) * .43)), 46px); position: relative; width: 100%; height: min(78px, var(--cell)); min-height: 0; box-sizing: border-box; padding: 0; gap: 0; justify-content: center; background: none; box-shadow: none; border-radius: 8px; color: var(--cream); isolation: isolate; }
 /* The name, as big as the row's names allow (`--row` letters across `--n` names). */
 .jy-skin-mole :is(.bf-slot__first, .bf-slot__last) { position: relative; z-index: 1; white-space: nowrap; overflow-wrap: normal; hyphens: none; text-transform: none; letter-spacing: 0; color: inherit; }
 .jy-skin-mole .bf-slot__first { font: 400 calc(var(--name) * .66)/.8 var(--hand); -webkit-text-stroke: .35px currentColor; }
 .jy-skin-mole .bf-slot__last { font: 400 var(--name)/.84 var(--hand); -webkit-text-stroke: .7px currentColor; }
-.jy-skin-mole .bf-slot__shirt + .bf-slot__last { margin-top: 6px; }
 .jy-skin-mole button.bf-slot:focus-visible { outline: 3px solid var(--cream); outline-offset: 1px; }
 /* Picked: a ring drawn round him by hand. */
 @property --jy-sweep { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
@@ -273,17 +282,19 @@
 @keyframes jy-ring { from { --jy-sweep: 0deg; } to { --jy-sweep: 360deg; } }
 /* A wrong tap: he started. */
 .jy-skin-mole .bf-slot.is-real { opacity: 1; background: none; }
-.jy-skin-mole .bf-slot.is-real > span { opacity: .3; }
-.jy-skin-mole .bf-slot.is-real::after { content: 'started'; position: absolute; z-index: 2; inset: calc(var(--shirt) * .3) 0 auto; text-align: center; font: 400 30px/1 var(--hand); color: var(--cream); -webkit-text-stroke: .35px currentColor; }
-/* Found out: ringed, his name struck, the one who really started written over his shirt. */
-.jy-skin-mole .bf-flip .bf-slot__shirt { opacity: .22; transition: none; }
+.jy-skin-mole .bf-slot.is-real > .bf-slot__first { display: none; }
+.jy-skin-mole .bf-slot.is-real > .bf-slot__last { opacity: .5; }
+.jy-skin-mole .bf-slot.is-real::after { content: 'started'; position: static; display: block; font: 400 27px/.9 var(--hand); color: var(--cream); -webkit-text-stroke: .35px currentColor; }
+/* Found out: ringed, his name struck, the one who really started written under it, inside the ring. */
 .jy-skin-mole .bf-flip { perspective: none; }
 .jy-skin-mole .bf-flip__in { display: block; transform: none; transform-style: flat; animation: none; }
 .jy-skin-mole .bf-flip__face { backface-visibility: visible; -webkit-backface-visibility: visible; }
 .jy-skin-mole .bf-slot:is(.is-fake, .is-caught) { background: none; color: var(--cream); box-shadow: none; }
-.jy-skin-mole .bf-slot:is(.is-fake, .is-caught) .bf-slot__first { color: inherit; }
-.jy-skin-mole .bf-slot:is(.is-fake, .is-caught) :is(.bf-slot__first, .bf-slot__last) { text-decoration: line-through; text-decoration-thickness: 2px; }
-.jy-skin-mole .bf-flip__back { position: absolute; z-index: 3; inset: calc(var(--shirt) * .16) 0 auto; width: auto; height: auto; transform: none; box-shadow: none; color: var(--amber); animation: jy-real 360ms var(--ease) 620ms both; }
+.jy-skin-mole .bf-slot:is(.is-fake, .is-caught) { justify-content: flex-start; padding-top: 6px; }
+.jy-skin-mole .bf-slot:is(.is-fake, .is-caught) .bf-slot__first { display: none; }
+.jy-skin-mole .bf-slot:is(.is-fake, .is-caught) .bf-slot__last { font-size: calc(var(--name) * .8); opacity: .75; }
+.jy-skin-mole .bf-slot:is(.is-fake, .is-caught) .bf-slot__last { text-decoration: line-through; text-decoration-thickness: 2px; }
+.jy-skin-mole .bf-flip__back { position: absolute; z-index: 3; inset: auto 0 3px; min-height: 0; width: auto; height: auto; transform: none; box-shadow: none; color: var(--amber); animation: jy-real 360ms var(--ease) 620ms both; }
 .jy-skin-mole .bf-flip__back::before { display: none; }
 .jy-skin-mole .bf-slot:is(.is-fake, .is-caught)::after { display: none; }
 .jy-skin-mole .bf-flip__back .bf-slot__first { display: none; }
@@ -310,15 +321,17 @@
 .jy-skin-season .sl-side { display: contents; }
 .jy-skin-season .sl-chartcard { grid-area: chart; width: 600px; box-sizing: border-box; padding: 0; display: flex; flex-direction: column; gap: 10px; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .jy-skin-season .run-season__given { box-sizing: border-box; height: 58px; padding: 0 10px; border: solid transparent; border-width: 10px 14px; border-image: var(--plate) / 14px stretch; color: var(--cream); }
-.jy-skin-season .run-season__year { font: 900 31px/1 var(--h); }
+.jy-skin-season .run-season__year { font: 400 50px/1 var(--hand); -webkit-text-stroke: 1px currentColor; }
 .jy-skin-season .sl-level svg { width: 32px; height: 26px; }
-.jy-skin-season .run-season .sl-plot { box-sizing: border-box; width: 100%; height: 316px; padding: 0; border: 3px solid var(--cream); border-radius: 12px; }
+.jy-skin-season .run-season .sl-plot { box-sizing: border-box; width: 100%; height: 316px; padding: 0; border: 0; border-radius: 0; }
 .jy-skin-season .sl-chart { font-family: var(--b); }
-.jy-skin-season .sl-chart__grid line { stroke: var(--cream); stroke-opacity: .2; stroke-width: 1; }
+.jy-skin-season .sl-chart__grid line { stroke: var(--cream); stroke-opacity: .34; stroke-width: 1.4; }
+.jy-skin-season .sl-chart__grid { filter: url(#jy-chalk); }
+.jy-skin-season .sl-chart__line { filter: url(#jy-chalk); }
 .jy-skin-season .sl-chart__band { fill: rgba(251,241,221,.07); }
 .jy-skin-season .sl-chart__band--drop { fill: rgba(251,241,221,.07); }
-.jy-skin-season .sl-chart__axis { fill: var(--faint); font: 700 13px/1 var(--b); }
-.jy-skin-season .sl-chart__axis.is-end { fill: var(--cream); font-weight: 800; font-size: 14px; }
+.jy-skin-season .sl-chart__axis { fill: var(--cream); font: 400 21px/1 var(--hand); }
+.jy-skin-season .sl-chart__axis.is-end { font-size: 25px; }
 .jy-skin-season .sl-chart__me .sl-chart__line { stroke: var(--cream); stroke-width: 4.6; }
 .jy-skin-season .sl-chart__me.is-hot .sl-chart__line { stroke-width: 5.4; }
 .jy-skin-season .sl-chart__lead { stroke: var(--cream); stroke-width: 2; }
@@ -326,9 +339,9 @@
 .jy-skin-season .sl-chart__q { fill: var(--ink); font-family: var(--h); }
 .jy-skin-season .sl-chart__q.is-place { font-size: 17px; font-weight: 900; }
 .jy-skin-season .run-season__table { grid-area: table; width: 600px; box-sizing: border-box; margin-top: 10px; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; padding: 0; border: 12px solid transparent; border-image: var(--plate) / 14px stretch; color: var(--cream); }
-.jy-skin-season .run-season__table li { height: 34px; box-sizing: border-box; flex-direction: row; justify-content: center; gap: 4px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--hair); }
-.jy-skin-season .run-season__place { margin: 0; font: 700 12px/1 var(--b); color: var(--faint); }
-.jy-skin-season .run-season__table .is-me { background: var(--amber); box-shadow: inset 0 0 0 2px var(--ink); }
+.jy-skin-season .run-season__table li { height: 34px; box-sizing: border-box; flex-direction: row; justify-content: center; gap: 5px; border-radius: 0; box-shadow: none; }
+.jy-skin-season .run-season__place { margin: 0; font: 400 23px/1 var(--hand); -webkit-text-stroke: .3px currentColor; color: var(--cream); }
+.jy-skin-season .run-season__table .is-me { background: var(--amber); box-shadow: none; border-radius: 3px; }
 .jy-skin-season .run-season__table .is-me .run-season__place { color: var(--ink); }
 .jy-skin-season .run-season__table .is-me b { font: 900 21px/1 var(--h); }
 .jy-skin-season .run-season__table img { filter: drop-shadow(1px 0 0 #FFF9EC) drop-shadow(-1px 0 0 #FFF9EC) drop-shadow(0 1px 0 #FFF9EC) drop-shadow(0 -1px 0 #FFF9EC); }
@@ -389,12 +402,11 @@
   .jy-skin-spoofed .tcard { --r: calc(var(--cw) * .76); }
   .jy-skin-spoofed .tcard__top { top: calc(var(--r) * .85 + 6px); left: 4px; right: 4px; height: 14px; gap: 4px; }
   .jy-skin-spoofed .tcard__year { font-size: 15px; }
-  .jy-skin-spoofed .tcard__loan { padding: 0; font-size: 10px; }
+  .jy-skin-spoofed .tcard__loan { padding: 0; font-size: 11px; }
   .jy-skin-spoofed .tcard__name { --max: 12.5px; left: 5px; right: 5px; bottom: 5px; height: 26px; font-size: min(var(--max), (var(--cw) - 20px) / (var(--len) * var(--em)), 24px / var(--lines)); }
-  .jy-skin-spoofed .tcard__name.is-narrow { --max: 14px; }
   .jy-skin-spoofed .tcard__was { width: 26px; height: 26px; }
   .jy-skin-spoofed .tcard__was img { width: 17px; height: 17px; }
-  .jy-skin-spoofed .trail__line, .jy-skin-spoofed .trail__leg.is-restored .trail__line, .jy-skin-spoofed .trail__leg.is-cut .trail__line { stroke-width: 4px; stroke-dasharray: 0 .085; }
+  .jy-skin-spoofed .trail__route :is(.trail__line, .trail__arrow) { stroke-width: 2.6px; }
 
   .jy-skin-step { --link-w: 18px; --sticker-w: clamp(90px, calc((100vw - 20px - 2 * var(--link-w)) / 3 - 5px), 124px); height: 100%; }
   /* The button at the foot, the row in the middle of what is over it. */
@@ -404,7 +416,9 @@
   .jy-skin-step .step-act > .lobby-play { margin-top: auto; }
   .jy-skin-step .step-act > .lobby-quiet { order: -1; }
   .jy-skin-step .step-medal__word { font-size: 22px; }
-  .jy-skin-step .step-track__link .link__rule { left: 2px; right: 2px; background-size: 10px 6px; }
+  .jy-skin-step .link__drawn { left: 3px; top: calc(50% - 10px); width: calc(100% - 6px); }
+  .jy-skin-step .link__drawn path { stroke-width: 2.5px; }
+  .jy-skin-step .step-track .sticker--named:not(.step-club) .sticker__plate { left: 1%; right: 1%; }
   .jy-skin-step .step-act__rule { font-size: 19px; }
   .jy-skin-step .step-verdict { min-width: 0; width: 100%; }
 
@@ -414,20 +428,19 @@
   .jy-skin-order .run-order__cat { font-size: 24px; }
   .jy-skin-order .tn-line { width: 100%; grid-template-columns: 20px minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 8px; align-items: stretch; }
   .jy-skin-order .tn-cards { grid-area: 1 / 2 / 4 / 3; flex-direction: column; gap: 6px; }
-  .jy-skin-order .tn-end { grid-column: 1; align-self: auto; font-size: 13px; }
+  .jy-skin-order .tn-end { grid-column: 1; align-self: auto; font-size: 24px; }
   .jy-skin-order .tn-end:first-child { grid-row: 1; }
   .jy-skin-order .tn-end:last-child { grid-row: 3; }
   .jy-skin-order .tn-slot { flex: none; }
-  .jy-skin-order .tn-card { --row-h: clamp(48px, calc((100dvh - 372px) / 5), 92px); flex-direction: row; gap: 12px; height: var(--row-h); padding: 0 4px 0 0; text-align: left; border-bottom: 2px solid var(--hair); border-radius: 0; }
-  .jy-skin-order .tn-card__photo { width: calc(var(--row-h) * 1.05); height: 100%; border: 0; }
-  .jy-skin-order .tn-card__name, .jy-skin-order .tn-card.is-named .tn-card__name { flex: 1 1 0; min-width: 0; width: auto; height: auto; border: 0; place-items: center start; font-size: min(20px, (100cqw - var(--row-h) - 24px) / (var(--len) * .82)); }
+  .jy-skin-order .tn-card { --row-h: clamp(48px, calc((100dvh - 372px) / 5), 92px); flex-direction: row; align-items: center; gap: 11px; height: var(--row-h); padding: 4px 10px 4px 4px; text-align: left; }
+  .jy-skin-order .tn-card__photo { width: calc(var(--row-h) * 1.05); height: 100%; }
+  .jy-skin-order .tn-card__name, .jy-skin-order .tn-card.is-named .tn-card__name { flex: 1 1 0; min-width: 0; width: auto; height: auto; place-items: center start; font-size: min(20px, (100cqw - var(--row-h) - 24px) / (var(--len) * .82)); }
   .jy-skin-order .tn-card:has(.tn-card__value) .tn-card__name { font-size: min(17px, (100cqw - var(--row-h) - 130px) / (var(--len) * .82)); }
-  .jy-skin-order .tn-card__value { flex: none; font-size: 12px; }
+  .jy-skin-order .tn-card__value { position: static; order: 3; flex: none; padding: 0; background: none; font-size: 12px; }
   .jy-skin-order .tn-card__value b { font-size: 21px; }
-  .jy-skin-order .tn-card__badge { order: 4; flex: none; position: static; width: 28px; height: 28px; font-size: 15px; }
-  .jy-skin-order .tn-card:is(.is-selected, .is-dragging) { transform: translateX(6px); border-bottom: 4px solid var(--amber); }
-  .jy-skin-order .tn-card.is-dragging { background: var(--navy); }
-  .jy-skin-order .tn-card:is(.is-selected, .is-dragging) .tn-card__photo { border: 0; }
+  .jy-skin-order .tn-card__badge { order: 4; flex: none; position: static; width: 28px; height: 28px; border-radius: 3px; font-size: 15px; }
+  .jy-skin-order .tn-card__badge.is-right { background: none; box-shadow: inset 0 0 0 2px var(--navy); }
+  .jy-skin-order .tn-card:is(.is-selected, .is-dragging) { transform: translateX(6px); }
   .jy-skin-order :is(.run-order__hint, .run-order__score) { font-size: 16px; }
   .jy-skin-order .run-order__score { flex-wrap: wrap; justify-content: center; gap: 0 8px; }
 
@@ -440,10 +453,10 @@
   .jy-skin-pin .pin__stage { order: 2; }
   .jy-skin-pin .pin__controls { order: 3; margin: 0; gap: 8px; }
   .jy-skin-pin .pin__credit { order: 4; text-align: center; }
-  .jy-skin-pin .pin__scorer { --max: 27px; }
-  .jy-skin-pin .pin__card--small .pin__scorer { --max: 23px; }
-  .jy-skin-pin .pin__line { font-size: 14px; line-height: 1.25; margin: 0; }
-  .jy-skin-pin .pin__match, .jy-skin-pin .pin__card--small .pin__match { font-size: 14px; line-height: 1.25; text-wrap: balance; }
+  .jy-skin-pin .pin__scorer { --max: 42px; }
+  .jy-skin-pin .pin__card--small .pin__scorer { --max: 36px; }
+  .jy-skin-pin .pin__line { font-size: 19px; line-height: 1; margin: 0; }
+  .jy-skin-pin .pin__match, .jy-skin-pin .pin__card--small .pin__match { font-size: 21px; line-height: 1; text-wrap: balance; }
   .jy-skin-pin .pin__hint { font-size: 16px; }
   .jy-skin-pin .pin__big { font-size: 42px; }
   .jy-skin-pin .run-pin .pin__stage .pitch { width: 100%; }
@@ -461,28 +474,32 @@
   .jy-skin-mole .bf-ask { min-height: 0; flex-direction: row; align-items: baseline; justify-content: center; gap: 10px; }
   .jy-skin-mole .bf-ask__head { font-size: 26px; }
   .jy-skin-mole .bf-ask__sub { font-size: 16px; }
-  .jy-skin-mole .bf-stage .bf-pitch { --h: clamp(340px, calc(100dvh - 296px), 480px); --tag: 38px; --shirt: min(50px, calc(var(--cell) - var(--tag) - 2px)); width: 100%; height: var(--h); padding: 8px 0; }
+  .jy-skin-mole .bf-stage .bf-pitch { --h: clamp(340px, calc(100dvh - 296px), 480px); width: 100%; height: var(--h); padding: 8px 0; }
   .jy-skin-mole .bf-pitch__line > * { max-width: 104px; }
   .jy-skin-mole .bf-stage .bf-pitch__line { gap: 0; }
-  .jy-skin-mole .bf-slot { --name: clamp(16px, calc((100cqw - var(--n) * 6px) / (var(--row) * .43)), 26px); }
+  .jy-skin-mole .bf-slot { --name: clamp(16px, calc((100cqw - var(--n) * 6px) / (var(--row) * .43)), 33px); height: min(60px, var(--cell)); }
   .jy-skin-mole .bf-slot::before { inset: -5px -2px -4px; }
-  .jy-skin-mole .bf-slot.is-real::after { font-size: 23px; }
+  .jy-skin-mole .bf-slot:is(.is-fake, .is-caught) { padding-top: 3px; }
+  .jy-skin-mole .bf-slot:is(.is-fake, .is-caught) .bf-slot__last { font-size: calc(var(--name) * .72); }
+  .jy-skin-mole .bf-flip__back { bottom: 0; }
+  .jy-skin-mole .bf-pitch__lines * { stroke-width: 2.4px; }
+  .jy-skin-mole .bf-slot.is-real::after { font-size: 21px; }
   .jy-skin-mole .bf-stage__controls { align-items: center; }
 
   .jy-skin-season .run-season { gap: 9px; }
   .jy-skin-season .sl-play { width: 100%; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'chart' 'table' 'card'; }
   .jy-skin-season .sl-chartcard { width: 100%; gap: 7px; }
   .jy-skin-season .run-season__given { height: 44px; border-width: 6px 11px; border-image-width: 11px; padding: 0 6px; }
-  .jy-skin-season .run-season__year { font-size: 24px; }
+  .jy-skin-season .run-season__year { font-size: 38px; }
   .jy-skin-season .sl-level svg { width: 26px; height: 21px; }
-  .jy-skin-season .run-season .sl-plot { height: clamp(112px, calc(100dvh - 590px), 270px); border-width: 2.5px; border-radius: 9px; }
-  .jy-skin-season .sl-chart__axis { font-size: 11px; }
-  .jy-skin-season .sl-chart__axis.is-end { font-size: 12px; }
+  .jy-skin-season .run-season .sl-plot { height: clamp(112px, calc(100dvh - 590px), 270px); }
+  .jy-skin-season .sl-chart__axis { font-size: 17px; }
+  .jy-skin-season .sl-chart__axis.is-end { font-size: 20px; }
   .jy-skin-season .sl-chart__me .sl-chart__line { stroke-width: 3.6; }
   .jy-skin-season .run-season__table { width: 100%; margin-top: 7px; gap: 3px; border-width: 8px; border-image-width: 10px; }
   .jy-skin-season .run-season__table li { height: 26px; gap: 2px; border-radius: 4px; }
   .jy-skin-season .run-season__table img { width: 15px; height: 15px; }
-  .jy-skin-season .run-season__place { font-size: 10px; }
+  .jy-skin-season .run-season__place { font-size: 18px; }
   .jy-skin-season .run-season__table .is-me b { font-size: 16px; }
   .jy-skin-season .sl-guesses { height: auto; margin: 0; padding: 10px 0 0; }
   .jy-skin-season .run-season__step { height: auto; gap: 8px; }

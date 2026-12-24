@@ -331,6 +331,8 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
       </div>
       <div className="jy-vig" ref={vigRef} />
       <JourneyDefs />
+      {/* The window's light, over the cards and the chalk alike (skins.css). */}
+      <div className="jy-light" aria-hidden />
       <div className="jy-grain" style={{ backgroundImage: `url(${A}cork-detail.webp)` }} aria-hidden />
 
       <header className="jy-bar">
