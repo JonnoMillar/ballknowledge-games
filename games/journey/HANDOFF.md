@@ -15,16 +15,24 @@ Generated art carries the room, objects and light; code does text, motion and ta
   picture and 1/760 of the phone one; `fitRoom` picks one of four pictures (`desk`, `short`, `tall`, `phone`) or `mode: 'board'` (no shelf; the
   shirt and Archive go in Menu). The day is drawn in chalk; a finished game gets a tick and its mark, and the next is ringed.
   `room.leave(i | 'goal', onCover)` flies into the board, `arrive(from)` flies back.
-- **The binders** are the seven days before this one. Laptop: one link each, its date and value on a slip of paper when pointed at. Phone: too thin
-  to tap singly, so the row opens as a list.
+- **The opening** (`Opening.tsx`, `opening.css`): the logo on its own on walnut, looks about, then flies to its place in the bar and the room is
+  behind it. Once a visit (`fs.opened` in sessionStorage); about 4 s.
+- **The binders** are the seven days before this one; one lifts when pointed at, with its date and value on a slip. The painted arrow beside them
+  opens **the archive** (`Archive.tsx`): every past day as a calendar chalked on the board itself. On a phone the row opens it too.
+- **The stopwatch** counts to the next day, small, and swings nearer on hover. **The goal** holds the day's value in gold block letters.
 - **The shirt** (`RoomShirt.tsx`, `cloth.ts`, `server.ts` `SHIRTS`): one a day, 12 so far. A picture of the real design, hung as cloth: `cloth.ts`
   is a small spring grid drawn by WebGL, which moves in a breeze and under the pointer. No WebGL or reduced motion: the picture. Add one: a line in
   `SHIRTS` and `public/journey/room/shirts/<id>.webp`, made as `design-drafts/room/README.md` says (2 credits each).
 - **The six games** (`skins.css`, `GameHead.tsx`): each game's own RunTask, restyled. Cards are white stock with one grey photo ground; the rest is
   chalk. A wrong name is struck through in red chalk. The player search is a board of its own (`SearchSheet` with `terse`).
-- **The reveal** (`Reveal.tsx`, `reveal-scene.ts`, `reveal.css`): one smooth chalk curve, the scout walks up it, the figure climbs game by game.
+- **The reveal** (`Reveal.tsx`, `reveal-scene.ts`, `reveal.css`): one smooth chalk curve, the figure climbs game by game.
 - **The Report** (`Report.tsx`, `report/`, `report.css`): beside the curve on a laptop, under it on a phone. A laptop shows Share, the board and the
   record without scrolling (a short one drops the record); countdown, archive and Other games are in the room, and join it from 1070 px tall.
+- **No blank faces:** a player is pictured only if Jonno has checked a photo; else the Report shows the club's crest, a chalk ring or the name
+  (`report/bits.tsx`). Check the rumours opens on two careers with a photo from 2026-12-26 (`FACES_FROM`, `games/itk/lib/day.ts`).
+- **Gettable from 2026-12-25:** Log the shot is two famous goals with hints; Find the mole uses big, recent teams. Line them up has its other categories back.
+- **Club badges** are our own copies, `public/crests/<club>.webp` (`scripts/crests`, `npm run crests`), re-checked monthly by `crests.yml`. A
+  near-black badge gets a thin white edge in our copy.
 - **Value:** `1 + 199 x (R/100)^4.2`: 50 = £11.8m, 74 = £57.2m, 100 = £200m.
 
 ## Watch out
@@ -45,6 +53,16 @@ Generated art carries the room, objects and light; code does text, motion and ta
 
 ## Next
 
+**Waiting on Jonno (art needs a yes first; nothing generated yet):**
+- The bobblehead: a real mass-made one. Cast resin, thick gloss paint slightly over the edges, flat painted eyes, a visible spring at the neck, a
+  mould seam, a plain round base with a printed name, soft window highlight. Simpler face, less airbrushed skin.
+- The room: board in the middle, the player's own side on the left (scout's ID card: name, day number, days played, streak, best, the week's
+  marks; sign-in later is the blank name line). In the scene, no menu in front of it.
+- Plant and books out; livelier things in: a radio, a tactics magnet board, a mug that steams, a results ticker. He picks.
+- Shirts: cult players instead of stars, and the shirt's player opens Check the rumours, factfile shut until that game is played. Only Januzaj,
+  Zaha and Ayoze Pérez are in the first game's pool today, so the pool rule needs a "shirt player" exception.
+
+**After that:**
 - Your record: a page for the notepad (`record` prop on `<Room>`).
 - `/games` still looks like another site: red masthead and older game names.
 - Later: optional sign-in, then real "better than X% of today's players". Needs a database; Jonno approves the service first.
