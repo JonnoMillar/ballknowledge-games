@@ -311,3 +311,8 @@ when another dev server shares the folder; stop the other, restart. An untracked
 `AGENTS.md` (copy of CLAUDE.md) appeared from elsewhere: Jonno to say keep or
 delete; not committed. The desktop app stops idle dev servers and each restart gets a new port (3000 is
 taken); `npm run dev` prints it. The `prod` launch config fails: no build.
+
+## On the run's navy board (2026-12-23)
+
+Look and sizes in the daily run: `games/journey/skins.css` and "The navy board" in `games/journey/HANDOFF.md`.
+`<Trail board>` lays the clubs out as holders with a plate; the sizes are `BOARD_SMALL` and `BOARD_LARGE` in `components/Trail.tsx`.

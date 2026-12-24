@@ -5,6 +5,7 @@ import { useDraggable } from '@dnd-kit/core';
 import type { Named } from '../src/lib/chain/client';
 import type { PortraitImage } from '../src/lib/portraits';
 import { plateName } from '../src/lib/short-name';
+import { plateFit } from '../src/lib/name-fit';
 import { crestPath } from '../src/lib/clubs';
 
 /**
@@ -33,7 +34,7 @@ export const solid = (colour: string): Ground => ({ a: colour, b: colour, liveA:
 export const neutral = (): Ground => ({ a: NEUTRAL_GROUND, b: NEUTRAL_GROUND, liveA: false, liveB: false });
 
 export default function Sticker({
-  player, image, ground, index, dragId, fromSlot, landing = false, lifted = false, shake = false,
+  player, image, ground, index, dragId, fromSlot, landing = false, lifted = false, shake = false, flag,
 }: {
   player: Named;
   image: PortraitImage | undefined;
@@ -49,6 +50,8 @@ export default function Sticker({
   lifted?: boolean;
   /** A sticker that would not stick: one shake, when a link on it breaks. */
   shake?: boolean;
+  /** False where the sticker sits in a button: see StickerFace. */
+  flag?: boolean;
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: dragId ?? `inert:${player.id}`,
@@ -73,6 +76,7 @@ export default function Sticker({
       image={image}
       ground={ground}
       index={index}
+      flag={flag}
     />
   );
 }
@@ -80,7 +84,8 @@ export default function Sticker({
 /**
  * The sticker itself, with no behaviour: the photo on its ground, the
  * plate, the number. The board wraps it in a draggable; the home page and
- * the wall draw it as it is.
+ * the wall draw it as it is. A player with no good photo is never drawn as a
+ * faceless figure: the name takes the photo's place, larger (`sticker--named`).
  */
 export function StickerFace({
   player, image, ground, index, className = '', ref, flag = true, ...rest
@@ -96,18 +101,19 @@ export function StickerFace({
 } & Omit<React.HTMLAttributes<HTMLDivElement>, 'className'>) {
   const name = plateName(player.id, player.name).toUpperCase();
   const seam = ground.liveA && ground.liveB && ground.a !== ground.b;
-  const fit = !image ? 'kit' : image.fit;
+  const shot = image && image.fit !== 'kit' ? image : null;
+  const plate = plateFit(name);
   return (
-    <div ref={ref} {...rest} className={`sticker${fit !== 'kit' ? ' sticker--shot' : ''} ${className}`} title={player.name}>
-      <div className={`sticker__photo sticker__photo--${fit}`}>
+    <div ref={ref} {...rest} className={`sticker ${shot ? 'sticker--shot' : 'sticker--named'} ${className}`} title={player.name}>
+      <div className={`sticker__photo sticker__photo--${shot?.fit ?? 'kit'}`}>
         <span className={`sticker__half sticker__half--a ${ground.liveA ? 'is-live' : ''}`} style={{ background: ground.a }} aria-hidden />
         <span className={`sticker__half sticker__half--b ${ground.liveB ? 'is-live' : ''}`} style={{ background: ground.b }} aria-hidden />
         <span className={`sticker__seam ${seam ? 'is-live' : ''}`} aria-hidden />
-        {!image || image.fit === 'kit' ? <KitCard club={image?.club} ground={ground} /> : <img src={image.url} alt="" draggable={false} />}
+        {shot ? <img src={shot.url} alt="" draggable={false} /> : <KitCrest club={image?.club} ground={ground} />}
         {flag && process.env.NODE_ENV === 'development' && image?.fit === 'box' ? <FlagPhoto id={player.id} /> : null}
       </div>
       <div className="sticker__plate">
-        <span className={`sticker__name ${name.length > 10 ? 'sticker__name--long' : ''}`}>{name}</span>
+        <span className={`sticker__name ${name.length > 10 ? 'sticker__name--long' : ''} ${plate.className}`} style={plate.style}>{name}</span>
         {index !== undefined ? <span className="sticker__no">{index}</span> : null}
       </div>
     </div>
@@ -136,25 +142,17 @@ function FlagPhoto({ id }: { id: string }) {
 }
 
 /**
- * The kit card, for a player with no good photo: an anonymous head and
- * shoulders, framed like a real cutout (face in the same box, body off the
- * bottom edge), on whatever the sticker stands on: grey, or the grade's
- * material once a case seals it. The club crest sits small in the top-right
- * corner on a white disc, and only on a solid live ground: a pick's ground is
- * neutral until the seal, and a crest there would name a club before the board
- * has judged it.
+ * The club's crest on a card with no photo, small in the top-right corner on a
+ * white disc, and only on a solid live ground: a pick's ground is neutral until
+ * the seal, and a crest there would name a club before the board has judged it.
  */
-export function KitCard({ club, ground }: { club?: string; ground: Ground }) {
-  const crest = club && ground.liveA && ground.liveB && ground.a === ground.b;
-  return (
-    <>
-      <span className="sticker__kit" aria-hidden />
-      {crest ? <img className="sticker__crest" src={crestPath(club)} alt="" draggable={false} /> : null}
-    </>
-  );
+function KitCrest({ club, ground }: { club?: string; ground: Ground }) {
+  return club && ground.liveA && ground.liveB && ground.a === ground.b
+    ? <img className="sticker__crest" src={crestPath(club)} alt="" draggable={false} />
+    : null;
 }
 
-/** The silhouette. Head and shoulders, filling the frame from the floor. */
+/** The silhouette of an empty slot (never of a player). Head and shoulders, filling the frame from the floor. */
 export function Figure({ tone }: { tone: string }) {
   return (
     <svg className="sticker__figure" viewBox="0 0 80 100" aria-hidden preserveAspectRatio="xMidYMax slice">

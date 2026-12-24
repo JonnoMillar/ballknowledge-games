@@ -19,7 +19,7 @@ import type { NameEntry } from '../src/lib/chain/client';
  * this component adds nothing of its own.
  */
 export default function SearchSheet({
-  slot, between, current, index, taken, onPick, onRemove, onClose, title,
+  slot, between, current, index, taken, onPick, onRemove, onClose, title, terse = false,
 }: {
   /** The slot being filled. Null closes the sheet. */
   slot: number | null;
@@ -36,6 +36,8 @@ export default function SearchSheet({
   onClose: () => void;
   /** The sheet's heading; a board names the slot. */
   title?: string;
+  /** The daily run: no line before a name is typed, and a short one when nobody has it. */
+  terse?: boolean;
 }) {
   const open = slot !== null;
   const [query, setQuery] = useState('');
@@ -92,7 +94,7 @@ export default function SearchSheet({
             ref={input}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={index ? 'Name a player' : 'Loading the album…'}
+            placeholder={index ? 'Name a player' : terse ? 'Loading…' : 'Loading the album…'}
             disabled={!index}
             autoComplete="off"
             autoCorrect="off"
@@ -107,12 +109,12 @@ export default function SearchSheet({
         </div>
 
         <div className="finder__body">
-          {query.trim() === '' ? (
+          {query.trim() === '' ? terse ? null : (
             <p className="finder__empty">
               Type a name. Nothing is suggested: the album holds {index ? index.length.toLocaleString() : 'every'} players and the recall is the game.
             </p>
           ) : results.length === 0 ? (
-            <p className="finder__empty">Nobody by that name in the album. Try a surname on its own.</p>
+            <p className="finder__empty">{terse ? 'Nobody by that name' : 'Nobody by that name in the album. Try a surname on its own.'}</p>
           ) : (
             <div className="finder__grid">
               {results.map((p) => {
@@ -126,7 +128,7 @@ export default function SearchSheet({
                     onClick={() => onPick(p.id)}
                     aria-label={inChain ? `${p.name}, already on the board` : `Place ${p.name}`}
                   >
-                    <Sticker player={p} image={p.image} ground={neutral()} />
+                    <Sticker player={p} image={p.image} ground={neutral()} flag={false} />
                     <span className="result__name">{p.name}</span>
                     {inChain ? <span className="result__taken">On the board</span> : null}
                   </button>

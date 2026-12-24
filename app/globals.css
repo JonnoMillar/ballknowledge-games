@@ -434,17 +434,6 @@ button { font-family: inherit; }
 /* Dev only: the "wrong photo" button (Sticker.tsx FlagPhoto), on hover. */
 .sticker__flag { display: none; position: absolute; z-index: 4; inset: 4px auto auto 4px; padding: 3px 7px; border: 0; border-radius: 3px; background: var(--ink); color: #fff; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
 .sticker:hover .sticker__flag, .sticker__flag:focus-visible { display: block; }
-/* The kit card: an anonymous figure on the ground (grey, or the grade's material). The figure
-   is a mask (--kit-url, set by a preview to try another; /kit-figure.png is the one that ships). */
-.sticker__kit {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: var(--kit-ink, rgba(20, 18, 16, 0.8));
-  filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.35));
-  -webkit-mask: var(--kit-url, url(/kit-figure.png)) 50% 100% / 100% auto no-repeat;
-  mask: var(--kit-url, url(/kit-figure.png)) 50% 100% / 100% auto no-repeat;
-}
 .sticker__photo > .sticker__crest {
   position: absolute;
   z-index: 2;
@@ -512,6 +501,12 @@ button { font-family: inherit; }
   min-width: 0;
 }
 .sticker__name--long { font-size: 12.5px; }
+/* No photo, so no face: the ground fills the card and the name lies across its middle, sized from its letters (name-fit.ts). */
+.sticker--named { container-type: inline-size; }
+.sticker--named .sticker__photo { position: absolute; inset: 4px; width: auto; aspect-ratio: auto; }
+.sticker--named .sticker__plate { position: relative; box-sizing: border-box; min-height: calc((100cqw) * 1.25 + 31px); padding: 0; align-items: center; justify-content: center; }
+.sticker--named .sticker__name { flex: 1; padding: .5em 4px; background: var(--sticker); text-align: center; white-space: normal; text-wrap: balance; overflow: visible; line-height: 1.02; font-size: min(30px, 82cqw / (var(--len) * .56)); }
+.sticker--named .sticker__no { position: absolute; right: 6px; bottom: 9px; color: var(--ink); }
 .sticker__no {
   font-family: var(--font-display), Impact, sans-serif;
   font-weight: 700;

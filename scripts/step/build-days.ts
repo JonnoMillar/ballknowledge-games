@@ -8,8 +8,9 @@
  * Reads only committed files, so a rerun writes the same days.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { addDays, buildWorld, daysBetween, EPOCH, extend, MIN_AHEAD, problems, TOP_UP, type StoredDay } from '../../games/step/lib/day';
+import { addDays, buildWorld, daysBetween, EPOCH, extend, MIN_AHEAD, PHOTO_FROM, problems, TOP_UP, type StoredDay } from '../../games/step/lib/day';
 import { fieldOf, stepsOf, type Views } from '../../games/step/lib/rules';
+import { checkedPhotos } from '../../src/lib/portraits';
 import type { Player } from '../../src/lib/chemistry/types';
 import type { ClubRecord } from '../../src/lib/clubs';
 
@@ -18,9 +19,14 @@ export const RULER = 'games/step/data/ruler.json';
 
 const pool = JSON.parse(readFileSync('data/pool.json', 'utf8')) as Player[];
 const clubs = JSON.parse(readFileSync('data/clubs.json', 'utf8')) as Record<string, ClubRecord>;
-const world = buildWorld(pool, JSON.parse(readFileSync('data/player-views.json', 'utf8')) as Views);
+const photos = checkedPhotos(JSON.parse(readFileSync('data/portraits.json', 'utf8')) as Record<string, { source: string; url?: string }>);
+const world = buildWorld(pool, JSON.parse(readFileSync('data/player-views.json', 'utf8')) as Views, photos);
 const today = new Date().toISOString().slice(0, 10);
-const days: StoredDay[] = existsSync(DAYS) ? (JSON.parse(readFileSync(DAYS, 'utf8')) as StoredDay[]) : [];
+const stored: StoredDay[] = existsSync(DAYS) ? (JSON.parse(readFileSync(DAYS, 'utf8')) as StoredDay[]) : [];
+
+// A day nobody can play yet whose given has no checked photo (the rule is new, or the photo was withdrawn) is dealt again, with every day after it.
+const cut = stored.findIndex((d) => d.date >= PHOTO_FROM && d.date > addDays(today, 1) && d.players.some((p) => !photos.has(p)));
+const days = cut < 0 ? stored : stored.slice(0, cut);
 
 // The ruler (lens and bar) follows the pool and the year: rewritten on every run (tests/server.test.ts checks it is current).
 writeFileSync(RULER, `${JSON.stringify(world.ruler)}

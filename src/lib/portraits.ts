@@ -80,3 +80,7 @@ export function portraitUrls(
   }
   return out;
 }
+
+/** The players with one of our checked photos (a processed cutout). Takes data/portraits.json, so no page carries the list. */
+export const checkedPhotos = (portraits: Readonly<Record<string, { source: string; url?: string }>>): Set<string> =>
+  new Set(Object.entries(portraits).filter(([, p]) => p.source === 'processed' && p.url).map(([id]) => id));

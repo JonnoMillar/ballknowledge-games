@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Pitch from './Pitch';
 import FullTime from './FullTime';
+import { nameLetters } from '../../../src/lib/name-fit';
 import { localDate, longDate } from '../../../src/lib/daily';
 import { nextPack, readStore, record, recordThrow, type Store, type Throw } from '../lib/progress';
 import { points, ring, RING_NAME } from '../lib/score';
@@ -154,7 +155,7 @@ export function GoalCard({ goal, small }: { goal: Card; small: boolean }) {
   return (
     <section className={`pin__card${small ? ' pin__card--small' : ''}`}>
       {small ? null : <span className="pin__comp">{goal.competition}</span>}
-      <h1 className="pin__scorer display">{goal.scorer}</h1>
+      <h1 className="pin__scorer display" style={{ ['--len' as string]: nameLetters(goal.scorer, 9) }}>{goal.scorer}</h1>
       <span className="pin__match">{goal.match}, {longDate(goal.date)}</span>
       {small ? null : <p className="pin__line">{goal.line}</p>}
     </section>

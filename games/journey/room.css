@@ -1,0 +1,184 @@
+/* The room (Room.tsx): the home page in front of the games. The picture carries the room and its light; this only
+   lays live things on it. Positions come from room-layout.ts, in --u (one unit of the picture). */
+.rm { --gold: #F5A81C; --rink: #0B2140; --cream: #FBF1DD; --wood: url(/journey/room/walnut.webp);
+  position: absolute; inset: 0; z-index: 9; overflow: hidden; overflow: clip; /* clip: focus inside it must never scroll the room */ background: #0B4A4F; color: var(--cream); font: 700 15px/1.4 var(--b); user-select: none; -webkit-user-select: none; }
+.rm button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rm :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.rm img { display: block; }
+
+.rm-world { position: absolute; width: 0; height: 0; will-change: transform; opacity: 0; transition: opacity 360ms var(--ease); }
+.rm.is-ready .rm-world { opacity: 1; }
+.rm-world > * { position: absolute; }
+.rm-pic { max-width: none; }
+.rm-pic.is-over { transform: scaleX(-1); }
+
+/* The day in chalk: one layer, and the window's light and the board's grain fall on all of it through the mask. */
+.rm-chalk { -webkit-mask: var(--light) 0 0 / 100% 100%; mask: var(--light) 0 0 / 100% 100%; }
+.rm-chalk > * { position: absolute; }
+.rm-route { inset: 0; overflow: visible; pointer-events: none; filter: url(#rm-rough); }
+.rm-route path { fill: none; stroke: var(--cream); stroke-linecap: round; stroke-linejoin: round; }
+.rm-route .to { opacity: .7; transition: opacity 300ms var(--ease) 200ms; }
+.rm-route .to:not(.is-head) { stroke-dasharray: 11 14; }
+.rm-route .on { stroke-dasharray: 1.02; stroke-dashoffset: 1.02; opacity: 0; transition: stroke-dashoffset 420ms cubic-bezier(.5,.1,.3,1) calc(var(--i) * 90ms), opacity 1ms linear calc(var(--i) * 90ms); }
+.rm-route .on.is-head { transition-duration: 160ms, 1ms; transition-delay: calc(var(--i) * 90ms + 380ms); }
+.rm-route .is-walked .on { stroke-dashoffset: 0; opacity: 1; }
+.rm-route .is-walked .to { opacity: 0; }
+
+/* The games. */
+.rm-mag { transition: transform 220ms var(--ease); }
+.rm-mag > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.rm.is-ready .rm-mag > img, .rm.is-ready .rm-name { animation: rm-drawn 460ms cubic-bezier(.45,.1,.3,1) calc(var(--i) * 70ms) backwards; }
+@keyframes rm-drawn { from { clip-path: inset(-20% 110% -20% -10%); } to { clip-path: inset(-20% -20% -20% -10%); } }
+.rm-mag::after { content: ''; position: absolute; inset: 0 0 -26%; }
+.rm-mag .ring { position: absolute; inset: -15% -10%; width: 120%; height: 126%; overflow: visible; }
+.rm-mag .ring path { fill: none; stroke: var(--gold); stroke-width: max(calc(7 * var(--u)), 3.5px); stroke-linecap: round; vector-effect: non-scaling-stroke; filter: url(#rm-rough); }
+.rm-mag .ring { animation: rm-ring 620ms cubic-bezier(.5,.05,.25,1) 520ms backwards; }
+@keyframes rm-ring { from { clip-path: polygon(50% 50%, 70% -20%, 70% -20%, 70% -20%, 70% -20%, 70% -20%, 70% -20%); }
+  25% { clip-path: polygon(50% 50%, 70% -20%, -20% -20%, -20% -20%, -20% -20%, -20% -20%, -20% -20%); }
+  50% { clip-path: polygon(50% 50%, 70% -20%, -20% -20%, -20% 120%, -20% 120%, -20% 120%, -20% 120%); }
+  75% { clip-path: polygon(50% 50%, 70% -20%, -20% -20%, -20% 120%, 120% 120%, 120% 120%, 120% 120%); }
+  to { clip-path: polygon(50% 50%, 70% -20%, -20% -20%, -20% 120%, 120% 120%, 120% -20%, 70% -20%); } }
+.rm-name { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 28%); white-space: nowrap; font: 400 var(--name)/1 var(--hand); -webkit-text-stroke: .022em currentColor; color: var(--cream); }
+.rm-mag.is-next .rm-name { color: var(--gold); transform: translate(-50%, 42%); }
+/* A finished game's mark, chalked over its corner. */
+.rm-score { position: absolute; left: 0; top: 0; transform: translate(-30%, -36%) rotate(-5deg); display: flex; align-items: baseline; gap: .12em; font: 400 calc(var(--name) * 1.3)/1 var(--hand); -webkit-text-stroke: .025em currentColor; color: #8FE6A4; }
+.rm-mag.is-pin .rm-score { left: auto; right: 94%; transform: translateY(-20%) rotate(-5deg); }
+.rm-mag.is-last .rm-score { left: 36%; top: 26%; }
+.rm-score svg { width: .72em; height: .72em; overflow: visible; }
+.rm-score path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+.rm-goal { display: grid; place-items: center; }
+.rm-net { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: url(#rm-rough); }
+.rm-net path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: var(--cream); }
+.rm-net .net path { stroke: #6FC3FF; stroke-width: 2.4; opacity: .75; }
+.rm-net .post { stroke-width: 9; }
+.rm-net .line { stroke-width: 4; stroke: #8FE6A4; }
+.rm-goal b { position: relative; font: 400 calc(var(--name) * 2.5)/1 var(--hand); color: var(--gold); transform: translateY(4%); }
+.rm button.rm-goal b { font-size: calc(var(--name) * 2.05); }
+
+.rm-lcd { display: grid; place-items: center; }
+.rm-lcd svg { width: 84%; height: auto; fill: #131C14; }
+
+/* The shirt: colour through two masks, the lettering, then the blank cloth multiplied over it all. */
+.rm-kit, .rm-kit > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rm-kit canvas { pointer-events: none; }
+.rm-kit.is-live img { visibility: hidden; }
+.rm-shirt { filter: drop-shadow(calc(12 * var(--u)) calc(9 * var(--u)) calc(8 * var(--u)) rgba(0,30,34,.55)); }
+.rm-shirt.is-up { visibility: hidden; }
+
+.rm-bob { filter: drop-shadow(calc(13 * var(--u)) calc(5 * var(--u)) calc(8 * var(--u)) rgba(30,10,0,.5)); }
+.rm-bob img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rm-bob .hd { transform-origin: 50% 48.5%; }
+.rm-bob::before { content: ''; position: absolute; left: 4%; right: -14%; bottom: -1.5%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(30,10,0,.75), transparent); }
+
+.rm-lab { transform: translate(-50%, -50%); font-family: var(--b); font-weight: 800; line-height: 1; text-align: center; white-space: nowrap; color: var(--cream); pointer-events: none; }
+.rm-lab.is-ink { color: var(--rink); line-height: 1.15; }
+.rm-binders:focus-visible, .rm-binder:focus-visible { outline-offset: 0; }
+/* Point at a binder and its day slides up out of it on a slip of paper. */
+.rm-binder .slot { position: absolute; left: 50%; bottom: 99%; width: max(calc(88 * var(--u)), 78px); height: max(calc(66 * var(--u)), 58px); transform: translateX(-50%); overflow: hidden; pointer-events: none; }
+.rm-binder .slip { position: absolute; inset: 6px 7px 0; display: grid; align-content: center; justify-items: center; gap: 5px; color: var(--rink); background: #F6F1E4 url(/journey/parts/card-stock.webp) 0 0 / 453px; border-radius: 2px 2px 0 0; box-shadow: 0 0 5px rgba(0,20,24,.55); transform: translateY(104%); transition: transform 220ms var(--ease); }
+.rm-binder i { font: 400 max(calc(21 * var(--u)), 18px)/.9 var(--hand); -webkit-text-stroke: .02em currentColor; }
+.rm-binder b { font: 900 max(calc(17 * var(--u)), 14px)/1 var(--h); }
+.rm-binder:focus-visible .slip { transform: none; }
+
+/* The desk pad, in biro. */
+.rm-pad { display: flex; flex-direction: column; justify-content: center; gap: .32em; box-sizing: border-box; padding: 0 .7em; font-family: var(--hand); line-height: 1; color: #1E3C8C; text-decoration: none; white-space: nowrap; }
+.rm-pad b { font-weight: 400; font-size: 1.12em; color: var(--rink); text-align: center; padding-bottom: .3em; border-bottom: 1.5px solid rgba(30,60,140,.35); }
+.rm-pad span { display: flex; justify-content: space-between; }
+.rm-pad i { font-style: normal; color: var(--rink); }
+
+/* The words painted on the beam and the desk's front: the grain shows through them. */
+.rm-bar, .rm-foot { position: absolute; left: 0; right: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; }
+.rm-wm, .rm-foot h1 { -webkit-mask: url(/journey/room/paint.webp) 0 0 / 700px 70px; mask: url(/journey/room/paint.webp) 0 0 / 700px 70px; }
+.rm-bar { top: 0; height: var(--head); padding: 0 28px; }
+.rm--desk .rm-bar { justify-content: flex-end; }
+.rm--desk .rm-wm { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.rm-wm { display: flex; align-items: center; min-height: 44px; padding: 0 4px; font: 900 clamp(26px, calc(var(--head) * .56), 46px)/1 var(--h); text-decoration: none; }
+.rm .rm-link { height: 44px; display: flex; align-items: center; padding: 0 4px; font: 800 clamp(15px, 1.05vw, 22px)/1 var(--b); color: var(--cream); text-decoration: none; }
+.rm-foot { bottom: 0; height: var(--foot); padding: 0 48px; gap: 18px; }
+.rm--board .rm-foot { background: #3B1A10 url(/journey/room/walnut.webp) center / cover; box-shadow: 0 -3px 8px rgba(20,6,0,.45); }
+.rm-foot h1 { margin: 0; font: 900 clamp(24px, min(2.5vw, calc(var(--foot) * .46)), 46px)/1 var(--h); text-wrap: balance; }
+.rm--desk .rm-foot { justify-content: center; gap: 36px; padding-left: max(48px, calc(1500px - 100vw)); /* clear of the leaf */ }
+.rm--desk .rm-foot br { display: none; }
+.rm .rm-start { flex: none; min-height: 52px; min-width: 168px; padding: 0 26px; border-radius: 10px; background: var(--gold); color: var(--rink); font: 900 clamp(24px, 1.6vw, 34px)/1 var(--h); transition: transform 120ms var(--ease), filter 120ms var(--ease); }
+.rm .rm-start:active { transform: translateY(2px); }
+.rm--phone .rm-bar { padding: 0 14px; }
+.rm--phone .rm-wm { font-size: 23px; }
+.rm--phone .rm-foot { padding: 0 18px; }
+.rm--phone .rm-foot h1 { font-size: 22px; }
+.rm--phone .rm-start { min-height: 46px; min-width: 0; padding: 0 22px; font-size: 20px; }
+
+.rm--desk.rm--board .rm-bar { padding: 0 20px; }
+.rm--desk.rm--board .rm-wm { font-size: 22px; }
+.rm--desk.rm--board .rm-foot { padding: 0 20px; }
+.rm--desk.rm--board .rm-foot h1 { font-size: 24px; }
+.rm--desk.rm--board .rm-start { min-height: 46px; font-size: 20px; }
+
+/* Short screens: what the shelf held. */
+.rm-shade { position: absolute; inset: 0; }
+.rm-menu { position: absolute; right: 10px; top: calc(var(--head) + 6px); min-width: 200px; padding: 6px; border-radius: 8px; background: var(--cream); box-shadow: 0 14px 34px rgba(0,10,20,.55); animation: rm-drop 180ms var(--ease) both; }
+.rm-menu > * { display: flex; align-items: center; width: 100%; box-sizing: border-box; height: 46px; padding: 0 12px; border-radius: 5px; color: var(--rink); font: 800 16px/1 var(--b); text-decoration: none; }
+.rm .rm-menu > button { color: var(--rink); height: 46px; padding: 0 12px; font: 800 16px/1 var(--b); }
+.rm-menu.is-week { min-width: 232px; white-space: nowrap; }
+.rm-menu.is-week[style] { transform: translateX(-50%); animation-name: rm-rise; }
+.rm-menu.is-week > a { justify-content: space-between; gap: 18px; height: 44px; }
+.rm-menu.is-week b { font: 900 16px/1 var(--h); }
+@keyframes rm-rise { from { opacity: 0; transform: translate(-50%, 10px); } }
+@keyframes rm-drop { from { opacity: 0; transform: translateY(-8px); } }
+
+/* The shirt taken down, his card beside it. */
+.rm-story { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 3vw; padding: 24px; background: rgba(6,22,26,.82); }
+.rm-story .held { position: relative; flex: none; width: min(46vw, 78vh); aspect-ratio: 1; transform-origin: 0 0; filter: drop-shadow(0 22px 26px rgba(0,0,0,.5)); }
+.rm-story article { position: relative; box-sizing: border-box; width: min(360px, 38vw); max-height: 100%; overflow: auto; padding: 26px 26px 20px; border-radius: 10px; background: var(--cream); color: var(--rink); box-shadow: 0 18px 40px rgba(0,0,0,.45); user-select: text; }
+.rm-story .crest { position: absolute; right: 20px; top: 22px; width: 62px; font: 800 13px/1 var(--b); text-align: center; font-variant-numeric: tabular-nums; }
+.rm-story .crest img { display: block; width: 48px; height: 48px; margin: 0 auto 6px; object-fit: contain; }
+.rm-story h2 { margin: 0 72px 0 0; font: 900 32px/1 var(--h); text-wrap: balance; }
+.rm-story .who { margin: 8px 0 0; font: 700 14px/1.2 var(--b); opacity: .75; }
+.rm-story .big { margin: 18px 0 0; font: 700 15px/1.3 var(--b); }
+.rm-story .big b { display: block; font: 900 52px/1 var(--h); }
+.rm-story ol { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1.5px solid rgba(16,27,51,.16); display: grid; gap: 7px; }
+.rm-story li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; font: 700 14px/1.2 var(--b); }
+.rm-story li.is-shirt { font-weight: 800; }
+.rm-story li img { width: 22px; height: 22px; object-fit: contain; }
+.rm-story li em { font-style: normal; font-variant-numeric: tabular-nums; }
+.rm .rm-story article button { margin-top: 20px; width: 100%; min-height: 46px; border-radius: 7px; background: var(--rink); color: var(--cream); font: 900 17px/1 var(--h); }
+@media (max-aspect-ratio: 85/100) {
+  .rm-story { flex-direction: column; gap: 4px; padding: 12px 16px; }
+  .rm-story .held { width: min(66vw, 40vh); }
+  .rm-story article { width: min(380px, 100%); max-height: none; flex: 0 1 auto; padding: 18px 18px 16px; }
+  .rm-story .crest { right: 12px; top: 16px; }
+  .rm-story .crest img { width: 42px; height: 42px; }
+  .rm-story h2 { margin-right: 60px; font-size: 24px; }
+  .rm-story .who { margin-top: 5px; }
+  .rm-story .big { margin-top: 10px; display: flex; align-items: baseline; gap: 8px; }
+  .rm-story .big b { font-size: 36px; }
+  .rm-story ol { grid-template-columns: 1fr 1fr; gap: 5px 14px; margin-top: 10px; padding-top: 10px; }
+  .rm-story li { grid-template-columns: 18px minmax(0, 1fr) auto; gap: 5px; font-size: 12.5px; letter-spacing: -.01em; }
+  .rm-story li img { width: 18px; height: 18px; }
+  .rm-story li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rm .rm-story article button { margin-top: 13px; }
+}
+@media (max-aspect-ratio: 85/100) and (min-height: 720px) {
+  .rm-story ol { grid-template-columns: 1fr; gap: 5px; }
+  .rm-story li { gap: 8px; font-size: 14px; letter-spacing: 0; }
+}
+
+@media (hover: hover) {
+  .rm-binder:hover .slip { transform: none; }
+  button.rm-mag:hover { transform: scale(1.05) rotate(-1deg); }
+  .rm .rm-start:hover { filter: brightness(1.06); }
+  .rm .rm-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  .rm .rm-menu > :hover { background: rgba(16,27,51,.09); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rm *, .rm *::before { animation: none !important; transition: none !important; }
+}
+
+/* Dev buttons stay out of the picture until pointed at. */
+.jy.is-home .jy-dev { z-index: 10; opacity: 0; bottom: auto; top: 60px; }
+.jy.is-home .jy-dev:hover { opacity: 1; }
+@media (max-width: 700px) { .jy.is-home .jy-dev { display: none; } }
+
+/* The board behind the games: its pictures load only once a game or the report is opened, so it fades up when they land. */
+.jy-scene { transition: opacity 260ms var(--ease); }
+.jy-scene:not(.is-lit) { opacity: 0; }

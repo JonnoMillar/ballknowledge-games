@@ -1,25 +1,23 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { backName, shirtOfDay } from '../server';
+import { SHIRTS, shirtOfDay } from '../server';
 
-describe('the shirt on the chair', () => {
-  it('prints the surname as a kit does', () => {
-    expect(backName('Vitor Roque')).toBe('ROQUE');
-    expect(backName('Neymar')).toBe('NEYMAR');
+const day = (i: number) => new Date(Date.UTC(2026, 11, 23 + i)).toISOString().slice(0, 10);
+
+describe('the shirt of the day', () => {
+  it('starts with Saka and goes round, one a day, back as well as forward', async () => {
+    expect((await shirtOfDay(day(0)))!.back).toBe('SAKA');
+    expect((await shirtOfDay(day(SHIRTS.length)))!.back).toBe('SAKA');
+    expect((await shirtOfDay(day(-1)))!.back).toBe(SHIRTS.at(-1)!.back);
   });
 
-  it('picks the same real player for a date, with a short finished Barcelona spell', async () => {
-    const a = await shirtOfDay('2026-12-07'), b = await shirtOfDay('2026-12-07');
-    expect(a).not.toBeNull();
-    expect(b?.id).toBe(a?.id);
-    expect(a!.barca.apps).toBeGreaterThanOrEqual(1);
-    expect(a!.barca.apps).toBeLessThanOrEqual(15);
-    expect(a!.barca.last).toBeLessThanOrEqual(2025);
-    expect(a!.clubs.some((c) => c.id === 'Q7156')).toBe(true);
-  });
-
-  it('changes name from one day to the next', async () => {
-    const ids = new Set<string>();
-    for (const d of ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10']) ids.add((await shirtOfDay(d))!.id);
-    expect(ids.size).toBeGreaterThan(1);
+  it('has a full story for every shirt: a real player with league games in that shirt', async () => {
+    for (let i = 0; i < SHIRTS.length; i++) {
+      const f = await shirtOfDay(day(i));
+      expect(f, SHIRTS[i]!.back).not.toBeNull();
+      expect(f!.club.apps).toBeGreaterThan(50);
+      expect(existsSync(`public/journey/room/shirts/${f!.img}.webp`), f!.img).toBe(true);
+      expect(f!.clubs.some((c) => c.id === f!.club.id)).toBe(true);
+    }
   });
 });

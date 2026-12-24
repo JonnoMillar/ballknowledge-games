@@ -238,6 +238,7 @@ export function Lines({ view, state, date, clockMs, next, onDone, onLocked }: {
                 player={view.players[p]!}
                 idx={p}
                 cat={cat}
+                on={date}
                 value={values ? values[p]! : null}
                 shown={shownNow}
                 roll={live}

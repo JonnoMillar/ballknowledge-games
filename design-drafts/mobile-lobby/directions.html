@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone lobby · tactics board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&family=Onest:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: 'Biro Hand'; src: url(../../public/fonts/biro-hand.woff2) format('woff2'); }
+:root { --ink: #1B2230; --paper: #FBF6EA; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F;
+  --h: 'Valley Sans', system-ui, sans-serif; --b: 'Onest', system-ui, sans-serif; --hand: 'Biro Hand', cursive; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #E7E2D8; color: var(--ink); font: 500 15px/1.45 var(--b); }
+.page { max-width: 1400px; margin: 0 auto; padding: 36px 40px 80px; }
+h1 { font: 900 34px/1 var(--h); margin: 0 0 8px; }
+h2 { font: 900 22px/1 var(--h); margin: 36px 0 18px; }
+.lede { margin: 0; color: var(--muted); max-width: 72ch; }
+.row { display: flex; gap: 34px; overflow-x: auto; padding: 8px 8px 12px; }
+figure { margin: 0; flex: none; }
+figcaption { font: 700 13px/1 var(--b); color: var(--muted); margin-top: 18px; }
+
+/* ---------- the phone ---------- */
+.ph { position: relative; overflow: hidden; border-radius: 26px; background: var(--ink); color: var(--paper); box-shadow: 0 0 0 8px #0d1015, 0 18px 40px rgba(0,0,0,.25); }
+.bar { position: absolute; z-index: 20; inset: 0 0 auto; height: 56px; background: var(--ink); display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 16px; }
+.wm { font: 900 22px/1 var(--h); color: var(--att); letter-spacing: -.01em; }
+.wm span { color: var(--paper); }
+.allg { font: 800 12px/1 var(--b); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: var(--paper); border-radius: 5px; padding: 10px 11px; }
+.board { position: absolute; inset: 56px 0 0; background: #26334a; }
+.draw { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* the pitch and the move, drawn on the board */
+.pitch { fill: none; stroke: rgba(251,246,234,.34); stroke-width: 1.5; }
+.stripe { fill: #2b3951; }
+.net { fill: none; stroke: rgba(251,246,234,.2); stroke-width: 1; }
+.frame { fill: none; stroke: var(--paper); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.mouth { fill: #1B2230; }
+.pass { fill: none; stroke: var(--paper); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.pass.todo { stroke-width: 2; stroke-dasharray: 1 7; opacity: .75; }
+
+/* a magnet: bright from the start, whatever its state */
+.mag { position: absolute; z-index: 5; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; display: grid; place-items: center;
+  background: var(--paper); color: var(--ink); box-shadow: 0 3px 0 #b5aa93, 0 7px 10px rgba(6,10,18,.45); }
+.mag svg.ic { width: 54%; height: 54%; }
+/* played: the magnet has a tick clipped to its edge and its mark written beside it */
+.tick.l { left: -5px; }
+.tick.r { right: -5px; }
+.tick { position: absolute; bottom: -5px; width: 23px; height: 23px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--paper); display: grid; place-items: center; }
+.tick svg { width: 13px; height: 13px; }
+.mk { position: absolute; z-index: 6; font: 400 42px/1 var(--hand); -webkit-text-stroke: .7px var(--paper); color: var(--paper); transform: translate(-50%, -50%) rotate(-4deg); }
+/* next: bigger, ringed, and the one yellow magnet, matching the button that plays it */
+.mag.next { width: var(--dn); height: var(--dn); margin: calc(var(--dn) / -2) 0 0 calc(var(--dn) / -2); background: var(--att); box-shadow: 0 4px 0 var(--att-deep), 0 8px 12px rgba(6,10,18,.45); }
+.mag.next::after { content: ''; position: absolute; inset: -11px; border: 3.5px solid var(--paper); border-radius: 50%; transform: translateY(2px); }
+
+.report { position: absolute; z-index: 6; transform: translate(-50%, -50%); }
+.report svg.ic { display: block; width: 30px; height: 30px; }
+.val { position: absolute; z-index: 6; transform: translate(-50%, -50%); font: 900 30px/1 var(--h); white-space: nowrap; }
+.val svg { position: absolute; left: -11%; top: -28%; width: 122%; height: 152%; overflow: visible; }
+.val path { fill: none; stroke: var(--paper); stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+.foot { position: absolute; z-index: 8; left: 22px; right: 22px; bottom: 24px; }
+.q { font: 900 24px/1 var(--h); white-space: nowrap; letter-spacing: -.01em; }
+.sub { font: 700 14px/1 var(--b); margin-top: 9px; color: rgba(251,246,234,.78); }
+.go { text-align: center; margin-top: 16px; font: 900 22px/1 var(--h); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--att); border-radius: 7px; padding: 17px 0 15px; box-shadow: 0 5px 0 var(--att-deep); }
+.w375 .q { font-size: 23px; }
+.foot.rest { bottom: 74px; }
+.w375 .foot.rest { bottom: 58px; }
+.w375 .foot { bottom: 20px; }
+.w375 .go { margin-top: 13px; padding: 15px 0 13px; }
+.w375 .mk { font-size: 37px; }
+.w375 .val { font-size: 27px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Phone lobby: the tactics board</h1>
+  <p class="lede">Every magnet is bright from the start. Finished games get a tick and their mark, and the next game is the big ringed one. The icons are placeholders.</p>
+  <h2>390 × 844</h2>
+  <div class="row" id="big"></div>
+  <h2>375 × 667</h2>
+  <div class="row" id="small"></div>
+</div>
+
+<script>
+const ORDER = ['spoofed', 'step', 'pin', 'mole', 'order', 'season'];
+const SC = { spoofed: 83, step: 61, pin: 44, mole: 90, order: 70, season: 55 };
+/* placeholder icons, 24 grid */
+const IC = {
+  spoofed: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5.5 5.5"/>',
+  step: '<rect x="1.8" y="7.5" width="12" height="9" rx="4.5"/><rect x="10.2" y="7.5" width="12" height="9" rx="4.5"/>',
+  pin: '<path d="M12 21.5s-6.8-6.6-6.8-11.7a6.8 6.8 0 0 1 13.6 0c0 5.100-6.800 11.700-6.800 11.700z"/><circle cx="12" cy="9.800" r="2.300"/>',
+  mole: '<path d="M8.500 3.500L3 6.500l2 4.500 2-.8V20.500h10V10.200l2 .8 2-4.500-5.500-3a3.500 3.500 0 0 1-7 0z"/><path d="M10 13l4 4M14 13l-4 4"/>',
+  order: '<path d="M4.500 20v-5M9.500 20v-8.500M14.500 20V8M19.500 20V4"/>',
+  season: '<path d="M3.500 3v17.500H21"/><path d="M7 15l3.500-5 3.500 2.500L20 5"/>',
+  report: '<path d="M5.500 2.500h9l4 4v15h-13z"/><path d="M9 11h6M9 14.500h6M9 18h3.500"/>',
+};
+const icon = (id) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${IC[id]}</svg>`;
+const tickOn = (side) => `<span class="tick ${side}"><svg viewBox="0 0 24 24" fill="none" stroke="#FBF6EA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5.500 5.500L20 6.500"/></svg></span>`;
+const RING = '<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M88 9 C 70 -2, 20 0, 7 12 C -4 24, 14 38, 50 38 C 86 38, 101 26, 92 12 C 88 6, 76 3, 64 3"/></svg>';
+
+/* one layout, two sizes: board height is the window less the 56 px bar */
+const SIZE = {
+  big:   { w: 390, h: 844, goal: [195, 18, 156, 62], top: 80, bottom: 624, y0: 566, y1: 178, d: 60, dn: 78, cls: '' },
+  small: { w: 375, h: 667, goal: [187.5, 10, 144, 50], top: 60, bottom: 468, y0: 424, y1: 134, d: 50, dn: 64, cls: 'w375' },
+};
+const SWING = [-74, 70, -62, 72, -70, 58];
+
+function lobby(state, S) {
+  const done = { start: 0, mid: 3, end: 6 }[state], cx = S.w / 2, H = S.h - 56;
+  const P = ORDER.map((_, k) => [cx + SWING[k], S.y0 + ((S.y1 - S.y0) * k) / 5]);
+  const [gx, gy, gw, gh] = S.goal, gl = gx - gw / 2, gr = gx + gw / 2, L = 20, R = S.w - 20;
+
+  /* pitch: mown stripes, lines, the goal and its net */
+  let g = '';
+  const band = (S.bottom - S.top) / 8;
+  for (let k = 0; k < 8; k += 2) g += `<rect class="stripe" x="${L}" y="${S.top + k * band}" width="${R - L}" height="${band}"/>`;
+  const mid = (S.top + S.bottom) / 2 + 30, bw = 112, bh = S.cls ? 50 : 66;
+  g += `<g class="pitch"><path d="M${L} ${S.bottom}V${S.top}H${R}V${S.bottom}M${L} ${mid}H${R}"/><circle cx="${cx}" cy="${mid}" r="${S.cls ? 40 : 52}"/>`
+    + `<path d="M${cx - bw} ${S.top}v${bh}h${2 * bw}v${-bh}M${cx - 34} ${S.top + bh}a38 30 0 0 0 68 0"/></g>`;
+  g += `<rect class="mouth" x="${gl}" y="${gy}" width="${gw}" height="${gh}"/>`;
+  let net = '';
+  for (let x = gl + 12; x < gr; x += 12) net += `M${x} ${gy}V${gy + gh}`;
+  for (let y = gy + 12; y < gy + gh; y += 12) net += `M${gl} ${y}H${gr}`;
+  if (state !== 'end') g += `<path class="net" d="${net}"/>`;
+  g += `<path class="frame" d="M${gl} ${gy + gh}V${gy}H${gr}V${gy + gh}"/>`;
+
+  /* the move: solid arrows once played, dots until then */
+  const Q = [...P, [gx, gy + gh + 2]];
+  for (let k = 0; k < 6; k++) {
+    const a = Q[k], b = Q[k + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
+    const rad = (n) => (n === 6 ? 4 : (n === done && state !== 'end' ? S.dn / 2 + 19 : S.d / 2 + 9));
+    const p = [a[0] + ux * rad(k), a[1] + uy * rad(k)], q = [b[0] - ux * rad(k + 1), b[1] - uy * rad(k + 1)], played = k < done;
+    let d = `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+    if (played) { const s = 9, rot = (t) => [q[0] - s * (ux * Math.cos(t) - uy * Math.sin(t)), q[1] - s * (uy * Math.cos(t) + ux * Math.sin(t))], e = rot(.6), f = rot(-.6); d += `M${e[0].toFixed(1)} ${e[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}L${f[0].toFixed(1)} ${f[1].toFixed(1)}`; }
+    g += `<path class="pass ${played ? '' : 'todo'}" d="${d}"/>`;
+  }
+
+  let html = `<svg class="draw" viewBox="0 0 ${S.w} ${H}">${g}</svg>`;
+  ORDER.forEach((id, k) => {
+    const [x, y] = P[k], next = k === done && state !== 'end', out = SWING[k] < 0 ? -1 : 1;
+    html += `<div class="mag ${next ? 'next' : ''}" style="left:${x}px;top:${y}px">${icon(id)}${k < done ? tickOn(out < 0 ? 'l' : 'r') : ''}</div>`;
+    /* the mark goes on the outside of the move, clear of the arrows */
+    if (k < done) html += `<span class="mk" style="left:${x + out * (S.d / 2 + 29)}px;top:${y}px">${SC[id]}</span>`;
+  });
+  html += state === 'end' ? `<div class="val" style="left:${gx}px;top:${gy + gh / 2 + 2}px">£28.1m${RING}</div>` : `<div class="report" style="left:${gx}px;top:${gy + gh / 2 + 2}px">${icon('report')}</div>`;
+  html += state === 'end'
+    ? '<div class="foot rest"><div class="q">Next run in <span class="cd">08:33</span></div></div>'
+    : `<div class="foot"><div class="q">What are you worth today?</div><div class="sub">${done ? `${done} of 6 done` : '6 games · 6 min'}</div><div class="go">${done ? 'Continue' : 'Start'}</div></div>`;
+  return `<div class="ph ${S.cls}" style="width:${S.w}px;height:${S.h}px;--d:${S.d}px;--dn:${S.dn}px"><div class="bar"><div class="wm">Football<span>Scouted</span></div><div class="allg">All games</div></div><div class="board">${html}</div></div>`;
+}
+
+const CAP = { start: 'Opening', mid: 'Mid-run', end: 'After the reveal' };
+for (const id of ['big', 'small'])
+  document.getElementById(id).innerHTML = Object.keys(CAP).map((s) => `<figure>${lobby(s, SIZE[id])}<figcaption>${CAP[s]}</figcaption></figure>`).join('');
+
+const pad = (n) => String(n).padStart(2, '0');
+function tick() {
+  const now = new Date(), m = new Date(now); m.setHours(24, 0, 0, 0);
+  const t = Math.floor((m - now) / 1000);
+  document.querySelectorAll('.cd').forEach((e) => { e.textContent = `${pad(Math.floor(t / 3600))}:${pad(Math.floor(t / 60) % 60)}`; });
+}
+tick(); setInterval(tick, 10000);
+</script>
+</body>
+</html>

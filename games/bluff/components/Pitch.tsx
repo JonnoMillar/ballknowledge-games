@@ -1,5 +1,6 @@
 'use client';
 import { sameAt, type At } from '../lib/match';
+import { shortName } from '../../../src/lib/short-name';
 import type { Slot } from '../lib/types';
 import TeamBadge from './TeamBadge';
 
@@ -30,7 +31,7 @@ export default function Pitch({
   reveal?: { at: At; real: Slot; caught: boolean } | null;
 }) {
   return (
-    <div className="bf-pitch" role="group" aria-label="The XI">
+    <div className="bf-pitch" role="group" aria-label="The XI" style={{ ['--rows' as string]: lines.length }}>
       <svg className="bf-pitch__lines" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden>
         <rect x="2" y="2" width="96" height="136" rx="1" />
         <path d="M2 2h96" />
@@ -41,7 +42,7 @@ export default function Pitch({
       </svg>
       <div className="bf-pitch__crest" title={team}><TeamBadge team={team} size={38} /></div>
       {lines.map((line, l) => (
-        <div key={l} className={`bf-pitch__line${reveal && reveal.at[0] === l ? ' has-tab' : ''}`}>
+        <div key={l} className={`bf-pitch__line${reveal && reveal.at[0] === l ? ' has-tab' : ''}`} style={{ ['--n' as string]: line.length, ['--row' as string]: letters(line) }}>
           {line.map((s, k) => {
             const at: At = [l, k];
             const data = `${l}:${k}`;
@@ -79,16 +80,26 @@ function Flip({ data, fake, real, caught, edge }: { data: string; fake: Slot; re
   );
 }
 
-const last = (name: string) => name.slice(name.indexOf(' ') + 1);
+/** The line's names side by side, in letters of the big type (first names are written at about three fifths of it). */
+const letters = (line: Slot[]) => Math.round(line.reduce((n, s) => n + Math.max(last(s.name).length, 0.62 * split(s.name)[0].length), 0));
+
+/** The first name, small, and the name fans use, big; a player known by one name (Alisson) has only the big one. */
+function split(name: string): [string, string] {
+  const short = shortName(name), sp = name.indexOf(' ');
+  if (short !== name && !name.endsWith(` ${short}`)) return ['', short];
+  return short === name ? [name.slice(0, Math.max(sp, 0)), name.slice(sp + 1)] : [name.slice(0, -short.length - 1), short];
+}
+const last = (name: string) => split(name)[1];
 
 /** "Steven" small over "Gerrard" big; a one-word name is all big. */
 export function Name({ name }: { name: string }) {
-  const sp = name.indexOf(' ');
-  if (sp < 0) return <span className="bf-slot__last display">{name}</span>;
+  const [first, big] = split(name);
+  const fit = { ['--l' as string]: big.length };
+  if (!first) return <span className="bf-slot__last display" style={fit}>{big}</span>;
   return (
     <>
-      <span className="bf-slot__first">{name.slice(0, sp)}</span>
-      <span className="bf-slot__last display">{name.slice(sp + 1)}</span>
+      <span className="bf-slot__first">{first}</span>
+      <span className="bf-slot__last display" style={fit}>{big}</span>
     </>
   );
 }

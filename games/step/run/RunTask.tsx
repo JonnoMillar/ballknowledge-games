@@ -105,7 +105,7 @@ function Steps({ day, items, clockMs, next, onDone }: { day: StepDay; items: num
     <div className="step cards-grade run-task run-steps">
       <RunClock key={`clock${view}`} ms={clockMs} running={!verdict && !pending} onEnd={() => void lock(chosen?.id ?? '')} />
       <Track
-        day={shown} run={slice} view={view} chosen={chosen} hidden={revealing ? view : -1}
+        day={shown} run={slice} view={view} chosen={chosen} hidden={revealing ? view : -1} medals
         reveal={{ play: true, news: news ?? undefined, cap: RUN_REVEAL_MS, onDone: () => setRevealing(false) }}
         onOpen={() => !verdict && setSearching(true)}
       />
@@ -137,7 +137,7 @@ function Steps({ day, items, clockMs, next, onDone }: { day: StepDay; items: num
           </>
         )}
       </section>
-      <SearchSheet
+      <SearchSheet terse
         slot={searching ? view : null}
         title={`Step ${view + 1}`}
         between={step.playerFirst ? [playerName, clubName] : [clubName, playerName]}

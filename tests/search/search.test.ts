@@ -71,6 +71,11 @@ describe('search ranking', () => {
       mk('ozil', 'Mesut Özil'),
       mk('ozilx', 'Ozilio Santos'),
     ]);
-    expect(search(extra, 'ozil').map((p) => p.id)).toEqual(['ozilx', 'ozil', 'musaev']);
+    expect(search(extra, 'ozil').map((p) => p.id)).toEqual(['ozil', 'ozilx', 'musaev']);
+  });
+
+  it('puts the whole name typed above a longer one that starts with it, so Enter takes the right player', () => {
+    const extra = buildIndex([mk('messias', 'Fabricio Messias'), mk('messi', 'Lionel Messi')]);
+    expect(search(extra, 'messi').map((p) => p.id)).toEqual(['messi', 'messias']);
   });
 });

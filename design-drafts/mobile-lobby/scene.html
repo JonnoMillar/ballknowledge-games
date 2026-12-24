@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&family=Onest:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: 'Biro Hand'; src: url(../../public/fonts/biro-hand.woff2) format('woff2'); }
+:root { --ink: #1B2230; --paper: #FBF6EA; --muted: #5E574D; --att: #F5AF3E; --att-deep: #A8680F; --board: #26334a;
+  --h: 'Valley Sans', system-ui, sans-serif; --b: 'Onest', system-ui, sans-serif; --hand: 'Biro Hand', cursive; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #DDD9D0; color: var(--ink); font: 500 15px/1.5 var(--b); }
+.page { max-width: 1440px; margin: 0 auto; padding: 32px 28px 80px; }
+h1 { font: 900 34px/1 var(--h); margin: 0 0 10px; }
+h2 { font: 900 23px/1 var(--h); margin: 44px 0 6px; }
+p { margin: 0; max-width: 78ch; }
+.note { color: var(--muted); margin-bottom: 16px; }
+.switch { position: sticky; top: 0; z-index: 50; display: flex; gap: 8px; padding: 12px 0; margin-top: 14px; background: #DDD9D0; }
+.switch button { font: 800 15px/1 var(--b); padding: 13px 18px; border: 2px solid var(--ink); border-radius: 6px; background: none; color: var(--ink); cursor: pointer; }
+.switch button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+figure { margin: 0; }
+figcaption { font: 700 14px/1.4 var(--b); margin-top: 12px; }
+figcaption span { display: block; font-weight: 500; color: var(--muted); }
+table { border-collapse: collapse; width: 100%; background: var(--paper); font-size: 14px; line-height: 1.4; }
+th { text-align: left; font: 800 13px/1.2 var(--b); background: var(--ink); color: var(--paper); }
+th, td { padding: 10px 12px; vertical-align: top; }
+tr + tr td { border-top: 1px solid #d9cfb9; }
+td:first-child { font-weight: 800; white-space: nowrap; }
+
+/* ---------- a screen ---------- */
+.lapwrap { width: 100%; overflow: hidden; border-radius: 12px; }
+.scr { position: relative; overflow: hidden; background: #F1DDB8; transform-origin: 0 0; }
+.ph { border-radius: 24px; box-shadow: 0 0 0 7px #0d1015; margin: 7px; }
+.bar { position: absolute; z-index: 20; inset: 0 0 auto; height: 56px; background: var(--ink); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+.wm { font: 900 22px/1 var(--h); color: var(--att); letter-spacing: -.01em; }
+.wm span { color: var(--paper); }
+.menu { display: flex; align-items: center; gap: 9px; font: 800 14px/1 var(--b); color: var(--ink); background: var(--paper); border-radius: 5px; padding: 11px 12px; }
+.menu i { width: 15px; height: 11px; border-top: 2.5px solid; border-bottom: 2.5px solid; position: relative; }
+.menu i::after { content: ''; position: absolute; left: 0; right: 0; top: 1.8px; height: 2.5px; background: currentColor; }
+.scene { position: absolute; inset: 56px 0 0; }
+.scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.mag { position: absolute; z-index: 5; width: var(--d); height: var(--d); translate: -50% -50%; border-radius: 50%; display: grid; place-items: center; color: var(--ink);
+  background: radial-gradient(circle at 34% 24%, #fff 0, #FBF6EA 38%, #E6DCC5 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 -2px 3px rgba(120,96,52,.35), 0 3px 0 #A4977C, 0 4px 1px rgba(4,8,15,.5), 5px 11px 12px rgba(4,8,15,.5); }
+.mag svg.ic { width: 54%; height: 54%; }
+.mag.next { width: var(--dn); height: var(--dn); background: radial-gradient(circle at 34% 24%, #FFD68A 0, #F5AF3E 45%, #E3962A 100%); box-shadow: inset 0 0 0 1px rgba(255,240,205,.6), inset 0 -2px 3px rgba(120,66,0,.35), 0 4px 0 #A8680F, 0 5px 1px rgba(4,8,15,.5), 6px 13px 14px rgba(4,8,15,.5); }
+.mag.next::after { content: ''; position: absolute; inset: -9px; border: 3.5px solid var(--paper); border-radius: 50%; transform: translateY(2px); }
+.tick { position: absolute; bottom: -4px; width: 21px; height: 21px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--paper); display: grid; place-items: center; }
+.tick.l { left: -6px; } .tick.r { right: -6px; }
+.tick svg { width: 12px; height: 12px; }
+.mk { position: absolute; z-index: 6; font: 400 var(--mk)/1 var(--hand); -webkit-text-stroke: .7px var(--paper); color: var(--paper); transform: translate(-50%, -50%) rotate(-4deg); }
+
+.foot { position: absolute; z-index: 8; color: var(--paper); }
+.q { font: 900 24px/1 var(--h); white-space: nowrap; letter-spacing: -.01em; }
+.sub { font: 700 14px/1.1 var(--b); margin-top: 7px; color: #d6d3cb; }
+.go { text-align: center; font: 900 21px/1 var(--h); letter-spacing: .03em; color: var(--ink); background: var(--att); border-radius: 7px; padding: 16px 0 14px; box-shadow: inset 0 1px 0 rgba(255,236,196,.75), 0 5px 0 var(--att-deep), 0 9px 12px rgba(0,0,0,.4); }
+.p .go { margin-top: 12px; padding: 15px 0 13px; }
+.l .foot { display: flex; align-items: center; justify-content: space-between; }
+.l .q { font-size: 38px; } .l .sub { font-size: 17px; margin-top: 9px; }
+.l .go { width: 300px; font-size: 25px; padding: 20px 0 17px; }
+
+.bob { cursor: pointer; }
+.peg { background: linear-gradient(135deg, #FBEBCB, #DDBB86); border-radius: 8px; }
+.sheet { position: absolute; z-index: 30; inset: 56px 0 0; background: var(--paper); color: var(--ink); padding: 10px 24px; }
+.sheet div { font: 900 23px/1 var(--h); padding: 19px 0 17px; border-bottom: 2px solid #e2d8c3; }
+.sheet div:last-child { border: 0; }
+</style>
+</head>
+<body>
+<div id="defs"></div>
+<div class="page">
+  <h1>Scene plan</h1>
+  <p class="note">The room you picked, now with light and material in it. The bobblehead is plain clay and the shirt is a code stand-in until the real art is made.</p>
+  <div class="switch" id="sw"></div>
+
+  <h2>Laptop, 1440 × 900</h2>
+  <p class="note">One wall and one shelf. The shelf edge says what each thing opens.</p>
+  <div class="lapwrap" id="lap"></div>
+
+  <h2>Phone</h2>
+  <p class="note">The same room, in the same order.</p>
+  <div class="row" id="phones"></div>
+
+  <h2>Moving around</h2>
+  <p>Start takes you into the board and the first game opens on it. After each game you follow the arrow to the next magnet, with no trip back to the room. After the sixth comes the reveal, then your report. The room comes back when you leave the report, with your value in the goal and See your report on the button.</p>
+
+  <h2>The stopwatch</h2>
+  <p class="note">One size, always six digits, always there. “New run in” is true before, during and after today’s run.</p>
+  <div class="row" id="watches"></div>
+
+  <h2>The shirt</h2>
+  <p class="note">One blank shirt, one row of data each. These use a code-drawn blank, so judge the kits, not the cloth.</p>
+  <div class="row" id="kits"></div>
+
+  <h2>Every object has a job</h2>
+  <p class="note">Everything here is also in the menu, so nobody has to find it by tapping around.</p>
+  <table id="jobs"></table>
+
+  <h2>What goes</h2>
+  <table id="cuts"></table>
+</div>
+
+<script src="scene-art.js"></script>
+<script>
+document.getElementById('defs').innerHTML = DEFS;
+const OAK = '#C98A4B';
+const ORDER = ['spoofed', 'step', 'pin', 'mole', 'order', 'season'];
+const SC = { spoofed: 83, step: 61, pin: 44, mole: 90, order: 70, season: 55 };
+const IC = {
+  spoofed: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5.5 5.5"/>',
+  step: '<rect x="1.8" y="7.5" width="12" height="9" rx="4.5"/><rect x="10.2" y="7.5" width="12" height="9" rx="4.5"/>',
+  pin: '<path d="M12 21.5s-6.8-6.6-6.8-11.7a6.8 6.8 0 0 1 13.6 0c0 5.1-6.8 11.7-6.8 11.7z"/><circle cx="12" cy="9.8" r="2.3"/>',
+  mole: '<path d="M8.5 3.5L3 6.5l2 4.5 2-.8V20.5h10V10.2l2 .8 2-4.5-5.5-3a3.5 3.5 0 0 1-7 0z"/><path d="M10 13l4 4M14 13l-4 4"/>',
+  order: '<path d="M4.5 20v-5M9.5 20v-8.5M14.5 20V8M19.5 20V4"/>',
+  season: '<path d="M3.5 3v17.5H21"/><path d="M7 15l3.5-5 3.5 2.5L20 5"/>',
+  report: '<path d="M5.5 2.5h9l4 4v15h-13z"/><path d="M9 11h6M9 14.5h6M9 18h3.5"/>',
+};
+const icon = (id) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC[id]}</svg>`;
+const tickOn = (s) => `<span class="tick ${s}"><svg viewBox="0 0 24 24" fill="none" stroke="#FBF6EA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5.5 5.5L20 6.5"/></svg></span>`;
+/* ---------- the board ---------- */
+const lapB = (B) => B.w > 600;
+function board(B, state) {
+  const done = { start: 0, mid: 3, end: 6 }[state], { x, y, w, h, f, pts, d, dn, goal, inset, box, circ } = B;
+  const ix = x + f, iy = y + f, iw = w - 2 * f, ih = h - 2 * f, cx = ix + iw / 2;
+  const [gw, gh, gt] = goal, gy = iy + gt, top = gy + gh, L = ix + inset, R = ix + iw - inset, bot = iy + ih;
+  const X1 = x + w, Y1 = y + h;
+  let g = `<rect x="${x + 7}" y="${y + 14}" width="${w}" height="${h}" rx="5" fill="#5b3510" opacity=".5" filter="url(#b${lapB(B) ? 14 : 8})"/><rect x="${x + 2}" y="${y + 4}" width="${w}" height="${h}" rx="4" fill="#4a2a0b" opacity=".6" filter="url(#b2)"/>
+<g filter="url(#oakV)"><path d="M${x} ${y}l${f} ${f}V${Y1 - f}l${-f} ${f}z" fill="url(#oakLeft)"/><path d="M${X1} ${y}l${-f} ${f}V${Y1 - f}l${f} ${f}z" fill="url(#oakRight)"/></g><g filter="url(#oakH)"><path d="M${x} ${y}H${X1}l${-f} ${f}H${ix}z" fill="url(#oakTop)"/><path d="M${x} ${Y1}H${X1}l${-f} ${-f}H${ix}z" fill="url(#oakBot)"/></g>
+<path d="M${x} ${y}l${f} ${f}M${X1} ${y}l${-f} ${f}M${x} ${Y1}l${f} ${-f}M${X1} ${Y1}l${-f} ${-f}" stroke="#4a2a0b" stroke-width="1" opacity=".55"/><path d="M${x} ${Y1}V${y + .7}H${X1}" fill="none" stroke="#FFE3B4" stroke-width="1.4" opacity=".8"/>
+<clipPath id="${B.id}"><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}"/></clipPath><g clip-path="url(#${B.id})"><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="url(#steel)"/>`;
+  const band = (bot - top) / 6;
+  for (let k = 0; k < 6; k += 2) g += `<rect x="${L}" y="${top + k * band}" width="${R - L}" height="${band}" fill="#fff" opacity=".035"/>`;
+  g += `<g fill="none" stroke="rgba(251,246,234,.34)" stroke-width="1.5"><path d="M${L} ${bot}V${top}H${R}V${bot}"/><path d="M${cx - box[0]} ${top}v${box[1]}h${2 * box[0]}v${-box[1]}"/><path d="M${cx - box[0] * .36} ${top + box[1]}a${box[0] * .4} ${box[1] * .45} 0 0 0 ${box[0] * .72} 0"/><circle cx="${cx}" cy="${bot}" r="${circ}"/></g>`;
+  const gl = cx - gw / 2, gr = cx + gw / 2;
+  g += `<rect x="${gl}" y="${gy}" width="${gw}" height="${gh}" fill="#111826"/><rect x="${gl}" y="${gy}" width="${gw}" height="${gh * .5}" fill="url(#inT)"/>`;
+  if (state !== 'end') { let n = ''; for (let a = gl + 11; a < gr; a += 11) n += `M${a} ${gy}v${gh}`; for (let a = gy + 11; a < top; a += 11) n += `M${gl} ${a}h${gw}`; g += `<path d="${n}" fill="none" stroke="rgba(251,246,234,.2)"/>`; }
+  g += `<path d="M${gl} ${top}V${gy}H${gr}V${top}" fill="none" stroke="#05080e" stroke-width="4" opacity=".5" transform="translate(2.5 3.5)" filter="url(#b1)"/><path d="M${gl} ${top}V${gy}H${gr}V${top}" fill="none" stroke="${CREAM}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const P = pts.map(([a, b]) => [ix + a * iw, iy + b * ih]), Q = [...P, [cx, top + 2]];
+  for (let k = 0; k < 6; k++) {
+    const a = Q[k], b = Q[k + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
+    const rad = (n) => (n === 6 ? 5 : (n === done && state !== 'end' ? dn / 2 + 16 : d / 2 + 8));
+    const p = [a[0] + ux * rad(k), a[1] + uy * rad(k)], q = [b[0] - ux * rad(k + 1), b[1] - uy * rad(k + 1)], s = 9;
+    let path = `M${p}L${q}`;
+    if (k < done) { const r = (t) => [q[0] - s * (ux * Math.cos(t) - uy * Math.sin(t)), q[1] - s * (uy * Math.cos(t) + ux * Math.sin(t))]; path += `M${r(.6)}L${q}L${r(-.6)}`; }
+    g += `<path d="${path}" fill="none" stroke="${CREAM}" stroke-linecap="round" stroke-linejoin="round" ${k < done ? 'stroke-width="2.6"' : 'stroke-width="2" stroke-dasharray="1 7" opacity=".75"'}/>`;
+  }
+  g += `<path d="M${ix} ${iy}h${iw}v${ih}h${-iw}z" fill="url(#sheen)"/><rect x="${ix}" y="${iy}" width="${iw}" height="${f * 1.1}" fill="url(#inT)"/><rect x="${ix}" y="${iy}" width="${f}" height="${ih}" fill="url(#inL)"/></g><path d="M${ix} ${iy + ih}h${iw}V${iy}" fill="none" stroke="#FFDDA6" stroke-width="1" opacity=".55"/>`;
+  if (state === 'end') g += `<text x="${cx}" y="${gy + gh / 2 + B.val * .37}" text-anchor="middle" font-family="Valley Sans" font-weight="900" font-size="${B.val}" fill="${CREAM}">£28.1m</text>`;
+  let h2 = '';
+  ORDER.forEach((id, k) => {
+    const [mx, my] = P[k], next = k === done && state !== 'end', side = B.side[k];
+    h2 += `<div class="mag ${next ? 'next' : ''}" style="left:${mx}px;top:${my}px">${icon(id)}${k < done ? tickOn(side < 0 ? 'l' : 'r') : ''}</div>`;
+    if (k < done) h2 += `<span class="mk" style="left:${mx + side * (d / 2 + B.mk * .62)}px;top:${side ? my : my - d / 2 - B.mk * .42}px">${SC[id]}</span>`;
+  });
+  if (state !== 'end') h2 += `<div style="position:absolute;z-index:6;translate:-50% -50%;color:${CREAM};width:${gh * .56}px;height:${gh * .56}px;left:${cx}px;top:${gy + gh / 2 + 2}px"><svg style="width:100%;height:100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC.report}</svg></div>`;
+  return [g, h2, { ix, iy, iw, ih, cx, gy }];
+}
+
+const COPY = {
+  start: ['What are you worth today?', 'Six quick games build your value', 'Start'],
+  mid: ['What are you worth today?', '3 of 6 done', 'Continue'],
+  end: ['Today’s report is filed', 'Come back tomorrow for the next run', 'See your report'],
+};
+const zig = (y0, y1, a = .19) => [-1, 1, -.84, 1.03, -.95, .82].map((s, k) => [.5 + s * a, y0 + ((y1 - y0) * k) / 5]);
+const S_LAP = { cls: 'l', w: 1440, h: 900 };
+const PEG = (x, y, k) => at(x, y, k, `<ellipse cx="4" cy="7" rx="9" ry="8" fill="#3a1f06" opacity=".5" filter="url(#b2)"/><circle r="7.5" fill="url(#hang)"/><circle cx="-2" cy="-2.5" r="2.4" fill="#fff" opacity=".55"/>`);
+
+function scene(kind, state) {
+  const played = state === 'start' ? [0, 0, 0, 0, 0, 0] : [1, 1, 0, 1, 1, 1], streak = { start: 0, mid: 3, end: 4 }[state];
+  const [q, sub, go] = COPY[state], lap = kind === 'lap', tall = kind === 'tall';
+  const W = lap ? 1440 : kind === 'se' ? 375 : 390, H = { lap: 900, tall: 844, se: 667, short: 664 }[kind] - 56;
+  const footH = lap ? 122 : 144, edge = lap ? 32 : 23, deep = lap ? 26 : 13, zone = lap ? 0 : tall ? 126 : 104, ledge = H - footH - edge;
+  const B = lap
+    ? { x: 262, y: 24, w: 916, h: 530, f: 20, pts: [[.27, .86], [.60, .87], [.84, .62], [.52, .56], [.17, .62], [.36, .33]], side: [-1, 1, 1, 0, -1, -1], d: 74, dn: 94, mk: 50, goal: [196, 74, 16], val: 39, inset: 34, box: [180, 84], circ: 88 }
+    : { x: 9, y: 9, w: W - 18, h: ledge - zone - 9, f: 11, pts: zig(tall ? .885 : .875, tall ? .3 : .345), side: [-1, 1, -1, 1, -1, 1], d: tall ? 56 : 44, dn: tall ? 70 : 56, mk: tall ? 40 : 35, goal: [W < 390 ? 118 : 124, tall ? 54 : 44, tall ? 14 : 10], val: tall ? 25 : 23, inset: 12, box: [98, tall ? 52 : 34], circ: 44 };
+  B.id = 'c' + uid++;
+  const [bg, bh, m] = board(B, state), floor = ledge - deep * .42;
+  /* wall: paint, then daylight from the high left, then the dark where wall meets shelf */
+  let g = `<rect width="${W}" height="${H}" fill="#EBD0A2"/><rect width="${W}" height="${ledge}" fill="#fff" filter="url(#plaster)" style="mix-blend-mode:multiply"/><rect width="${W}" height="${ledge}" fill="url(#wall)" opacity=".72"/>
+<g filter="url(#b${lap ? 14 : 8})" fill="#FFF7E2" opacity=".62"><path d="${lap ? 'M120 -20H290L900 640H700ZM330 -20H480L1130 640H950Z' : `M-70 -20H40L250 ${ledge}H120ZM80 -20H190L420 ${ledge}H290Z`}"/></g>
+<rect y="${ledge - deep - (lap ? 70 : 34)}" width="${W}" height="${lap ? 70 : 34}" fill="url(#ao)"/>`;
+  /* shelf: top face, front edge, then the cabinet in its shadow */
+  g += `<g filter="url(#oakH)"><rect y="${ledge - deep}" width="${W}" height="${deep}" fill="url(#shelfTop)"/></g><g filter="url(#oakH)"><rect y="${ledge}" width="${W}" height="${edge}" fill="url(#shelfEdge)"/></g><path d="M0 ${ledge + .6}H${W}" stroke="#FFE3B4" stroke-width="1.3" opacity=".85"/>
+<rect y="${ledge + edge}" width="${W}" height="${footH}" fill="url(#front)"/><rect y="${ledge + edge}" width="${W}" height="${lap ? 26 : 18}" fill="url(#inT)"/>`;
+  g += bg;
+  const label = (x, t) => `<text x="${x}" y="${ledge + edge / 2 + (lap ? 6 : 4.8)}" text-anchor="middle" font-family="Onest" font-weight="800" font-size="${lap ? 17 : 13}" fill="${INK}">${t}</text>`;
+  const stand = (x, k, h, art) => at(x, floor - h * k, k, art), K = KITS[1];
+  if (lap) {
+    g += at(30, 40, .95, WINDOW) + stand(70, 1.14, 228, BOB) + stand(671, .98, 115, PAD(streak)) + PEG(1301, 44, 1) + at(1196, 34, 1.05, shirt(K)) + stand(1186, 1.03, 146, BINDERS(played, state === 'end'))
+      + label(718, 'Your record') + label(1300, 'Archive') + `<rect x="1229" y="322" width="150" height="30" rx="2" fill="#3a1f06" opacity=".5" filter="url(#b2)"/><rect x="1226" y="318" width="150" height="30" rx="2" fill="url(#page)"/><text x="1301" y="339" text-anchor="middle" font-family="Onest" font-weight="800" font-size="16" fill="${INK}">Shirt of the day</text>`;
+  } else {
+    const s = tall ? 1.12 : .94, sk = tall ? .44 : .38, sx = W - 10 - 200 * sk, bk = tall ? .5 : .47;
+    g += stand(W * .035, .42 * s, 228, BOB) + stand(W * .222, .64 * s, 115, PAD(streak)) + stand(W * .425, bk, 146, BINDERS(played, state === 'end')) + PEG(sx + 100 * sk, ledge - zone + 9, .5) + at(sx, ledge - zone + 5, sk, shirt(K))
+      + label(W * .222 + 31 * s, 'Record') + label(W * .425 + 115 * bk, 'Archive') + label(sx + 100 * sk, 'Shirt');
+  }
+  /* stopwatch, hung from the frame, clear of the goal */
+  const ws = lap ? .98 : W < 390 ? .515 : .54, wx = lap ? m.ix + 118 : m.ix + 92 * ws + 3, wy = lap ? 62 : m.iy + 6, py = lap ? 34 : 14.5;
+  g += `<path d="M${wx} ${py}V${wy + 6 * ws}" stroke="#0b0f17" stroke-width="${lap ? 5 : 3.4}"/><path d="M${wx} ${py}V${wy + 6 * ws}" stroke="#c9a35a" stroke-width="${lap ? 2.4 : 1.6}"/>` + PEG(wx, py, lap ? .9 : .55) + at(wx - 90 * ws, wy, ws, WATCH('00:00:00', true), 'class="watch"');
+  const foot = `<div class="foot" style="${lap ? `left:262px;width:916px;bottom:0;height:${footH - 6}px` : 'left:20px;right:20px;bottom:17px'}"><div><div class="q"${W < 390 ? ' style="font-size:23px"' : ''}>${q}</div><div class="sub">${sub}</div></div><div class="go">${go}</div></div>`;
+  return `<div class="scr ${lap ? 'l' : 'p ph'}" style="width:${W}px;height:${H + 56}px;--d:${B.d}px;--dn:${B.dn}px;--mk:${B.mk}px"><div class="bar"><div class="wm">Football<span>Scouted</span></div><div class="menu"><i></i>Menu</div></div><div class="scene"><svg viewBox="0 0 ${W} ${H}">${g}</svg>${bh}${foot}</div></div>`;
+}
+const menuScreen = () => `<div class="scr p ph" style="width:390px;height:664px"><div class="bar"><div class="wm">Football<span>Scouted</span></div><div class="menu">Close</div></div><div class="sheet">${['Today’s run', 'Archive', 'Your record', 'Shirt of the day', 'All games', 'How to play', 'Settings', 'Credits'].map((t) => `<div>${t}</div>`).join('')}</div></div>`;
+
+const STATES = { start: 'First visit', mid: 'Mid-run', end: 'Finished' };
+function show(state) {
+  document.getElementById('sw').innerHTML = Object.entries(STATES).map(([k, t]) => `<button type="button" aria-pressed="${k === state}" onclick="show('${k}')">${t}</button>`).join('');
+  document.getElementById('lap').innerHTML = scene('lap', state);
+  document.getElementById('phones').innerHTML = [['short', '390 × 664', 'What Safari leaves of a 390 × 844 screen'], ['se', '375 × 667', ''], ['tall', '390 × 844', ''], ['menu', 'The menu', 'Same links on every page']]
+    .map(([k, a, b]) => `<figure>${k === 'menu' ? menuScreen() : scene(k, state)}<figcaption>${a}<span>${b}</span></figcaption></figure>`).join('');
+  fit(); tick();
+}
+function fit() { const el = document.getElementById('lap'), s = Math.min(1, el.clientWidth / 1440); el.firstChild.style.transform = `scale(${s})`; el.style.height = 900 * s + 'px'; }
+addEventListener('resize', fit);
+/* the neck is a damped spring: a tap kicks it, a slow breath keeps it alive, reduced motion holds it still */
+const still = matchMedia('(prefers-reduced-motion: reduce)'), neck = { a: 0, v: 0, y: 0, w: 0 };
+let last = 0;
+function sway(now) {
+  const dt = Math.min(.032, (now - last) / 1000 || .016); last = now;
+  if (!still.matches) for (let k = 0; k < 4; k++) {
+    const h = dt / 4, t = now / 1000, push = 9 * Math.sin(t * 1.7) + 5 * Math.sin(t * 2.9 + 1);
+    neck.v += (-95 * neck.a - 1.9 * neck.v + push * 11) * h; neck.a += neck.v * h;
+    neck.w += (-190 * neck.y - 3.2 * neck.w) * h; neck.y += neck.w * h;
+  } else neck.a = neck.y = 0;
+  document.querySelectorAll('.bob').forEach((b) => b.setAttribute('transform', `translate(0 ${neck.y.toFixed(2)}) rotate(${neck.a.toFixed(2)} 60 112)`));
+  requestAnimationFrame(sway);
+}
+requestAnimationFrame(sway);
+document.addEventListener('click', (e) => { if (e.target.closest('.bob') && !still.matches) { neck.v += 125; neck.w += 60; } });
+
+const pad = (n) => String(n).padStart(2, '0');
+function tick() {
+  const now = new Date(), m = new Date(now); m.setHours(24, 0, 0, 0);
+  const t = Math.floor((m - now) / 1000), g = lcd([t / 3600, (t / 60) % 60, t % 60].map((n) => pad(Math.floor(n))).join(':'));
+  document.querySelectorAll('.cd').forEach((e) => { e.innerHTML = g; });
+}
+document.getElementById('watches').innerHTML = ['00:37:12', '11:11:11', '23:59:59'].map((t) => `<svg width="234" height="190" viewBox="0 0 187 152">${WATCH(t)}</svg>`).join('');
+document.getElementById('kits').innerHTML = KITS.map((k) => `<figure><div class="peg"><svg width="300" height="380" viewBox="-15 -8 230 290">${shirt(k)}</svg></div><figcaption>${k.player}, ${k.club}<span>${k.season}</span></figcaption></figure>`).join('');
+const rows = (id, head, list) => { document.getElementById(id).innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>` + list.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join(''); };
+rows('jobs', ['Object', 'Job', 'On the phone', 'On the laptop', 'Made with', 'Largest it is shown'], [
+  ['Tactics board', 'Today’s run. Tap a finished magnet to reopen that game', 'Fills the wall', 'Centre of the wall', 'Code; icons generated, then redrawn as vectors', 'Full screen, when a game is played on it'],
+  ['Goal', 'Your value once the run is done. Tap for the report', 'Top of the board', 'Top of the board', 'Code', '196 × 74'],
+  ['Stopwatch', 'Countdown to the next run', 'Hangs from the board, left of the goal', 'Same place', 'Code', '176 wide, one size per screen'],
+  ['Shirt', 'Shirt of the day. Tap to lift it and read its story', 'On a peg, right of the shelf', 'On a peg, top right', 'Generated blank shirt; kit, name and number in code', '600 tall, lifted on a laptop (1,200 px at 2x)'],
+  ['Bobblehead', 'The character. Sways, and nods when tapped', 'Left end of the shelf', 'Left end of the shelf', 'Generated, head and body apart; a real spring in code', '262 tall on a laptop (524 px at 2x)'],
+  ['Notepad', 'Your record. The page shows your streak', 'Shelf, second', 'Shelf, under the board', 'Code', '98 × 118'],
+  ['Binders', 'Archive: the last seven days. Played days are ticked, and today’s slides in when you finish', 'Shelf, third', 'Right end of the shelf', 'Code', '220 × 157'],
+  ['Window', 'Daylight that follows the time of day; the floodlight comes on at night', 'Not shown, only its light', 'Top left', 'Code', '200 × 280'],
+  ['Wall and shelf', 'Hold everything. The shelf edge carries the labels', 'Behind it all', 'Behind it all', 'Code shapes and light; paint and oak grain as textures', 'Full screen'],
+]);
+rows('cuts', ['Object', 'Why'], [
+  ['Chair', 'It faced the wall and only held the shirt. The shirt has its own peg'],
+  ['Pitch outside', 'The lines were wrong, and the pitch is on the board now'],
+  ['Booklet, tickets, postcard, fixture list, badge', 'They open nothing and look like games'],
+  ['Framed print', 'A second footballer on the wall, competing with the shirt'],
+  ['Binoculars, mug, trophy, box, plants', 'No job'],
+  ['Bookcase, rug, floor', 'One shelf holds everything that is left'],
+]);
+setInterval(tick, 1000);
+show(new URLSearchParams(location.search).get('s') || 'start');
+</script>
+</body>
+</html>

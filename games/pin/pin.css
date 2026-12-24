@@ -64,6 +64,7 @@
 .pitch__ball circle { fill: #fff; stroke: var(--ink); stroke-width: 2; }
 .pitch__ball .pitch__balldot { fill: var(--ink); stroke: none; }
 .pitch__trail { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 4 4; }
+.pitch__aim { display: none; } /* the run's board shows it (journey/skins.css) */
 .pitch__ring { stroke-width: 1; }
 .pitch__ring--outer { fill: var(--ring-outer); fill-opacity: 0.14; stroke: var(--ring-outer); stroke-opacity: 0.5; }
 .pitch__ring--inner { fill: var(--ring-inner); fill-opacity: 0.2; stroke: var(--ring-inner); stroke-opacity: 0.5; }

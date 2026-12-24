@@ -33,7 +33,7 @@
 
 /* ── THE CLOCK: an ink bar that drains. Not red: red is the brand and the action. */
 .run-clock { height: 5px; border-radius: 3px; background: var(--rule); overflow: hidden; }
-.run-clock__ink { display: block; height: 100%; background: var(--ink); transform-origin: left center; animation-name: run-drain; animation-timing-function: linear; animation-fill-mode: forwards; }
+.run-clock__ink { display: block; height: 100%; background: var(--ink); transform-origin: left center; animation-name: run-drain; animation-duration: var(--ms); animation-timing-function: linear; animation-fill-mode: forwards; }
 @keyframes run-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
 /* ── THE CHECKLIST: every task, a mark once filed ─────────────────────── */
@@ -113,7 +113,8 @@ button.run-list__row { cursor: pointer; }
 .run-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
-  /* The clock still drains: it is information, not decoration. */
+  /* The clock still drains: it is information, not decoration. Said here, since the site's rule cuts every animation to nothing. */
+  .run-clock .run-clock__ink { animation-duration: var(--ms) !important; }
   .run-sheet, .run-sheet.is-leaving, .run-list--report li, .run-result, .run-stage, .run-deal { animation: none; }
 }
 
@@ -160,3 +161,6 @@ button.run-list__row { cursor: pointer; }
 .run-mole__count { margin: 0 0 2px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 /* The card stays in its case, which hangs below the strip: room for it before the verdict. */
 .run-steps .step-act { margin-top: 14px; }
+
+/* Only on the run's navy board (journey/skins.css). */
+.jy-only { display: none; }
