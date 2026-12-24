@@ -53,10 +53,56 @@
 .rm-net .net path { stroke: #6FC3FF; stroke-width: 2.4; opacity: .75; }
 .rm-net .post { stroke-width: 9; }
 .rm-net .line { stroke-width: 4; stroke: #8FE6A4; }
-.rm-goal b { position: relative; font: 400 calc(var(--name) * 2.5)/1 var(--hand); color: var(--gold); transform: translateY(4%); }
-.rm button.rm-goal b { font-size: calc(var(--name) * 2.05); }
+/* What the day is worth: the one thing on the board in block letters, solid gold with a side to it. */
+.rm-goal .rm-price { position: relative; font-family: var(--h); font-weight: 900; line-height: 1; letter-spacing: -.01em; color: #FFB92E; transform: translateY(6%) rotate(-3deg); white-space: nowrap;
+  text-shadow: .012em .014em 0 #B5520E, .024em .028em 0 #B5520E, .036em .042em 0 #B5520E, .048em .056em 0 #B5520E, .06em .07em 0 #A5480B, .1em .13em .1em rgba(0,8,24,.55); }
+.rm button.rm-goal .rm-price { transition: transform 260ms cubic-bezier(.3,1.6,.5,1); }
+.rm.is-ready button.rm-goal .rm-price { animation: rm-price 620ms cubic-bezier(.3,1.5,.45,1) 760ms backwards; }
+@keyframes rm-price { from { transform: translateY(6%) scale(.2) rotate(8deg); opacity: 0; } 40% { opacity: 1; } }
+.rm-burst { position: absolute; left: -14.8%; top: -26.7%; width: 129.6%; height: 140%; overflow: visible; }
+.rm-burst path { fill: none; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1.02; }
+.rm.is-ready .rm-burst path { animation: rm-burst 380ms cubic-bezier(.2,.8,.2,1) calc(960ms + var(--i) * 24ms) backwards; }
+@keyframes rm-burst { from { stroke-dashoffset: 1.02; opacity: 0; } 1% { opacity: 1; } }
 
-.rm-lcd { display: grid; place-items: center; }
+/* The board wiped, left to right, for the archive. */
+.rm-day { inset: 0; clip-path: inset(-20% -20% -20% -20%); transition: clip-path 420ms cubic-bezier(.5,.1,.3,1), visibility 0s; }
+.rm-day > * { position: absolute; }
+.rm-day.is-wiped { clip-path: inset(-20% -20% -20% 120%); visibility: hidden; transition-delay: 0s, 420ms; }
+.ar { inset: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: calc(6 * var(--u)); padding: calc(16 * var(--u)) calc(26 * var(--u)) calc(20 * var(--u)); color: var(--cream); font-family: var(--hand); animation: ar-in 460ms cubic-bezier(.5,.1,.3,1) 200ms backwards; }
+@keyframes ar-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.ar header { display: flex; align-items: center; justify-content: space-between; height: calc(118 * var(--u)); padding-left: calc(140 * var(--u)); flex: none; }
+.ar:not(.is-wide) small { display: none; }
+.ar h2 { margin: 0; font: 900 calc(50 * var(--u))/1 var(--h); color: var(--cream); filter: url(#rm-rough); }
+.ar small { margin-left: .4em; font: 400 .8em/1 var(--hand); color: #6FC3FF; -webkit-text-stroke: .02em currentColor; }
+.ar nav { display: flex; gap: 4px; }
+.ar-turn { width: 48px; height: 44px; display: grid; place-items: center; }
+.ar-turn svg, .rm-more svg { fill: none; stroke: var(--cream); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; filter: url(#rm-rough); overflow: visible; }
+.ar-turn svg { width: 34px; }
+.rm .ar-turn:disabled { opacity: .22; cursor: default; }
+.ar ol { flex: 1; min-height: 0; list-style: none; margin: 0; padding: 0; display: grid; grid-template: auto repeat(var(--rows), minmax(0, 1fr)) / repeat(7, minmax(0, 1fr)); gap: calc(5 * var(--u)) calc(7 * var(--u)); }
+.ar .wd { font-size: max(calc(25 * var(--u)), 15px); line-height: 1; text-align: center; color: #6FC3FF; -webkit-text-stroke: .02em currentColor; }
+.ar li > :is(a, button, span) { position: relative; box-sizing: border-box; width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--cream); text-decoration: none; }
+.ar li i { font: 400 max(calc(36 * var(--u)), 20px)/.8 var(--hand); -webkit-text-stroke: .025em currentColor; }
+.ar li b { font: 900 max(calc(21 * var(--u)), 9.5px)/1 var(--h); margin-top: .3em; white-space: nowrap; }
+/* A day you have run: hatched in its grade. The others are only drawn round. */
+.ar li > :is(a, button)::before { content: ''; position: absolute; inset: 0; border: 2px solid rgba(251,241,221,.34); border-radius: 5px 9px 6px 8px; filter: url(#rm-rough); }
+.ar .is-run > *::before { border-color: var(--g); background: repeating-linear-gradient(118deg, var(--g) 0 2px, transparent 2px 7px); opacity: .5; }
+.ar .is-run i { font-size: max(calc(27 * var(--u)), 15px); }
+.ar .is-run b { color: #fff; font-size: max(calc(24 * var(--u)), 9.5px); letter-spacing: -.035em; text-shadow: 0 0 5px #0B2140, 0 0 5px #0B2140, 0 1px 2px #0B2140; }
+.ar .is-run i { color: #fff; text-shadow: 0 0 5px #0B2140, 0 0 4px #0B2140; }
+.ar .is-today > *::before { border: 3px solid var(--gold); opacity: 1; }
+.ar .is-today:not(.is-run) i { color: var(--gold); }
+.ar .is-shut { opacity: .28; }
+.ar.is-wide { flex-direction: row; padding: calc(16 * var(--u)) calc(44 * var(--u)) calc(20 * var(--u)) calc(30 * var(--u)); gap: calc(26 * var(--u)); }
+.ar.is-wide header { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: calc(14 * var(--u)); width: calc(232 * var(--u)); height: auto; padding: 0 0 calc(12 * var(--u)); }
+.ar.is-wide h2 { font-size: calc(43 * var(--u)); }
+.ar.is-wide small { display: block; margin: .2em 0 0; }
+
+/* The stopwatch, off its screw: it swings a little nearer to be read. */
+.rm-watch { transform-origin: 43.57% 3.3%; transition: transform 340ms cubic-bezier(.3,1.5,.5,1); filter: drop-shadow(calc(9 * var(--u)) calc(9 * var(--u)) calc(6 * var(--u)) rgba(0,8,24,.55)); }
+.rm .rm-watch img { width: 100%; height: 100%; }
+.rm-watch.is-held { transform: scale(1.55); }
+.rm-lcd { position: absolute; left: 15.4%; top: 59.5%; width: 68.8%; height: 22.6%; display: grid; place-items: center; }
 .rm-lcd svg { width: 84%; height: auto; fill: #131C14; }
 
 /* The shirt: colour through two masks, the lettering, then the blank cloth multiplied over it all. */
@@ -73,9 +119,19 @@
 
 .rm-lab { transform: translate(-50%, -50%); font-family: var(--b); font-weight: 800; line-height: 1; text-align: center; white-space: nowrap; color: var(--cream); pointer-events: none; }
 .rm-lab.is-ink { color: var(--rink); line-height: 1.15; }
-.rm-binders:focus-visible, .rm-binder:focus-visible { outline-offset: 0; }
+.rm-binders:focus-visible { outline-offset: 0; }
+/* A binder is its slice of the picture: only the slice is there to touch, and it lifts off the desk. */
+.rm-binder { pointer-events: none; transition: transform 240ms cubic-bezier(.3,1.4,.5,1); }
+.rm-binder:focus-visible { outline: none; }
+.rm-spine { position: absolute; inset: 0; background: url(/journey/room/binders.webp) 0 0 no-repeat; clip-path: var(--cut); }
+.rm-binder[href] .rm-spine { pointer-events: auto; }
+.rm-binder .rm-lab { position: absolute; }
+.rm-binder[href]:focus-visible { transform: translateY(calc(-12 * var(--u))); }
+.rm-binder:focus-visible .rm-spine { filter: brightness(1.15); }
+.rm-more { transform: translate(-50%, -50%); min-height: 44px; display: grid; place-items: center; }
+.rm-more svg { width: var(--w); transition: transform 220ms var(--ease); filter: drop-shadow(0 2px 1px rgba(0,30,34,.6)); }
 /* Point at a binder and its day slides up out of it on a slip of paper. */
-.rm-binder .slot { position: absolute; left: 50%; bottom: 99%; width: max(calc(88 * var(--u)), 78px); height: max(calc(66 * var(--u)), 58px); transform: translateX(-50%); overflow: hidden; pointer-events: none; }
+.rm-binder .slot { position: absolute; bottom: 98.6%; width: max(calc(88 * var(--u)), 78px); height: max(calc(66 * var(--u)), 58px); transform: translateX(-50%); overflow: hidden; pointer-events: none; }
 .rm-binder .slip { position: absolute; inset: 6px 7px 0; display: grid; align-content: center; justify-items: center; gap: 5px; color: var(--rink); background: #F6F1E4 url(/journey/parts/card-stock.webp) 0 0 / 453px; border-radius: 2px 2px 0 0; box-shadow: 0 0 5px rgba(0,20,24,.55); transform: translateY(104%); transition: transform 220ms var(--ease); }
 .rm-binder i { font: 400 max(calc(21 * var(--u)), 18px)/.9 var(--hand); -webkit-text-stroke: .02em currentColor; }
 .rm-binder b { font: 900 max(calc(17 * var(--u)), 14px)/1 var(--h); }
@@ -119,11 +175,6 @@
 .rm-menu { position: absolute; right: 10px; top: calc(var(--head) + 6px); min-width: 200px; padding: 6px; border-radius: 8px; background: var(--cream); box-shadow: 0 14px 34px rgba(0,10,20,.55); animation: rm-drop 180ms var(--ease) both; }
 .rm-menu > * { display: flex; align-items: center; width: 100%; box-sizing: border-box; height: 46px; padding: 0 12px; border-radius: 5px; color: var(--rink); font: 800 16px/1 var(--b); text-decoration: none; }
 .rm .rm-menu > button { color: var(--rink); height: 46px; padding: 0 12px; font: 800 16px/1 var(--b); }
-.rm-menu.is-week { min-width: 232px; white-space: nowrap; }
-.rm-menu.is-week[style] { transform: translateX(-50%); animation-name: rm-rise; }
-.rm-menu.is-week > a { justify-content: space-between; gap: 18px; height: 44px; }
-.rm-menu.is-week b { font: 900 16px/1 var(--h); }
-@keyframes rm-rise { from { opacity: 0; transform: translate(-50%, 10px); } }
 @keyframes rm-drop { from { opacity: 0; transform: translateY(-8px); } }
 
 /* The shirt taken down, his card beside it. */
@@ -165,6 +216,12 @@
 
 @media (hover: hover) {
   .rm-binder:hover .slip { transform: none; }
+  .rm-binder[href]:hover { transform: translateY(calc(-12 * var(--u))); }
+  .rm-more:hover svg { transform: translateX(5px); }
+  .rm-watch:hover { transform: scale(1.4); }
+  button.rm-goal:hover .rm-price { transform: translateY(6%) rotate(-1deg) scale(1.07); }
+  .ar li > :is(a, button):hover::before { border-color: var(--gold); opacity: 1; }
+  .ar-turn:not(:disabled):hover svg { stroke: var(--gold); }
   button.rm-mag:hover { transform: scale(1.05) rotate(-1deg); }
   .rm .rm-start:hover { filter: brightness(1.06); }
   .rm .rm-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }

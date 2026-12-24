@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Find the mole, on the Report: a man on the coach's board. -->
+  <defs>
+    <filter id="b" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.5 3" numOctaves="1" seed="19" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.7 0 0 0 1.25" result="ga"/>
+      <feComposite in="d" in2="ga" operator="in"/>
+    </filter>
+    <linearGradient id="p1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBF1DD" stop-opacity=".95"/><stop offset=".8" stop-color="#FBF1DD"/><stop offset="1" stop-color="#FBF1DD" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="p2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF1DD"/><stop offset=".85" stop-color="#FBF1DD" stop-opacity=".9"/><stop offset="1" stop-color="#FBF1DD" stop-opacity=".5"/></linearGradient>
+  </defs>
+  <path d="M55 9C30 5 9 22 9 50c0 26 18 42 42 42 25 0 40-19 40-43C91 25 74 9 46 10" fill="none" stroke="#FBF1DC" stroke-width="8.5" stroke-linecap="round" filter="url(#b)"/>
+</svg>

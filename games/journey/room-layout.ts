@@ -34,7 +34,8 @@ export interface Art {
   /** The names under them. */
   name: number;
   goal: Box;
-  lcd: Box;
+  /** The stopwatch: the screw it hangs from, and how wide it is. */
+  watch: [x: number, y: number, w: number];
   shirt: [x: number, y: number, size: number];
   /** The bobblehead: left, where it stands, width. */
   bob: [x: number, y: number, w: number];
@@ -42,40 +43,53 @@ export interface Art {
   pad: Box;
   days: [xs: number[], y: number, size: number];
   binders: Box;
+  /** The painted arrow beside them: its middle, and its width. */
+  more: [x: number, y: number, w: number];
 }
 
 const DESK: Art = {
   wide: true, pic: [-311, 0, 2542, 1280], src: '/journey/room/desk', widths: [1600, 2400, 3600, 5000],
   beam: 109, frame: 712, front: 997, span: [44, 1868],
   board: [219, 204, 1107, 475], light: 'light-desk',
-  mags: [[344, 546], [550, 300], [694, 546], [842, 300], [960, 546], [1220, 546]], s: [172, 132], name: 31, goal: [1042, 226, 252, 150],
-  lcd: [246.4, 336, 129, 57.6], shirt: [1407, 236, 450], bob: [54, 946, 150],
-  pad: [657, 752, 203, 187], days: [[1437, 1495.5, 1555, 1613, 1670, 1729, 1789], 765, 25], binders: [1408, 688, 412, 256],
+  mags: [[344, 546], [550, 300], [694, 546], [842, 300], [960, 546], [1220, 546]], s: [172, 132], name: 31, goal: [1010, 240, 284, 164],
+  watch: [276, 193, 116], shirt: [1407, 236, 450], bob: [54, 946, 150],
+  pad: [657, 752, 203, 187], days: [[1437, 1495.5, 1555, 1613, 1670, 1729, 1789], 765, 25], binders: [1404, 688, 420, 258], more: [1848, 868, 36],
 };
 /** A picture whose board and wall are `d` units taller: what stands below moves down with them. */
 const drop = <T extends number[]>(v: T, d: number): T => v.map((n, i) => (i === 1 ? n + d : n)) as T;
 const taller = (a: Art, d: number, p: Pick<Art, 'src' | 'mags' | 's' | 'name' | 'goal'> & Partial<Art>): Art => ({
   ...a, pic: [a.pic[0], a.pic[1], a.pic[2], a.pic[3] + d], frame: a.frame + d, front: a.front + d, board: [a.board[0], a.board[1], a.board[2], a.board[3] + d],
-  bob: drop(a.bob, d), pad: drop(a.pad, d), days: [a.days[0], a.days[1] + d, a.days[2]], binders: drop(a.binders, d),
+  bob: drop(a.bob, d), pad: drop(a.pad, d), days: [a.days[0], a.days[1] + d, a.days[2]], binders: drop(a.binders, d), more: drop(a.more, d),
   shirt: a.wide ? a.shirt : drop(a.shirt, d), ...p,
 });
 const MID: Art = {
   wide: false, pic: [-209.7, 0, 1179.4, 1725], src: '/journey/room/mid', widths: [900, 1400, 1900, 2480],
   beam: 148, frame: 1099, front: 1458, span: [0, 760],
   board: [43, 233, 674, 838], light: 'light-phone',
-  mags: [[205, 944], [550, 884], [205, 737], [550, 678], [205, 530], [550, 476]], s: [181, 138], name: 33, goal: [262, 252, 300, 146],
-  lcd: [72.8, 359, 96.2, 46.6], shirt: [598, 1176, 166], bob: [16, 1408, 100],
-  pad: [144.7, 1250, 150.3, 153], days: [[343.6, 384, 426.3, 466.6, 509, 549.3, 591.6], 1276, 25], binders: [321, 1220, 296, 190],
+  mags: [[205, 944], [550, 884], [205, 737], [550, 678], [205, 530], [550, 476]], s: [181, 138], name: 33, goal: [262, 262, 306, 138],
+  watch: [98, 222, 112], shirt: [598, 1176, 166], bob: [16, 1408, 100],
+  pad: [144.7, 1250, 150.3, 153], days: [[343.6, 384, 426.3, 466.6, 509, 549.3, 591.6], 1276, 25], binders: [321, 1220, 296, 190], more: [664, 1382, 58],
 };
 
 export const ART: Record<ArtKey, Art> = {
   desk: DESK,
-  square: taller(DESK, 130, { src: '/journey/room/square', widths: [1600, 2400, 3600], mags: [[350, 660], [560, 330], [704, 660], [846, 330], [950, 660], [1214, 660]], s: [194, 149], name: 33, goal: [1034, 236, 264, 170] }),
+  square: taller(DESK, 130, { src: '/journey/room/square', widths: [1600, 2400, 3600], mags: [[350, 660], [560, 330], [704, 660], [846, 330], [950, 660], [1214, 660]], s: [194, 149], name: 33, goal: [1006, 246, 290, 184] }),
   short: { ...DESK, pic: [-311, 0, 2542, 735], src: '/journey/room/short', widths: [1600, 2400, 3200], span: [170, 1868], name: 30 },
-  phone: taller(MID, -130, { src: '/journey/room/phone', mags: [[205, 840], [550, 774], [205, 673], [550, 605], [205, 506], [550, 437]], s: [142, 104], name: 32, goal: [262, 246, 262, 118] }),
+  phone: taller(MID, -130, { src: '/journey/room/phone', mags: [[205, 840], [550, 774], [205, 673], [550, 605], [205, 506], [550, 437]], s: [142, 104], name: 32, goal: [256, 258, 280, 118] }),
   mid: MID,
-  tall: taller(MID, 130, { src: '/journey/room/tall', mags: [[205, 1066], [550, 1000], [205, 820], [550, 757], [205, 574], [550, 512]], s: [213, 164], name: 34, goal: [254, 256, 322, 164] }),
+  tall: taller(MID, 130, { src: '/journey/room/tall', mags: [[205, 1066], [550, 1000], [205, 820], [550, 757], [205, 574], [550, 512]], s: [213, 164], name: 34, goal: [250, 268, 330, 154] }),
 };
+
+/** The laptop's binders, left to right, traced on binders.webp (u from its corner): each stands in front of the one before it. */
+export const BINDERS: readonly Pt[][] = ([
+  [[2811, 1840], [2811, 1412], [2815, 1385], [2822, 1380], [2831, 1382], [2833, 1391], [2898, 1390], [2901, 1381], [2914, 1380], [2926, 1391], [2934, 1412], [2934, 1884], [2928, 1887], [2824, 1887], [2818, 1882]],
+  [[2936, 1430], [2934, 1404], [2927, 1385], [2934, 1381], [2943, 1381], [2947, 1388], [3005, 1390], [3007, 1382], [3022, 1380], [3050, 1404], [3051, 1884], [3046, 1887], [2943, 1887], [2938, 1882]],
+  [[3057, 1430], [3050, 1404], [3034, 1385], [3040, 1381], [3049, 1381], [3055, 1389], [3118, 1391], [3121, 1381], [3135, 1380], [3165, 1404], [3167, 1884], [3162, 1887], [3064, 1887], [3058, 1882]],
+  [[3170, 1430], [3165, 1406], [3145, 1385], [3152, 1381], [3161, 1382], [3167, 1389], [3226, 1390], [3228, 1381], [3244, 1380], [3281, 1402], [3283, 1884], [3279, 1887], [3177, 1887], [3171, 1882]],
+  [[3287, 1430], [3281, 1406], [3255, 1385], [3262, 1380], [3271, 1381], [3279, 1390], [3336, 1391], [3339, 1381], [3356, 1380], [3395, 1402], [3396, 1884], [3392, 1887], [3297, 1887], [3289, 1882]],
+  [[3400, 1430], [3394, 1406], [3369, 1385], [3376, 1380], [3386, 1381], [3392, 1388], [3448, 1390], [3449, 1381], [3465, 1380], [3514, 1402], [3516, 1884], [3512, 1887], [3409, 1887], [3401, 1882]],
+  [[3520, 1430], [3513, 1406], [3483, 1385], [3490, 1380], [3501, 1381], [3508, 1388], [3571, 1390], [3572, 1381], [3588, 1380], [3640, 1402], [3641, 1884], [3637, 1887], [3531, 1887], [3522, 1882]],
+] as Pt[][]).map((p) => p.map(([x, y]): Pt => [(x - 2808) / 2, (y - 1376) / 2]));
 
 /** Each game's chalk drawing (public/journey/room/chalk-*.webp). */
 export const ICON: Record<TaskId, string> = { spoofed: 'rumours', step: 'link', pin: 'shot', mole: 'mole', order: 'order', season: 'season' };

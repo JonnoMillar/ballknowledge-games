@@ -1,0 +1,9 @@
+/* The way in (Opening.tsx): the logo on a wall of the beam's wood, before the room. */
+.op { position: fixed; inset: 0; z-index: 60; overflow: hidden; display: grid; place-items: center; animation: op-bail 300ms linear 12s forwards; }
+.op-seen .op { display: none; }
+.op-wood { position: absolute; inset: 0; background: linear-gradient(transparent calc(100% - 7px), rgba(20,6,0,.75)), radial-gradient(75% 70% at 50% 46%, rgba(255,190,120,.16), transparent 60%, rgba(16,4,0,.42)), #3B1A10 url(/journey/room/planks.webp) 50% 100% / max(100%, calc(100vh * 1.9)) auto; box-shadow: 0 10px 26px rgba(0,16,20,.6); will-change: transform; }
+.op-logo { position: relative; opacity: 0; transition: opacity 240ms ease-out; transform-origin: 0 0; will-change: transform; font: 900 min(8.7vw, 116px)/1 'Valley Sans', system-ui, sans-serif;
+  -webkit-mask: url(/journey/room/paint.webp) 0 0 / 1400px 140px; mask: url(/journey/room/paint.webp) 0 0 / 1400px 140px; }
+.op-logo .wordmark { display: block; }
+/* Never a wall for good: if the page's script does not come, it clears on its own. */
+@keyframes op-bail { to { opacity: 0; visibility: hidden; } }

@@ -43,9 +43,9 @@ describe('fitting the room to a window', () => {
 describe('the board', () => {
   const keys = Object.keys(ART) as ArtKey[];
   it.each(keys)('%s: drawings, names and goal all inside the frame, clear of the stopwatch and of each other', (k) => {
-    const a = ART[k], [bx, by, bw, bh] = a.board, [w, h] = a.s, [sx, , sw] = a.lcd;
+    const a = ART[k], [bx, by, bw, bh] = a.board, [w, h] = a.s, [sx, sy, sw] = a.watch;
     const boxes = [...a.mags.map(([x, y]) => [x - w / 2, y - h / 2, x + w / 2, y + h / 2 + a.name * 1.5]), [a.goal[0], a.goal[1], a.goal[0] + a.goal[2], a.goal[1] + a.goal[3]]];
-    const watch = [sx - 26, 0, sx + sw + 26, a.wide ? 440 : 439];
+    const watch = [sx - sw * 0.4357, 0, sx + sw * 0.5643, sy + sw * 1.32];
     for (const b of boxes) {
       expect(b[0]).toBeGreaterThanOrEqual(bx); expect(b[1]).toBeGreaterThanOrEqual(by);
       expect(b[2]).toBeLessThanOrEqual(bx + bw); expect(b[3]).toBeLessThanOrEqual(by + bh);

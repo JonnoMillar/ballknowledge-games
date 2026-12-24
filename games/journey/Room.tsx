@@ -5,7 +5,8 @@ import { localDate, secondsToNextDaily } from '../../src/lib/daily';
 import { markOf, MARK_WORD } from '../../src/lib/run/score';
 import type { RunTaskDef, TaskId } from '../../src/lib/run/tasks';
 import { Bobblehead } from './Bobblehead';
-import { ART, binderDays, clock, fitRoom, ICON, route, type RoomFit } from './room-layout';
+import { Archive, type ArchiveDay } from './Archive';
+import { ART, BINDERS, binderDays, clock, fitRoom, ICON, route, type RoomFit } from './room-layout';
 import { KitShirt, ShirtStory, useShirt } from './RoomShirt';
 
 /**
@@ -76,7 +77,17 @@ export interface RoomRecord { streak: number; best: string | null }
 /** A binder: one of the seven days before this one. `says` is what the run was worth, or what there is to do. */
 export interface RoomDay { date: string; day: string; says: string }
 
-export default function Room({ ref, list, scores, date, next, value, hidden, onPlay, onReport, stats, record, week }: {
+/** Chalk marks bursting off the goal once the day has its price. */
+const BURST: [d: string, colour: string][] = [
+  ['M30 -12 L22 -30', '#FF8A80'], ['M72 -12 L68 -31', '#FFD45E'], ['M114 -11 L113 -29', '#8FE6A4'], ['M156 -11 L158 -30', '#6FC3FF'], ['M198 -12 L203 -31', '#C79BFF'], ['M240 -12 L249 -29', '#FF8A80'],
+  ['M-12 26 L-30 18', '#6FC3FF'], ['M-13 66 L-33 63', '#C79BFF'], ['M-13 106 L-32 109', '#FFD45E'], ['M283 26 L299 18', '#FFD45E'], ['M284 66 L302 63', '#8FE6A4'], ['M284 106 L302 109', '#6FC3FF'],
+];
+/** What the day is worth, in block letters across the net. */
+function Price({ says, w }: { says: string; w: number }) {
+  return <b className="rm-price" style={{ fontSize: `calc(${Math.min(w * 0.255, (w * 0.98) / (says.length * 0.69)).toFixed(1)} * var(--u))` }}>{says}</b>;
+}
+
+export default function Room({ ref, list, scores, date, next, value, hidden, onPlay, onReport, stats, record, week, days }: {
   ref: Ref<RoomHandle>;
   list: RunTaskDef[];
   scores: Partial<Record<TaskId, number>>;
@@ -95,11 +106,16 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
   record?: string;
   /** The binders, oldest first. */
   week: RoomDay[];
+  /** Every day there has been, for the archive. */
+  days: Record<string, ArchiveDay>;
 }) {
   const root = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState<RoomFit>(() => fitRoom(innerWidth, innerHeight));
   const [ready, setReady] = useState(false);
-  const [menu, setMenu] = useState<boolean | 'week'>(false);
+  const [menu, setMenu] = useState(false);
+  /** The board is wiped and the archive chalked on it. */
+  const [archive, setArchive] = useState(false);
+  const [held, setHeld] = useState(false); // the stopwatch, tapped to be read
   const [story, setStory] = useState<DOMRect | 'menu' | null>(null);
   const [nudge, setNudge] = useState(0);
   /** Legs of the route walked so far. Counted while the room is in view, so a game just finished has its pass drawn in front of you. */
@@ -119,7 +135,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
     on();
     return () => ro.disconnect();
   }, []);
-  useEffect(() => { if (hidden) { setMenu(false); setStory(null); } }, [hidden]);
+  useEffect(() => { if (hidden) { setMenu(false); setStory(null); setArchive(false); setHeld(false); } }, [hidden]);
   useEffect(() => { if (fit.mode === 'room') setMenu(false); }, [fit.mode]);
 
   useImperativeHandle(ref, () => {
@@ -172,7 +188,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
   const openShirt = (from: DOMRect | 'menu') => { setMenu(false); setStory(from); };
 
   return (
-    <div ref={root} className={`rm rm--${a.wide ? 'desk' : 'phone'} rm--${fit.mode} ${ready ? 'is-ready' : ''}`} inert={hidden}
+    <div ref={root} className={`rm rm--${a.wide ? 'desk' : 'phone'} rm--${fit.mode} ${ready ? 'is-ready' : ''}`} inert={hidden} onKeyDown={(e) => { if (e.key === 'Escape') setArchive(false); }}
       style={{ '--u': `${u}px`, '--head': `${fit.head}px`, '--foot': `${fit.foot}px` } as CSSProperties}>
       <div className="rm-world" ref={world} style={{ left: fit.x, top: fit.y }}>
         {/* A window wider than the picture: it lies turned over against each of its own edges, so the wall runs on. */}
@@ -181,6 +197,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
 
         {/* The day, in chalk. */}
         <div className="rm-chalk" style={{ ...box(...a.board), '--light': `url(${A}${a.light}.webp)`, '--name': px(a.name) } as CSSProperties}>
+          <div className={`rm-day ${archive ? 'is-wiped' : ''}`} inert={archive}>
           <svg className="rm-route" aria-hidden width="100%" height="100%">
             <defs>
               <filter id="rm-rough" x="-5%" y="-5%" width="110%" height="110%">
@@ -202,8 +219,8 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
           </svg>
 
           {/* The goal: what the day was worth goes in it. */}
-          {filed ? <button type="button" className="rm-goal" style={at(a.goal)} onClick={onReport} aria-label={`Worth ${value} today. Open the report`}><Goal /><b>{value}</b></button>
-            : <div className="rm-goal" style={at(a.goal)} aria-hidden><Goal /><b>£?</b></div>}
+          {filed ? <button type="button" className="rm-goal" style={at(a.goal)} onClick={onReport} aria-label={`Worth ${value} today. Open the report`}><Goal /><svg className="rm-burst" viewBox="-40 -40 350 210" preserveAspectRatio="none" aria-hidden>{BURST.map(([d, c], i) => <path key={d} pathLength={1} d={d} stroke={c} style={{ '--i': i } as CSSProperties} />)}</svg><Price says={value} w={a.goal[2]} /></button>
+            : <div className="rm-goal" style={at(a.goal)} aria-hidden><Goal /><Price says="£?" w={a.goal[2]} /></div>}
 
           {list.map((t, i) => {
             const isNext = i === next, [w, h] = a.s, [x, y] = a.mags[i]!, score = scores[t.id], over = score !== undefined;
@@ -224,9 +241,14 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
               </button>
             );
           })}
+          </div>
+          {archive && date ? <Archive days={days} date={date} wide={a.wide} onToday={() => setArchive(false)} /> : null}
         </div>
 
-        <div className="rm-lcd" style={box(...a.lcd)}>{hidden ? null : <Lcd />}</div>
+        <button type="button" className={`rm-watch ${held ? 'is-held' : ''}`} style={box(a.watch[0] - a.watch[2] * 0.4357, a.watch[1] - a.watch[2] * 0.045, a.watch[2], a.watch[2] * 1.3573)}
+          onClick={() => setHeld((v) => !v)} onBlur={() => setHeld(false)} aria-label="Time to the next run">
+          <img src={`${A}watch.webp`} alt="" draggable={false} /><span className="rm-lcd">{hidden ? null : <Lcd />}</span>
+        </button>
 
         {shirtUp && shirt ? (
           <button type="button" className={`rm-shirt ${story && story !== 'menu' ? 'is-up' : ''}`} style={box(a.shirt[0], a.shirt[1], a.shirt[2], a.shirt[2])}
@@ -236,13 +258,28 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
           <>
             <Bobblehead style={box(a.bob[0] - aside, a.bob[1] - (a.bob[2] * 1024) / 411, a.bob[2], (a.bob[2] * 1024) / 411)} idle={!hidden} />
             <Pad href={record} style={{ ...box(...a.pad), fontSize: `max(${px(a.wide ? 29 : 25)}, 11px)` }} stats={stats} />
-            {/* A binder a day. On a phone they are too thin to tap one by one: the row opens as a list. */}
-            {a.wide ? week.map((d, i) => (
-              <a key={d.date} className="rm-binder" href={`?date=${d.date}`} aria-label={`${d.day}: ${d.says}`} style={box(a.days[0][i + 7 - week.length]! - 29.5, a.binders[1], 59, a.binders[3])}>
-                <span className="slot" aria-hidden><span className="slip"><i>{d.day.slice(4)}</i><b>{d.says}</b></span></span>
-              </a>
-            )) : <button type="button" className="rm-binders" style={box(...a.binders)} aria-label="Archive" aria-expanded={menu === 'week'} onClick={() => setMenu('week')} />}
-            {date ? binderDays(date).map((d, i) => <span key={i} className="rm-lab is-ink" aria-hidden style={lab([a.days[0][i]!, a.days[1], a.days[2]])}>{d}</span>) : null}
+            {/* A binder a day, each its own slice of the picture so it can lift. On a phone they are too thin to tap one by one: the row opens the archive. */}
+            {a.wide ? BINDERS.map((cut, i) => {
+              const d = week[i - 7 + week.length], st = { ...box(...a.binders), '--cut': `polygon(${cut.map(([x, y]) => `${px(x)} ${px(y)}`).join(',')})` } as CSSProperties;
+              const [x0, x1] = [Math.min(...cut.map((c) => c[0])), Math.max(...cut.map((c) => c[0]))];
+              const face = (
+                <>
+                  <span className="rm-spine" style={{ backgroundSize: `${px(a.binders[2])} ${px(a.binders[3])}` }} />
+                  {date ? <span className="rm-lab is-ink" aria-hidden style={lab([a.days[0][i]! - a.binders[0], a.days[1] - a.binders[1], a.days[2]])}>{binderDays(date)[i]}</span> : null}
+                </>
+              );
+              if (!d) return <span key={i} className="rm-binder" style={st}>{face}</span>;
+              return (
+                <a key={i} className="rm-binder" href={`?date=${d.date}`} aria-label={`${d.day}: ${d.says}`} style={st}>
+                  <span className="slot" aria-hidden style={{ left: px((x0 + x1) / 2) }}><span className="slip"><i>{d.day.slice(4)}</i><b>{d.says}</b></span></span>
+                  {face}
+                </a>
+              );
+            }) : <button type="button" className="rm-binders" style={box(...a.binders)} aria-label="Archive" onClick={() => setArchive(true)} />}
+            <button type="button" className="rm-more" style={{ left: px(a.more[0]), top: px(a.more[1]), width: `max(${px(a.more[2])}, 44px)`, '--w': px(a.more[2]) } as CSSProperties} aria-label="All past days" aria-expanded={archive} onClick={() => setArchive((v) => !v)}>
+              <svg viewBox="0 0 60 44" aria-hidden><path d="M4 23 C18 20 34 21 52 22 M36 6 C42 13 48 18 55 22 C48 27 42 32 37 39" /></svg>
+            </button>
+            {date && !a.wide ? binderDays(date).map((d, i) => <span key={i} className="rm-lab is-ink" aria-hidden style={lab([a.days[0][i]!, a.days[1], a.days[2]])}>{d}</span>) : null}
           </>
         ) : null}
       </div>
@@ -254,24 +291,19 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
       </header>
 
       <div className="rm-foot">
-        <h1>{filed ? <>New run<br /> at midnight</> : <>What are you<br /> worth{date && date !== localDate() ? '' : ' today'}?</>}</h1>
-        <button type="button" className="rm-start" onClick={() => (filed ? onReport() : onPlay(next))}>{filed ? 'Report' : started ? 'Continue' : 'Start'}</button>
+        <h1>{archive ? 'Pick a day' : filed ? <>New run<br /> at midnight</> : <>What are you<br /> worth{date && date !== localDate() ? '' : ' today'}?</>}</h1>
+        <button type="button" className="rm-start" onClick={() => (archive ? setArchive(false) : filed ? onReport() : onPlay(next))}>{archive ? 'Back' : filed ? 'Report' : started ? 'Continue' : 'Start'}</button>
       </div>
 
       {menu ? (
         <>
           <div className="rm-shade" onClick={() => setMenu(false)} />
-          {menu === 'week' ? (
-            <nav className="rm-menu is-week" aria-label="Archive" onKeyDown={(e) => { if (e.key === 'Escape') setMenu(false); }}
-              style={shelf ? { top: 'auto', right: 'auto', left: fit.x + (a.binders[0] + a.binders[2] / 2) * u, bottom: `calc(100% - ${fit.y + a.binders[1] * u - 8}px)` } : undefined}>
-              {[...week].reverse().map((d, i) => <a key={d.date} href={`?date=${d.date}`} autoFocus={i === 0}>{d.day}<b>{d.says}</b></a>)}
-            </nav>
-          ) : <nav className="rm-menu" aria-label="Menu" onKeyDown={(e) => { if (e.key === 'Escape') setMenu(false); }}>
+          <nav className="rm-menu" aria-label="Menu" onKeyDown={(e) => { if (e.key === 'Escape') setMenu(false); }}>
             {shirt && !shirtUp ? <button type="button" onClick={() => openShirt('menu')}>Shirt of the day</button> : null}
             {record ? <a href={record}>Your record</a> : null}
-            {week.length ? <button type="button" onClick={() => setMenu('week')}>Archive</button> : null}
+            {week.length ? <button type="button" onClick={() => { setMenu(false); setArchive(true); }}>Archive</button> : null}
             <a href="/games">All games</a>
-          </nav>}
+          </nav>
         </>
       ) : null}
       {story && shirt ? <ShirtStory file={shirt} from={story === 'menu' ? null : story} onClose={() => setStory(null)} /> : null}

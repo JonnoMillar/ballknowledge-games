@@ -39,6 +39,10 @@ const SHORT_INSERT = 0.6;
 const dayMs = (d: string) => Date.parse(`${d}T00:00:00Z`);
 export const daysBetween = (a: string, b: string) => Math.round((dayMs(b) - dayMs(a)) / 86400000);
 
+/** The daily run takes a day's first two careers and shows who they are: from here on, both have a photo Jonno has checked. */
+export const RUN_FACES = 2;
+export const FACES_FROM = '2026-12-26';
+
 /** FNV-1a: a string to a 32-bit seed. */
 export function hash(s: string): number {
   let h = 0x811c9dc5;
@@ -91,7 +95,7 @@ export const fakeClub = (r: StoredRound) => r.stops[r.fake]!.club;
  * Compose the day after `history`. Throws when the pool cannot fill it: the
  * cron fails loudly with two weeks of days still in hand.
  */
-export function composeDay(w: World, history: readonly StoredDay[], date: string): StoredDay {
+export function composeDay(w: World, history: readonly StoredDay[], date: string, photos: ReadonlySet<string>): StoredDay {
   const rand = seeded(`itk:${date}`);
   const pool = w.eligible;
   const floor = gapFloor(pool.length);
@@ -131,11 +135,13 @@ export function composeDay(w: World, history: readonly StoredDay[], date: string
   };
   const add = (p: Pick) => { chosen.push(p); kinds.add(p.f.kind); };
 
+  const faced = () => chosen.filter((p) => photos.has(p.c.id)).length;
   const banded = bands(pool);
   banded.forEach((band, i) => {
     let got = 0;
     for (const c of queue(band)) {
       if (got >= BANDS[i]!.take) break;
+      if (date >= FACES_FROM && photos.has(c.id) && faced() >= RUN_FACES) continue; // two are enough: the others wait their turn
       const p = take(c);
       if (p) { add(p); got++; }
     }
@@ -163,6 +169,18 @@ export function composeDay(w: World, history: readonly StoredDay[], date: string
     if (!found) add(dropped);
   }
 
+  // Two with a photo: the least known without one give way to the longest rested who have.
+  if (date >= FACES_FROM) {
+    for (const c of queue(pool.filter((x) => photos.has(x.id)))) {
+      if (faced() >= RUN_FACES) break;
+      const at = chosen.reduce((k, p, i) => (photos.has(p.c.id) ? k : i), 0), [out] = chosen.splice(at, 1);
+      kinds.delete(out!.f.kind);
+      const p = take(c);
+      if (p) add(p); else { chosen.splice(at, 0, out!); kinds.add(out!.f.kind); }
+    }
+    if (faced() < RUN_FACES) throw new Error(`ITK ${date}: fewer than ${RUN_FACES} careers with a photo are rested`);
+  }
+
   // At least one insert: turn the hardest pick that can carry one into an insert.
   if (!kinds.has('insert')) {
     for (const p of [...chosen].reverse()) {
@@ -173,15 +191,22 @@ export function composeDay(w: World, history: readonly StoredDay[], date: string
   }
 
   chosen.sort((a, b) => difficulty(a.c, a.f) - difficulty(b.c, b.f));
-  return { date, floor, rounds: chosen.map((p) => toRound(p.c, p.f)) };
+  return { date, floor, rounds: facesFirst(date, chosen.map((p) => toRound(p.c, p.f)), photos) };
+}
+
+/** The two easiest with a photo open the day; the rest keep their order. */
+export function facesFirst(date: string, rounds: readonly StoredRound[], photos: ReadonlySet<string>): StoredRound[] {
+  if (date < FACES_FROM) return [...rounds];
+  const lead = rounds.filter((r) => photos.has(r.player)).slice(0, RUN_FACES);
+  return [...lead, ...rounds.filter((r) => !lead.includes(r))];
 }
 
 /** Extend the schedule so it runs `upTo` dates, one day after another from `start`. */
-export function extend(w: World, days: readonly StoredDay[], start: string, upTo: string): StoredDay[] {
+export function extend(w: World, days: readonly StoredDay[], start: string, upTo: string, photos: ReadonlySet<string>): StoredDay[] {
   const out = [...days];
   let next = out.length ? addDays(out[out.length - 1]!.date, 1) : start;
   while (next <= upTo) {
-    out.push(composeDay(w, out, next));
+    out.push(composeDay(w, out, next, photos));
     next = addDays(next, 1);
   }
   return out;

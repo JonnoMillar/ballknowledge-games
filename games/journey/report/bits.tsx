@@ -11,12 +11,17 @@ export function lastName(name: string): string {
   return w.length < 2 ? name : from > 0 ? w.slice(from).join(' ') : w.at(-1)!;
 }
 
+/** Their photo: one we have checked, or none. Nobody is drawn as a blank figure. */
+export const hasPhoto = (f: Face) => !!f.image && f.image.fit !== 'kit';
+
+/** Someone in a picture: their photo, or with none the crest of the club they are known for. Neither: nothing. */
 export function Pic({ face, className = '', children }: { face: Face; className?: string; children?: ReactNode }) {
-  const kit = !face.image || face.image.fit === 'kit', club = face.image?.club;
+  const club = face.image?.club;
+  if (!hasPhoto(face)) return <span className={`rp-pic is-crest ${className}`}>{club ? <img src={crestPath(club)} alt="" draggable={false} onError={(e) => { e.currentTarget.style.display = 'none'; }} /> : null}{children}</span>;
   return (
     <span className={`rp-pic ${className}`}>
       <span className="rp-pic__in">
-        {kit ? <><i aria-hidden />{club ? <img className="rp-pic__crest" src={crestPath(club)} alt="" draggable={false} onError={(e) => { e.currentTarget.style.display = 'none'; /* a club with no crest: the figure alone */ }} /> : null}</> : <img src={face.image!.url} alt="" draggable={false} />}
+        <img src={face.image!.url} alt="" draggable={false} />
       </span>
       {children}
     </span>

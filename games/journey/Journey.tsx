@@ -166,6 +166,10 @@ export default function Journey({ tasks, kept }: {
     const r = runs[d];
     return { date: d, day: labelOf(d), says: r?.score !== undefined ? money(reportValue(r.score)) : Object.keys(r?.results ?? {}).length ? 'Finish' : 'Play' };
   }) : [];
+  const days = Object.fromEntries(Object.entries(runs).map(([d, r]) => {
+    const n = Object.keys(r.results).length;
+    return [d, r.score !== undefined ? { r: r.score, says: money(reportValue(r.score)) } : n ? { left: order.length - n } : {}];
+  }));
   const Task = playing !== null ? tasks[order[playing]!]! : null;
   // What the reveal and the Report are of: this day, or a sample.
   const of = preview ?? (date && finished ? { date, run, runs: allRuns(), kept: { ...run.items, ...kept(date) } } : null);
@@ -199,7 +203,7 @@ export default function Journey({ tasks, kept }: {
       ) : null}
 
       <Room ref={room} list={list} date={date} next={nextIdx} hidden={!home} stats={{ streak, best: best === null ? null : money(reportValue(best)) }} value={finished ? money(reportValue(score)) : null}
-        week={week} scores={Object.fromEntries(Object.entries(run.results).map(([id, x]) => [id, x.score]))}
+        week={week} days={days} scores={Object.fromEntries(Object.entries(run.results).map(([id, x]) => [id, x.score]))}
         onPlay={(i) => void enter(i, done(i))} onReport={() => void openReport()} />
 
       {process.env.NODE_ENV !== 'production' && !atReport ? (

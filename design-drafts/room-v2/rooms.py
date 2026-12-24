@@ -5,6 +5,8 @@ import os, sys
 import cv2
 import numpy as np
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import watch
 SRC, OUT = sys.argv[1] + '/', 'public/journey/room/'
 PREV = sys.argv[2] if len(sys.argv) > 2 else None
 load = lambda n: np.asarray(Image.open(SRC + n).convert('RGB')).astype(np.float32)
@@ -66,7 +68,12 @@ def light(a, box, name, w):
     print(name, os.path.getsize(f'{OUT}{name}.webp') // 1024, 'KB')
 
 # ---------- Laptop: the plate, with the widened picture's plain wall laid on both sides ----------
-P, X = load('desk.png'), load('desk-wide.png')
+P, X = watch.clean(load('desk.png'), **watch.DESK), load('desk-wide.png')
+# The binders are their own picture (each lifts under the pointer): below them, where one has left the desk, its shadow.
+Image.fromarray(P[1376:1892, 2808:3648].clip(0, 255).astype(np.uint8)).save(OUT + 'binders.webp', quality=88, method=6)
+for x0, x1 in ((2816, 2934), (2938, 3051), (3059, 3167), (3172, 3283), (3290, 3396), (3402, 3516), (3523, 3641)):
+    w = P[1846:1887, 3668:3668 + x1 - x0]; f = np.linspace(.30, .5, 41)[:, None, None]
+    P[1846:1887, x0:x1] = w * f
 H, W = P.shape[:2]
 g = lambda a: cv2.cvtColor(a.astype(np.uint8), cv2.COLOR_RGB2GRAY)
 half = cv2.resize(P, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
@@ -115,15 +122,25 @@ save(s, 'short', (1600, 2400, 3200))
 Image.fromarray(np.clip(desk[2010:2400, q(1900):q(3700)], 0, 255).astype(np.uint8)).resize((1200, 260), Image.LANCZOS).save(OUT + 'walnut.webp', quality=80, method=6)
 
 # ---------- Phone ----------
-Q = load('phone.png'); U = 2480 / 1179.4
+Q = watch.clean(load('phone.png'), **watch.PHONE); U = 2480 / 1179.4
 Q = deeper(Q, round(150 * U))
 walnut(Q, 0, 309); walnut(Q, 3066, Q.shape[0])
 for name, d in (('phone', -130), ('mid', 0), ('tall', 130)):
     save(taller(Q, round(d * U), round(470 * U), round(1062 * U), 464, 312) if d else Q, name, (900, 1400, 1900, 2480))
-light(load('phone.png'), (532, 492, 1948, 2252), 'light-phone', 640)
+light(watch.clean(load('phone.png'), **watch.PHONE), (532, 492, 1948, 2252), 'light-phone', 640)
 
 # paint on that wood: the grain shows through the letters
 b = raw[20:200, q(1500):q(3300)].mean(2); b = b - cv2.GaussianBlur(b, (0, 0), 14)
 al = np.clip(1 + np.minimum(b, 0) / 90, 0.7, 1)
 z = np.full(al.shape + (4,), 255, np.uint8); z[..., 3] = (al * 255).astype(np.uint8)
 Image.fromarray(z, 'RGBA').resize((900, 90), Image.LANCZOS).save(OUT + 'paint.webp', quality=60, method=6)
+
+# the opening's wall of planks: lengths of the same stained beam, clear of the window's light, one under another
+H1, rows = 199, []
+for i, (x, flip) in enumerate(((2050, 0), (2600, 1), (1750, 1), (2400, 0), (1900, 0), (2250, 1), (2660, 0))):
+    b = desk[8:8 + H1, x:x + 2400].copy()
+    if flip: b = b[:, ::-1]
+    b = b * (np.array([.97, 1.05, .93, 1.02, .98, 1.06, .95])[i])
+    e = np.ones(H1); e[:3] = (.45, .8, 1.12); e[-4:] = (.92, .7, .4, .25)
+    rows.append(b * e[:, None, None])
+Image.fromarray(np.concatenate(rows, 0).clip(0, 255).astype(np.uint8)).resize((1800, round(1800 * H1 * 7 / 2400)), Image.LANCZOS).save(OUT + 'planks.webp', quality=78, method=6)

@@ -1,3 +1,4 @@
+import { checkedPhotos } from '../../../src/lib/portraits';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { judgePick, loadDay, playable } from '../server';
@@ -29,7 +30,7 @@ describe('the committed schedule', () => {
   it('every day still to be played keeps its promises', () => {
     const world = buildWorld(readInputs());
     const today = new Date().toISOString().slice(0, 10);
-    const bad = days.flatMap((d, i) => (d.date >= today ? problems(world, d, days.slice(0, i)) : []));
+    const bad = days.flatMap((d, i) => (d.date >= today ? problems(world, d, days.slice(0, i), checkedPhotos(JSON.parse(readFileSync('data/portraits.json', 'utf8')))) : []));
     expect(bad).toEqual([]);
   });
 });

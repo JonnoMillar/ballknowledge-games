@@ -4,6 +4,10 @@ import { fakeOptions, type Fake } from '../lib/fakes';
 import { problems } from '../lib/check';
 import { buildWorld, median, RULES, type Career } from '../lib/world';
 import { readInputs } from '../../../scripts/itk/inputs';
+import { readFileSync } from 'node:fs';
+import { checkedPhotos } from '../../../src/lib/portraits';
+
+const photos = checkedPhotos(JSON.parse(readFileSync('data/portraits.json', 'utf8')));
 
 const career = (views: number, id = `Q${views}`): Career => ({
   id, name: id, views, photoYear: null, player: {} as Career['player'],
@@ -70,15 +74,15 @@ describe('fakes on the real pool', () => {
 });
 
 describe('a schedule from scratch', () => {
-  const run = () => extend(world, [], EPOCH, addDays(EPOCH, 89));
+  const run = () => extend(world, [], EPOCH, addDays(EPOCH, 189), photos);
   const days = run();
 
-  it('keeps every promise for 90 days', () => {
-    expect(days).toHaveLength(90);
-    expect(days.flatMap((d, i) => problems(world, d, days.slice(0, i)))).toEqual([]);
+  it('keeps every promise for 190 days, 92 of them opening on two photos', () => {
+    expect(days).toHaveLength(190);
+    expect(days.flatMap((d, i) => problems(world, d, days.slice(0, i), photos))).toEqual([]);
   });
 
   it('is the same every time it runs', () => {
-    expect(extend(world, days.slice(0, 10), EPOCH, addDays(EPOCH, 19))).toEqual(days.slice(0, 20));
+    expect(extend(world, days.slice(0, 10), EPOCH, addDays(EPOCH, 19), photos)).toEqual(days.slice(0, 20));
   });
 }, 120_000);

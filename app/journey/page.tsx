@@ -1,4 +1,5 @@
 import { onest } from '../fonts';
+import Opening from '../../games/journey/Opening';
 import JourneyRoute from './JourneyRoute';
 import '../../games/itk/itk.css';
 import '../../games/step/step.css';
@@ -10,6 +11,7 @@ import '../../components/run/run.css';
 import '../../games/journey/journey.css';
 import '../../games/journey/room.css';
 import '../../games/journey/skins.css';
+import '../../games/journey/opening.css';
 
 export const metadata = {
   title: 'Today’s assignment',
@@ -23,6 +25,7 @@ export default function JourneyPage() {
     <div className={onest}>
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Valley+Sans:wght@900&display=swap" precedence="default" />
+      <Opening />
       <JourneyRoute />
     </div>
   );

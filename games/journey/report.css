@@ -65,9 +65,9 @@
 .rp-pic { --e: max(2px, round(var(--s, 60px) * .045, 1px)); position: relative; display: block; flex: none; width: var(--s, 60px); height: var(--s, 60px); }
 .rp-pic__in { position: absolute; inset: 0; box-sizing: border-box; border: var(--e) solid transparent; border-radius: 2px; overflow: hidden; box-shadow: 0 1px 1px rgba(1,8,22,.6), 2px 4px 6px rgba(1,8,22,.42);
   background: url(/journey/parts/card-ground.webp) 50% / 100% 100% no-repeat padding-box, #F1F1EE url(/journey/parts/card-stock.webp) 0 0 / 453px border-box; }
-.rp-pic__in > img:not(.rp-pic__crest) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
-.rp-pic__in > i { position: absolute; inset: 0; background: rgba(11,33,64,.62); -webkit-mask: url(/kit-figure.png) 50% 100% / 100% auto no-repeat; mask: url(/kit-figure.png) 50% 100% / 100% auto no-repeat; }
-.rp-pic__crest { position: absolute; right: 5%; top: 5%; width: 32%; height: 32%; object-fit: contain; }
+.rp-pic__in > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.rp-pic.is-crest > img { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(1,8,22,.5)); }
+.is-false > .rp-pic.is-crest > img { filter: grayscale(1) opacity(.45); }
 .rp-mk { position: absolute; right: -11px; top: -11px; z-index: 3; width: 28px; height: 28px; fill: none; stroke: var(--fg); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .rp-mk .is-under { stroke: var(--navy); stroke-width: 8.5; }
 .rp-mk.is-right { stroke: var(--good); }
@@ -79,6 +79,7 @@
 .rp-swap { display: flex; align-items: center; gap: 10px; }
 .rp-swap > span { position: relative; display: flex; align-items: center; gap: 10px; }
 .rp-swap .is-false:not(.is-caught)::after, .rp-rum li.is-false:not(.is-caught)::after { content: ''; position: absolute; left: 50%; top: 50%; z-index: 2; width: 104%; aspect-ratio: 1; background: var(--bad); -webkit-mask: url(/journey/chalk-x.svg) 50% / 100% 100%; mask: url(/journey/chalk-x.svg) 50% / 100% 100%; transform: translate(-50%, -50%); }
+.rp-swap .is-false:has(> b):not(.is-caught)::after { width: 108%; height: 5px; aspect-ratio: auto; -webkit-mask: none; mask: none; border-radius: 3px; transform: translate(-50%, -50%) rotate(-3deg); }
 .rp-swap b { font-size: 27px; line-height: .95; }
 .rp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
 .rp-top h3, .rp-who h3 { font-size: 34px; line-height: 1; text-wrap: balance; }
@@ -184,6 +185,10 @@
 .rp-mole .rp-grass > div { position: relative; display: flex; justify-content: space-around; }
 .rp-mole .rp-grass > div > span { position: relative; flex: 0 1 92px; min-width: 0; display: grid; justify-items: center; gap: 2px; }
 .rp-mole .rp-grass small { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 12px/1.15 var(--b); color: var(--fg); -webkit-text-stroke: 5px var(--navy); paint-order: stroke fill; }
+/* The XI as a coach chalks it: a ring a man. */
+.rp-man { position: relative; display: block; width: var(--s); height: var(--s); }
+.rp-man::before { content: ''; position: absolute; inset: 9%; background: var(--fg); -webkit-mask: url(/journey/chalk-ring.svg) 50% / 100% 100%; mask: url(/journey/chalk-ring.svg) 50% / 100% 100%; }
+.is-false > .rp-man::before { background: var(--bad); }
 .rp-peek { position: absolute; left: 50%; bottom: calc(100% - 9px); z-index: 2; width: 46px; height: auto; transform: translateX(-50%); }
 .rp-mole .rp-grass .is-false .rp-mk { top: 50%; margin-top: -13px; right: -26px; }
 .rp-mole .rp-grass .rp-mk { width: 26px; height: 26px; right: -12px; top: -9px; }

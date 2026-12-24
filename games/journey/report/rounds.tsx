@@ -1,7 +1,7 @@
 'use client';
 import type { CSSProperties, ReactNode } from 'react';
 import type { MoleRound, OrderRound, RumoursRound, SeasonRound, ShotRound } from '../../../src/lib/run/recap';
-import { Crest, Disc, lastName, Mark, Pic, Swap } from './bits';
+import { Crest, Disc, hasPhoto, lastName, Mark, Pic, Swap } from './bits';
 
 /** One round a page, one view a kind. Pictures first: a word only where a picture cannot say it. */
 
@@ -48,7 +48,7 @@ export function Shot({ r }: { r: ShotRound }) {
           <circle cx={34} cy={11} r={0.35} className="is-spot" />
           {r.pin ? <line x1={r.pin.x} y1={r.pin.y} x2={r.at.x} y2={r.at.y} /> : null}
         </svg>
-        <span className={`rp-struck ${side}`} style={at(r.at)}><i /><Pic face={r.scorer} /></span>
+        <span className={`rp-struck ${side}`} style={at(r.at)}><i />{hasPhoto(r.scorer) ? <Pic face={r.scorer} /> : null}</span>
         {r.pin ? <span className="rp-pin" style={at(r.pin)} /> : null}
         <span className="rp-off">{r.out ? <Mark is="out" /> : r.off !== null ? <b>{r.off.toFixed(1)} m</b> : null}</span>
       </div>
@@ -59,11 +59,12 @@ export function Shot({ r }: { r: ShotRound }) {
 /** Find the mole: the XI on its pitch, your taps marked, the mole struck out and who really started. */
 export function Mole({ r }: { r: MoleRound }) {
   const fake = r.lines[r.at[0]]![r.at[1]]!, caught = r.taps.some((t) => t.right);
+  const faces = hasPhoto(fake) && hasPhoto(r.real); // both or neither
   return (
     <div className="rp-pg rp-mole">
       <div className="rp-top">
         <span className="rp-tie is-game" title={r.match}><Crest team={r.team} size={34} /><b>{r.score ?? 'v'}</b><Crest team={r.opponent} size={34} /></span>
-        <Swap caught={caught} wrong={<Pic face={fake} />} right={<><Pic face={r.real} /><b>{lastName(r.real.name)}</b></>} />
+        <Swap caught={caught} wrong={faces ? <Pic face={fake} /> : <b>{lastName(fake.name)}</b>} right={<>{faces ? <Pic face={r.real} /> : null}<b>{lastName(r.real.name)}</b></>} />
       </div>
       <div className="rp-grass" style={{ '--n': r.lines.length } as CSSProperties}>
         <svg viewBox="0 0 100 74" preserveAspectRatio="none" aria-hidden>
@@ -75,7 +76,7 @@ export function Mole({ r }: { r: MoleRound }) {
               const tap = r.taps.find((t) => t.at[0] === l && t.at[1] === k), mole = l === r.at[0] && k === r.at[1];
               return (
                 <span key={k} className={mole ? `is-false ${caught ? 'is-caught' : ''}` : undefined}>
-                  <Pic face={f}>{mole ? <img className="rp-peek" src="/journey/room/chalk-mole.webp" alt="" /> : null}{tap ? <Mark is={tap.right ? 'right' : 'wrong'} /> : null}</Pic><small title={f.name}>{lastName(f.name)}</small>
+                  <span className="rp-man">{mole ? <img className="rp-peek" src="/journey/room/chalk-mole.webp" alt="" /> : null}{tap ? <Mark is={tap.right ? 'right' : 'wrong'} /> : null}</span><small title={f.name}>{lastName(f.name)}</small>
                 </span>
               );
             })}
@@ -127,13 +128,13 @@ export function Season({ r }: { r: SeasonRound }) {
         <span className="rp-end" style={{ left: `${((W - R / 2) / W) * 100}%`, top: `${(Math.min(H - 34, Math.max(30, y(end))) / H) * 100}%` }}><Disc team={r.club} /></span>
       </div>
       <div className="rp-foot">
-        {r.top ? <span className="rp-top9">{r.top.faces.map((f) => <Pic key={f.name} face={f} />)}<span><b>{r.top.goals}</b><small>{r.top.faces.map((f) => lastName(f.name)).join(', ')}</small></span></span> : null}
+        {r.top ? <span className="rp-top9">{r.top.faces.every(hasPhoto) ? r.top.faces.map((f) => <Pic key={f.name} face={f} />) : null}<span><b>{r.top.goals}</b><small>{r.top.faces.map((f) => lastName(f.name)).join(', ')}</small></span></span> : null}
         <span className="rp-goes" aria-label="Your answers">
           {r.asked.map((goes, i) => (
             <span key={i}>
               {goes.map((g, k) => (
                 <span key={k} className="rp-go">
-                  {g.team ? <Disc team={g.team} /> : g.face ? <Pic face={g.face} /> : g.text ? <b>{g.text}</b> : <span />}
+                  {g.team ? <Disc team={g.team} /> : g.face ? (hasPhoto(g.face) ? <Pic face={g.face} /> : <b>{lastName(g.face.name)}</b>) : g.text ? <b>{g.text}</b> : <span />}
                   <Mark is={g.right ? 'right' : g.out ? 'out' : 'wrong'} />
                 </span>
               ))}

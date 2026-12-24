@@ -11,6 +11,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { buildWorld } from '../../games/itk/lib/world';
 import { addDays, daysBetween, EPOCH, extend, MIN_AHEAD, TOP_UP, type StoredDay } from '../../games/itk/lib/day';
 import { problems } from '../../games/itk/lib/check';
+import { checkedPhotos } from '../../src/lib/portraits';
 import { readInputs } from './inputs';
 
 export const DAYS = 'games/itk/data/days.json';
@@ -18,14 +19,15 @@ export const DAYS = 'games/itk/data/days.json';
 const today = new Date().toISOString().slice(0, 10);
 const days: StoredDay[] = existsSync(DAYS) ? (JSON.parse(readFileSync(DAYS, 'utf8')) as StoredDay[]) : [];
 const world = buildWorld(readInputs());
+const photos = checkedPhotos(JSON.parse(readFileSync('data/portraits.json', 'utf8')) as Record<string, { source: string; url?: string }>);
 
 const last = days[days.length - 1]?.date;
 const ahead = last ? daysBetween(today, last) : -1;
 let all = days;
 if (ahead < MIN_AHEAD) {
-  all = extend(world, days, EPOCH, addDays(today < EPOCH ? EPOCH : today, TOP_UP));
+  all = extend(world, days, EPOCH, addDays(today < EPOCH ? EPOCH : today, TOP_UP), photos);
   const fresh = all.slice(days.length);
-  const bad = fresh.flatMap((d, i) => problems(world, d, all.slice(0, days.length + i)));
+  const bad = fresh.flatMap((d, i) => problems(world, d, all.slice(0, days.length + i), photos));
   if (bad.length) throw new Error(`ITK schedule broke its own rules:\n${bad.join('\n')}`);
   // One day a line: a reviewable diff.
   writeFileSync(DAYS, `[\n${all.map((d) => JSON.stringify(d)).join(',\n')}\n]\n`);

@@ -1,4 +1,4 @@
-import { daysBetween, fakeClub, FAKE_COOLDOWN, ROUNDS, type StoredDay } from './day';
+import { daysBetween, FACES_FROM, fakeClub, FAKE_COOLDOWN, ROUNDS, RUN_FACES, type StoredDay } from './day';
 import type { World } from './world';
 
 /**
@@ -6,13 +6,14 @@ import type { World } from './world';
  * the tests on the committed schedule and on a year generated from scratch.
  * Returns what is broken; empty means the day is sound.
  */
-export function problems(w: World, day: StoredDay, before: readonly StoredDay[]): string[] {
+export function problems(w: World, day: StoredDay, before: readonly StoredDay[], photos: ReadonlySet<string>): string[] {
   const out: string[] = [];
   const say = (s: string) => out.push(`${day.date}: ${s}`);
   const floor = day.floor;
   if (day.rounds.length !== ROUNDS) say(`${day.rounds.length} rounds`);
   if (new Set(day.rounds.map((r) => r.player)).size !== day.rounds.length) say('a player twice');
   if (new Set(day.rounds.map(fakeClub)).size !== day.rounds.length) say('a fake club twice');
+  if (day.date >= FACES_FROM) for (const r of day.rounds.slice(0, RUN_FACES)) if (!photos.has(r.player)) say(`${r.name} opens the day without a photo`);
   for (const r of day.rounds) {
     if (r.fake < 0 || r.fake >= r.stops.length) { say(`${r.name}: fake index ${r.fake}`); continue; }
     if (w.owned(r.player).has(fakeClub(r))) say(`${r.name}: fake ${fakeClub(r)} is a club he played for`);
