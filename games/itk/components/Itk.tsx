@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { StickerFace, solid } from '../../../components/Sticker';
+import Who from './Who';
 import { shortClubName } from '../../../components/ClubBadge';
 import { localDate } from '../../../src/lib/daily';
 import type { PlateMark } from '../../../src/lib/chain/share';
@@ -139,7 +139,7 @@ function Game({ day }: { day: ItkDay }) {
           Career {view + 1}
         </div>
         <div className={`itk-stage__who ${mark ? `is-${mark}` : ''}`}>
-          <StickerFace player={r.player} image={r.image ?? undefined} ground={solid(r.ground)} className="sticker--still" />
+          <Who r={r} className="sticker--still" />
         </div>
         <Trail
           stops={r.stops}

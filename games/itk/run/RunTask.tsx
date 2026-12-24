@@ -1,11 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { StickerFace, solid } from '../../../components/Sticker';
 import { shortClubName } from '../../../components/ClubBadge';
 import RunClock from '../../../components/run/RunClock';
 import type { RunTaskProps } from '../../../src/lib/run/tasks';
 import Trail, { Loop } from '../components/Trail';
 import { VERDICT } from '../components/Itk';
+import Who from '../components/Who';
 import { PICKS, POINTS, roundMark } from '../lib/score';
 import { loadPlayed, savePlayed, type Played } from '../lib/progress';
 import type { ItkDay, Verdict } from '../lib/types';
@@ -116,7 +116,7 @@ function Careers({ day, items, clockMs, next, onDone }: { day: ItkDay; items: nu
       </div>
       <section className="itk-stage run-spoofed" key={`stage${view}`}>
         <div className={`itk-stage__who ${mark ? `is-${mark}` : ''}`}>
-          <StickerFace player={r.player} image={r.image ?? undefined} ground={solid(r.ground)} className="sticker--still" />
+          <Who r={r} className="sticker--still" />
         </div>
         <Trail stops={r.stops} picks={picks} fakeIndex={played.fakes[view] ?? null} real={played.reals[view] ?? null} pending={pending} locked={Boolean(mark)} onPick={pick} board />
       </section>

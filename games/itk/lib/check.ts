@@ -1,4 +1,5 @@
 import { daysBetween, FACES_FROM, fakeClub, FAKE_COOLDOWN, ROUNDS, RUN_FACES, type StoredDay } from './day';
+import { leadRound } from './leads';
 import type { World } from './world';
 
 /**
@@ -9,11 +10,12 @@ import type { World } from './world';
 export function problems(w: World, day: StoredDay, before: readonly StoredDay[], photos: ReadonlySet<string>): string[] {
   const out: string[] = [];
   const say = (s: string) => out.push(`${day.date}: ${s}`);
-  const floor = day.floor;
+  const floor = day.floor, lead = leadRound(day.date);
+  if (lead && day.rounds[0]?.player !== lead.player) say(`${lead.name} is on the shirt and does not open the day`);
   if (day.rounds.length !== ROUNDS) say(`${day.rounds.length} rounds`);
   if (new Set(day.rounds.map((r) => r.player)).size !== day.rounds.length) say('a player twice');
   if (new Set(day.rounds.map(fakeClub)).size !== day.rounds.length) say('a fake club twice');
-  if (day.date >= FACES_FROM) for (const r of day.rounds.slice(0, RUN_FACES)) if (!photos.has(r.player)) say(`${r.name} opens the day without a photo`);
+  if (day.date >= FACES_FROM) for (const r of day.rounds.slice(0, RUN_FACES)) if (!photos.has(r.player) && r.player !== lead?.player) say(`${r.name} opens the day without a photo`);
   for (const r of day.rounds) {
     if (r.fake < 0 || r.fake >= r.stops.length) { say(`${r.name}: fake index ${r.fake}`); continue; }
     if (w.owned(r.player).has(fakeClub(r))) say(`${r.name}: fake ${fakeClub(r)} is a club he played for`);

@@ -1,4 +1,5 @@
 import { fakeOptions, KINDS, type Fake, type Kind } from './fakes';
+import { leadRound, withLead } from './leads';
 import type { Career, World } from './world';
 
 /**
@@ -105,6 +106,8 @@ export function composeDay(w: World, history: readonly StoredDay[], date: string
     (pastFakes.get(r.player) ?? pastFakes.set(r.player, new Set()).get(r.player)!).add(fakeClub(r));
     if (daysBetween(d.date, date) <= FAKE_COOLDOWN) recent.add(fakeClub(r));
   }
+  // A shirt's career is set by hand: its false club is kept clear on the day and in the days before it.
+  for (let i = 0; i <= FAKE_COOLDOWN; i++) { const l = leadRound(addDays(date, i)); if (l) recent.add(fakeClub(l)); }
   const rested = (c: Career) => { const l = lastSeen.get(c.id); return !l || daysBetween(l, date) >= floor; };
   /** Longest unseen first, never seen before anyone; ties in the day's own order. */
   const queue = (band: readonly Career[]) => band.filter(rested).sort((a, b) =>
@@ -191,7 +194,7 @@ export function composeDay(w: World, history: readonly StoredDay[], date: string
   }
 
   chosen.sort((a, b) => difficulty(a.c, a.f) - difficulty(b.c, b.f));
-  return { date, floor, rounds: facesFirst(date, chosen.map((p) => toRound(p.c, p.f)), photos) };
+  return { date, floor, rounds: withLead(date, facesFirst(date, chosen.map((p) => toRound(p.c, p.f)), photos)) };
 }
 
 /** The two easiest with a photo open the day; the rest keep their order. */

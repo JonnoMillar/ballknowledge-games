@@ -9,7 +9,7 @@ import type { PortraitImage } from '../portraits';
  * `kept: false` is a round whose answers this browser no longer has: it shows
  * the answer and nothing of the player's.
  */
-export interface Face { name: string; image: PortraitImage | null; /** The colour they stand on: a club's. */ ground: string }
+export interface Face { name: string; image: PortraitImage | null; /** The colour they stand on: a club's. */ ground: string; /** The day's shirt from the room, shown in place of a photo. */ shirt?: string }
 /** A side: a club with its crest, a nation with its flag (public/flags), or only a name. */
 export interface Team { name: string; club?: { id: string; view: ClubView }; flag?: string; colour: string }
 export interface Spot { x: number; y: number }

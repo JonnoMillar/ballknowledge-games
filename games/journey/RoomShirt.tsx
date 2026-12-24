@@ -50,7 +50,7 @@ export function KitShirt({ file, breeze = false, start = 0 }: { file: ShirtFile;
 }
 
 /** The shirt taken down: it lifts from its hook (`from`) into a close-up with the player's card beside it, and goes back the same way. */
-export function ShirtStory({ file, from, onClose }: { file: ShirtFile; from: DOMRect | null; onClose: () => void }) {
+export function ShirtStory({ file, from, shut: sealed, onClose }: { file: ShirtFile; from: DOMRect | null; /** His career is still a question today: no card yet. */ shut: boolean; onClose: () => void }) {
   const root = useRef<HTMLDivElement>(null), held = useRef<HTMLDivElement>(null), card = useRef<HTMLElement>(null);
   const shut = useRef<() => void>(onClose);
   useEffect(() => {
@@ -84,6 +84,7 @@ export function ShirtStory({ file, from, onClose }: { file: ShirtFile; from: DOM
       <article ref={card} onClick={(e) => e.stopPropagation()}>
         <div className="crest"><img src={crestPath(file.club.id)} alt={shortClubName(file.club.name)} />{file.season}</div>
         <h2>{file.name}</h2>
+        {sealed ? <p className="who is-sealed">His file opens after Check the rumours.</p> : <>
         <p className="who">{[file.nation, file.position].filter(Boolean).join(' · ')}</p>
         <p className="big"><b>{file.club.apps}</b> <span>league games</span></p>
         {file.clubs.length > 1 ? (
@@ -93,6 +94,7 @@ export function ShirtStory({ file, from, onClose }: { file: ShirtFile; from: DOM
             ))}
           </ol>
         ) : null}
+        </>}
         <button type="button" onClick={() => shut.current()}>Put it back</button>
       </article>
     </div>

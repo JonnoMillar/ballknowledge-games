@@ -17,6 +17,7 @@ export const hasPhoto = (f: Face) => !!f.image && f.image.fit !== 'kit';
 /** Someone in a picture: their photo, or with none the crest of the club they are known for. Neither: nothing. */
 export function Pic({ face, className = '', children }: { face: Face; className?: string; children?: ReactNode }) {
   const club = face.image?.club;
+  if (face.shirt) return <span className={`rp-pic is-shirt ${className}`}><img src={face.shirt} alt="" draggable={false} />{children}</span>;
   if (!hasPhoto(face)) return <span className={`rp-pic is-crest ${className}`}>{club ? <img src={crestPath(club)} alt="" draggable={false} onError={(e) => { e.currentTarget.style.display = 'none'; }} /> : null}{children}</span>;
   return (
     <span className={`rp-pic ${className}`}>

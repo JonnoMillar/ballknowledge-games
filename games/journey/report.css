@@ -66,6 +66,7 @@
 .rp-pic__in { position: absolute; inset: 0; box-sizing: border-box; border: var(--e) solid transparent; border-radius: 2px; overflow: hidden; box-shadow: 0 1px 1px rgba(1,8,22,.6), 2px 4px 6px rgba(1,8,22,.42);
   background: url(/journey/parts/card-ground.webp) 50% / 100% 100% no-repeat padding-box, #F1F1EE url(/journey/parts/card-stock.webp) 0 0 / 453px border-box; }
 .rp-pic__in > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.rp-pic.is-shirt > img { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(1,8,22,.5)); }
 .rp-pic.is-crest > img { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(1,8,22,.5)); }
 .is-false > .rp-pic.is-crest > img { filter: grayscale(1) opacity(.45); }
 .rp-mk { position: absolute; right: -11px; top: -11px; z-index: 3; width: 28px; height: 28px; fill: none; stroke: var(--fg); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }

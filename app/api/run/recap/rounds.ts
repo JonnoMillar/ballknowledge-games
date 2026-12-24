@@ -31,7 +31,7 @@ export async function spoofedRounds(date: string, kept: unknown): Promise<Rumour
     const picks = all.filter((n): n is number => typeof n === 'number' && r.stops[n] !== undefined), out = all.includes(-1);
     return {
       kind: 'rumours', kept: picks.length > 0 || out, out,
-      player: await faceOf(byId.get(r.player.id), r.player.name),
+      player: { ...(await faceOf(byId.get(r.player.id), r.player.name)), ...(r.shirt ? { shirt: r.shirt } : {}) },
       stops: await Promise.all(r.stops.map(async (s) => ({ team: await clubTeam(s.clubId), year: s.year, loan: s.loan }))),
       fake: v.fakeIndex, picks,
       real: v.real ? await clubTeam(v.real.clubId) : null,

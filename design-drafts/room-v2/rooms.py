@@ -1,4 +1,4 @@
-"""The room's pictures, from the two approved plates (job ids in games/journey/HANDOFF.md).
+"""The room's pictures, from the approved plates (job ids in games/journey/HANDOFF.md).
 python design-drafts/room-v2/rooms.py <folder with desk.png, desk-wide.png, phone.png> [scratch folder for previews]
 Units (u) are room-layout.ts's: laptop 2 px per u, phone 2480/1179.4 px per u."""
 import os, sys
@@ -22,12 +22,9 @@ def walnut(a, y0, y1, edge=2):
         k = (i + 1) / (edge + 1)
         if y0 > 0: a[y0 + i] = a[y0 + i] * k + a[y0 - 1] * (1 - k)
 
-def deeper(a, n, clear=None):
-    """More of the desk's front below the picture's own. `clear`: (x0, x1, dx) takes that band from dx away, where something hangs in front."""
+def deeper(a, n):
+    """More of the desk's front below the picture's own."""
     m = a[-150:-1].copy()
-    if clear:
-        x0, x1, dx = clear; f = np.clip(np.minimum(np.arange(x1 - x0), np.arange(x1 - x0)[::-1]) / 60, 0, 1)[None, :, None]
-        m[:, x0:x1] = m[:, x0:x1] * (1 - f) + m[:, x0 + dx:x1 + dx] * f
     m = np.concatenate([m[::-1], m, m[::-1], m], 0)[:n]
     return np.concatenate([a, m], 0)
 
@@ -68,12 +65,17 @@ def light(a, box, name, w):
     print(name, os.path.getsize(f'{OUT}{name}.webp') // 1024, 'KB')
 
 # ---------- Laptop: the plate, with the widened picture's plain wall laid on both sides ----------
-P, X = watch.clean(load('desk.png'), **watch.DESK), load('desk-wide.png')
+P, X = load('desk.png'), load('desk-wide.png')
+def carry(a, x0, y0, x1, y1, dx, dy, soft=14):  # paint a box over with the wall dx, dy away, feathered
+    f = lambda n: np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / soft, 0, 1)
+    k = (f(y1 - y0)[:, None] * f(x1 - x0)[None])[..., None]
+    a[y0:y1, x0:x1] = a[y0:y1, x0:x1] * (1 - k) + a[y0 + dy:y1 + dy, x0 + dx:x1 + dx] * k
+carry(P, 3290, 300, 3590, 660, 0, 340, 60)  # the hook on the right: every shirt's picture brings its own
 # The binders are their own picture (each lifts under the pointer): below them, where one has left the desk, its shadow.
-Image.fromarray(P[1376:1892, 2808:3648].clip(0, 255).astype(np.uint8)).save(OUT + 'binders.webp', quality=88, method=6)
-for x0, x1 in ((2816, 2934), (2938, 3051), (3059, 3167), (3172, 3283), (3290, 3396), (3402, 3516), (3523, 3641)):
-    w = P[1846:1887, 3668:3668 + x1 - x0]; f = np.linspace(.30, .5, 41)[:, None, None]
-    P[1846:1887, x0:x1] = w * f
+Image.fromarray(P[1452:1924, 2936:3648].clip(0, 255).astype(np.uint8)).save(OUT + 'binders.webp', quality=88, method=6)
+for x0, x1 in ((2958, 3050), (3058, 3149), (3157, 3249), (3256, 3348), (3355, 3443), (3449, 3541), (3550, 3641)):
+    w = P[1878:1919, 3668:3668 + x1 - x0]; f = np.linspace(.30, .5, 41)[:, None, None]
+    P[1878:1919, x0:x1] = w * f
 H, W = P.shape[:2]
 g = lambda a: cv2.cvtColor(a.astype(np.uint8), cv2.COLOR_RGB2GRAY)
 half = cv2.resize(P, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
@@ -96,38 +98,38 @@ for s in (0, 1):
     else: wide[:, -n:] += diff * fall
 k = np.clip(np.minimum(np.arange(W), np.arange(W)[::-1]) / F, 0, 1)[None, :, None]; k = k * k * (3 - 2 * k)
 wide[:, SIDE:SIDE + W] = wide[:, SIDE:SIDE + W] * (1 - k) + P * k
-desk = deeper(wide, 400, (SIDE + 760, SIDE + 960, 260))
+desk = deeper(wide, 400)
 raw = desk.copy()
 walnut(desk, 0, 219); walnut(desk, 1994, desk.shape[0])
-# the plant's trailing leaves hang in front of the desk: they keep their own colour
-hsv = cv2.cvtColor((np.clip(raw, 0, 255) / 255).astype(np.float32), cv2.COLOR_RGB2HSV)
-leaf = ((hsv[..., 0] > 48) & (hsv[..., 0] < 150) & (hsv[..., 1] > 0.3)).astype(np.float32)
-leaf[:1980] = 0; leaf[2160:] = 0; leaf[:, :SIDE + 700] = 0; leaf[:, SIDE + 1000:] = 0
-leaf = cv2.GaussianBlur(cv2.morphologyEx(leaf, cv2.MORPH_CLOSE, np.ones((9, 9))), (0, 0), 1.2)[..., None]
-desk = desk * (1 - leaf) + raw * leaf
 save(desk, 'desk', (1600, 2400, 3600, 5000))
-save(taller(desk, 260, 900, 1352, SIDE + 371, 222), 'square', (1600, 2400, 3600))
-light(P, (438, 408, 2652, 1358), 'light-desk', 900)
+save(taller(desk, 260, 900, 1352, SIDE + 770, 222), 'square', (1600, 2400, 3600))
+light(P, (854, 408, 2990, 1358), 'light-desk', 900)
+# what moves on the shelf: the radio's two knobs, each a disc of the plate that turns where it stands
+for n, (cx, cy, rad) in dict(a=(1220, 1812, 38), b=(1341, 1812, 38)).items():
+    c = P[cy - 44:cy + 44, cx - 44:cx + 44]; yy, xx = np.mgrid[-44:44, -44:44]
+    al = np.clip(rad - np.hypot(xx + .5, yy + .5), 0, 1.6) / 1.6
+    Image.fromarray(np.dstack([c, al * 255]).clip(0, 255).astype(np.uint8), 'RGBA').save(f'{OUT}knob-{n}.webp', quality=90, method=6)
 print('desk pic u', -SIDE / 2, desk.shape[1] / 2, desk.shape[0] / 2)
 
 # a sideways phone: the board alone, what stood in front of it on the shelf painted back to wall and frame
-s = desk[:1470].copy(); q = lambda x: SIDE + x
-def down(x0, x1, y, to):  # carry a clear strip of wall straight down
-    r = s[y - 60:y, q(x0):q(x1)]; r = np.concatenate([r[::-1], r] * 6, 0); s[y:to, q(x0):q(x1)] = r[:to - y]
-down(2790, 3660, 1370, 1470)
-fr = desk[1350:1470]; s[1350:1470, q(2280):q(2600)] = fr[:, q(1880):q(2200)]
+s = desk[:1500].copy(); q = lambda x: SIDE + x
+carry(s, q(2400), 1424, q(2790), 1500, -640, 0, 6)
+r = s[1390:1448, q(2920):q(3680)]; r = np.concatenate([r[::-1], r]); s[1448:1500, q(2920):q(3680)] = r[:52]
+carry(s, q(2880), 1436, q(3090), 1500, -600, 0, 8)
+s = s[:1470]
 save(s, 'short', (1600, 2400, 3200))
 
 # the desk's front on its own, for the strip under the board where there is no desk in view
 Image.fromarray(np.clip(desk[2010:2400, q(1900):q(3700)], 0, 255).astype(np.uint8)).resize((1200, 260), Image.LANCZOS).save(OUT + 'walnut.webp', quality=80, method=6)
 
 # ---------- Phone ----------
-Q = watch.clean(load('phone.png'), **watch.PHONE); U = 2480 / 1179.4
-Q = deeper(Q, round(150 * U))
-walnut(Q, 0, 309); walnut(Q, 3066, Q.shape[0])
-for name, d in (('phone', -130), ('mid', 0), ('tall', 130)):
-    save(taller(Q, round(d * U), round(470 * U), round(1062 * U), 464, 312) if d else Q, name, (900, 1400, 1900, 2480))
-light(watch.clean(load('phone.png'), **watch.PHONE), (532, 492, 1948, 2252), 'light-phone', 640)
+if os.path.exists(SRC + 'phone.png'):  # leave it out of the folder when only the laptop's changed
+    Q = watch.clean(load('phone.png'), **watch.PHONE); U = 2480 / 1179.4
+    Q = deeper(Q, round(150 * U))
+    walnut(Q, 0, 309); walnut(Q, 3066, Q.shape[0])
+    for name, d in (('phone', -130), ('mid', 0), ('tall', 130)):
+        save(taller(Q, round(d * U), round(470 * U), round(1062 * U), 464, 312) if d else Q, name, (900, 1400, 1900, 2480))
+    light(watch.clean(load('phone.png'), **watch.PHONE), (532, 492, 1948, 2252), 'light-phone', 640)
 
 # paint on that wood: the grain shows through the letters
 b = raw[20:200, q(1500):q(3300)].mean(2); b = b - cv2.GaussianBlur(b, (0, 0), 14)
@@ -137,7 +139,7 @@ Image.fromarray(z, 'RGBA').resize((900, 90), Image.LANCZOS).save(OUT + 'paint.we
 
 # the opening's wall of planks: lengths of the same stained beam, clear of the window's light, one under another
 H1, rows = 199, []
-for i, (x, flip) in enumerate(((2050, 0), (2600, 1), (1750, 1), (2400, 0), (1900, 0), (2250, 1), (2660, 0))):
+for i, (x, flip) in enumerate(((2050, 0), (2600, 1), (1750, 1), (2400, 0), (1900, 0), (2250, 1), (2640, 0))):
     b = desk[8:8 + H1, x:x + 2400].copy()
     if flip: b = b[:, ::-1]
     b = b * (np.array([.97, 1.05, .93, 1.02, .98, 1.06, .95])[i])

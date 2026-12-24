@@ -93,6 +93,8 @@
 .jy-skin-spoofed .itk-stage { width: 100%; box-sizing: border-box; margin: 0; padding: 6px 0 0; gap: 24px; flex-direction: row; align-items: center; justify-content: center; background: none; border: 0; box-shadow: none; }
 .jy-skin-spoofed .itk-stage::before { display: none; }
 .jy-skin-spoofed .itk-stage__who { --sticker-w: 236px; --max: 26px; }
+.jy-skin-spoofed .itk-shirt { width: 270px; margin: 0 -10px 0 -20px; }
+.jy-skin-spoofed .itk-shirt figcaption { font: 900 24px/1 var(--h); color: var(--cream); white-space: nowrap; }
 .jy-skin-spoofed .itk-stage > .trail { flex: 0 1 auto; width: 690px; }
 .jy-skin-spoofed .itk-status { min-height: 58px; margin: 0; padding: 0; justify-content: center; background: none; border: 0; }
 .jy-skin-spoofed .itk-status__next { margin: 0; }
@@ -462,6 +464,9 @@
   .jy-skin-spoofed .itk-stage__who .sticker--named:not(.step-club) { --sticker-w: min(200px, 64vw); height: 100%; }
   .jy-skin-spoofed .itk-stage__who .sticker--named .sticker__plate { top: 0; height: 100%; }
   .jy-skin-spoofed .itk-stage__who .sticker--named .sticker__name { --max: 34px; }
+  .jy-skin-spoofed .itk-shirt { width: 100%; min-width: 0; height: 100cqh; margin: 0; gap: 2px; }
+  .jy-skin-spoofed .itk-shirt img { flex: 1; min-height: 0; width: auto; }
+  .jy-skin-spoofed .itk-shirt figcaption { flex: none; font-size: 19px; }
   .jy-skin-spoofed .itk-stage > .trail { width: 100%; }
   .jy-skin-spoofed .tcard { --r: calc(var(--cw) * .76); }
   .jy-skin-spoofed .tcard__top { top: calc(var(--r) * .85 + 6px); left: 4px; right: 4px; height: 14px; gap: 4px; }

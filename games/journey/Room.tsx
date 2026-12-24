@@ -7,7 +7,9 @@ import type { RunTaskDef, TaskId } from '../../src/lib/run/tasks';
 import { Bobblehead } from './Bobblehead';
 import { Archive, type ArchiveDay } from './Archive';
 import { ART, BINDERS, binderDays, clock, fitRoom, ICON, route, type RoomFit } from './room-layout';
+import { IdCard, IdStory, useName } from './IdCard';
 import { KitShirt, ShirtStory, useShirt } from './RoomShirt';
+import { Magnets, Radio, Steam } from './RoomShelf';
 
 /**
  * The room: the home page. A generated picture carries the room, its objects and the light; this lays the live things
@@ -74,8 +76,8 @@ function Goal() {
 const RING = 'M146 9 C92 -5 18 16 8 74 C0 128 56 157 112 153 C168 149 199 116 193 72 C187 28 132 3 78 14 C62 17 48 24 38 32';
 
 export interface RoomRecord { streak: number; best: string | null }
-/** A binder: one of the seven days before this one. `says` is what the run was worth, or what there is to do. */
-export interface RoomDay { date: string; day: string; says: string }
+/** A binder: one of the seven days before this one. `says` is what the run was worth, or what there is to do; `r` its score, once filed. */
+export interface RoomDay { date: string; day: string; says: string; r?: number }
 
 /** Chalk marks bursting off the goal once the day has its price. */
 const BURST: [d: string, colour: string][] = [
@@ -87,7 +89,7 @@ function Price({ says, w }: { says: string; w: number }) {
   return <b className="rm-price" style={{ fontSize: `calc(${Math.min(w * 0.255, (w * 0.98) / (says.length * 0.69)).toFixed(1)} * var(--u))` }}>{says}</b>;
 }
 
-export default function Room({ ref, list, scores, date, next, value, hidden, onPlay, onReport, stats, record, week, days }: {
+export default function Room({ ref, list, scores, date, next, value, hidden, onPlay, onReport, stats, week, days }: {
   ref: Ref<RoomHandle>;
   list: RunTaskDef[];
   scores: Partial<Record<TaskId, number>>;
@@ -100,10 +102,8 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
   hidden: boolean;
   onPlay: (i: number) => void;
   onReport: () => void;
-  /** What the desk pad says: the days in a row, and the best report. */
+  /** What your card says: the days in a row, and the best report. */
   stats: RoomRecord;
-  /** A page for the notepad. Until one exists it is only part of the picture. */
-  record?: string;
   /** The binders, oldest first. */
   week: RoomDay[];
   /** Every day there has been, for the archive. */
@@ -117,6 +117,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
   const [archive, setArchive] = useState(false);
   const [held, setHeld] = useState(false); // the stopwatch, tapped to be read
   const [story, setStory] = useState<DOMRect | 'menu' | null>(null);
+  const [card, setCard] = useState<DOMRect | 'menu' | null>(null), [name, setName] = useName(); // your card, in the hand
   const [nudge, setNudge] = useState(0);
   /** Legs of the route walked so far. Counted while the room is in view, so a game just finished has its pass drawn in front of you. */
   const [walked, setWalked] = useState(0);
@@ -135,7 +136,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
     on();
     return () => ro.disconnect();
   }, []);
-  useEffect(() => { if (hidden) { setMenu(false); setStory(null); setArchive(false); setHeld(false); } }, [hidden]);
+  useEffect(() => { if (hidden) { setMenu(false); setStory(null); setCard(null); setArchive(false); setHeld(false); } }, [hidden]);
   useEffect(() => { if (fit.mode === 'room') setMenu(false); }, [fit.mode]);
 
   useImperativeHandle(ref, () => {
@@ -175,6 +176,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
   const a = ART[fit.art], u = fit.u, px = (v: number) => `${v * u}px`;
   const box = (x: number, y: number, w: number, h: number): CSSProperties => ({ left: px(x), top: px(y), width: px(w), height: px(h) });
   const at = ([x, y, w, h]: [number, number, number, number]) => box(x - a.board[0], y - a.board[1], w, h); // on the board
+  const inside = (p: [number, number, number, number], [x, y, w, h]: [number, number, number, number]) => box(x - p[0], y - p[1], w, h);
   const lab = ([x, y, size]: [number, number, number]): CSSProperties => ({ left: px(x), top: px(y), fontSize: `max(${px(size)}, 11.5px)` });
   const shelf = fit.mode === 'room', shirtUp = shelf || a.wide, filed = value !== null, started = list.some((t) => scores[t.id] !== undefined);
   const legs = useMemo(() => route(a, list.length), [a, list.length]), done = filed ? list.length : Math.max(0, next);
@@ -183,7 +185,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
     const t = window.setTimeout(() => setWalked(done), 260);
     return () => clearTimeout(t);
   }, [hidden, ready, date, done]);
-  const [picX, picY, picW, picH] = a.pic, aside = Math.min(80, Math.max(0, fit.x / u + a.span[0]) * 0.5); // a wide window: he stands a little further out
+  const [picX, picY, picW, picH] = a.pic, aside = a.wide ? 0 : Math.min(80, Math.max(0, fit.x / u + a.span[0]) * 0.5); // a tablet: he stands a little further out
   const pic = { className: 'rm-pic', alt: '', draggable: false, sizes: `${Math.ceil(picW * u)}px`, srcSet: a.widths.map((w) => `${a.src}-${w}.webp ${w}w`).join(', '), src: `${a.src}-${a.widths[1]}.webp` };
   const openShirt = (from: DOMRect | 'menu') => { setMenu(false); setStory(from); };
 
@@ -257,7 +259,15 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
         {shelf ? (
           <>
             <Bobblehead style={box(a.bob[0] - aside, a.bob[1] - (a.bob[2] * 1024) / 411, a.bob[2], (a.bob[2] * 1024) / 411)} idle={!hidden} />
-            <Pad href={record} style={{ ...box(...a.pad), fontSize: `max(${px(a.wide ? 29 : 25)}, 11px)` }} stats={stats} />
+            {a.pad ? <Pad style={{ ...box(...a.pad), fontSize: `max(${px(25)}, 11px)` }} stats={stats} onOpen={() => setCard('menu')} /> : null}
+            {a.card && date ? <IdCard style={{ ...box(...a.card), '--id': px(a.card[2]) } as CSSProperties} up={!!card && card !== 'menu'} onOpen={setCard} {...{ date, stats, week, name }} /> : null}
+            {a.shelf && date ? (
+              <>
+                <Radio idle={!hidden} style={box(...a.shelf.radio)} dial={inside(a.shelf.radio, a.shelf.dial)} knobs={a.shelf.knobs.map(([x, y]) => inside(a.shelf!.radio, [x - 22, y - 22, 44, 44])) as [CSSProperties, CSSProperties]} />
+                <Steam style={box(a.shelf.tea[0] - 45, a.shelf.tea[1] - 142, 90, 144)} />
+                <Magnets style={box(...a.shelf.pitch)} size={px(21)} date={date} />
+              </>
+            ) : null}
             {/* A binder a day, each its own slice of the picture so it can lift. On a phone they are too thin to tap one by one: the row opens the archive. */}
             {a.wide ? BINDERS.map((cut, i) => {
               const d = week[i - 7 + week.length], st = { ...box(...a.binders), '--cut': `polygon(${cut.map(([x, y]) => `${px(x)} ${px(y)}`).join(',')})` } as CSSProperties;
@@ -300,19 +310,19 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
           <div className="rm-shade" onClick={() => setMenu(false)} />
           <nav className="rm-menu" aria-label="Menu" onKeyDown={(e) => { if (e.key === 'Escape') setMenu(false); }}>
             {shirt && !shirtUp ? <button type="button" onClick={() => openShirt('menu')}>Shirt of the day</button> : null}
-            {record ? <a href={record}>Your record</a> : null}
+            <button type="button" onClick={() => { setMenu(false); setCard('menu'); }}>Your card</button>
             {week.length ? <button type="button" onClick={() => { setMenu(false); setArchive(true); }}>Archive</button> : null}
             <a href="/games">All games</a>
           </nav>
         </>
       ) : null}
-      {story && shirt ? <ShirtStory file={shirt} from={story === 'menu' ? null : story} onClose={() => setStory(null)} /> : null}
+      {story && shirt ? <ShirtStory file={shirt} shut={shirt.leads && list.some((t) => t.id === 'spoofed') && scores.spoofed === undefined && !filed} from={story === 'menu' ? null : story} onClose={() => setStory(null)} /> : null}
+      {card && date ? <IdStory from={card === 'menu' ? null : card} onName={setName} onClose={() => setCard(null)} {...{ date, stats, week, name }} /> : null}
     </div>
   );
 }
 
-/** The desk pad, in biro. With a page behind it, it is a link. */
-function Pad({ href, style, stats }: { href?: string; style: CSSProperties; stats: RoomRecord }) {
-  const body = <><b>Your record</b><span><i>Streak</i>{stats.streak}</span><span><i>Best</i>{stats.best ?? '–'}</span></>;
-  return href ? <a className="rm-pad" style={style} href={href}>{body}</a> : <div className="rm-pad" style={style}>{body}</div>;
+/** The desk pad, in biro. It opens your card. */
+function Pad({ style, stats, onOpen }: { style: CSSProperties; stats: RoomRecord; onOpen: () => void }) {
+  return <button type="button" className="rm-pad" style={style} onClick={onOpen}><b>Your record</b><span><i>Streak</i>{stats.streak}</span><span><i>Best</i>{stats.best ?? '–'}</span></button>;
 }

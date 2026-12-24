@@ -20,9 +20,15 @@ Generated art carries the room, objects and light; code does text, motion and ta
 - **The binders** are the seven days before this one; one lifts when pointed at, with its date and value on a slip. The painted arrow beside them
   opens **the archive** (`Archive.tsx`): every past day as a calendar chalked on the board itself. On a phone the row opens it too.
 - **The stopwatch** counts to the next day, small, and swings nearer on hover. **The goal** holds the day's value in gold block letters.
-- **The shirt** (`RoomShirt.tsx`, `cloth.ts`, `server.ts` `SHIRTS`): one a day, 12 so far. A picture of the real design, hung as cloth: `cloth.ts`
-  is a small spring grid drawn by WebGL, which moves in a breeze and under the pointer. No WebGL or reduced motion: the picture. Add one: a line in
-  `SHIRTS` and `public/journey/room/shirts/<id>.webp`, made as `design-drafts/room/README.md` says (2 credits each).
+- **The left wall is the player's** (`IdCard.tsx`): a scout's ID card with the day number, streak, best and the week's values. Tap it and it comes to
+  hand; the name is written on the card and kept in the browser (`scout.name.v1`). A sign-in would go there. A phone has the desk pad instead, which
+  opens the same card.
+- **The shelf** (`RoomShelf.tsx`): a radio that tunes when tapped, a steaming mug, and a tactics board whose magnets make a new shape each day and
+  can be dragged. The bobblehead nods.
+- **The shirt** (`RoomShirt.tsx`, `cloth.ts`): one a day, a cult player from 2026-12-26 (`src/lib/run/shirts.ts`), hung as cloth: a small spring
+  grid drawn by WebGL. No WebGL or reduced motion: the picture. **The first time each one is up, he opens Check the rumours**, shown by his shirt,
+  and his file stays shut until that game is played. To add one: a line at the end of `CULT`, the picture (`design-drafts/room-v2/README.md`), his
+  career in `games/itk/lib/leads.ts`, then `npx tsx scripts/itk/build-days.ts`. The 12 run out on 2027-01-06; then they repeat, without the link.
 - **The six games** (`skins.css`, `GameHead.tsx`): each game's own RunTask, restyled. Cards are white stock with one grey photo ground; the rest is
   chalk. A wrong name is struck through in red chalk. The player search is a board of its own (`SearchSheet` with `terse`).
 - **The reveal** (`Reveal.tsx`, `reveal-scene.ts`, `reveal.css`): one smooth chalk curve, the figure climbs game by game.
@@ -45,24 +51,15 @@ Generated art carries the room, objects and light; code does text, motion and ta
 
 ## Look at it
 
-- `/journey?reveal=74`, `?report=74`, `?date=YYYY-MM-DD`; `/journey/day?game=season|step|spoofed|pin|mole|order&date=` for one game;
+- `/journey?reveal=74`, `?report=74`, `?date=YYYY-MM-DD` (a day still to come opens in development only); `/journey/day?game=season|step|spoofed|pin|mole|order&date=` for one game;
   `/journey/skins` for every state. None of the previews touch the record. Dev only: Reset today, top left of the room.
 - **Checked 2026-12-24 in a real browser:** whole runs at 1440x810, 390x844 and 375x667, and at 1366x650 with reduced motion; the room also at
   1440x900, 360x740 and 375x550; the Report also at 1280x720, 1536x730, 1440x900 and 1920x1080. A whole run on the live site at 1440x810 and 390x844.
-  Not checked: a real phone, Safari.
+  The new room (24 Dec): 1280x720, 1440x640, 1440x800, 1920x1080, 1180x820, 820x1180, 844x390 and 390x844. Not checked: a real phone, Safari.
 
 ## Next
 
-**Waiting on Jonno (art needs a yes first; nothing generated yet):**
-- The bobblehead: a real mass-made one. Cast resin, thick gloss paint slightly over the edges, flat painted eyes, a visible spring at the neck, a
-  mould seam, a plain round base with a printed name, soft window highlight. Simpler face, less airbrushed skin.
-- The room: board in the middle, the player's own side on the left (scout's ID card: name, day number, days played, streak, best, the week's
-  marks; sign-in later is the blank name line). In the scene, no menu in front of it.
-- Plant and books out; livelier things in: a radio, a tactics magnet board, a mug that steams, a results ticker. He picks.
-- Shirts: cult players instead of stars, and the shirt's player opens Check the rumours, factfile shut until that game is played. Only Januzaj,
-  Zaha and Ayoze Pérez are in the first game's pool today, so the pool rule needs a "shirt player" exception.
-
-**After that:**
-- Your record: a page for the notepad (`record` prop on `<Room>`).
+- More cult shirts before 2027-01-07, if he likes the link (2 credits each or so).
+- Your record: the ID card has the short version; a page of its own is not built.
 - `/games` still looks like another site: red masthead and older game names.
 - Later: optional sign-in, then real "better than X% of today's players". Needs a database; Jonno approves the service first.

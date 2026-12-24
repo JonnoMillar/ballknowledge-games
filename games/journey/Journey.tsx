@@ -64,7 +64,7 @@ export default function Journey({ tasks, kept }: {
   useEffect(() => {
     const today = localDate(), q = new URLSearchParams(location.search), asked = q.get('date') ?? '';
     const real = /^\d{4}-\d{2}-\d{2}$/.test(asked) && !Number.isNaN(Date.parse(asked)) && addDay(asked, 0) === asked;
-    const d = real && asked >= RUN_START && asked < today ? asked : today, r = loadRunDay(d);
+    const d = real && asked >= RUN_START && (asked < today || process.env.NODE_ENV === 'development') ? asked : today, r = loadRunDay(d);
     setDate(d);
     setRun(r);
     if (d !== today && r.score !== undefined && !q.has('reveal') && !q.has('report')) land();
@@ -164,7 +164,7 @@ export default function Journey({ tasks, kept }: {
   /** The seven days before this one, for the binders. The room may show a day before the first run: it has nothing to open. */
   const week = date ? Array.from({ length: 7 }, (_, i) => addDay(date, i - 7)).filter((d) => d >= RUN_START).map((d) => {
     const r = runs[d];
-    return { date: d, day: labelOf(d), says: r?.score !== undefined ? money(reportValue(r.score)) : Object.keys(r?.results ?? {}).length ? 'Finish' : 'Play' };
+    return { date: d, day: labelOf(d), r: r?.score, says: r?.score !== undefined ? money(reportValue(r.score)) : Object.keys(r?.results ?? {}).length ? 'Finish' : 'Play' };
   }) : [];
   const days = Object.fromEntries(Object.entries(runs).map(([d, r]) => {
     const n = Object.keys(r.results).length;

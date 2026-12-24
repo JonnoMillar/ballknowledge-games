@@ -1,6 +1,6 @@
 'use client';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { StickerFace, solid } from '../../../components/Sticker';
+import Who from './Who';
 import { MAX_POINTS, POINTS, RUNGS, pointsOf, rangeOf, type Rung } from '../lib/score';
 import type { PlateMark } from '../../../src/lib/chain/share';
 import type { ItkRound } from '../lib/types';
@@ -52,7 +52,7 @@ function Careers({ rounds, marks, onReview, pipRef, pipDelay }: {
         return (
           <li key={i}>
             <button type="button" className="itk-end__card" onClick={() => onReview(i)} aria-label={`Review career ${i + 1}`}>
-              <StickerFace player={r.player} image={r.image ?? undefined} ground={solid(r.ground)} />
+              <Who r={r} />
               <span ref={(el) => pipRef(i, el)} className={`itk-end__mark itk-pip itk-pip--${marks[i]}`} style={at} aria-hidden />
               <span className="itk-end__pts" style={at} aria-hidden>+{POINTS[marks[i]!]}</span>
             </button>

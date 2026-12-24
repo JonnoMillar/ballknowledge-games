@@ -1,6 +1,7 @@
 'use client';
 import { Fragment, useEffect, useState, type CSSProperties } from 'react';
 import { Figure, StickerFace, solid } from '../../../components/Sticker';
+import Who from './Who';
 import { shortClubName } from '../../../components/ClubBadge';
 import { crestPath } from '../../../src/lib/clubs';
 import { dayNumber, localDate } from '../../../src/lib/daily';
@@ -81,7 +82,7 @@ export default function Lobby({ epoch, demo }: { epoch: string; demo: DemoCareer
               <>
                 <div className="itk-lobby__who">
                   {day?.rounds[next] ? (
-                    <StickerFace player={day.rounds[next]!.player} image={day.rounds[next]!.image ?? undefined} ground={solid(day.rounds[next]!.ground)} />
+                    <Who r={day.rounds[next]!} />
                   ) : (
                     <div className="sticker sticker--empty">
                       <span className="sticker__photo"><Figure tone="var(--silhouette-figure)" /></span>

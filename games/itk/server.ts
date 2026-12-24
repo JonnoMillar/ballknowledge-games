@@ -3,6 +3,7 @@ import { loadData } from '../../src/server/board';
 import { clubColour, signatureClub } from '../../src/lib/club-colours';
 import { dayNumber } from '../../src/lib/daily';
 import { addDays, EPOCH, type StoredDay } from './lib/day';
+import { leadOn, shirtPicture } from '../../src/lib/run/shirts';
 import type { ItkDay, ItkRound, Verdict } from './lib/types';
 
 /**
@@ -26,13 +27,14 @@ export function playable(date: unknown, now = new Date()): date is string {
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
   const t = Date.parse(`${date}T00:00:00Z`);
   if (Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== date) return false;
-  return date >= EPOCH && date <= addDays(now.toISOString().slice(0, 10), 1);
+  return date >= EPOCH && (date <= addDays(now.toISOString().slice(0, 10), 1) || process.env.NODE_ENV === 'development'); // ours to look ahead at
 }
 
 export async function loadDay(date: string): Promise<ItkDay | null> {
   if (!playable(date)) return null;
   const [d, { byId, images, clubs }] = await Promise.all([readDays().then((m) => m.get(date)), loadData()]);
   if (!d) return null;
+  const lead = leadOn(date);
   return {
     date,
     day: dayNumber(date, EPOCH),
@@ -43,6 +45,7 @@ export async function loadDay(date: string): Promise<ItkDay | null> {
         image: images[p.id] ?? null,
         ground: clubColour(signatureClub(p)),
         stops: r.stops.map((s) => ({ clubId: s.club, name: clubs[s.club]?.name ?? s.club, year: s.year, loan: s.loan })),
+        ...(lead?.id === p.id ? { shirt: shirtPicture(lead.img) } : {}),
       };
     }),
   };

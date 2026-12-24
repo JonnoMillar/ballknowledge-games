@@ -316,3 +316,9 @@ taken); `npm run dev` prints it. The `prod` launch config fails: no build.
 
 Look and sizes in the daily run: `games/journey/skins.css` and "The navy board" in `games/journey/HANDOFF.md`.
 `<Trail board>` lays the clubs out as holders with a plate; the sizes are `BOARD_SMALL` and `BOARD_LARGE` in `components/Trail.tsx`.
+
+## The player on the shirt (2026-12-24)
+
+From 2026-12-26, on the day a cult shirt first hangs in the daily run's room, its player is career 1 (`lib/leads.ts`, checked by `tests/leads.test.ts`).
+These careers are set by hand because none of the 12 passes the generator's rules. `withLead` puts him in and drops the day's second career;
+`composeDay` keeps his false club clear in the days before. `round.shirt` replaces his photo everywhere (`components/Who.tsx`).
