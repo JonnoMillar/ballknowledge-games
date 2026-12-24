@@ -64,6 +64,8 @@ export const BANDS: readonly [Grade, number][] = [
   ['elite', 85], ['sharp', 70], ['solid', 55], ['decent', 40], ['basic', 0],
 ];
 export const bandOf = (r: number): Grade => BANDS.find(([, at]) => r >= at)![0];
+/** A grade's own chalk, wherever one is drawn on the board. */
+export const GRADE_COLOUR: Record<Grade, string> = { basic: '#D6CEBD', decent: '#8BDB8F', solid: '#6FC3F7', sharp: '#C79BFF', elite: '#FFC83D' };
 export const bandWord = (r: number): string => GRADE_WORD[bandOf(r)];
 
 /**

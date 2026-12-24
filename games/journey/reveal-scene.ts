@@ -3,10 +3,11 @@ import { bandWord, bell, boosts, reportValue, runScore, topPercent } from '../..
 
 /**
  * The end-of-run reveal, drawn in chalk on the navy board as one function of
- * time. Our scale is a hill, drawn in one stroke. A scout hops up it, a hop a
- * game, the value climbing with him and the hill hatched in behind; he stops
- * where the day's score stands, the value is coloured in gold and his place
- * is written beside him. No clock and no React: Reveal.tsx owns those.
+ * time. Our scale is a hill, drawn in one stroke. A chalk mark slides along it,
+ * a stretch a game, the value climbing with it and the hill hatched in behind;
+ * it stops where the day's score stands, the value is blocked in with gold and
+ * chalk flies off it, and the standing is written beside the mark. No clock and
+ * no React: Reveal.tsx owns those.
  *
  * The hill is our own scale (its normal curve), not other players' results:
  * no copy may call it players.
@@ -29,7 +30,7 @@ export function marksFor(r: number): number[] {
 export const FROM = 12, TO = 108;
 export const placeOf = (r: number): number => Math.max(FROM + 5, r);
 
-/** Where the scout has got to after each game: the hill shared out by mark, so the last lands exactly on your place. */
+/** Where the mark has got to after each game: the hill shared out by mark, so the last lands exactly on your place. */
 export function hops(marks: readonly number[]): number[] {
   const sum = marks.reduce((a, b) => a + b, 0), to = placeOf(runScore(marks));
   let so = 0;
@@ -54,7 +55,7 @@ const easeOut = (u: number) => 1 - (1 - u) ** 3, easeBoth = (u: number) => (u < 
 
 // ---------- Chalk ----------
 
-export const CREAM = '#FBF1DD', GOLD = '#F5A81C', GREEN = '#7FD8A0', RED = '#FF6B6B';
+export const CREAM = '#FBF1DD', GOLD = '#FFB92E', SIDE = '#B5520E', GREEN = '#7FD8A0', RED = '#FF6B6B', SKY = '#6FC3FF', VIOLET = '#C79BFF';
 type G = CanvasRenderingContext2D;
 
 /** A hand's waver along a line: smooth, the same every time. */
@@ -91,18 +92,15 @@ function tooth({ g, w, h, dpr }: Sheet, grain: HTMLImageElement): void {
 
 // ---------- The scene ----------
 
-export interface Art { grain: HTMLImageElement; hop: HTMLImageElement; land: HTMLImageElement; cheer: HTMLImageElement; icons: Partial<Record<TaskId, HTMLImageElement>> }
+export interface Art { grain: HTMLImageElement; icons: Partial<Record<TaskId, HTMLImageElement>> }
 export const ICON: Record<TaskId, string> = { spoofed: 'rumours', step: 'link', pin: 'shot', mole: 'mole', order: 'order', season: 'season' };
 const one = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 export async function loadArt(ids: readonly TaskId[]): Promise<Art> {
-  const [grain, hop, land, cheer, ...icons] = await Promise.all([
-    ...['grain', 'scout-hop', 'scout-land', 'scout-cheer'].map((n) => one(`/journey/reveal/${n}.webp`)), ...ids.map((id) => one(`/journey/room/chalk-${ICON[id]}.webp`))]);
-  return { grain: grain!, hop: hop!, land: land!, cheer: cheer!, icons: Object.fromEntries(ids.map((id, k) => [id, icons[k]!])) };
+  const [grain, ...icons] = await Promise.all([one('/journey/reveal/grain.webp'), ...ids.map((id) => one(`/journey/room/chalk-${ICON[id]}.webp`))]);
+  return { grain: grain!, icons: Object.fromEntries(ids.map((id, k) => [id, icons[k]!])) };
 }
 
 export interface Scene { render(t: number): void; /** The line under the value (px from the top): the boosts play there, and the real deal comes to it after. */ slot: number }
-/** The scout's height in his own pictures: he stands this tall, whatever the pose. */
-const TALL = 429;
 
 /** Builds the scene on `cv`, W x H (build again on a resize). */
 export function buildScene(cv: HTMLCanvasElement, W: number, H: number, art: Art, games: readonly RevealGame[]): Scene {
@@ -113,10 +111,12 @@ export function buildScene(cv: HTMLCanvasElement, W: number, H: number, art: Art
   const T = timesFor(games.length), stops = hops(marks), said = standingOf(r);
 
   // The value's size and line, and the line under it for what each game adds.
-  const px = Math.min(W * 0.185, H * 0.2, 148), fy = Math.max(px * 0.72, H * 0.13), by = fy + px * 0.94, ih = clamp(H * 0.1, 44, 66), bs = ih * 0.82;
-  // The hill: as high as it goes with the scout standing on top, clear of that line.
-  const tall = clamp(Math.min(H * 0.185, W * 0.27), 64, 132), k = tall / TALL;
-  const x0 = W * 0.03, x1 = W * 0.97, foot = H * 0.9, w = clamp(W / 130, 4, 6.5), rise = Math.min(H * 0.43, W * 0.6, foot - w - tall * 1.12 - by - ih * 0.55);
+  const written = `£${total.toFixed(1)}m`;
+  g.font = '900 100px "Valley Sans", system-ui';
+  const px = Math.min((W * 0.84) / (g.measureText(written).width / 100), H * 0.235, 196), fy = Math.max(px * 0.78, H * 0.15), by = fy + px * 0.92, ih = clamp(H * 0.1, 44, 66), bs = ih * 0.82;
+  const x0 = W * 0.03, x1 = W * 0.97, foot = H * 0.9, w = clamp(W / 130, 4, 6.5), dot = w * 2.5, size = clamp(Math.min(H * 0.095, W * 0.15), 40, 78);
+  // The hill: as high as it goes with the standing written over its top, clear of that line.
+  const rise = Math.min(H * 0.43, W * 0.6, foot - w - dot * 2 - size * 1.1 - by - ih * 0.55);
   const X = (s: number) => lerp(x0, x1, (s - FROM) / (TO - FROM)), Y = (s: number) => foot - w - rise * bell(s);
   const S = (x: number) => FROM + ((x - x0) / (x1 - x0)) * (TO - FROM);
 
@@ -144,23 +144,49 @@ export function buildScene(cv: HTMLCanvasElement, W: number, H: number, art: Art
   hatch.g.restore();
   tooth(hatch, art.grain);
 
-  /** The value, in block letters: cream while it climbs, then coloured in gold from the left. */
-  const fig = sheet(W, px * 1.5, dpr);
-  function figure(value: number, gold: number, pop: number) {
-    const q = fig.g, text = `£${value.toFixed(1)}m`;
-    q.clearRect(0, 0, fig.w, fig.h);
+  /** The value: cream while it climbs, then blocked in as a sign-writer would, gold with a side to it, from the left. */
+  const deep = px * 0.075, letters = (q: G, text: string, gold: number) => {
     q.font = `900 ${px}px "Valley Sans", system-ui`; q.textBaseline = 'middle';
     const own = (c: string) => q.measureText(c).width, wide = Math.max(...[...'0123456789'].map(own)), cell = (c: string) => (/\d/.test(c) ? lerp(wide, own(c), gold) : own(c));
     const full = [...text].reduce((a, c) => a + cell(c), 0);
-    const each = () => { let at = (W - full) / 2; for (const c of text) { const m = cell(c); q.fillText(c, at + (m - own(c)) / 2, fig.h / 2); at += m; } };
-    q.fillStyle = CREAM; each();
-    if (gold > 0) {
-      const edge = lerp((W - full) / 2 - px * 0.5, (W + full) / 2 + px * 0.5, gold);
-      q.save(); q.beginPath(); q.moveTo(0, 0); q.lineTo(edge + px * 0.35, 0); q.lineTo(edge - px * 0.35, fig.h); q.lineTo(0, fig.h); q.clip();
-      q.clearRect(0, 0, fig.w, fig.h); q.fillStyle = GOLD; each(); q.restore();
+    return { full, each: (d = 0) => { let at = (W - full) / 2 + d; for (const c of text) { const m = cell(c); q.fillText(c, at + (m - own(c)) / 2, px * 0.8 + d); at += m; } } };
+  };
+  const fig = sheet(W, px * 1.6, dpr), won = sheet(W, px * 1.6, dpr), last = letters(won.g, written, 1);
+  // Laid on twice: once through the board's tooth, once thin over it, so it reads as thick chalk and not as holes.
+  const lay = () => { won.g.fillStyle = SIDE; for (let d = deep; d > 0; d -= 0.75) last.each(d); won.g.fillStyle = GOLD; last.each(); };
+  lay(); const solid = sheet(W, px * 1.6, dpr); solid.g.drawImage(won.cv, 0, 0, W, px * 1.6);
+  tooth(won, art.grain);
+  won.g.globalAlpha = 0.72; won.g.globalCompositeOperation = 'destination-over'; won.g.drawImage(solid.cv, 0, 0, W, px * 1.6);
+  function figure(value: number, gold: number, pop: number) {
+    const put = (s: Sheet) => g.drawImage(s.cv, -W / 2, -fig.h / 2, W, fig.h);
+    g.save(); g.translate(W / 2, fy); g.scale(pop, pop);
+    const edge = lerp(-last.full / 2 - px * 0.5, last.full / 2 + px * 0.6, gold), wipe = (x: number) => { g.save(); g.beginPath(); g.moveTo(x, -px); g.lineTo(edge + px * 0.35, -px); g.lineTo(edge - px * 0.35, px); g.lineTo(x, px); g.clip(); };
+    if (gold < 1) {
+      const q = fig.g; q.clearRect(0, 0, fig.w, fig.h);
+      const now = letters(q, `£${value.toFixed(1)}m`, gold); q.fillStyle = CREAM; now.each(); tooth(fig, art.grain);
+      if (gold > 0) { wipe(W); put(fig); g.restore(); } else put(fig);
     }
-    tooth(fig, art.grain);
-    g.save(); g.translate(W / 2, fy); g.scale(pop, pop); g.drawImage(fig.cv, -W / 2, -fig.h / 2, W, fig.h); g.restore();
+    if (gold > 0) { wipe(-W); put(won); g.restore(); }
+    g.restore();
+  }
+  /** Chalk flying off it as it lands: strokes all the way round, long at the corners, each its own colour. They stay. */
+  g.font = `900 ${px}px "Valley Sans", system-ui`;
+  const half = g.measureText(written).width / 2, COLOURS = [SKY, GOLD, GREEN, RED, VIOLET, CREAM], rays = Array.from({ length: 34 }, (_, n) => {
+    // Even steps round the figure's own box, each leaning away from its middle.
+    const hx = half + px * 0.17, hy = px * 0.58, round = 4 * (hx + hy), at = ((n + 0.5) / 34) * round;
+    const [x, y] = at < 2 * hx ? [at - hx, -hy] : at < 2 * hx + 2 * hy ? [hx, at - 2 * hx - hy] : at < 4 * hx + 2 * hy ? [hx - (at - 2 * hx - 2 * hy), hy] : [-hx, hy - (at - 4 * hx - 2 * hy)];
+    const a = Math.atan2(y, x * 0.42), long = px * (n % 2 ? 0.17 : 0.3) * (1 + 0.2 * wave(n * 53, 2));
+    return { x: W / 2 + x, y: fy + y, dx: Math.cos(a) * long, dy: Math.sin(a) * long, colour: COLOURS[n % COLOURS.length]!, n };
+  }).filter((q) => q.y + q.dy < by - ih * 0.5 && q.y + q.dy > 3 && !(q.y + q.dy < 32 && (q.x + q.dx < 190 || q.x + q.dx > W - 150)) && // the day and the tools stand in the corners
+    Math.min(q.x, q.x + q.dx) > 3 && Math.max(q.x, q.x + q.dx) < W - 3);
+  const burst = sheet(W, by, dpr);
+  for (const q of rays) stroke(burst.g, (k) => [q.x + q.dx * k, q.y + q.dy * k], Math.hypot(q.dx, q.dy), w * 0.95, q.colour, q.n);
+  tooth(burst, art.grain);
+  /** Drawn outwards: a ring that opens from the figure. */
+  function fly(lock: number) {
+    if (lock <= 240) return;
+    const u = easeOut(seg(lock, 240, 460)), grow = lerp(0.82, 1.35, u);
+    g.save(); g.beginPath(); g.ellipse(W / 2, fy, (half + px * 0.16) * 1.18 * grow, px * 0.62 * 1.18 * grow, 0, 0, 7); g.clip(); g.drawImage(burst.cv, 0, 0, W, by); g.restore();
   }
 
   /** Written by hand, left to right. */
@@ -184,26 +210,29 @@ export function buildScene(cv: HTMLCanvasElement, W: number, H: number, art: Art
     g.restore();
   }
 
-  // His place beside him: on the side the hill falls away, or over his head out on its low ends.
-  const mine = placeOf(r), mx = X(mine), my = Y(mine), size = clamp(tall * 0.62, 40, 74);
+  // The standing beside the mark: on the side the hill falls away, or over it out on the low ends.
+  const mine = placeOf(r), mx = X(mine), my = Y(mine);
   g.font = `400 ${size}px "Biro Hand", cursive`;
-  const wide = g.measureText(said).width, side = mine >= 60 ? 1 : -1, reach = tall * 0.5 + 10;
+  const wide = g.measureText(said).width, side = mine >= 60 ? 1 : -1, reach = dot * 2 + 12;
   const beside = bell(mine) > 0.42 && (side > 0 ? mx + reach + wide < W - 6 : mx - reach - wide > 6);
-  const sx = beside ? mx + side * (reach + wide / 2) : clamp(mx, wide / 2 + 8, W - wide / 2 - 8), sy = beside ? my - tall * 0.72 : my - tall * 1.32;
+  const sx = beside ? mx + side * (reach + wide / 2) : clamp(mx, wide / 2 + 8, W - wide / 2 - 8), sy = beside ? my - size * 0.42 : Math.min(my - dot * 2, Y(clamp(60, S(sx - wide / 2), S(sx + wide / 2))) - w) - size * 0.62; // over the hill's own line wherever the words run
 
-  function scout(t: number) {
-    const n = T.hop.filter((h) => t >= h).length - 1, prev = n > 0 ? stops[n - 1]! : FROM + 1.5;
-    const u = n < 0 ? 0 : seg(t, T.hop[n]!, HOP), on = n < 0 ? prev : lerp(prev, stops[n]!, easeBoth(u) * 0.35 + u * 0.65), air = n >= 0 && u < 1;
-    const won = t >= T.lock, im = won ? art.cheer : air ? art.hop : art.land;
-    const room = Math.max(tall * 0.05, Y(on) - tall - by - ih * 0.55); // he never jumps into what is written over him
-    const jump = air ? Math.sin(Math.PI * u) * Math.min(tall * 0.5, room) : won ? Math.max(0, Math.sin(Math.PI * seg(t, T.lock, 380))) * tall * 0.34 : 0;
-    const since = air ? 1e4 : won ? t - T.lock - 380 : n >= 0 ? t - T.land[n]! : 1e4, squash = since > 0 && since < 200 ? Math.sin((Math.PI * since) / 200) * 0.09 : 0;
-    const a = seg(t, DRAWN - 260, 240);
-    if (a <= 0) return on;
-    g.save(); g.globalAlpha = a; g.translate(Math.max(X(on), tall * 0.34), Y(on) + w * 0.5 - jump); g.scale(k * (1 + squash), k * (1 - squash));
-    if (air) g.rotate(lerp(-0.12, 0.1, u));
-    g.drawImage(im, -im.width * (won ? 0.47 : 0.5), -im.height + (air ? 0 : 3)); g.restore();
-    return on;
+  /** The mark: a ring of chalk on the line, with a drop to the foot once it has stopped. */
+  const knob = sheet(dot * 4, dot * 4, dpr);
+  knob.g.fillStyle = '#062349'; knob.g.beginPath(); knob.g.arc(dot * 2, dot * 2, dot, 0, 7); knob.g.fill();
+  const round = (rad: number, wd: number, c: string, seed: number) => stroke(knob.g, (u) => { const a = u * 6.6 - 1.2; return [dot * 2 + Math.cos(a) * rad, dot * 2 + Math.sin(a) * rad]; }, rad * 6.6, wd, c, seed);
+  round(dot, w * 0.95, CREAM, 2); round(dot * 0.36, w * 1.3, RED, 5);
+  function mark(t: number): void {
+    const n = T.hop.filter((h) => t >= h).length - 1, prev = n > 0 ? stops[n - 1]! : FROM + 1.5, on = n < 0 ? prev : lerp(prev, stops[n]!, easeBoth(seg(t, T.hop[n]!, HOP + 90)));
+    const a = seg(t, DRAWN - 200, 240), lock = t - T.lock, hit = lock > 0 && lock < 700 ? Math.exp(-lock / 130) * Math.cos(lock / 60) * 0.45 : 0;
+    if (a <= 0) return;
+    const x = X(on), y = Y(on), z = dot * 4 * (easeOut(a) + hit);
+    if (lock > 0) { // down to the foot, so the place on the scale reads
+      const u = easeOut(seg(lock, 60, 260));
+      g.save(); g.globalAlpha = 0.8; g.strokeStyle = CREAM; g.lineWidth = w * 0.6; g.lineCap = 'round'; g.setLineDash([w * 1.1, w * 2.1]);
+      g.beginPath(); g.moveTo(x, y + dot * 1.5); g.lineTo(x, lerp(y + dot * 1.5, foot - w * 1.4, u)); g.stroke(); g.restore();
+    }
+    g.save(); g.globalAlpha = a; g.drawImage(knob.cv, x - z / 2, y - z / 2, z, z); g.restore();
   }
 
   return {
@@ -213,14 +242,15 @@ export function buildScene(cv: HTMLCanvasElement, W: number, H: number, art: Art
       const drawn = easeBoth(seg(t, 0, DRAWN)), sheetOf = (s: Sheet) => g.drawImage(s.cv, 0, 0, W, H);
       g.save(); g.beginPath(); g.rect(0, 0, x0 - 12 + (W - x0 + 12) * easeBoth(seg(t, 0, DRAWN * 0.7)), H); g.clip(); sheetOf(ground); g.restore();
       const n = T.hop.filter((h) => t >= h).length - 1;
-      if (n >= 0) { // hatched up to where he last landed, sweeping on under him
-        const last = n > 0 ? stops[n - 1]! : FROM, at = X(lerp(last, stops[n]!, easeOut(seg(t, T.land[n]! - 120, 300))));
+      if (n >= 0) { // hatched up to where the mark last stopped, sweeping on under it
+        const last = n > 0 ? stops[n - 1]! : FROM, at = X(lerp(last, stops[n]!, easeBoth(seg(t, T.hop[n]!, HOP + 90))));
         g.save(); g.beginPath(); g.rect(0, 0, at, H); g.clip(); sheetOf(hatch); g.restore();
       }
       g.save(); g.beginPath(); g.rect(0, 0, x0 - 12 + (W - x0 + 12) * drawn, H); g.clip(); sheetOf(line); g.restore();
-      scout(t);
+      mark(t);
       games.forEach((_, i) => boost(i, t));
       const v = add.reduce((a, b, i) => a + b * easeOut(seg(t, T.hop[i]! + 60, HOP + 40)), start), lock = t - T.lock;
+      fly(lock);
       figure(lock >= 0 ? total : v, easeBoth(seg(lock, 0, 420)), lock > 0 && t < T.end ? 1 + 0.09 * Math.exp(-lock / 170) * Math.cos(lock / 80) : 1);
       hand(said, sx, sy, size, CREAM, easeBoth(seg(lock, 420, 420)));
       hand('Our scale', W / 2, foot + Math.min(H * 0.052, 34), clamp(size * 0.42, 22, 30), 'rgba(251,241,221,.72)', seg(t, DRAWN, 260));

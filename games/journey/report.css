@@ -5,7 +5,7 @@
   --die: drop-shadow(1px 0 0 #FFF9EC) drop-shadow(-1px 0 0 #FFF9EC) drop-shadow(0 1px 0 #FFF9EC) drop-shadow(0 -1px 0 #FFF9EC);
   /* A line under what is picked, by hand. */
   --under: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6.4C20 3.6 38 4 55 4.6S84 5.6 98 3.4' fill='none' stroke='%23FBF1DD' stroke-width='3.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  display: grid; gap: 22px; font-family: var(--b); color: var(--fg); user-select: none; -webkit-user-select: none; }
+  display: grid; gap: 20px; font-family: var(--b); color: var(--fg); user-select: none; -webkit-user-select: none; }
 .rp > * { min-width: 0; }
 .rp :is(h2, h3, h4, p, ul, ol, dl, dd) { margin: 0; padding: 0; }
 .rp :is(ul, ol) { list-style: none; }
@@ -23,15 +23,23 @@
 
 /* The board: a drawing a game, then one round at a time in a window that never changes size. */
 .rp-board { --page: 336px; }
-.rp-mags { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; margin: 0 -4px; }
-.rp-mags button { min-width: 0; display: grid; justify-items: center; align-content: end; gap: 6px; padding: 6px 0 12px; border: 0; background: var(--under) 50% 100% / 0 8px no-repeat; cursor: pointer; transition: background-size 280ms cubic-bezier(.2,.8,.2,1); }
-.rp-mags img { width: 56px; height: 44px; object-fit: contain; opacity: .8; transition: transform 260ms cubic-bezier(.2,.8,.2,1), opacity 200ms; }
+/* The day at a glance: a stem of chalk a game, as tall as its score, its drawing on top; the five grades ruled in behind. */
+.rp-mags { --rise: 72px; position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; margin: 0 -4px; }
+.rp-mags::before { content: ''; position: absolute; inset: 0 4px auto; height: calc(var(--rise) + 38px); border-bottom: 3px solid var(--fg); filter: url(#jy-chalk-s); pointer-events: none; }
+.rp-mags button { position: relative; min-width: 0; display: grid; justify-items: center; align-content: end; gap: 9px; padding: 0 0 12px; border: 0; background: var(--under) 50% 100% / 0 8px no-repeat; cursor: pointer; transition: background-size 280ms cubic-bezier(.2,.8,.2,1); }
+.rp-mags span { --up: calc(var(--at) * var(--rise)); position: relative; width: 100%; height: calc(var(--rise) + 40px); }
+.rp-mags i { position: absolute; left: 50%; bottom: 1px; width: 15px; height: calc(var(--up) + 3px); margin-left: -7.5px; border-radius: 3px 3px 0 0; background: repeating-linear-gradient(-56deg, var(--c) 0 3.4px, transparent 3.4px 6.4px); box-shadow: inset 0 0 0 2.4px var(--c); filter: url(#jy-chalk-s); transform-origin: 50% 100%; }
+.rp-mags img { position: absolute; left: 50%; bottom: calc(var(--up) + 5px); width: 50px; height: 35px; margin-left: -25px; object-fit: contain; object-position: 50% 100%; opacity: .92; }
+.rp-mags :is(i, img) { transition: transform 620ms cubic-bezier(.2,1.2,.4,1) calc(320ms + var(--k) * 70ms), opacity 200ms; }
+.rv.is-playing .rp-mags i { transform: scaleY(0); }
+.rv.is-playing .rp-mags img { transform: translateY(var(--up)); }
 .rp-mags b { color: var(--gold); font: 900 14px/1 var(--h); }
 .rp-mags [aria-selected=true] { background-size: 88% 8px; }
-.rp-mags [aria-selected=true] img { transform: scale(1.1); opacity: 1; }
+.rp-mags [aria-selected=true] img { opacity: 1; }
 @media (hover: hover) { .rp-mags button:hover img { opacity: 1; } }
 .rp-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 14px; animation: rp-in 260ms ease-out; }
 @keyframes rp-in { from { opacity: 0; } }
+.rp-head em { margin-left: auto; padding-right: 12px; font: 400 26px/.8 var(--hand); -webkit-text-stroke: .025em currentColor; }
 .rp-head h2 { font: 900 21px/1.1 var(--h); }
 .rp-head span { color: var(--soft); font: 700 15px/1 var(--b); }
 .rp-head b { color: var(--fg); font: 900 21px/1 var(--h); }
@@ -234,9 +242,9 @@
 /* On a laptop it is one screen with nothing to scroll: the countdown, the week before and Other games are in the room, one Back away. They
    join it only on a screen tall enough for the lot. A short laptop keeps Share and the board. */
 @media (min-width: 1060px) and (max-height: 1069px) { .rp > :is(.rp-next:not(:has(a)), .rp-sec:has(.rp-days), .rp-more) { display: none; } }
-@media (min-width: 1060px) and (max-height: 879px) { .rp:has(.rp-next a) .rp-sec { display: none; } }
+@media (min-width: 1060px) and (max-height: 879px) { .rv .rv-in { padding-block: 8px 10px; } .rp { gap: 15px; } .rp .rp-share { height: 50px; } .rp:has(.rp-next a) .rp-sec, .rp-sec:has(.rp-rec) h2 { display: none; } }
 @media (min-width: 1060px) and (max-height: 789px) { .rp > .rp-sec { display: none; } }
-@media (min-width: 1060px) and (max-height: 729px) { .rp { gap: 10px; } .rp .rp-share { height: 46px; } .rp-mags img { height: 38px; } .rp-mags button { padding: 2px 0 10px; } .rp-head { margin-top: 8px; } .rp-nav { margin-top: 0; } .rp-nav button { height: 44px; } }
+@media (min-width: 1060px) and (max-height: 729px) { .rp { gap: 10px; } .rp .rp-share { height: 46px; } .rp-mags { --rise: 52px; } .rp-mags button { padding-bottom: 10px; } .rp-head { margin-top: 8px; } .rp-nav { margin-top: 0; } .rp-nav button { height: 44px; } }
 /* On a phone Other games is the way to them: the bar only has room for one. */
 @media (max-width: 599px) { .jy-bar nav > button + .jy-more { display: none; } }
-@media (prefers-reduced-motion: reduce) { .rp :is(.rp-days a, .rp-share, .rp-mags img, .rp-mags button, .rp-row6 button, .rp-tabs button) { transition: none; } .rp :is(.rp-head, .rp-mid, .rp-find, .is-loading img) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rp :is(.rp-days a, .rp-share, .rp-mags :is(i, img), .rp-mags button, .rp-row6 button, .rp-tabs button) { transition: none; } .rp :is(.rp-head, .rp-mid, .rp-find, .is-loading img) { animation: none; } }

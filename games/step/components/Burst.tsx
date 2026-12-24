@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { gradeRank, type Grade } from '../../../src/lib/chain/grade';
+import { GRADE_COLOUR } from '../../../src/lib/run/score';
 import { seeded } from '../../../src/lib/seeded';
 
 /**
@@ -14,7 +15,7 @@ const RAYS = [0, 0, 10, 16, 24] as const;
 const REACH = [90, 170, 260, 360, 520] as const;
 /** The chalks on the ledge: an Elite throws all of them. */
 const STICKS = ['#FBF1DD', '#8BDB8F', '#6FC3F7', '#C79BFF', '#FFC83D', '#FF9E9E'] as const;
-export const GRADE_CHALK: Record<Grade, string> = { basic: '#D6CEBD', decent: '#8BDB8F', solid: '#6FC3F7', sharp: '#C79BFF', elite: '#FFC83D' };
+export const GRADE_CHALK = GRADE_COLOUR;
 
 interface Speck { a: number; v: number; r: number; at: number; life: number; c: string; spin: number }
 

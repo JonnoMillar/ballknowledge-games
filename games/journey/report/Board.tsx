@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { RecapRound } from '../../../src/lib/run/recap';
-import { boosts, money, reportValue, runScore } from '../../../src/lib/run/score';
+import { bandOf, bandWord, boosts, GRADE_COLOUR, money, reportValue, runScore } from '../../../src/lib/run/score';
 import type { RunTaskDef, TaskId } from '../../../src/lib/run/tasks';
 import { ICON } from '../reveal-scene';
 import { Arrow } from './bits';
@@ -9,8 +9,8 @@ import { Link } from './Link';
 import { Mole, Order, Rumours, Season, Shot } from './rounds';
 
 /**
- * The day's games as a board: the room's own chalk drawing for each game, with what it earned, and one
- * round at a time under them. The arrow, a swipe or a drawing moves it; past a
+ * The day's games as a board. On top the day at a glance: each game's own chalk drawing, standing as high
+ * as you did in it, with what it earned. Under it one round at a time. The arrow, a swipe or a drawing moves it; past a
  * game's last round comes the next game. Every page is the same size, so
  * nothing on the Report moves as it turns.
  */
@@ -65,11 +65,11 @@ export function Board({ date, games, scores, recap, onRetry }: {
       <div className="rp-mags" role="tablist">
         {games.map((g, k) => (
           <button key={g.id} type="button" role="tab" aria-selected={k === page.g} aria-label={`${g.name}, ${Math.round(scores[k]!)} out of 100, ${money(added[k]!)}`} onClick={() => go(first(k))}>
-            <img src={`/journey/room/chalk-${ICON[g.id]}.webp`} alt="" draggable={false} /><b>{money(added[k]!)}</b>
+            <span style={{ '--at': scores[k]! / 100, '--c': GRADE_COLOUR[bandOf(scores[k]!)], '--k': k } as CSSProperties}><i /><img src={`/journey/room/chalk-${ICON[g.id]}.webp`} alt="" draggable={false} /></span><b>{money(added[k]!)}</b>
           </button>
         ))}
       </div>
-      <div className="rp-head" key={game.id}><h2>{game.name}</h2><span><b>{Math.round(scores[page.g]!)}</b>/100</span></div>
+      <div className="rp-head" key={game.id}><h2>{game.name}</h2><em style={{ color: GRADE_COLOUR[bandOf(scores[page.g]!)] }}>{bandWord(scores[page.g]!)}</em><span><b>{Math.round(scores[page.g]!)}</b>/100</span></div>
       <div className="rp-track" ref={track} onScroll={(e) => { const el = e.currentTarget, k = Math.round(el.scrollLeft / el.clientWidth); if (k !== at && k < pages.length) setAt(k); }}>
         {pages.map((p, k) => (
           <div key={`${games[p.g]!.id}${p.i}`} className="rp-slide" inert={k !== at} aria-hidden={k !== at}>
