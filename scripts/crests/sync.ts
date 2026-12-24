@@ -6,7 +6,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { ClubRecord } from '../../src/lib/clubs';
-import { copyOf } from './copy';
+import { copyOf, isBoxed } from './copy';
 
 const DIR = 'public/crests', CACHE = 'public/badges', WAIT_MS = 5000;
 const clubs = JSON.parse(readFileSync('data/clubs.json', 'utf8')) as Record<string, ClubRecord>;
@@ -85,7 +85,10 @@ if (process.argv.includes('--check')) {
     const url = at.get(now.get(c.id) ?? '');
     if (!url) continue;
     try {
-      await save(c.id, Buffer.from(await (await get(url)).arrayBuffer()));
+      const bytes = Buffer.from(await (await get(url)).arrayBuffer());
+      const kept = `${DIR}/${c.id}.webp`;
+      if (existsSync(kept) && await isBoxed(bytes) && !(await isBoxed(readFileSync(kept)))) { console.log(`kept ours (new one is on a box)  ${c.id}  ${c.name}`); continue; }
+      await save(c.id, bytes);
       clubs[c.id]!.crestUrl = url; taken++;
       console.log(`new badge  ${c.id}  ${c.name}  ${now.get(c.id)}`);
     } catch (e) { console.log(`failed  ${c.id}  ${c.name}  ${String(e).slice(0, 120)}`); }

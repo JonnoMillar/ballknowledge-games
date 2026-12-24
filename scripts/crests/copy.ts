@@ -27,3 +27,9 @@ export async function copyOf(bytes: Buffer): Promise<Buffer> {
   }
   return sharp(out, { raw: { width: W, height: H, channels: 4 } }).composite([{ input: px, ...raw, left: EDGE, top: EDGE }]).webp({ quality: 88, effort: 6 }).toBuffer();
 }
+
+/** Whether a crest sits on a solid box rather than on nothing: its four corners are painted in. */
+export async function isBoxed(bytes: Buffer): Promise<boolean> {
+  const { data, info: { width: w, height: h } } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return [[2, 2], [w - 3, 2], [2, h - 3], [w - 3, h - 3]].every(([x, y]) => data[(y! * w + x!) * 4 + 3]! > 200);
+}
