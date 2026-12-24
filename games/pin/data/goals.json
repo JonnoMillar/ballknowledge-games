@@ -1,796 +1,4 @@
 {
-  "maradona-hand": {
-    "scorer": "Diego Maradona",
-    "match": "Argentina v England",
-    "date": "1986-06-22",
-    "competition": "World Cup 1986, quarter-final",
-    "line": "The Hand of God: a leap with the keeper, and a fist nobody in charge seemed to see.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3750191,
-      "eventId": "04c702f7-3b5d-4d86-a00b-c428c398c620"
-    },
-    "at": {
-      "x": 34.1,
-      "y": 8.1
-    },
-    "xg": 0.38
-  },
-  "maradona-solo": {
-    "scorer": "Diego Maradona",
-    "match": "Argentina v England",
-    "date": "1986-06-22",
-    "competition": "World Cup 1986, quarter-final",
-    "line": "Four minutes after the Hand of God, a run from deep through half the England team. The Goal of the Century.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3750191,
-      "eventId": "f7c68c94-1db5-477f-aabe-f97733605571"
-    },
-    "at": {
-      "x": 42.1,
-      "y": 5.8
-    },
-    "xg": 0.61
-  },
-  "pele-1970": {
-    "scorer": "Pelé",
-    "match": "Brazil v Italy",
-    "date": "1970-06-21",
-    "competition": "World Cup 1970 final",
-    "line": "A towering header to open the scoring in the final.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3888702,
-      "eventId": "150c598a-c46c-4209-b5b6-1967b415e816"
-    },
-    "at": {
-      "x": 38.3,
-      "y": 7.2
-    },
-    "xg": 0.06
-  },
-  "carlos-alberto-1970": {
-    "scorer": "Carlos Alberto",
-    "match": "Brazil v Italy",
-    "date": "1970-06-21",
-    "competition": "World Cup 1970 final",
-    "line": "The captain arrives at full pace to finish the team goal of all team goals, laid off by Pelé.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3888702,
-      "eventId": "a41ed2aa-cd75-4da9-98bf-0c0ea4a649d1"
-    },
-    "at": {
-      "x": 48.9,
-      "y": 10.9
-    },
-    "xg": 0.03
-  },
-  "bale-overhead-2018": {
-    "scorer": "Gareth Bale",
-    "match": "Real Madrid v Liverpool",
-    "date": "2018-05-26",
-    "competition": "Champions League final 2018",
-    "line": "Moments after coming off the bench, a bicycle kick to put Madrid ahead in the final.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 18245,
-      "eventId": "36687201-f131-4418-9dd0-f632bc9c4257"
-    },
-    "at": {
-      "x": 32.4,
-      "y": 13.4
-    },
-    "xg": 0.05
-  },
-  "bale-strike-2018": {
-    "scorer": "Gareth Bale",
-    "match": "Real Madrid v Liverpool",
-    "date": "2018-05-26",
-    "competition": "Champions League final 2018",
-    "line": "A speculative strike that squirmed through Karius's hands to settle the final.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 18245,
-      "eventId": "05688a6e-37f8-4aa6-a36e-d8151aa75997"
-    },
-    "at": {
-      "x": 49.8,
-      "y": 26.1
-    },
-    "xg": 0.01
-  },
-  "messi-header-2009": {
-    "scorer": "Lionel Messi",
-    "match": "Barcelona v Manchester United",
-    "date": "2009-05-27",
-    "competition": "Champions League final 2009",
-    "line": "A rare header, looping over Van der Sar, to seal the final in Rome.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3750201,
-      "eventId": "bc51838b-e9eb-422f-8e73-c8409f40b5b4"
-    },
-    "at": {
-      "x": 31.4,
-      "y": 5.4
-    },
-    "xg": 0.23
-  },
-  "gerrard-istanbul": {
-    "scorer": "Steven Gerrard",
-    "match": "AC Milan v Liverpool",
-    "date": "2005-05-25",
-    "competition": "Champions League final 2005",
-    "line": "The captain's header that started the comeback from 3–0 down at half-time.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 2302764,
-      "eventId": "ee135123-b822-4de1-acbe-f75eaf3be9ae"
-    },
-    "at": {
-      "x": 28.9,
-      "y": 8.9
-    },
-    "xg": 0.07
-  },
-  "smicer-istanbul": {
-    "scorer": "Vladimír Šmicer",
-    "match": "AC Milan v Liverpool",
-    "date": "2005-05-25",
-    "competition": "Champions League final 2005",
-    "line": "Two minutes after the first, a low drive past Dida: 3–2, and the comeback is on.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 2302764,
-      "eventId": "1e00f030-41ba-4e02-8f4e-5f0c96bd0ccb"
-    },
-    "at": {
-      "x": 43,
-      "y": 21.3
-    },
-    "xg": 0.03
-  },
-  "ramos-lisbon": {
-    "scorer": "Sergio Ramos",
-    "match": "Real Madrid v Atlético Madrid",
-    "date": "2014-05-24",
-    "competition": "Champions League final 2014",
-    "line": "A header from a corner in stoppage time, with Atlético a minute from the trophy.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 18241,
-      "eventId": "421efef6-f7c1-4616-b1f1-82ea9c3367fa"
-    },
-    "at": {
-      "x": 34.9,
-      "y": 10.5
-    },
-    "xg": 0.06
-  },
-  "messi-wembley-2011": {
-    "scorer": "Lionel Messi",
-    "match": "Barcelona v Manchester United",
-    "date": "2011-05-28",
-    "competition": "Champions League final 2011",
-    "line": "A drive past Van der Sar to retake the lead in the final at Wembley.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 18236,
-      "eventId": "2cb44ea0-08a7-462d-aa08-ba89c1f6ef17"
-    },
-    "at": {
-      "x": 36.6,
-      "y": 22.8
-    },
-    "xg": 0.04
-  },
-  "drogba-munich": {
-    "scorer": "Didier Drogba",
-    "match": "Bayern Munich v Chelsea",
-    "date": "2012-05-19",
-    "competition": "Champions League final 2012",
-    "line": "A header from a corner, two minutes from defeat, in Bayern's own stadium.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 18237,
-      "eventId": "2c4fae73-a8be-4e14-83a4-53fed157de97"
-    },
-    "at": {
-      "x": 41.7,
-      "y": 6.1
-    },
-    "xg": 0.07
-  },
-  "robben-wembley": {
-    "scorer": "Arjen Robben",
-    "match": "Borussia Dortmund v Bayern Munich",
-    "date": "2013-05-25",
-    "competition": "Champions League final 2013",
-    "line": "The late winner in an all-German final, after a backheel from Ribéry.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 18240,
-      "eventId": "0e4aa482-5c72-4020-805e-f9a96402df4f"
-    },
-    "at": {
-      "x": 34.9,
-      "y": 7
-    },
-    "xg": 0.41
-  },
-  "bellingham-slovakia": {
-    "scorer": "Jude Bellingham",
-    "match": "England v Slovakia",
-    "date": "2024-06-30",
-    "competition": "Euro 2024, round of 16",
-    "line": "An overhead kick in the fifth minute of stoppage time, with England a minute from going out.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3941017,
-      "eventId": "c71a4f0a-5d51-45d0-88ad-261e32e3f7c0"
-    },
-    "at": {
-      "x": 34.8,
-      "y": 8.7
-    },
-    "xg": 0.1
-  },
-  "yamal-france": {
-    "scorer": "Lamine Yamal",
-    "match": "Spain v France",
-    "date": "2024-07-09",
-    "competition": "Euro 2024, semi-final",
-    "line": "A curler from a 16-year-old to equalise in the semi-final.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3942752,
-      "eventId": "fedfb68d-1107-4594-984e-6761d6ccb9b2"
-    },
-    "at": {
-      "x": 40,
-      "y": 23.4
-    },
-    "xg": 0.03
-  },
-  "watkins-netherlands": {
-    "scorer": "Ollie Watkins",
-    "match": "Netherlands v England",
-    "date": "2024-07-10",
-    "competition": "Euro 2024, semi-final",
-    "line": "Off the bench, a turn and a low finish in the last minute to reach the final.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3942819,
-      "eventId": "dc16ea8a-eab7-403d-ad54-778ba19a16b5"
-    },
-    "at": {
-      "x": 45.5,
-      "y": 8.4
-    },
-    "xg": 0.04
-  },
-  "saka-switzerland": {
-    "scorer": "Bukayo Saka",
-    "match": "England v Switzerland",
-    "date": "2024-07-06",
-    "competition": "Euro 2024, quarter-final",
-    "line": "A shuffle onto the stronger foot and a curler to equalise in the quarter-final.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3942227,
-      "eventId": "f49ffee0-1a8a-4d16-b892-78c20e740cf1"
-    },
-    "at": {
-      "x": 48.1,
-      "y": 17.2
-    },
-    "xg": 0.03
-  },
-  "schick-scotland": {
-    "scorer": "Patrik Schick",
-    "match": "Scotland v Czech Republic",
-    "date": "2021-06-14",
-    "competition": "Euro 2020, group stage",
-    "line": "A lob over a keeper caught off the line: the goal of the tournament.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3788748,
-      "eventId": "26ef739f-b65a-4993-936e-8717cf0cd7e7"
-    },
-    "at": {
-      "x": 21.5,
-      "y": 49.5
-    },
-    "xg": 0.01
-  },
-  "shaw-final": {
-    "scorer": "Luke Shaw",
-    "match": "Italy v England",
-    "date": "2021-07-11",
-    "competition": "Euro 2020 final",
-    "line": "A first international goal, in the second minute of the final.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3795506,
-      "eventId": "6605af47-8d44-4f52-9b8d-65598a9c0ef1"
-    },
-    "at": {
-      "x": 26.2,
-      "y": 6
-    },
-    "xg": 0.15
-  },
-  "pavard-argentina": {
-    "scorer": "Benjamin Pavard",
-    "match": "France v Argentina",
-    "date": "2018-06-30",
-    "competition": "World Cup 2018, round of 16",
-    "line": "A half-volley that swerved and dipped: the goal of the tournament.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 7580,
-      "eventId": "7d0b37dd-2167-4ff9-81c4-708ea2f2abed"
-    },
-    "at": {
-      "x": 47.6,
-      "y": 17.5
-    },
-    "xg": 0.02
-  },
-  "trippier-croatia": {
-    "scorer": "Kieran Trippier",
-    "match": "Croatia v England",
-    "date": "2018-07-11",
-    "competition": "World Cup 2018, semi-final",
-    "line": "A free kick in the fifth minute of a World Cup semi-final.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 8656,
-      "eventId": "301b839b-3293-495c-8701-db06f19c4ac2"
-    },
-    "at": {
-      "x": 36.6,
-      "y": 21
-    },
-    "xg": 0.09
-  },
-  "ronaldo-spain": {
-    "scorer": "Cristiano Ronaldo",
-    "match": "Portugal v Spain",
-    "date": "2018-06-15",
-    "competition": "World Cup 2018, group stage",
-    "line": "A free kick two minutes from time to complete a hat-trick against Spain.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 7576,
-      "eventId": "526c3ca4-4c66-4849-bd52-3b0e21b8823c"
-    },
-    "at": {
-      "x": 37.4,
-      "y": 21
-    },
-    "xg": 0.09
-  },
-  "vardy-manutd": {
-    "scorer": "Jamie Vardy",
-    "match": "Leicester City v Manchester United",
-    "date": "2015-11-28",
-    "competition": "Premier League 2015/16",
-    "line": "A goal in an 11th Premier League game in a row: a record.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3754186,
-      "eventId": "9347ef8f-b8d5-4ac1-a3fe-1eafe55b6eaa"
-    },
-    "at": {
-      "x": 45.1,
-      "y": 10.7
-    },
-    "xg": 0.14
-  },
-  "vardy-liverpool": {
-    "scorer": "Jamie Vardy",
-    "match": "Leicester City v Liverpool",
-    "date": "2016-02-02",
-    "competition": "Premier League 2015/16",
-    "line": "A volley on the run over Mignolet, in the season Leicester won the league.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3754275,
-      "eventId": "1018074f-7b8f-4558-93d7-3aefa07c384b"
-    },
-    "at": {
-      "x": 50.9,
-      "y": 20.2
-    },
-    "xg": 0.01
-  },
-  "ronaldinho-bernabeu": {
-    "scorer": "Ronaldinho",
-    "match": "Real Madrid v Barcelona",
-    "date": "2005-11-19",
-    "competition": "La Liga 2005/06",
-    "line": "A solo goal so good the Bernabéu stood to applaud.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 68319,
-      "eventId": "0043edf2-6295-4b5d-a014-3ac5772f3342"
-    },
-    "at": {
-      "x": 26,
-      "y": 5.9
-    },
-    "xg": 0.24
-  },
-  "messi-bernabeu-2017": {
-    "scorer": "Lionel Messi",
-    "match": "Real Madrid v Barcelona",
-    "date": "2017-04-23",
-    "competition": "La Liga 2016/17",
-    "line": "The stoppage-time winner, then the shirt held up to the Bernabéu.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 267569,
-      "eventId": "917b81cf-8797-4d87-a036-c22d71ba57f6"
-    },
-    "at": {
-      "x": 31.7,
-      "y": 13.4
-    },
-    "xg": 0.09
-  },
-  "richarlison-serbia": {
-    "scorer": "Richarlison",
-    "match": "Brazil v Serbia",
-    "date": "2022-11-24",
-    "competition": "World Cup 2022, group stage",
-    "line": "A flick up and a scissor kick: the goal of the tournament.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3857258,
-      "eventId": "f32f451c-8cf3-466b-ae81-a17f6111ab98"
-    },
-    "at": {
-      "x": 33.7,
-      "y": 11.3
-    },
-    "xg": 0.08
-  },
-  "aldawsari-argentina": {
-    "scorer": "Salem Al-Dawsari",
-    "match": "Argentina v Saudi Arabia",
-    "date": "2022-11-22",
-    "competition": "World Cup 2022, group stage",
-    "line": "A twist and a curler to complete the biggest upset of the tournament.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3857300,
-      "eventId": "07c658a2-5845-4b8b-b6e7-60206fdcac0d"
-    },
-    "at": {
-      "x": 21.5,
-      "y": 15.4
-    },
-    "xg": 0.03
-  },
-  "enzo-mexico": {
-    "scorer": "Enzo Fernández",
-    "match": "Argentina v Mexico",
-    "date": "2022-11-26",
-    "competition": "World Cup 2022, group stage",
-    "line": "A curler to make it 2–0 and settle Argentina's nerves.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3857289,
-      "eventId": "459d3411-945a-436f-b6eb-f7701b89cff7"
-    },
-    "at": {
-      "x": 19.4,
-      "y": 11.8
-    },
-    "xg": 0.04
-  },
-  "messi-mexico": {
-    "scorer": "Lionel Messi",
-    "match": "Argentina v Mexico",
-    "date": "2022-11-26",
-    "competition": "World Cup 2022, group stage",
-    "line": "A low drive to break the deadlock with Argentina's tournament on the line.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3857289,
-      "eventId": "70e7f361-0036-4d20-a401-2e4afbd31e5a"
-    },
-    "at": {
-      "x": 31.8,
-      "y": 22
-    },
-    "xg": 0.03
-  },
-  "dimaria-final-2022": {
-    "scorer": "Ángel Di María",
-    "match": "Argentina v France",
-    "date": "2022-12-18",
-    "competition": "World Cup 2022 final",
-    "line": "The finish to a sweeping counter-attack: 2–0 in the final.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3869685,
-      "eventId": "ef86f4d9-7acd-4ed0-a5ec-9129079e8fbe"
-    },
-    "at": {
-      "x": 27.3,
-      "y": 7.2
-    },
-    "xg": 0.3
-  },
-  "mbappe-volley-final": {
-    "scorer": "Kylian Mbappé",
-    "match": "Argentina v France",
-    "date": "2022-12-18",
-    "competition": "World Cup 2022 final",
-    "line": "A volley 97 seconds after the first, to make it 2–2.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3869685,
-      "eventId": "03fb2918-e1e7-4ec8-89ff-7bc5531e853d"
-    },
-    "at": {
-      "x": 25.6,
-      "y": 13.3
-    },
-    "xg": 0.1
-  },
-  "henry-manutd-2004": {
-    "scorer": "Thierry Henry",
-    "match": "Arsenal v Manchester United",
-    "date": "2004-03-28",
-    "competition": "Premier League 2003/04",
-    "line": "A turn and a dipping strike past Howard.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3749246,
-      "eventId": "4c14e2ff-ecc6-4ba1-9981-a71be09979fe"
-    },
-    "at": {
-      "x": 40.3,
-      "y": 27.6
-    },
-    "xg": 0.02
-  },
-  "henry-liverpool-2004": {
-    "scorer": "Thierry Henry",
-    "match": "Arsenal v Liverpool",
-    "date": "2004-04-09",
-    "competition": "Premier League 2003/04",
-    "line": "A slalom through the Liverpool defence on the day the season was saved.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3749448,
-      "eventId": "bcdf8a07-d4a1-4b87-8736-fdf316e5bff5"
-    },
-    "at": {
-      "x": 25.5,
-      "y": 6.9
-    },
-    "xg": 0.3
-  },
-  "pires-anfield-2003": {
-    "scorer": "Robert Pirès",
-    "match": "Liverpool v Arsenal",
-    "date": "2003-10-04",
-    "competition": "Premier League 2003/04",
-    "line": "A curler at Anfield to win it.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3749253,
-      "eventId": "28dc9373-5044-4c22-82d2-bb02c5bdf47c"
-    },
-    "at": {
-      "x": 26.9,
-      "y": 21.4
-    },
-    "xg": 0.04
-  },
-  "edu-chelsea-2003": {
-    "scorer": "Edu",
-    "match": "Arsenal v Chelsea",
-    "date": "2003-10-18",
-    "competition": "Premier League 2003/04",
-    "line": "A deflected free kick, early on, against the new-money Chelsea.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3749079,
-      "eventId": "5f6f0387-6ccd-4aed-aba7-bfc581cdffd3"
-    },
-    "at": {
-      "x": 40.3,
-      "y": 23.4
-    },
-    "xg": 0.05
-  },
-  "vieira-spurs-2004": {
-    "scorer": "Patrick Vieira",
-    "match": "Tottenham Hotspur v Arsenal",
-    "date": "2004-04-25",
-    "competition": "Premier League 2003/04",
-    "line": "The opener at White Hart Lane, on the day the title was won.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3749068,
-      "eventId": "d5fa0f1f-ec1c-4e42-aa37-e7d4f826c25f"
-    },
-    "at": {
-      "x": 33.7,
-      "y": 7.6
-    },
-    "xg": 0.83
-  },
-  "vieira-leicester-2004": {
-    "scorer": "Patrick Vieira",
-    "match": "Arsenal v Leicester City",
-    "date": "2004-05-15",
-    "competition": "Premier League 2003/04",
-    "line": "The winner on the final day, completing a season unbeaten.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3749257,
-      "eventId": "d6d4ee81-d296-4c6a-a45e-5c3064379d17"
-    },
-    "at": {
-      "x": 34.1,
-      "y": 8.3
-    },
-    "xg": 0.63
-  },
-  "russo-backheel": {
-    "scorer": "Alessia Russo",
-    "match": "England v Sweden",
-    "date": "2022-07-26",
-    "competition": "Women's Euro 2022, semi-final",
-    "line": "A backheel through the keeper's legs in the semi-final.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3845506,
-      "eventId": "4e5f9e17-3c06-40f5-a76c-aafb62a5751e"
-    },
-    "at": {
-      "x": 40.5,
-      "y": 4.7
-    },
-    "xg": 0.06
-  },
-  "toone-final": {
-    "scorer": "Ella Toone",
-    "match": "England v Germany",
-    "date": "2022-07-31",
-    "competition": "Women's Euro 2022 final",
-    "line": "Off the bench in the final, a lob over the keeper.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3847567,
-      "eventId": "a2d281b0-d9d6-4e19-9949-ec2e787efe79"
-    },
-    "at": {
-      "x": 39.9,
-      "y": 14.3
-    },
-    "xg": 0.2
-  },
-  "kelly-final": {
-    "scorer": "Chloe Kelly",
-    "match": "England v Germany",
-    "date": "2022-07-31",
-    "competition": "Women's Euro 2022 final",
-    "line": "A scramble from a corner in extra time, then a shirt swung overhead: the winner.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3847567,
-      "eventId": "4a3c572d-edd1-4a7b-b5aa-f56291d78383"
-    },
-    "at": {
-      "x": 33.3,
-      "y": 3.2
-    },
-    "xg": 0.57
-  },
-  "stanway-spain": {
-    "scorer": "Georgia Stanway",
-    "match": "England v Spain",
-    "date": "2022-07-20",
-    "competition": "Women's Euro 2022, quarter-final",
-    "line": "A drive in extra time to win the quarter-final.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3844384,
-      "eventId": "dab0ec83-2180-44cb-8d21-62ecee04ab65"
-    },
-    "at": {
-      "x": 41.6,
-      "y": 19.6
-    },
-    "xg": 0.04
-  },
-  "james-china": {
-    "scorer": "Lauren James",
-    "match": "China v England",
-    "date": "2023-08-01",
-    "competition": "Women's World Cup 2023, group stage",
-    "line": "A curler, one of two goals in a 6–1 win.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 3893828,
-      "eventId": "866cfc54-fcc8-4a08-a1d9-5a49ca33613e"
-    },
-    "at": {
-      "x": 38.2,
-      "y": 17.4
-    },
-    "xg": 0.05
-  },
-  "agyemang-italy": {
-    "scorer": "Michelle Agyemang",
-    "match": "England v Italy",
-    "date": "2025-07-22",
-    "competition": "Women's Euro 2025, semi-final",
-    "line": "A teenager off the bench, equalising in stoppage time of the semi-final.",
-    "kind": "classic",
-    "source": {
-      "from": "statsbomb",
-      "matchId": 4020005,
-      "eventId": "45005fda-6e1f-45b4-801b-705bfa2ea7d1"
-    },
-    "at": {
-      "x": 40.3,
-      "y": 7.3
-    },
-    "xg": 0.1
-  },
   "u-689381": {
     "scorer": "Cody Gakpo",
     "match": "Newcastle United v Liverpool",
@@ -3364,5 +2572,2705 @@
       "y": 6
     },
     "xg": 0.51
+  },
+  "maradona-hand": {
+    "scorer": "Diego Maradona",
+    "match": "Argentina v England",
+    "date": "1986-06-22",
+    "competition": "World Cup 1986, quarter-final",
+    "line": "The Hand of God: a leap with the keeper, and a fist nobody in charge seemed to see.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3750191,
+      "eventId": "04c702f7-3b5d-4d86-a00b-c428c398c620"
+    },
+    "at": {
+      "x": 34.1,
+      "y": 8.1
+    },
+    "xg": 0.38
+  },
+  "maradona-solo": {
+    "scorer": "Diego Maradona",
+    "match": "Argentina v England",
+    "date": "1986-06-22",
+    "competition": "World Cup 1986, quarter-final",
+    "line": "Four minutes after the Hand of God, a run from deep through half the England team. The Goal of the Century.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3750191,
+      "eventId": "f7c68c94-1db5-477f-aabe-f97733605571"
+    },
+    "at": {
+      "x": 42.1,
+      "y": 5.8
+    },
+    "xg": 0.61
+  },
+  "pele-1970": {
+    "scorer": "Pelé",
+    "match": "Brazil v Italy",
+    "date": "1970-06-21",
+    "competition": "World Cup 1970 final",
+    "line": "A towering header to open the scoring in the final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3888702,
+      "eventId": "150c598a-c46c-4209-b5b6-1967b415e816"
+    },
+    "at": {
+      "x": 38.3,
+      "y": 7.2
+    },
+    "xg": 0.06
+  },
+  "carlos-alberto-1970": {
+    "scorer": "Carlos Alberto",
+    "match": "Brazil v Italy",
+    "date": "1970-06-21",
+    "competition": "World Cup 1970 final",
+    "line": "The captain arrives at full pace to finish the team goal of all team goals, laid off by Pelé.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3888702,
+      "eventId": "a41ed2aa-cd75-4da9-98bf-0c0ea4a649d1"
+    },
+    "at": {
+      "x": 48.9,
+      "y": 10.9
+    },
+    "xg": 0.03
+  },
+  "bale-overhead-2018": {
+    "scorer": "Gareth Bale",
+    "match": "Real Madrid v Liverpool",
+    "date": "2018-05-26",
+    "competition": "Champions League final 2018",
+    "line": "Moments after coming off the bench, a bicycle kick to put Madrid ahead in the final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18245,
+      "eventId": "36687201-f131-4418-9dd0-f632bc9c4257"
+    },
+    "at": {
+      "x": 32.4,
+      "y": 13.4
+    },
+    "xg": 0.05
+  },
+  "bale-strike-2018": {
+    "scorer": "Gareth Bale",
+    "match": "Real Madrid v Liverpool",
+    "date": "2018-05-26",
+    "competition": "Champions League final 2018",
+    "line": "A speculative strike that squirmed through Karius's hands to settle the final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18245,
+      "eventId": "05688a6e-37f8-4aa6-a36e-d8151aa75997"
+    },
+    "at": {
+      "x": 49.8,
+      "y": 26.1
+    },
+    "xg": 0.01
+  },
+  "messi-header-2009": {
+    "scorer": "Lionel Messi",
+    "match": "Barcelona v Manchester United",
+    "date": "2009-05-27",
+    "competition": "Champions League final 2009",
+    "line": "A rare header, looping over Van der Sar, to seal the final in Rome.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3750201,
+      "eventId": "bc51838b-e9eb-422f-8e73-c8409f40b5b4"
+    },
+    "at": {
+      "x": 31.4,
+      "y": 5.4
+    },
+    "xg": 0.23
+  },
+  "gerrard-istanbul": {
+    "scorer": "Steven Gerrard",
+    "match": "AC Milan v Liverpool",
+    "date": "2005-05-25",
+    "competition": "Champions League final 2005",
+    "line": "The captain's header that started the comeback from 3–0 down at half-time.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 2302764,
+      "eventId": "ee135123-b822-4de1-acbe-f75eaf3be9ae"
+    },
+    "at": {
+      "x": 28.9,
+      "y": 8.9
+    },
+    "xg": 0.07
+  },
+  "smicer-istanbul": {
+    "scorer": "Vladimír Šmicer",
+    "match": "AC Milan v Liverpool",
+    "date": "2005-05-25",
+    "competition": "Champions League final 2005",
+    "line": "Two minutes after the first, a low drive past Dida: 3–2, and the comeback is on.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 2302764,
+      "eventId": "1e00f030-41ba-4e02-8f4e-5f0c96bd0ccb"
+    },
+    "at": {
+      "x": 43,
+      "y": 21.3
+    },
+    "xg": 0.03
+  },
+  "ramos-lisbon": {
+    "scorer": "Sergio Ramos",
+    "match": "Real Madrid v Atlético Madrid",
+    "date": "2014-05-24",
+    "competition": "Champions League final 2014",
+    "line": "A header from a corner in stoppage time, with Atlético a minute from the trophy.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18241,
+      "eventId": "421efef6-f7c1-4616-b1f1-82ea9c3367fa"
+    },
+    "at": {
+      "x": 34.9,
+      "y": 10.5
+    },
+    "xg": 0.06
+  },
+  "messi-wembley-2011": {
+    "scorer": "Lionel Messi",
+    "match": "Barcelona v Manchester United",
+    "date": "2011-05-28",
+    "competition": "Champions League final 2011",
+    "line": "A drive past Van der Sar to retake the lead in the final at Wembley.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18236,
+      "eventId": "2cb44ea0-08a7-462d-aa08-ba89c1f6ef17"
+    },
+    "at": {
+      "x": 36.6,
+      "y": 22.8
+    },
+    "xg": 0.04
+  },
+  "drogba-munich": {
+    "scorer": "Didier Drogba",
+    "match": "Bayern Munich v Chelsea",
+    "date": "2012-05-19",
+    "competition": "Champions League final 2012",
+    "line": "A header from a corner, two minutes from defeat, in Bayern's own stadium.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18237,
+      "eventId": "2c4fae73-a8be-4e14-83a4-53fed157de97"
+    },
+    "at": {
+      "x": 41.7,
+      "y": 6.1
+    },
+    "xg": 0.07
+  },
+  "robben-wembley": {
+    "scorer": "Arjen Robben",
+    "match": "Borussia Dortmund v Bayern Munich",
+    "date": "2013-05-25",
+    "competition": "Champions League final 2013",
+    "line": "The late winner in an all-German final, after a backheel from Ribéry.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18240,
+      "eventId": "0e4aa482-5c72-4020-805e-f9a96402df4f"
+    },
+    "at": {
+      "x": 34.9,
+      "y": 7
+    },
+    "xg": 0.41
+  },
+  "bellingham-slovakia": {
+    "scorer": "Jude Bellingham",
+    "match": "England v Slovakia",
+    "date": "2024-06-30",
+    "competition": "Euro 2024, round of 16",
+    "line": "An overhead kick in the fifth minute of stoppage time, with England a minute from going out.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3941017,
+      "eventId": "c71a4f0a-5d51-45d0-88ad-261e32e3f7c0"
+    },
+    "at": {
+      "x": 34.8,
+      "y": 8.7
+    },
+    "xg": 0.1
+  },
+  "yamal-france": {
+    "scorer": "Lamine Yamal",
+    "match": "Spain v France",
+    "date": "2024-07-09",
+    "competition": "Euro 2024, semi-final",
+    "line": "A curler from a 16-year-old to equalise in the semi-final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3942752,
+      "eventId": "fedfb68d-1107-4594-984e-6761d6ccb9b2"
+    },
+    "at": {
+      "x": 40,
+      "y": 23.4
+    },
+    "xg": 0.03
+  },
+  "watkins-netherlands": {
+    "scorer": "Ollie Watkins",
+    "match": "Netherlands v England",
+    "date": "2024-07-10",
+    "competition": "Euro 2024, semi-final",
+    "line": "Off the bench, a turn and a low finish in the last minute to reach the final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3942819,
+      "eventId": "dc16ea8a-eab7-403d-ad54-778ba19a16b5"
+    },
+    "at": {
+      "x": 45.5,
+      "y": 8.4
+    },
+    "xg": 0.04
+  },
+  "saka-switzerland": {
+    "scorer": "Bukayo Saka",
+    "match": "England v Switzerland",
+    "date": "2024-07-06",
+    "competition": "Euro 2024, quarter-final",
+    "line": "A shuffle onto the stronger foot and a curler to equalise in the quarter-final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3942227,
+      "eventId": "f49ffee0-1a8a-4d16-b892-78c20e740cf1"
+    },
+    "at": {
+      "x": 48.1,
+      "y": 17.2
+    },
+    "xg": 0.03
+  },
+  "schick-scotland": {
+    "scorer": "Patrik Schick",
+    "match": "Scotland v Czech Republic",
+    "date": "2021-06-14",
+    "competition": "Euro 2020, group stage",
+    "line": "A lob over a keeper caught off the line: the goal of the tournament.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3788748,
+      "eventId": "26ef739f-b65a-4993-936e-8717cf0cd7e7"
+    },
+    "at": {
+      "x": 21.5,
+      "y": 49.5
+    },
+    "xg": 0.01
+  },
+  "shaw-final": {
+    "scorer": "Luke Shaw",
+    "match": "Italy v England",
+    "date": "2021-07-11",
+    "competition": "Euro 2020 final",
+    "line": "A first international goal, in the second minute of the final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3795506,
+      "eventId": "6605af47-8d44-4f52-9b8d-65598a9c0ef1"
+    },
+    "at": {
+      "x": 26.2,
+      "y": 6
+    },
+    "xg": 0.15
+  },
+  "pavard-argentina": {
+    "scorer": "Benjamin Pavard",
+    "match": "France v Argentina",
+    "date": "2018-06-30",
+    "competition": "World Cup 2018, round of 16",
+    "line": "A half-volley that swerved and dipped: the goal of the tournament.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 7580,
+      "eventId": "7d0b37dd-2167-4ff9-81c4-708ea2f2abed"
+    },
+    "at": {
+      "x": 47.6,
+      "y": 17.5
+    },
+    "xg": 0.02
+  },
+  "trippier-croatia": {
+    "scorer": "Kieran Trippier",
+    "match": "Croatia v England",
+    "date": "2018-07-11",
+    "competition": "World Cup 2018, semi-final",
+    "line": "A free kick in the fifth minute of a World Cup semi-final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 8656,
+      "eventId": "301b839b-3293-495c-8701-db06f19c4ac2"
+    },
+    "at": {
+      "x": 36.6,
+      "y": 21
+    },
+    "xg": 0.09
+  },
+  "ronaldo-spain": {
+    "scorer": "Cristiano Ronaldo",
+    "match": "Portugal v Spain",
+    "date": "2018-06-15",
+    "competition": "World Cup 2018, group stage",
+    "line": "A free kick two minutes from time to complete a hat-trick against Spain.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 7576,
+      "eventId": "526c3ca4-4c66-4849-bd52-3b0e21b8823c"
+    },
+    "at": {
+      "x": 37.4,
+      "y": 21
+    },
+    "xg": 0.09
+  },
+  "vardy-manutd": {
+    "scorer": "Jamie Vardy",
+    "match": "Leicester City v Manchester United",
+    "date": "2015-11-28",
+    "competition": "Premier League 2015/16",
+    "line": "A goal in an 11th Premier League game in a row: a record.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754186,
+      "eventId": "9347ef8f-b8d5-4ac1-a3fe-1eafe55b6eaa"
+    },
+    "at": {
+      "x": 45.1,
+      "y": 10.7
+    },
+    "xg": 0.14
+  },
+  "vardy-liverpool": {
+    "scorer": "Jamie Vardy",
+    "match": "Leicester City v Liverpool",
+    "date": "2016-02-02",
+    "competition": "Premier League 2015/16",
+    "line": "A volley on the run over Mignolet, in the season Leicester won the league.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754275,
+      "eventId": "1018074f-7b8f-4558-93d7-3aefa07c384b"
+    },
+    "at": {
+      "x": 50.9,
+      "y": 20.2
+    },
+    "xg": 0.01
+  },
+  "ronaldinho-bernabeu": {
+    "scorer": "Ronaldinho",
+    "match": "Real Madrid v Barcelona",
+    "date": "2005-11-19",
+    "competition": "La Liga 2005/06",
+    "line": "A solo goal so good the Bernabéu stood to applaud.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 68319,
+      "eventId": "0043edf2-6295-4b5d-a014-3ac5772f3342"
+    },
+    "at": {
+      "x": 26,
+      "y": 5.9
+    },
+    "xg": 0.24
+  },
+  "messi-bernabeu-2017": {
+    "scorer": "Lionel Messi",
+    "match": "Real Madrid v Barcelona",
+    "date": "2017-04-23",
+    "competition": "La Liga 2016/17",
+    "line": "The stoppage-time winner, then the shirt held up to the Bernabéu.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 267569,
+      "eventId": "917b81cf-8797-4d87-a036-c22d71ba57f6"
+    },
+    "at": {
+      "x": 31.7,
+      "y": 13.4
+    },
+    "xg": 0.09
+  },
+  "richarlison-serbia": {
+    "scorer": "Richarlison",
+    "match": "Brazil v Serbia",
+    "date": "2022-11-24",
+    "competition": "World Cup 2022, group stage",
+    "line": "A flick up and a scissor kick: the goal of the tournament.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3857258,
+      "eventId": "f32f451c-8cf3-466b-ae81-a17f6111ab98"
+    },
+    "at": {
+      "x": 33.7,
+      "y": 11.3
+    },
+    "xg": 0.08
+  },
+  "aldawsari-argentina": {
+    "scorer": "Salem Al-Dawsari",
+    "match": "Argentina v Saudi Arabia",
+    "date": "2022-11-22",
+    "competition": "World Cup 2022, group stage",
+    "line": "A twist and a curler to complete the biggest upset of the tournament.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3857300,
+      "eventId": "07c658a2-5845-4b8b-b6e7-60206fdcac0d"
+    },
+    "at": {
+      "x": 21.5,
+      "y": 15.4
+    },
+    "xg": 0.03
+  },
+  "enzo-mexico": {
+    "scorer": "Enzo Fernández",
+    "match": "Argentina v Mexico",
+    "date": "2022-11-26",
+    "competition": "World Cup 2022, group stage",
+    "line": "A curler to make it 2–0 and settle Argentina's nerves.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3857289,
+      "eventId": "459d3411-945a-436f-b6eb-f7701b89cff7"
+    },
+    "at": {
+      "x": 19.4,
+      "y": 11.8
+    },
+    "xg": 0.04
+  },
+  "messi-mexico": {
+    "scorer": "Lionel Messi",
+    "match": "Argentina v Mexico",
+    "date": "2022-11-26",
+    "competition": "World Cup 2022, group stage",
+    "line": "A low drive to break the deadlock with Argentina's tournament on the line.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3857289,
+      "eventId": "70e7f361-0036-4d20-a401-2e4afbd31e5a"
+    },
+    "at": {
+      "x": 31.8,
+      "y": 22
+    },
+    "xg": 0.03
+  },
+  "dimaria-final-2022": {
+    "scorer": "Ángel Di María",
+    "match": "Argentina v France",
+    "date": "2022-12-18",
+    "competition": "World Cup 2022 final",
+    "line": "The finish to a sweeping counter-attack: 2–0 in the final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869685,
+      "eventId": "ef86f4d9-7acd-4ed0-a5ec-9129079e8fbe"
+    },
+    "at": {
+      "x": 27.3,
+      "y": 7.2
+    },
+    "xg": 0.3
+  },
+  "mbappe-volley-final": {
+    "scorer": "Kylian Mbappé",
+    "match": "Argentina v France",
+    "date": "2022-12-18",
+    "competition": "World Cup 2022 final",
+    "line": "A volley 97 seconds after the first, to make it 2–2.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869685,
+      "eventId": "03fb2918-e1e7-4ec8-89ff-7bc5531e853d"
+    },
+    "at": {
+      "x": 25.6,
+      "y": 13.3
+    },
+    "xg": 0.1
+  },
+  "henry-manutd-2004": {
+    "scorer": "Thierry Henry",
+    "match": "Arsenal v Manchester United",
+    "date": "2004-03-28",
+    "competition": "Premier League 2003/04",
+    "line": "A turn and a dipping strike past Howard.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3749246,
+      "eventId": "4c14e2ff-ecc6-4ba1-9981-a71be09979fe"
+    },
+    "at": {
+      "x": 40.3,
+      "y": 27.6
+    },
+    "xg": 0.02
+  },
+  "henry-liverpool-2004": {
+    "scorer": "Thierry Henry",
+    "match": "Arsenal v Liverpool",
+    "date": "2004-04-09",
+    "competition": "Premier League 2003/04",
+    "line": "A slalom through the Liverpool defence on the day the season was saved.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3749448,
+      "eventId": "bcdf8a07-d4a1-4b87-8736-fdf316e5bff5"
+    },
+    "at": {
+      "x": 25.5,
+      "y": 6.9
+    },
+    "xg": 0.3
+  },
+  "pires-anfield-2003": {
+    "scorer": "Robert Pirès",
+    "match": "Liverpool v Arsenal",
+    "date": "2003-10-04",
+    "competition": "Premier League 2003/04",
+    "line": "A curler at Anfield to win it.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3749253,
+      "eventId": "28dc9373-5044-4c22-82d2-bb02c5bdf47c"
+    },
+    "at": {
+      "x": 26.9,
+      "y": 21.4
+    },
+    "xg": 0.04
+  },
+  "edu-chelsea-2003": {
+    "scorer": "Edu",
+    "match": "Arsenal v Chelsea",
+    "date": "2003-10-18",
+    "competition": "Premier League 2003/04",
+    "line": "A deflected free kick, early on, against the new-money Chelsea.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3749079,
+      "eventId": "5f6f0387-6ccd-4aed-aba7-bfc581cdffd3"
+    },
+    "at": {
+      "x": 40.3,
+      "y": 23.4
+    },
+    "xg": 0.05
+  },
+  "vieira-spurs-2004": {
+    "scorer": "Patrick Vieira",
+    "match": "Tottenham Hotspur v Arsenal",
+    "date": "2004-04-25",
+    "competition": "Premier League 2003/04",
+    "line": "The opener at White Hart Lane, on the day the title was won.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3749068,
+      "eventId": "d5fa0f1f-ec1c-4e42-aa37-e7d4f826c25f"
+    },
+    "at": {
+      "x": 33.7,
+      "y": 7.6
+    },
+    "xg": 0.83
+  },
+  "vieira-leicester-2004": {
+    "scorer": "Patrick Vieira",
+    "match": "Arsenal v Leicester City",
+    "date": "2004-05-15",
+    "competition": "Premier League 2003/04",
+    "line": "The winner on the final day, completing a season unbeaten.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3749257,
+      "eventId": "d6d4ee81-d296-4c6a-a45e-5c3064379d17"
+    },
+    "at": {
+      "x": 34.1,
+      "y": 8.3
+    },
+    "xg": 0.63
+  },
+  "russo-backheel": {
+    "scorer": "Alessia Russo",
+    "match": "England v Sweden",
+    "date": "2022-07-26",
+    "competition": "Women's Euro 2022, semi-final",
+    "line": "A backheel through the keeper's legs in the semi-final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3845506,
+      "eventId": "4e5f9e17-3c06-40f5-a76c-aafb62a5751e"
+    },
+    "at": {
+      "x": 40.5,
+      "y": 4.7
+    },
+    "xg": 0.06
+  },
+  "toone-final": {
+    "scorer": "Ella Toone",
+    "match": "England v Germany",
+    "date": "2022-07-31",
+    "competition": "Women's Euro 2022 final",
+    "line": "Off the bench in the final, a lob over the keeper.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3847567,
+      "eventId": "a2d281b0-d9d6-4e19-9949-ec2e787efe79"
+    },
+    "at": {
+      "x": 39.9,
+      "y": 14.3
+    },
+    "xg": 0.2
+  },
+  "kelly-final": {
+    "scorer": "Chloe Kelly",
+    "match": "England v Germany",
+    "date": "2022-07-31",
+    "competition": "Women's Euro 2022 final",
+    "line": "A scramble from a corner in extra time, then a shirt swung overhead: the winner.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3847567,
+      "eventId": "4a3c572d-edd1-4a7b-b5aa-f56291d78383"
+    },
+    "at": {
+      "x": 33.3,
+      "y": 3.2
+    },
+    "xg": 0.57
+  },
+  "stanway-spain": {
+    "scorer": "Georgia Stanway",
+    "match": "England v Spain",
+    "date": "2022-07-20",
+    "competition": "Women's Euro 2022, quarter-final",
+    "line": "A drive in extra time to win the quarter-final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3844384,
+      "eventId": "dab0ec83-2180-44cb-8d21-62ecee04ab65"
+    },
+    "at": {
+      "x": 41.6,
+      "y": 19.6
+    },
+    "xg": 0.04
+  },
+  "james-china": {
+    "scorer": "Lauren James",
+    "match": "China v England",
+    "date": "2023-08-01",
+    "competition": "Women's World Cup 2023, group stage",
+    "line": "A curler, one of two goals in a 6–1 win.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3893828,
+      "eventId": "866cfc54-fcc8-4a08-a1d9-5a49ca33613e"
+    },
+    "at": {
+      "x": 38.2,
+      "y": 17.4
+    },
+    "xg": 0.05
+  },
+  "agyemang-italy": {
+    "scorer": "Michelle Agyemang",
+    "match": "England v Italy",
+    "date": "2025-07-22",
+    "competition": "Women's Euro 2025, semi-final",
+    "line": "A teenager off the bench, equalising in stoppage time of the semi-final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 4020005,
+      "eventId": "45005fda-6e1f-45b4-801b-705bfa2ea7d1"
+    },
+    "at": {
+      "x": 40.3,
+      "y": 7.3
+    },
+    "xg": 0.1
+  },
+  "coutinho-switzerland": {
+    "scorer": "Philippe Coutinho",
+    "match": "Brazil v Switzerland",
+    "date": "2018-06-17",
+    "competition": "World Cup 2018, group stage",
+    "line": "Curled in off the far post, cutting in from the left. Brazil's first goal of the tournament.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 7533,
+      "eventId": "02add02f-363f-42e5-b204-a6c1b6290701"
+    },
+    "at": {
+      "x": 17.9,
+      "y": 18.4
+    },
+    "xg": 0.01
+  },
+  "kane-tunisia": {
+    "scorer": "Harry Kane",
+    "match": "Tunisia v England",
+    "date": "2018-06-18",
+    "competition": "World Cup 2018, group stage",
+    "line": "A header at the back post, from a corner. The stoppage-time winner that started England's summer.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 7537,
+      "eventId": "f1572a30-4c7f-4f67-8b2e-c7bf2ed61ab0"
+    },
+    "at": {
+      "x": 30.6,
+      "y": 3.5
+    },
+    "xg": 0.35
+  },
+  "ronaldo-morocco": {
+    "scorer": "Cristiano Ronaldo",
+    "match": "Portugal v Morocco",
+    "date": "2018-06-20",
+    "competition": "World Cup 2018, group stage",
+    "line": "A header from a short corner. Four minutes in, five days after his hat-trick against Spain.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 7542,
+      "eventId": "33070b83-5d8f-44f0-b648-9c1619c631ca"
+    },
+    "at": {
+      "x": 34.9,
+      "y": 4.4
+    },
+    "xg": 0.18
+  },
+  "modric-argentina": {
+    "scorer": "Luka Modrić",
+    "match": "Argentina v Croatia",
+    "date": "2018-06-21",
+    "competition": "World Cup 2018, group stage",
+    "line": "Bent in from outside the box. The second of three as Messi's Argentina fell apart.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 7545,
+      "eventId": "59cd7437-887a-47d9-9124-2d0302ade69e"
+    },
+    "at": {
+      "x": 38.3,
+      "y": 23.6
+    },
+    "xg": 0.03
+  },
+  "kroos-sweden": {
+    "scorer": "Toni Kroos",
+    "match": "Germany v Sweden",
+    "date": "2018-06-23",
+    "competition": "World Cup 2018, group stage",
+    "line": "A free kick, rolled short and curled into the far corner. The 95th minute, down to ten men, with Germany nearly out.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 7551,
+      "eventId": "989f9092-ef98-4bf0-9407-e2ebfc1b1c96"
+    },
+    "at": {
+      "x": 17,
+      "y": 7.9
+    },
+    "xg": 0.01
+  },
+  "lingard-panama": {
+    "scorer": "Jesse Lingard",
+    "match": "England v Panama",
+    "date": "2018-06-24",
+    "competition": "World Cup 2018, group stage",
+    "line": "Curled in from the edge of the box. England's third in a 6–1 win.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 7554,
+      "eventId": "77704599-d070-4b4d-ada7-d9097e7a4a00"
+    },
+    "at": {
+      "x": 28.9,
+      "y": 19.3
+    },
+    "xg": 0.06
+  },
+  "quaresma-iran": {
+    "scorer": "Ricardo Quaresma",
+    "match": "Iran v Portugal",
+    "date": "2018-06-25",
+    "competition": "World Cup 2018, group stage",
+    "line": "Outside of the boot, into the far corner. His trademark, just before half-time.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 7557,
+      "eventId": "a1da3a4b-09e7-4005-b280-0c4033ddac9b"
+    },
+    "at": {
+      "x": 49.3,
+      "y": 15.8
+    },
+    "xg": 0.02
+  },
+  "messi-nigeria": {
+    "scorer": "Lionel Messi",
+    "match": "Nigeria v Argentina",
+    "date": "2018-06-26",
+    "competition": "World Cup 2018, group stage",
+    "line": "A touch on the thigh, a touch with the foot, then his right. Banega's long ball, and Argentina had to win.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 7564,
+      "eventId": "c7b79eb5-1dcc-41e6-9f34-21f92d0493b8"
+    },
+    "at": {
+      "x": 42.5,
+      "y": 7
+    },
+    "xg": 0.21
+  },
+  "dimaria-france": {
+    "scorer": "Ángel Di María",
+    "match": "France v Argentina",
+    "date": "2018-06-30",
+    "competition": "World Cup 2018, round of 16",
+    "line": "A left-footed rocket from way out. The equaliser in the 4–3.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 7580,
+      "eventId": "6946589d-e2b8-40b1-9578-006515f30c36"
+    },
+    "at": {
+      "x": 32.3,
+      "y": 26.3
+    },
+    "xg": 0.02
+  },
+  "mbappe-argentina": {
+    "scorer": "Kylian Mbappé",
+    "match": "France v Argentina",
+    "date": "2018-06-30",
+    "competition": "World Cup 2018, round of 16",
+    "line": "Played in down the right, hit first time. His second in four minutes. He was 19.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 7580,
+      "eventId": "63b6b995-db42-4c6c-8137-e6f767e91586"
+    },
+    "at": {
+      "x": 43.4,
+      "y": 11.4
+    },
+    "xg": 0.22
+  },
+  "cavani-portugal": {
+    "scorer": "Edinson Cavani",
+    "match": "Uruguay v Portugal",
+    "date": "2018-06-30",
+    "competition": "World Cup 2018, round of 16",
+    "line": "Curled first time from the left into the far corner. His second, to send Ronaldo home.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 7579,
+      "eventId": "a319de1c-b443-4ca0-939a-5ecf0c9c633c"
+    },
+    "at": {
+      "x": 22.1,
+      "y": 14.9
+    },
+    "xg": 0.06
+  },
+  "chadli-japan": {
+    "scorer": "Nacer Chadli",
+    "match": "Belgium v Japan",
+    "date": "2018-07-02",
+    "competition": "World Cup 2018, round of 16",
+    "line": "Tapped in after Lukaku's dummy. From 2–0 down to 3–2, on the break, with the last kick.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 7584,
+      "eventId": "a604f9d5-1dfd-44c4-8fb7-94f80cd9da0d"
+    },
+    "at": {
+      "x": 31.5,
+      "y": 7.9
+    },
+    "xg": 0.26
+  },
+  "debruyne-brazil": {
+    "scorer": "Kevin De Bruyne",
+    "match": "Brazil v Belgium",
+    "date": "2018-07-06",
+    "competition": "World Cup 2018, quarter-final",
+    "line": "Drilled across the keeper from the right of the box. Lukaku carried it from his own half and laid it off.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 8650,
+      "eventId": "ac8c6b39-5c99-4888-a127-771b1f8ffb90"
+    },
+    "at": {
+      "x": 45.9,
+      "y": 15.8
+    },
+    "xg": 0.04
+  },
+  "maguire-sweden": {
+    "scorer": "Harry Maguire",
+    "match": "Sweden v England",
+    "date": "2018-07-07",
+    "competition": "World Cup 2018, quarter-final",
+    "line": "A header from a corner. The opener that sent England towards a semi-final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 8651,
+      "eventId": "7ddcea9f-fd78-4b14-9105-957ead55ab46"
+    },
+    "at": {
+      "x": 37.4,
+      "y": 8.8
+    },
+    "xg": 0.06
+  },
+  "perisic-england": {
+    "scorer": "Ivan Perišić",
+    "match": "Croatia v England",
+    "date": "2018-07-11",
+    "competition": "World Cup 2018, semi-final",
+    "line": "A high boot, in front of Walker's head. The equaliser that turned the semi-final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 8656,
+      "eventId": "1ee6a4f4-d2d5-4921-8e42-1ba549ea9ce6"
+    },
+    "at": {
+      "x": 34,
+      "y": 5.3
+    },
+    "xg": 0.21
+  },
+  "mandzukic-england": {
+    "scorer": "Mario Mandžukić",
+    "match": "Croatia v England",
+    "date": "2018-07-11",
+    "competition": "World Cup 2018, semi-final",
+    "line": "Low and left-footed, in behind Stones. Extra time. It's not coming home.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 8656,
+      "eventId": "8023b6b6-2a67-4d2d-91ae-b69e4329e3b3"
+    },
+    "at": {
+      "x": 28.1,
+      "y": 5.3
+    },
+    "xg": 0.25
+  },
+  "pogba-final": {
+    "scorer": "Paul Pogba",
+    "match": "France v Croatia",
+    "date": "2018-07-15",
+    "competition": "World Cup 2018 final",
+    "line": "His first shot was blocked, the second he curled with his left. France's third in the final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 8658,
+      "eventId": "8b8479e0-b82d-47d4-bc24-f80ff589dbe6"
+    },
+    "at": {
+      "x": 33.2,
+      "y": 15.8
+    },
+    "xg": 0.09
+  },
+  "mbappe-final-2018": {
+    "scorer": "Kylian Mbappé",
+    "match": "France v Croatia",
+    "date": "2018-07-15",
+    "competition": "World Cup 2018 final",
+    "line": "Low and early, from outside the box. A teenager scores in a World Cup final, the first since Pelé.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 8658,
+      "eventId": "8b3b883a-7cca-4677-bfde-e4f9c3ce8aac"
+    },
+    "at": {
+      "x": 34,
+      "y": 22.8
+    },
+    "xg": 0.04
+  },
+  "bellingham-iran": {
+    "scorer": "Jude Bellingham",
+    "match": "England v Iran",
+    "date": "2022-11-21",
+    "competition": "World Cup 2022, group stage",
+    "line": "A header from Shaw's cross. His first England goal, to open the tournament.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3857271,
+      "eventId": "09a3d7a3-983e-4c01-a8c1-2b1db7169647"
+    },
+    "at": {
+      "x": 32.3,
+      "y": 7
+    },
+    "xg": 0.08
+  },
+  "saka-iran": {
+    "scorer": "Bukayo Saka",
+    "match": "England v Iran",
+    "date": "2022-11-21",
+    "competition": "World Cup 2022, group stage",
+    "line": "Jinked inside and hit it with his left. His second of the game, in a 6–2 win.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3857271,
+      "eventId": "828aa0c6-95dc-422f-aaa5-fd201e3a5ad9"
+    },
+    "at": {
+      "x": 39.4,
+      "y": 12.9
+    },
+    "xg": 0.08
+  },
+  "doan-spain": {
+    "scorer": "Ritsu Doan",
+    "match": "Japan v Spain",
+    "date": "2022-12-01",
+    "competition": "World Cup 2022, group stage",
+    "line": "A left-footed rocket from the right. Three minutes after coming on, and Japan were level.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3857255,
+      "eventId": "bc946af5-84cd-4f04-a439-78394d428a5a"
+    },
+    "at": {
+      "x": 47.4,
+      "y": 17.1
+    },
+    "xg": 0.03
+  },
+  "asano-germany": {
+    "scorer": "Takuma Asano",
+    "match": "Germany v Japan",
+    "date": "2022-11-23",
+    "competition": "World Cup 2022, group stage",
+    "line": "Smashed over Neuer from a tight angle on the right. One long ball, one great touch, and Germany were beaten.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3857284,
+      "eventId": "d71bc1d5-1501-4fe6-9ae8-a490371ee93e"
+    },
+    "at": {
+      "x": 42.7,
+      "y": 2
+    },
+    "xg": 0.03
+  },
+  "rashford-wales": {
+    "scorer": "Marcus Rashford",
+    "match": "Wales v England",
+    "date": "2022-11-29",
+    "competition": "World Cup 2022, group stage",
+    "line": "A free kick. The opener against Wales, five minutes after half-time.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3857261,
+      "eventId": "6020ebb9-e009-4fa5-b2b4-5ef501777c88"
+    },
+    "at": {
+      "x": 24.9,
+      "y": 20.9
+    },
+    "xg": 0.06
+  },
+  "foden-wales": {
+    "scorer": "Phil Foden",
+    "match": "Wales v England",
+    "date": "2022-11-29",
+    "competition": "World Cup 2022, group stage",
+    "line": "A tap-in at the back post from Kane's cross. A minute after Rashford's opener.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3857261,
+      "eventId": "e19e6d23-1ae7-41f7-8523-ca44e192c002"
+    },
+    "at": {
+      "x": 29,
+      "y": 4.8
+    },
+    "xg": 0.44
+  },
+  "fullkrug-spain": {
+    "scorer": "Niclas Füllkrug",
+    "match": "Spain v Germany",
+    "date": "2022-11-27",
+    "competition": "World Cup 2022, group stage",
+    "line": "Smashed into the roof of the net. Off the bench, and Germany stayed alive.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3857263,
+      "eventId": "38d1ccce-102b-41a6-9661-a4f872c615e3"
+    },
+    "at": {
+      "x": 44.1,
+      "y": 8.1
+    },
+    "xg": 0.16
+  },
+  "aboubakar-serbia": {
+    "scorer": "Vincent Aboubakar",
+    "match": "Cameroon v Serbia",
+    "date": "2022-11-28",
+    "competition": "World Cup 2022, group stage",
+    "line": "A scoop over the keeper, clean through. So cheeky that he thought he was offside.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3857259,
+      "eventId": "4768edb7-18f4-45fc-8281-4bb29e43dcfd"
+    },
+    "at": {
+      "x": 41.7,
+      "y": 13.6
+    },
+    "xg": 0.28
+  },
+  "messi-australia": {
+    "scorer": "Lionel Messi",
+    "match": "Argentina v Australia",
+    "date": "2022-12-03",
+    "competition": "World Cup 2022, round of 16",
+    "line": "Passed low through the defenders' legs. His first knockout goal at a World Cup, in his 1,000th game.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869151,
+      "eventId": "53d825ac-a98d-41ca-b81f-1015dee17376"
+    },
+    "at": {
+      "x": 41.6,
+      "y": 13.8
+    },
+    "xg": 0.07
+  },
+  "mbappe-poland": {
+    "scorer": "Kylian Mbappé",
+    "match": "France v Poland",
+    "date": "2022-12-04",
+    "competition": "World Cup 2022, round of 16",
+    "line": "Whipped into the far corner from the left. His second of the game, in stoppage time.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869152,
+      "eventId": "2d38130f-3d62-4369-8a2b-ec7866353b92"
+    },
+    "at": {
+      "x": 21.4,
+      "y": 12.1
+    },
+    "xg": 0.04
+  },
+  "kane-senegal": {
+    "scorer": "Harry Kane",
+    "match": "England v Senegal",
+    "date": "2022-12-04",
+    "competition": "World Cup 2022, round of 16",
+    "line": "Smashed across the keeper on the break. His first of the tournament, right before half-time.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869118,
+      "eventId": "4d429090-9143-4daa-ac16-ed3c8963ad7b"
+    },
+    "at": {
+      "x": 43.1,
+      "y": 13.7
+    },
+    "xg": 0.21
+  },
+  "vinicius-korea": {
+    "scorer": "Vinícius Júnior",
+    "match": "Brazil v South Korea",
+    "date": "2022-12-05",
+    "competition": "World Cup 2022, round of 16",
+    "line": "Lifted over a crowd of defenders. The first of four in 36 minutes, and the first dance.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869253,
+      "eventId": "44854e05-f6c8-4c2a-a7ef-9dc2ae4c7f09"
+    },
+    "at": {
+      "x": 25.4,
+      "y": 8.8
+    },
+    "xg": 0.13
+  },
+  "richarlison-korea": {
+    "scorer": "Richarlison",
+    "match": "Brazil v South Korea",
+    "date": "2022-12-05",
+    "competition": "World Cup 2022, round of 16",
+    "line": "Tapped in after a one-two with his centre-backs. He juggled it on his head, and even the manager danced.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869253,
+      "eventId": "35028f1d-c785-47f4-88d5-a82cc91ceb62"
+    },
+    "at": {
+      "x": 36.8,
+      "y": 8.1
+    },
+    "xg": 0.54
+  },
+  "ramos-switzerland": {
+    "scorer": "Gonçalo Ramos",
+    "match": "Portugal v Switzerland",
+    "date": "2022-12-06",
+    "competition": "World Cup 2022, round of 16",
+    "line": "Smashed in at the near post from the left. He took Ronaldo's place and scored a hat-trick. This was the first.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869254,
+      "eventId": "4702956b-c7d2-4b36-848c-4057f688bba0"
+    },
+    "at": {
+      "x": 23.4,
+      "y": 7.6
+    },
+    "xg": 0.1
+  },
+  "neymar-croatia": {
+    "scorer": "Neymar",
+    "match": "Croatia v Brazil",
+    "date": "2022-12-09",
+    "competition": "World Cup 2022, quarter-final",
+    "line": "Round the keeper after two one-twos. Extra time, and level with Pelé's Brazil record.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869420,
+      "eventId": "657ac0ef-2a18-4f8b-8515-604fc2b75326"
+    },
+    "at": {
+      "x": 40.1,
+      "y": 3.1
+    },
+    "xg": 0.47
+  },
+  "petkovic-brazil": {
+    "scorer": "Bruno Petković",
+    "match": "Croatia v Brazil",
+    "date": "2022-12-09",
+    "competition": "World Cup 2022, quarter-final",
+    "line": "Left-footed, with a deflection. Three minutes from going out. Then came the shoot-out.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869420,
+      "eventId": "52e701c5-1af2-4efb-a1ef-9c46652472d7"
+    },
+    "at": {
+      "x": 32.8,
+      "y": 14.7
+    },
+    "xg": 0.1
+  },
+  "molina-netherlands": {
+    "scorer": "Nahuel Molina",
+    "match": "Netherlands v Argentina",
+    "date": "2022-12-09",
+    "competition": "World Cup 2022, quarter-final",
+    "line": "Toe-poked past the keeper. Messi found him with the pass of the tournament.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869321,
+      "eventId": "ba0291a6-1cd3-43f0-8394-b91c7cd6d4e2"
+    },
+    "at": {
+      "x": 36,
+      "y": 9.5
+    },
+    "xg": 0.43
+  },
+  "weghorst-argentina": {
+    "scorer": "Wout Weghorst",
+    "match": "Netherlands v Argentina",
+    "date": "2022-12-09",
+    "competition": "World Cup 2022, quarter-final",
+    "line": "A free kick passed short along the floor. The last seconds, and a trick nobody saw coming.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869321,
+      "eventId": "1a46edaa-ca09-435a-b841-aa201d1f0e14"
+    },
+    "at": {
+      "x": 33.9,
+      "y": 7.2
+    },
+    "xg": 0.22
+  },
+  "ennesyri-portugal": {
+    "scorer": "Youssef En-Nesyri",
+    "match": "Morocco v Portugal",
+    "date": "2022-12-10",
+    "competition": "World Cup 2022, quarter-final",
+    "line": "A giant leap to head it over the keeper. The goal that put Africa in a semi-final for the first time.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869486,
+      "eventId": "b5cf82d9-5c1a-49ac-af0d-2fada2d6f0e5"
+    },
+    "at": {
+      "x": 33.7,
+      "y": 6.5
+    },
+    "xg": 0.2
+  },
+  "tchouameni-england": {
+    "scorer": "Aurélien Tchouaméni",
+    "match": "England v France",
+    "date": "2022-12-10",
+    "competition": "World Cup 2022, quarter-final",
+    "line": "Low from long range. France's opener against England.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869354,
+      "eventId": "392c7c17-aff2-48c8-becc-d23b5bf60640"
+    },
+    "at": {
+      "x": 37,
+      "y": 24.1
+    },
+    "xg": 0.03
+  },
+  "giroud-england": {
+    "scorer": "Olivier Giroud",
+    "match": "England v France",
+    "date": "2022-12-10",
+    "competition": "World Cup 2022, quarter-final",
+    "line": "A header from Griezmann's cross. The winner that knocked England out.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869354,
+      "eventId": "2effbf64-b445-4aa5-a87e-7ff2f38c90ee"
+    },
+    "at": {
+      "x": 30.9,
+      "y": 4.6
+    },
+    "xg": 0.15
+  },
+  "alvarez-croatia-solo": {
+    "scorer": "Julián Álvarez",
+    "match": "Argentina v Croatia",
+    "date": "2022-12-13",
+    "competition": "World Cup 2022, semi-final",
+    "line": "Bundled in after two lucky bounces. He carried it from his own half, all the way.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869519,
+      "eventId": "dcc38d2c-1610-4362-bb0c-2fd6aa28c5bf"
+    },
+    "at": {
+      "x": 31.8,
+      "y": 6.4
+    },
+    "xg": 0.36
+  },
+  "alvarez-croatia-messi": {
+    "scorer": "Julián Álvarez",
+    "match": "Argentina v Croatia",
+    "date": "2022-12-13",
+    "competition": "World Cup 2022, semi-final",
+    "line": "Tapped in from Messi's cut-back. Messi took Gvardiol for a walk, then set him up.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869519,
+      "eventId": "60dc7f46-0b61-4198-ae9d-c11c096367dc"
+    },
+    "at": {
+      "x": 38.6,
+      "y": 5.9
+    },
+    "xg": 0.33
+  },
+  "hernandez-morocco": {
+    "scorer": "Theo Hernández",
+    "match": "France v Morocco",
+    "date": "2022-12-14",
+    "competition": "World Cup 2022, semi-final",
+    "line": "An acrobatic volley at the back post. Five minutes into the semi-final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869552,
+      "eventId": "f4d06d6c-d7fb-41e4-b25e-1cb9a106f88b"
+    },
+    "at": {
+      "x": 26.8,
+      "y": 3.8
+    },
+    "xg": 0.1
+  },
+  "messi-final-2022": {
+    "scorer": "Lionel Messi",
+    "match": "Argentina v France",
+    "date": "2022-12-18",
+    "competition": "World Cup 2022 final",
+    "line": "Bundled over the line from a rebound. 3–2 in extra time. It still wasn't over.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3869685,
+      "eventId": "54b889ec-6026-49ea-a913-e883dbe6e301"
+    },
+    "at": {
+      "x": 36.6,
+      "y": 3
+    },
+    "xg": 0.49
+  },
+  "sterling-croatia": {
+    "scorer": "Raheem Sterling",
+    "match": "England v Croatia",
+    "date": "2021-06-13",
+    "competition": "Euro 2020, group stage",
+    "line": "Poked past the keeper from Phillips' pass. England's first goal of the Euros, at Wembley.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3788745,
+      "eventId": "f7e124d6-99dd-4392-95c9-dd7eeadffc74"
+    },
+    "at": {
+      "x": 36.3,
+      "y": 9
+    },
+    "xg": 0.1
+  },
+  "locatelli-switzerland": {
+    "scorer": "Manuel Locatelli",
+    "match": "Italy v Switzerland",
+    "date": "2021-06-16",
+    "competition": "Euro 2020, group stage",
+    "line": "Tapped in after sprinting half the pitch. He started the move himself, then ran.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3788754,
+      "eventId": "e0c628ae-6a37-414e-818e-5e3911c07dfc"
+    },
+    "at": {
+      "x": 35.1,
+      "y": 3.9
+    },
+    "xg": 0.74
+  },
+  "debruyne-denmark": {
+    "scorer": "Kevin De Bruyne",
+    "match": "Denmark v Belgium",
+    "date": "2021-06-17",
+    "competition": "Euro 2020, group stage",
+    "line": "Hit hard and low with his left. Off the bench after surgery on his face. No celebration.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3788757,
+      "eventId": "cc4b0115-a1fe-4539-b378-1e74a14c2f56"
+    },
+    "at": {
+      "x": 24.8,
+      "y": 16.6
+    },
+    "xg": 0.08
+  },
+  "ronaldo-germany": {
+    "scorer": "Cristiano Ronaldo",
+    "match": "Portugal v Germany",
+    "date": "2021-06-19",
+    "competition": "Euro 2020, group stage",
+    "line": "Tapped in on the break. He started it in his own box, then ran 90 metres.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3788764,
+      "eventId": "1e5722dc-4393-4d19-8893-8a2d0f7ad883"
+    },
+    "at": {
+      "x": 36.6,
+      "y": 3.6
+    },
+    "xg": 0.93
+  },
+  "modric-scotland": {
+    "scorer": "Luka Modrić",
+    "match": "Croatia v Scotland",
+    "date": "2021-06-22",
+    "competition": "Euro 2020, group stage",
+    "line": "Outside of the right boot, from outside the box. The goal that sent Scotland home.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3788771,
+      "eventId": "edc62055-e6ca-46af-9e38-6e079a95fde1"
+    },
+    "at": {
+      "x": 37.7,
+      "y": 17.5
+    },
+    "xg": 0.06
+  },
+  "benzema-switzerland": {
+    "scorer": "Karim Benzema",
+    "match": "France v Switzerland",
+    "date": "2021-06-28",
+    "competition": "Euro 2020, round of 16",
+    "line": "Flicked behind himself, then lifted over the keeper. That touch, two minutes after a big save from Lloris.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3794691,
+      "eventId": "57398433-e337-4b08-895d-64cb5360a807"
+    },
+    "at": {
+      "x": 35.5,
+      "y": 7.2
+    },
+    "xg": 0.43
+  },
+  "pogba-switzerland": {
+    "scorer": "Paul Pogba",
+    "match": "France v Switzerland",
+    "date": "2021-06-28",
+    "competition": "Euro 2020, round of 16",
+    "line": "Bent into the top corner from long range. 3–1 and he danced. France still went out.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3794691,
+      "eventId": "731a6026-0a2e-4d15-9250-292b36bb5b62"
+    },
+    "at": {
+      "x": 33.7,
+      "y": 22.9
+    },
+    "xg": 0.03
+  },
+  "gavranovic-france": {
+    "scorer": "Mario Gavranović",
+    "match": "France v Switzerland",
+    "date": "2021-06-28",
+    "competition": "Euro 2020, round of 16",
+    "line": "Low from the edge of the box. The last minute, to take the world champions to extra time.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3794691,
+      "eventId": "5428d78b-1c86-42f1-bf37-ae30682edcc3"
+    },
+    "at": {
+      "x": 35.5,
+      "y": 15.1
+    },
+    "xg": 0.2
+  },
+  "sterling-germany": {
+    "scorer": "Raheem Sterling",
+    "match": "England v Germany",
+    "date": "2021-06-29",
+    "competition": "Euro 2020, round of 16",
+    "line": "Swept in from Shaw's low cross. Wembley waited 75 minutes for this one.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3794688,
+      "eventId": "29bf237c-f12e-4ad1-8af8-f43cb1e1fa2a"
+    },
+    "at": {
+      "x": 33.1,
+      "y": 5.2
+    },
+    "xg": 0.5
+  },
+  "kane-germany": {
+    "scorer": "Harry Kane",
+    "match": "England v Germany",
+    "date": "2021-06-29",
+    "competition": "Euro 2020, round of 16",
+    "line": "A stooping header from Grealish's cross. 2–0. It was coming home.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3794688,
+      "eventId": "8584855f-9f08-4582-a4a5-32f74f8866a4"
+    },
+    "at": {
+      "x": 32.9,
+      "y": 6.6
+    },
+    "xg": 0.44
+  },
+  "insigne-belgium": {
+    "scorer": "Lorenzo Insigne",
+    "match": "Belgium v Italy",
+    "date": "2021-07-02",
+    "competition": "Euro 2020, quarter-final",
+    "line": "Cut in from the left and curled to the far corner. His signature finish, just before half-time.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3795107,
+      "eventId": "eb8df622-a8cc-45d7-a1e3-df9638562626"
+    },
+    "at": {
+      "x": 26.9,
+      "y": 20
+    },
+    "xg": 0.05
+  },
+  "kane-ukraine": {
+    "scorer": "Harry Kane",
+    "match": "Ukraine v England",
+    "date": "2021-07-03",
+    "competition": "Euro 2020, quarter-final",
+    "line": "Poked in from Sterling's pass. Four minutes into the quarter-final in Rome.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3795187,
+      "eventId": "a313f33b-0c99-4035-94e4-8703a4749118"
+    },
+    "at": {
+      "x": 30.1,
+      "y": 8.6
+    },
+    "xg": 0.35
+  },
+  "chiesa-spain": {
+    "scorer": "Federico Chiesa",
+    "match": "Italy v Spain",
+    "date": "2021-07-06",
+    "competition": "Euro 2020, semi-final",
+    "line": "Curled into the far corner. The opener in the semi-final, on the hour.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3795220,
+      "eventId": "51e7dde0-e2e5-4e4e-b00a-98a287e5813d"
+    },
+    "at": {
+      "x": 24.2,
+      "y": 12.9
+    },
+    "xg": 0.05
+  },
+  "damsgaard-england": {
+    "scorer": "Mikkel Damsgaard",
+    "match": "England v Denmark",
+    "date": "2021-07-07",
+    "competition": "Euro 2020, semi-final",
+    "line": "A free kick over the wall. The first goal England conceded all tournament.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3795221,
+      "eventId": "3b50aa84-6168-48ab-9996-9210c30c84a1"
+    },
+    "at": {
+      "x": 29.3,
+      "y": 24.1
+    },
+    "xg": 0.06
+  },
+  "kane-denmark": {
+    "scorer": "Harry Kane",
+    "match": "England v Denmark",
+    "date": "2021-07-07",
+    "competition": "Euro 2020, semi-final",
+    "line": "The rebound from his own saved penalty. Extra time, and England were in the final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3795221,
+      "eventId": "99f94455-a4a3-426d-ab7f-09e31ae65bf7"
+    },
+    "at": {
+      "x": 35.8,
+      "y": 5.3
+    },
+    "xg": 0.59
+  },
+  "bonucci-england": {
+    "scorer": "Leonardo Bonucci",
+    "match": "Italy v England",
+    "date": "2021-07-11",
+    "competition": "Euro 2020 final",
+    "line": "Forced in from a yard after a corner. The equaliser that quietened Wembley.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3795506,
+      "eventId": "a221a567-b43e-45d6-97f2-07b1cab75d21"
+    },
+    "at": {
+      "x": 32.5,
+      "y": 1.3
+    },
+    "xg": 0.82
+  },
+  "wirtz-scotland": {
+    "scorer": "Florian Wirtz",
+    "match": "Germany v Scotland",
+    "date": "2024-06-14",
+    "competition": "Euro 2024, group stage",
+    "line": "Swept in off the post from the edge of the box. The first goal of the tournament.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3930158,
+      "eventId": "4da8ff2f-a37c-46e3-8088-c7923ec938d6"
+    },
+    "at": {
+      "x": 35.7,
+      "y": 16.5
+    },
+    "xg": 0.06
+  },
+  "bellingham-serbia": {
+    "scorer": "Jude Bellingham",
+    "match": "Serbia v England",
+    "date": "2024-06-16",
+    "competition": "Euro 2024, group stage",
+    "line": "A header, arriving late onto Saka's cross. The only goal of England's opening game.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3930163,
+      "eventId": "68dfccce-11da-4fef-b838-b01c4f973567"
+    },
+    "at": {
+      "x": 33.6,
+      "y": 5.8
+    },
+    "xg": 0.29
+  },
+  "guler-georgia": {
+    "scorer": "Arda Güler",
+    "match": "Turkey v Georgia",
+    "date": "2024-06-18",
+    "competition": "Euro 2024, group stage",
+    "line": "Bent into the top corner with his left. A 19-year-old on his Euros debut.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3938639,
+      "eventId": "32b4bd54-0cae-4af6-9472-505729fb183d"
+    },
+    "at": {
+      "x": 45.4,
+      "y": 21.4
+    },
+    "xg": 0.02
+  },
+  "zaccagni-croatia": {
+    "scorer": "Mattia Zaccagni",
+    "match": "Croatia v Italy",
+    "date": "2024-06-24",
+    "competition": "Euro 2024, group stage",
+    "line": "Curled first time into the far top corner. The 98th minute. Modrić could not watch.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3930178,
+      "eventId": "14576e0e-8f0b-4978-9821-a591ac751e73"
+    },
+    "at": {
+      "x": 23.8,
+      "y": 14.5
+    },
+    "xg": 0.11
+  },
+  "kvaratskhelia-portugal": {
+    "scorer": "Khvicha Kvaratskhelia",
+    "match": "Georgia v Portugal",
+    "date": "2024-06-26",
+    "competition": "Euro 2024, group stage",
+    "line": "Low across the keeper from the left. 93 seconds in, then he got Ronaldo's shirt.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3938644,
+      "eventId": "00ea5b92-508e-4939-8c56-4fffe22e53b6"
+    },
+    "at": {
+      "x": 24.8,
+      "y": 7.5
+    },
+    "xg": 0.14
+  },
+  "kane-slovakia": {
+    "scorer": "Harry Kane",
+    "match": "England v Slovakia",
+    "date": "2024-06-30",
+    "competition": "Euro 2024, round of 16",
+    "line": "A close-range header. The first minute of extra time, right after Bellingham's.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3941017,
+      "eventId": "7d959296-6408-44f2-b7cb-9105cd55a19d"
+    },
+    "at": {
+      "x": 35.8,
+      "y": 3.3
+    },
+    "xg": 0.5
+  },
+  "wirtz-spain": {
+    "scorer": "Florian Wirtz",
+    "match": "Spain v Germany",
+    "date": "2024-07-05",
+    "competition": "Euro 2024, quarter-final",
+    "line": "In off the post after Kimmich headed it down. A minute from going out, at home.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3942226,
+      "eventId": "316e5d5c-eb20-40cc-b9b8-898dd288dc78"
+    },
+    "at": {
+      "x": 38.7,
+      "y": 7.2
+    },
+    "xg": 0.12
+  },
+  "merino-germany": {
+    "scorer": "Mikel Merino",
+    "match": "Spain v Germany",
+    "date": "2024-07-05",
+    "competition": "Euro 2024, quarter-final",
+    "line": "A header from Olmo's cross. The 119th minute, then he danced round the flag, like his dad once did.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3942226,
+      "eventId": "f3b86342-f07d-4c2a-a293-262587ed15fd"
+    },
+    "at": {
+      "x": 33.3,
+      "y": 6.5
+    },
+    "xg": 0.2
+  },
+  "simons-england": {
+    "scorer": "Xavi Simons",
+    "match": "Netherlands v England",
+    "date": "2024-07-10",
+    "competition": "Euro 2024, semi-final",
+    "line": "A rocket from outside the box. He took it off Rice and went.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3942819,
+      "eventId": "32cac30e-8e80-477d-a1ea-e0b77d95e54b"
+    },
+    "at": {
+      "x": 43.5,
+      "y": 17.9
+    },
+    "xg": 0.05
+  },
+  "olmo-france": {
+    "scorer": "Dani Olmo",
+    "match": "Spain v France",
+    "date": "2024-07-09",
+    "competition": "Euro 2024, semi-final",
+    "line": "A touch past Tchouaméni, then hit low. Four minutes after Yamal's equaliser.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3942752,
+      "eventId": "e6efc8f2-04ee-4e4a-8b34-e40166ad550d"
+    },
+    "at": {
+      "x": 43.2,
+      "y": 7.4
+    },
+    "xg": 0.07
+  },
+  "williams-final": {
+    "scorer": "Nico Williams",
+    "match": "Spain v England",
+    "date": "2024-07-14",
+    "competition": "Euro 2024 final",
+    "line": "Hit low and first time from the left. Yamal set him up, two minutes after half-time.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3943043,
+      "eventId": "bf03dfcf-f281-4646-98de-620649a1308b"
+    },
+    "at": {
+      "x": 23.8,
+      "y": 8.8
+    },
+    "xg": 0.11
+  },
+  "palmer-final": {
+    "scorer": "Cole Palmer",
+    "match": "Spain v England",
+    "date": "2024-07-14",
+    "competition": "Euro 2024 final",
+    "line": "Passed low into the corner from outside the box. Off the bench, ice cold, to level the final.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3943043,
+      "eventId": "b4249c3f-4c32-4d2c-bb40-102b5334b3ad"
+    },
+    "at": {
+      "x": 41.7,
+      "y": 18.9
+    },
+    "xg": 0.04
+  },
+  "oyarzabal-final": {
+    "scorer": "Mikel Oyarzabal",
+    "match": "Spain v England",
+    "date": "2024-07-14",
+    "competition": "Euro 2024 final",
+    "line": "Slid in ahead of Guéhi from Cucurella's cross. The one that broke England again.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3943043,
+      "eventId": "19d5c45f-8d91-44dd-823a-18966038e3e4"
+    },
+    "at": {
+      "x": 30.9,
+      "y": 7.7
+    },
+    "xg": 0.28
+  },
+  "muller-chelsea": {
+    "scorer": "Thomas Müller",
+    "match": "Bayern Munich v Chelsea",
+    "date": "2012-05-19",
+    "competition": "Champions League final 2012",
+    "line": "Headed down and in at the back post. With seven minutes left in his own stadium, it looked won.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18237,
+      "eventId": "63938240-cec1-4109-a1a3-f043c662298b"
+    },
+    "at": {
+      "x": 41.7,
+      "y": 2.6
+    },
+    "xg": 0.11
+  },
+  "rooney-wembley-2011": {
+    "scorer": "Wayne Rooney",
+    "match": "Barcelona v Manchester United",
+    "date": "2011-05-28",
+    "competition": "Champions League final 2011",
+    "line": "Curled in after a one-two with Giggs. The equaliser that gave United hope.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18236,
+      "eventId": "72667f5e-630a-4456-81af-e1bee207bb29"
+    },
+    "at": {
+      "x": 36.6,
+      "y": 13.1
+    },
+    "xg": 0.15
+  },
+  "bale-lisbon": {
+    "scorer": "Gareth Bale",
+    "match": "Real Madrid v Atlético Madrid",
+    "date": "2014-05-24",
+    "competition": "Champions League final 2014",
+    "line": "A header at the back post from Di María's run. Extra time. La Décima was on.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18241,
+      "eventId": "c9e94df6-7244-4f4a-814a-0195a03d115c"
+    },
+    "at": {
+      "x": 37.4,
+      "y": 2.6
+    },
+    "xg": 0.63
+  },
+  "ramos-milan": {
+    "scorer": "Sergio Ramos",
+    "match": "Real Madrid v Atlético Madrid",
+    "date": "2016-05-28",
+    "competition": "Champions League final 2016",
+    "line": "Poked in from close range after a free kick. Two finals against Atlético, and he scored in both.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18243,
+      "eventId": "2bf5883e-1d85-4412-b1e9-9f03ff8dafa0"
+    },
+    "at": {
+      "x": 34,
+      "y": 2.6
+    },
+    "xg": 0.56
+  },
+  "suarez-berlin": {
+    "scorer": "Luis Suárez",
+    "match": "Juventus v Barcelona",
+    "date": "2015-06-06",
+    "competition": "Champions League final 2015",
+    "line": "Smashed in the rebound. Buffon could only push Messi's shot out.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18242,
+      "eventId": "344acb91-8f9e-499d-ae65-39d7305e39ad"
+    },
+    "at": {
+      "x": 36.6,
+      "y": 5.3
+    },
+    "xg": 0.54
+  },
+  "neymar-berlin": {
+    "scorer": "Neymar",
+    "match": "Juventus v Barcelona",
+    "date": "2015-06-06",
+    "competition": "Champions League final 2015",
+    "line": "Low and left-footed on the break. The last kick of the final, to complete the treble.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18242,
+      "eventId": "b09ba265-78b8-4bc6-af24-eb3c4047c8e3"
+    },
+    "at": {
+      "x": 26.4,
+      "y": 9.6
+    },
+    "xg": 0.26
+  },
+  "mandzukic-cardiff": {
+    "scorer": "Mario Mandžukić",
+    "match": "Juventus v Real Madrid",
+    "date": "2017-06-03",
+    "competition": "Champions League final 2017",
+    "line": "An overhead kick, looped over Navas. Juventus never let the ball touch the ground.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18244,
+      "eventId": "2fed9dfd-c530-4567-b3e3-915490a97b84"
+    },
+    "at": {
+      "x": 25.5,
+      "y": 12.3
+    },
+    "xg": 0.04
+  },
+  "ronaldo-cardiff": {
+    "scorer": "Cristiano Ronaldo",
+    "match": "Juventus v Real Madrid",
+    "date": "2017-06-03",
+    "competition": "Champions League final 2017",
+    "line": "A near-post finish from Modrić's cut-back. His second of the final, and 600th of his career.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18244,
+      "eventId": "944e9b65-7263-45e7-9cea-00379048a157"
+    },
+    "at": {
+      "x": 40,
+      "y": 2.6
+    },
+    "xg": 0.14
+  },
+  "benzema-karius": {
+    "scorer": "Karim Benzema",
+    "match": "Real Madrid v Liverpool",
+    "date": "2018-05-26",
+    "competition": "Champions League final 2018",
+    "line": "He stuck a leg out at a goalkeeper's throw. Karius will never forget it.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18245,
+      "eventId": "7654fe57-734f-45d8-bc83-ab940cd37c45"
+    },
+    "at": {
+      "x": 39.4,
+      "y": 14.3
+    },
+    "xg": 0.62
+  },
+  "mane-kyiv": {
+    "scorer": "Sadio Mané",
+    "match": "Real Madrid v Liverpool",
+    "date": "2018-05-26",
+    "competition": "Champions League final 2018",
+    "line": "Poked in from a corner after Lovren's header. Four minutes after Karius, Liverpool were level.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 18245,
+      "eventId": "53b73ee0-8c9c-4b64-83c5-69fc453376a1"
+    },
+    "at": {
+      "x": 34.9,
+      "y": 2.6
+    },
+    "xg": 0.59
+  },
+  "origi-madrid": {
+    "scorer": "Divock Origi",
+    "match": "Tottenham v Liverpool",
+    "date": "2019-06-01",
+    "competition": "Champions League final 2019",
+    "line": "Low and left-footed into the far corner. The one that made it six for Liverpool.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 22912,
+      "eventId": "cca34ecd-9dbc-44a1-94db-f244aba90b2f"
+    },
+    "at": {
+      "x": 26.9,
+      "y": 12.2
+    },
+    "xg": 0.08
+  },
+  "martial-liverpool": {
+    "scorer": "Anthony Martial",
+    "match": "Manchester United v Liverpool",
+    "date": "2015-09-12",
+    "competition": "Premier League 2015/16",
+    "line": "Cut inside Škrtel from the left and passed it in. His debut, off the bench. Welcome to Manchester United.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754003,
+      "eventId": "342de9c9-2835-47bf-a0fd-b8397a0e29f1"
+    },
+    "at": {
+      "x": 26.2,
+      "y": 7.4
+    },
+    "xg": 0.42
+  },
+  "benteke-overhead": {
+    "scorer": "Christian Benteke",
+    "match": "Manchester United v Liverpool",
+    "date": "2015-09-12",
+    "competition": "Premier League 2015/16",
+    "line": "An overhead kick. A stunner at Old Trafford, in a game Liverpool lost.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754003,
+      "eventId": "dd14c230-b818-4ff8-819b-119d079d24ee"
+    },
+    "at": {
+      "x": 27.3,
+      "y": 10.3
+    },
+    "xg": 0.07
+  },
+  "sanchez-manutd": {
+    "scorer": "Alexis Sánchez",
+    "match": "Arsenal v Manchester United",
+    "date": "2015-10-04",
+    "competition": "Premier League 2015/16",
+    "line": "Cut inside and smashed it into the top corner. 3–0 up inside 20 minutes.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754171,
+      "eventId": "4533769a-b7e6-40e0-8ff3-92f3cbb8273e"
+    },
+    "at": {
+      "x": 31.8,
+      "y": 15.1
+    },
+    "xg": 0.08
+  },
+  "mahrez-chelsea": {
+    "scorer": "Riyad Mahrez",
+    "match": "Leicester City v Chelsea",
+    "date": "2015-12-14",
+    "competition": "Premier League 2015/16",
+    "line": "Two dummies, then curled to the far corner. The champions beaten, and it was Mourinho's last game.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754013,
+      "eventId": "404aa0ef-763f-48a0-a0d0-d2fa1d017ace"
+    },
+    "at": {
+      "x": 43.9,
+      "y": 8.3
+    },
+    "xg": 0.05
+  },
+  "allen-arsenal": {
+    "scorer": "Joe Allen",
+    "match": "Liverpool v Arsenal",
+    "date": "2016-01-13",
+    "competition": "Premier League 2015/16",
+    "line": "Hit first time from Benteke's knock-down. 3–3 in the snow, in the last minute.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754305,
+      "eventId": "770336c9-48ee-48b4-8a18-b41171b398ad"
+    },
+    "at": {
+      "x": 32.4,
+      "y": 10.7
+    },
+    "xg": 0.09
+  },
+  "alli-palace": {
+    "scorer": "Dele Alli",
+    "match": "Crystal Palace v Tottenham",
+    "date": "2016-01-23",
+    "competition": "Premier League 2015/16",
+    "line": "Flicked over his man, turned, and volleyed. The goal of the season, by a 19-year-old.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754179,
+      "eventId": "12a88b74-c1c2-420a-9e68-e15880d23054"
+    },
+    "at": {
+      "x": 30.3,
+      "y": 19.6
+    },
+    "xg": 0.04
+  },
+  "mahrez-city": {
+    "scorer": "Riyad Mahrez",
+    "match": "Manchester City v Leicester City",
+    "date": "2016-02-06",
+    "competition": "Premier League 2015/16",
+    "line": "Past Otamendi and Demichelis, then smashed high. The day people started to believe in Leicester.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754290,
+      "eventId": "57e8d099-2f03-445d-8d74-b0a635d935d3"
+    },
+    "at": {
+      "x": 27.8,
+      "y": 13.7
+    },
+    "xg": 0.32
+  },
+  "welbeck-leicester": {
+    "scorer": "Danny Welbeck",
+    "match": "Arsenal v Leicester City",
+    "date": "2016-02-14",
+    "competition": "Premier League 2015/16",
+    "line": "A header from Özil's free kick. The last touch of the game, on his return from injury.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754261,
+      "eventId": "f3534d27-8641-4a59-b0e5-cfdb4641d21c"
+    },
+    "at": {
+      "x": 36,
+      "y": 6.2
+    },
+    "xg": 0.2
+  },
+  "rashford-arsenal": {
+    "scorer": "Marcus Rashford",
+    "match": "Manchester United v Arsenal",
+    "date": "2016-02-28",
+    "competition": "Premier League 2015/16",
+    "line": "Smashed in after a poor clearance. His first Premier League goal, on his debut, at 18.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754239,
+      "eventId": "753c65c1-dd67-4347-baf1-633642b11789"
+    },
+    "at": {
+      "x": 29.8,
+      "y": 9.6
+    },
+    "xg": 0.05
+  },
+  "kane-arsenal": {
+    "scorer": "Harry Kane",
+    "match": "Tottenham v Arsenal",
+    "date": "2016-03-05",
+    "competition": "Premier League 2015/16",
+    "line": "Curled into the far corner from out on the left. The one where he took his mask off.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754318,
+      "eventId": "863d253f-d9f9-40f4-b7b2-eb07ad0da3ef"
+    },
+    "at": {
+      "x": 15.4,
+      "y": 9.9
+    },
+    "xg": 0.01
+  },
+  "rashford-city-2016": {
+    "scorer": "Marcus Rashford",
+    "match": "Manchester City v Manchester United",
+    "date": "2016-03-20",
+    "competition": "Premier League 2015/16",
+    "line": "Turned Demichelis inside out and slotted it. A derby winner at 18.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754124,
+      "eventId": "94f19cbc-36d2-4590-93f9-a1aaf5e2414f"
+    },
+    "at": {
+      "x": 24.4,
+      "y": 9.9
+    },
+    "xg": 0.27
+  },
+  "payet-palace": {
+    "scorer": "Dimitri Payet",
+    "match": "West Ham v Crystal Palace",
+    "date": "2016-04-02",
+    "competition": "Premier League 2015/16",
+    "line": "A free kick, bent round the wall. We've got Payet.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754176,
+      "eventId": "6b42d1dc-4f04-44dc-82cb-a9255a73459f"
+    },
+    "at": {
+      "x": 23.5,
+      "y": 18.8
+    },
+    "xg": 0.06
+  },
+  "hazard-spurs": {
+    "scorer": "Eden Hazard",
+    "match": "Chelsea v Tottenham",
+    "date": "2016-05-02",
+    "competition": "Premier League 2015/16",
+    "line": "A one-two with Costa, then curled into the top corner. The Battle of the Bridge. It won Leicester the league.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3754092,
+      "eventId": "d71c1435-acc9-4cf4-8b8a-46b0a29b54db"
+    },
+    "at": {
+      "x": 27,
+      "y": 13.3
+    },
+    "xg": 0.12
+  },
+  "messi-clasico-fk": {
+    "scorer": "Lionel Messi",
+    "match": "Barcelona v Real Madrid",
+    "date": "2012-10-07",
+    "competition": "La Liga 2012/13",
+    "line": "A free kick. 2–2, with two each for him and Ronaldo.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 70300,
+      "eventId": "237751d6-fbcd-406b-8e9c-93dfe6a86d26"
+    },
+    "at": {
+      "x": 39,
+      "y": 23.4
+    },
+    "xg": 0.06
+  },
+  "ronaldo-calma": {
+    "scorer": "Cristiano Ronaldo",
+    "match": "Barcelona v Real Madrid",
+    "date": "2012-04-21",
+    "competition": "La Liga 2011/12",
+    "line": "Round Valdés and in from a tight angle. \"Calma, calma.\" It won Madrid the league.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 69324,
+      "eventId": "24618a9e-8ea8-4a3b-8863-b0f60e20e812"
+    },
+    "at": {
+      "x": 47.6,
+      "y": 10.5
+    },
+    "xg": 0.1
+  },
+  "sanchez-clasico": {
+    "scorer": "Alexis Sánchez",
+    "match": "Barcelona v Real Madrid",
+    "date": "2013-10-26",
+    "competition": "La Liga 2013/14",
+    "line": "Chipped over the keeper from outside the box. The winner at the Camp Nou.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 70293,
+      "eventId": "c6beab53-c645-46a6-886a-ab7fc14a10dd"
+    },
+    "at": {
+      "x": 40.9,
+      "y": 18.6
+    },
+    "xg": 0.06
+  },
+  "suarez-clasico-2015": {
+    "scorer": "Luis Suárez",
+    "match": "Barcelona v Real Madrid",
+    "date": "2015-03-22",
+    "competition": "La Liga 2014/15",
+    "line": "A long ball killed with one touch, then across Casillas. The winner against Madrid, in the treble season.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 267183,
+      "eventId": "e46d17af-66c5-4ae1-a90d-24f6064516b5"
+    },
+    "at": {
+      "x": 44,
+      "y": 12.9
+    },
+    "xg": 0.12
+  },
+  "ronaldo-clasico-2016": {
+    "scorer": "Cristiano Ronaldo",
+    "match": "Barcelona v Real Madrid",
+    "date": "2016-04-02",
+    "competition": "La Liga 2015/16",
+    "line": "Chested down at the back post and fired through the keeper. A late winner with ten men at the Camp Nou.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 267533,
+      "eventId": "f6d1ebd3-8a50-4c05-bff0-17f75139b50b"
+    },
+    "at": {
+      "x": 25.6,
+      "y": 3.7
+    },
+    "xg": 0.08
+  },
+  "messi-bernabeu-first": {
+    "scorer": "Lionel Messi",
+    "match": "Real Madrid v Barcelona",
+    "date": "2017-04-23",
+    "competition": "La Liga 2016/17",
+    "line": "Shifted it past Carvajal and slotted low. A tissue in his mouth to stop the blood.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 267569,
+      "eventId": "222581dc-9000-46eb-ab1e-10dd3884f3a4"
+    },
+    "at": {
+      "x": 33.5,
+      "y": 10.3
+    },
+    "xg": 0.38
+  },
+  "messi-clasico-2018": {
+    "scorer": "Lionel Messi",
+    "match": "Barcelona v Real Madrid",
+    "date": "2018-05-06",
+    "competition": "La Liga 2017/18",
+    "line": "Danced past two and curled it low. Barcelona were down to ten men.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 9924,
+      "eventId": "0ca38903-2d66-4306-80db-ce106bc445b7"
+    },
+    "at": {
+      "x": 30.8,
+      "y": 14.4
+    },
+    "xg": 0.11
+  },
+  "bale-clasico-2018": {
+    "scorer": "Gareth Bale",
+    "match": "Barcelona v Real Madrid",
+    "date": "2018-05-06",
+    "competition": "La Liga 2017/18",
+    "line": "Swept into the top corner first time. The equaliser in Iniesta's last Clásico.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 9924,
+      "eventId": "012bd39c-29ae-42b7-b603-688dbd50e579"
+    },
+    "at": {
+      "x": 32.7,
+      "y": 16.8
+    },
+    "xg": 0.11
+  },
+  "vinicius-clasico-2020": {
+    "scorer": "Vinícius Júnior",
+    "match": "Real Madrid v Barcelona",
+    "date": "2020-03-01",
+    "competition": "La Liga 2019/20",
+    "line": "Off Piqué's leg from a tight angle on the left. He was 19, and Ronaldo was watching in the stands.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 303470,
+      "eventId": "a0ab6b5d-1a45-468f-bd06-ba1a65fc6773"
+    },
+    "at": {
+      "x": 23.2,
+      "y": 3.7
+    },
+    "xg": 0.03
+  },
+  "benzema-clasico-2021": {
+    "scorer": "Karim Benzema",
+    "match": "Real Madrid v Barcelona",
+    "date": "2021-04-10",
+    "competition": "La Liga 2020/21",
+    "line": "A backheel flick at the near post. The first of the night, in an empty stadium in the rain.",
+    "kind": "classic",
+    "source": {
+      "from": "statsbomb",
+      "matchId": 3773497,
+      "eventId": "e6c2cd02-5cce-47a8-8711-387c01899056"
+    },
+    "at": {
+      "x": 38.6,
+      "y": 5.4
+    },
+    "xg": 0.17
   }
 }

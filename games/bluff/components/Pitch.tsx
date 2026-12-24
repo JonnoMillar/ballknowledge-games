@@ -16,7 +16,7 @@ export type Mark = 'picked' | 'swapped' | 'real' | 'fake' | 'caught' | null;
  * the one it is dropped on.
  */
 export default function Pitch({
-  lines, team, mark, onTap, shake, over, reveal,
+  lines, team, mark, onTap, shake, over, reveal, hint,
 }: {
   lines: Slot[][];
   team: string;
@@ -29,6 +29,8 @@ export default function Pitch({
   over?: At | null;
   /** The round is over: the fake's slot turns its card to show who really played. */
   reveal?: { at: At; real: Slot; caught: boolean } | null;
+  /** The daily run, after a wrong tap: the line the fake is in. */
+  hint?: number | null;
 }) {
   return (
     <div className="bf-pitch" role="group" aria-label="The XI" style={{ ['--rows' as string]: lines.length }}>
@@ -42,7 +44,7 @@ export default function Pitch({
       </svg>
       <div className="bf-pitch__crest" title={team}><TeamBadge team={team} size={38} /></div>
       {lines.map((line, l) => (
-        <div key={l} className={`bf-pitch__line${reveal && reveal.at[0] === l ? ' has-tab' : ''}`} style={{ ['--n' as string]: line.length, ['--row' as string]: letters(line) }}>
+        <div key={l} className={`bf-pitch__line${reveal && reveal.at[0] === l ? ' has-tab' : ''}${hint == null ? '' : hint === l ? ' is-hint' : ' is-clear'}`} style={{ ['--n' as string]: line.length, ['--row' as string]: letters(line) }}>
           {line.map((s, k) => {
             const at: At = [l, k];
             const data = `${l}:${k}`;

@@ -50,6 +50,8 @@ export interface RunMoleView {
   /** Names only, back to front: no ids, numbers or anything the mole would lack. */
   lines: string[][];
   taps: { at: [number, number]; right: boolean }[];
+  /** After a wrong tap: the line the mole is in (an index into `lines`), to narrow the last go. */
+  line: number | null;
   /** Once found, both taps spent or the clock out. */
   reveal: { at: [number, number]; fake: string; real: string } | null;
 }
@@ -80,6 +82,7 @@ export function runMole(date: unknown, n: unknown, taps: readonly unknown[], out
     date, n: n as number, of: all.moles.length, team: side.team, opponent: side.opponent, score: side.score, comp: side.comp, played: side.date, formation: side.formation,
     lines: side.lines.map((line, l) => line.map((s, k) => (isMole([l, k]) ? fake.name : s.name))),
     taps: judged,
+    line: !over && judged.length ? day.at[0] : null,
     reveal: over ? { at: day.at, fake: fake.name, real: side.lines[day.at[0]]![day.at[1]]!.name } : null,
   };
 }

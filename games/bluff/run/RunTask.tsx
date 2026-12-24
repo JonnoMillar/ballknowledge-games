@@ -23,6 +23,9 @@ const post = (date: string, n: number, s: Xi) => fetch('/api/odd-man-out/run', {
   method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date, n, ...s }),
 }).then((r) => (r.ok ? (r.json() as Promise<RunMoleView>) : null), () => null);
 
+/** The mole's line in words: the back line, the front line, or between them. */
+const lineName = (lines: string[][], l: number) => (l === 1 ? 'in defence' : l === lines.length - 1 ? 'up front' : 'in midfield');
+
 /** A record from before two XIs a day held one XI's taps against a different mole: start again. */
 const load = (date: string): State => {
   const s = loadItems<State>(date, 'mole');
@@ -73,10 +76,9 @@ export default function MoleRunTask({ date, def, next, onDone }: RunTaskProps) {
   const score = moleScore(v.taps.map((t) => t.right));
   const side = { team: v.team, opponent: v.opponent, score: v.score, comp: v.comp, date: v.played, formation: v.formation };
   const mark = (at: At): Mark => (v.taps.some((t) => !t.right && sameAt(t.at, at)) ? 'real' : pick && sameAt(pick, at) ? 'picked' : null);
-  const left = MOLE_TAPS - v.taps.length;
   const sub = done
     ? caught === 0 ? 'Found first time.' : caught > 0 ? 'Found on the second go.' : xi.out && v.taps.length < MOLE_TAPS ? 'Out of time.' : 'Not found.'
-    : v.taps.length ? `Started. ${left === 1 ? 'Last go.' : 'Go again.'}` : 'Tap the one who didn’t start.';
+    : v.taps.length ? `Started. The mole is ${v.line === null ? 'still in there' : lineName(v.lines, v.line)}.` : 'Tap the one who didn’t start.';
   const last = n >= v.of - 1;
 
   function onward() {
@@ -111,6 +113,7 @@ export default function MoleRunTask({ date, def, next, onDone }: RunTaskProps) {
           <Pitch
             lines={v.lines.map((line) => line.map((name) => ({ id: null, name, pos: '' })))}
             team={v.team}
+            hint={v.line}
             mark={mark}
             onTap={done || busy ? null : setPick}
             reveal={v.reveal ? { at: v.reveal.at, real: { id: null, name: v.reveal.real, pos: '' }, caught: caught >= 0 } : null}

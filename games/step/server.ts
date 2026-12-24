@@ -70,9 +70,10 @@ export async function loadDay(date: string): Promise<StepDay | null> {
 /**
  * Judge one pick. `earlier` is the run's picks so far: nobody twice. A
  * pick the step cannot take is a verdict (held: false), not an error; only
- * malformed input is null.
+ * malformed input is null. `guess` is the daily run's, which may be wrong as
+ * often as the clock allows: a wrong one comes back without the answers.
  */
-export async function judgePick(date: string, step: number, pickId: string, earlier: readonly string[] = []): Promise<Verdict | null> {
+export async function judgePick(date: string, step: number, pickId: string, earlier: readonly string[] = [], guess = false): Promise<Verdict | null> {
   if (!playable(date) || !Number.isInteger(step) || step < 0 || step >= STEPS) return null;
   const d = (await readDays()).get(date);
   const { byId, images } = await loadData();
@@ -93,13 +94,14 @@ export async function judgePick(date: string, step: number, pickId: string, earl
     id: p.id, name: p.name, image: images[p.id] ?? null,
     clubs: via ? [await clubOf(via), await clubOf(s.club)] : null,
   });
+  const open = guess && !timeout && !j.held;
   return {
     held: j.held,
     grade: j.grade,
     depth: j.depth,
     pick: pick ? await card(pick, j.via) : { id: '', name: 'No answer', image: null, clubs: null },
-    obvious: j.obvious ? await card(j.obvious, linkOf(j.obvious, given, views, ruler).club) : null,
-    elite: j.elite ? await card(j.elite, linkOf(j.elite, given, views, ruler).club) : null,
+    obvious: j.obvious && !open ? await card(j.obvious, linkOf(j.obvious, given, views, ruler).club) : null,
+    elite: j.elite && !open ? await card(j.elite, linkOf(j.elite, given, views, ruler).club) : null,
   };
 }
 

@@ -1,0 +1,666 @@
+{
+ "coutinho-switzerland": {
+  "clue": "Brazil's first goal of the tournament.",
+  "hint": "Curled in off the far post, cutting in from the left."
+ },
+ "kane-tunisia": {
+  "clue": "The stoppage-time winner that started England's summer.",
+  "hint": "A header at the back post, from a corner."
+ },
+ "ronaldo-morocco": {
+  "clue": "Four minutes in, five days after his hat-trick against Spain.",
+  "hint": "A header from a short corner."
+ },
+ "modric-argentina": {
+  "clue": "The second of three as Messi's Argentina fell apart.",
+  "hint": "Bent in from outside the box."
+ },
+ "kroos-sweden": {
+  "clue": "The 95th minute, down to ten men, with Germany nearly out.",
+  "hint": "A free kick, rolled short and curled into the far corner."
+ },
+ "lingard-panama": {
+  "clue": "England's third in a 6–1 win.",
+  "hint": "Curled in from the edge of the box."
+ },
+ "quaresma-iran": {
+  "clue": "His trademark, just before half-time.",
+  "hint": "Outside of the boot, into the far corner."
+ },
+ "messi-nigeria": {
+  "clue": "Banega's long ball, and Argentina had to win.",
+  "hint": "A touch on the thigh, a touch with the foot, then his right."
+ },
+ "dimaria-france": {
+  "clue": "The equaliser in the 4–3.",
+  "hint": "A left-footed rocket from way out."
+ },
+ "mbappe-argentina": {
+  "clue": "His second in four minutes. He was 19.",
+  "hint": "Played in down the right, hit first time."
+ },
+ "cavani-portugal": {
+  "clue": "His second, to send Ronaldo home.",
+  "hint": "Curled first time from the left into the far corner."
+ },
+ "chadli-japan": {
+  "clue": "From 2–0 down to 3–2, on the break, with the last kick.",
+  "hint": "Tapped in after Lukaku's dummy."
+ },
+ "debruyne-brazil": {
+  "clue": "Lukaku carried it from his own half and laid it off.",
+  "hint": "Drilled across the keeper from the right of the box."
+ },
+ "maguire-sweden": {
+  "clue": "The opener that sent England towards a semi-final.",
+  "hint": "A header from a corner."
+ },
+ "perisic-england": {
+  "clue": "The equaliser that turned the semi-final.",
+  "hint": "A high boot, in front of Walker's head."
+ },
+ "mandzukic-england": {
+  "clue": "Extra time. It's not coming home.",
+  "hint": "Low and left-footed, in behind Stones."
+ },
+ "pogba-final": {
+  "clue": "France's third in the final.",
+  "hint": "His first shot was blocked, the second he curled with his left."
+ },
+ "mbappe-final-2018": {
+  "clue": "A teenager scores in a World Cup final, the first since Pelé.",
+  "hint": "Low and early, from outside the box."
+ },
+ "bellingham-iran": {
+  "clue": "His first England goal, to open the tournament.",
+  "hint": "A header from Shaw's cross."
+ },
+ "saka-iran": {
+  "clue": "His second of the game, in a 6–2 win.",
+  "hint": "Jinked inside and hit it with his left."
+ },
+ "doan-spain": {
+  "clue": "Three minutes after coming on, and Japan were level.",
+  "hint": "A left-footed rocket from the right."
+ },
+ "asano-germany": {
+  "clue": "One long ball, one great touch, and Germany were beaten.",
+  "hint": "Smashed over Neuer from a tight angle on the right."
+ },
+ "rashford-wales": {
+  "clue": "The opener against Wales, five minutes after half-time.",
+  "hint": "A free kick."
+ },
+ "foden-wales": {
+  "clue": "A minute after Rashford's opener.",
+  "hint": "A tap-in at the back post from Kane's cross."
+ },
+ "fullkrug-spain": {
+  "clue": "Off the bench, and Germany stayed alive.",
+  "hint": "Smashed into the roof of the net."
+ },
+ "aboubakar-serbia": {
+  "clue": "So cheeky that he thought he was offside.",
+  "hint": "A scoop over the keeper, clean through."
+ },
+ "messi-australia": {
+  "clue": "His first knockout goal at a World Cup, in his 1,000th game.",
+  "hint": "Passed low through the defenders' legs."
+ },
+ "mbappe-poland": {
+  "clue": "His second of the game, in stoppage time.",
+  "hint": "Whipped into the far corner from the left."
+ },
+ "kane-senegal": {
+  "clue": "His first of the tournament, right before half-time.",
+  "hint": "Smashed across the keeper on the break."
+ },
+ "vinicius-korea": {
+  "clue": "The first of four in 36 minutes, and the first dance.",
+  "hint": "Lifted over a crowd of defenders."
+ },
+ "richarlison-korea": {
+  "clue": "He juggled it on his head, and even the manager danced.",
+  "hint": "Tapped in after a one-two with his centre-backs."
+ },
+ "ramos-switzerland": {
+  "clue": "He took Ronaldo's place and scored a hat-trick. This was the first.",
+  "hint": "Smashed in at the near post from the left."
+ },
+ "neymar-croatia": {
+  "clue": "Extra time, and level with Pelé's Brazil record.",
+  "hint": "Round the keeper after two one-twos."
+ },
+ "petkovic-brazil": {
+  "clue": "Three minutes from going out. Then came the shoot-out.",
+  "hint": "Left-footed, with a deflection."
+ },
+ "molina-netherlands": {
+  "clue": "Messi found him with the pass of the tournament.",
+  "hint": "Toe-poked past the keeper."
+ },
+ "weghorst-argentina": {
+  "clue": "The last seconds, and a trick nobody saw coming.",
+  "hint": "A free kick passed short along the floor."
+ },
+ "ennesyri-portugal": {
+  "clue": "The goal that put Africa in a semi-final for the first time.",
+  "hint": "A giant leap to head it over the keeper."
+ },
+ "tchouameni-england": {
+  "clue": "France's opener against England.",
+  "hint": "Low from long range."
+ },
+ "giroud-england": {
+  "clue": "The winner that knocked England out.",
+  "hint": "A header from Griezmann's cross."
+ },
+ "alvarez-croatia-solo": {
+  "clue": "He carried it from his own half, all the way.",
+  "hint": "Bundled in after two lucky bounces."
+ },
+ "alvarez-croatia-messi": {
+  "clue": "Messi took Gvardiol for a walk, then set him up.",
+  "hint": "Tapped in from Messi's cut-back."
+ },
+ "hernandez-morocco": {
+  "clue": "Five minutes into the semi-final.",
+  "hint": "An acrobatic volley at the back post."
+ },
+ "messi-final-2022": {
+  "clue": "3–2 in extra time. It still wasn't over.",
+  "hint": "Bundled over the line from a rebound."
+ },
+ "sterling-croatia": {
+  "clue": "England's first goal of the Euros, at Wembley.",
+  "hint": "Poked past the keeper from Phillips' pass."
+ },
+ "locatelli-switzerland": {
+  "clue": "He started the move himself, then ran.",
+  "hint": "Tapped in after sprinting half the pitch."
+ },
+ "debruyne-denmark": {
+  "clue": "Off the bench after surgery on his face. No celebration.",
+  "hint": "Hit hard and low with his left."
+ },
+ "ronaldo-germany": {
+  "clue": "He started it in his own box, then ran 90 metres.",
+  "hint": "Tapped in on the break."
+ },
+ "modric-scotland": {
+  "clue": "The goal that sent Scotland home.",
+  "hint": "Outside of the right boot, from outside the box."
+ },
+ "benzema-switzerland": {
+  "clue": "That touch, two minutes after a big save from Lloris.",
+  "hint": "Flicked behind himself, then lifted over the keeper."
+ },
+ "pogba-switzerland": {
+  "clue": "3–1 and he danced. France still went out.",
+  "hint": "Bent into the top corner from long range."
+ },
+ "gavranovic-france": {
+  "clue": "The last minute, to take the world champions to extra time.",
+  "hint": "Low from the edge of the box."
+ },
+ "sterling-germany": {
+  "clue": "Wembley waited 75 minutes for this one.",
+  "hint": "Swept in from Shaw's low cross."
+ },
+ "kane-germany": {
+  "clue": "2–0. It was coming home.",
+  "hint": "A stooping header from Grealish's cross."
+ },
+ "insigne-belgium": {
+  "clue": "His signature finish, just before half-time.",
+  "hint": "Cut in from the left and curled to the far corner."
+ },
+ "kane-ukraine": {
+  "clue": "Four minutes into the quarter-final in Rome.",
+  "hint": "Poked in from Sterling's pass."
+ },
+ "chiesa-spain": {
+  "clue": "The opener in the semi-final, on the hour.",
+  "hint": "Curled into the far corner."
+ },
+ "damsgaard-england": {
+  "clue": "The first goal England conceded all tournament.",
+  "hint": "A free kick over the wall."
+ },
+ "kane-denmark": {
+  "clue": "Extra time, and England were in the final.",
+  "hint": "The rebound from his own saved penalty."
+ },
+ "bonucci-england": {
+  "clue": "The equaliser that quietened Wembley.",
+  "hint": "Forced in from a yard after a corner."
+ },
+ "wirtz-scotland": {
+  "clue": "The first goal of the tournament.",
+  "hint": "Swept in off the post from the edge of the box."
+ },
+ "bellingham-serbia": {
+  "clue": "The only goal of England's opening game.",
+  "hint": "A header, arriving late onto Saka's cross."
+ },
+ "guler-georgia": {
+  "clue": "A 19-year-old on his Euros debut.",
+  "hint": "Bent into the top corner with his left."
+ },
+ "zaccagni-croatia": {
+  "clue": "The 98th minute. Modrić could not watch.",
+  "hint": "Curled first time into the far top corner."
+ },
+ "kvaratskhelia-portugal": {
+  "clue": "93 seconds in, then he got Ronaldo's shirt.",
+  "hint": "Low across the keeper from the left."
+ },
+ "kane-slovakia": {
+  "clue": "The first minute of extra time, right after Bellingham's.",
+  "hint": "A close-range header."
+ },
+ "wirtz-spain": {
+  "clue": "A minute from going out, at home.",
+  "hint": "In off the post after Kimmich headed it down."
+ },
+ "merino-germany": {
+  "clue": "The 119th minute, then he danced round the flag, like his dad once did.",
+  "hint": "A header from Olmo's cross."
+ },
+ "simons-england": {
+  "clue": "He took it off Rice and went.",
+  "hint": "A rocket from outside the box."
+ },
+ "olmo-france": {
+  "clue": "Four minutes after Yamal's equaliser.",
+  "hint": "A touch past Tchouaméni, then hit low."
+ },
+ "williams-final": {
+  "clue": "Yamal set him up, two minutes after half-time.",
+  "hint": "Hit low and first time from the left."
+ },
+ "palmer-final": {
+  "clue": "Off the bench, ice cold, to level the final.",
+  "hint": "Passed low into the corner from outside the box."
+ },
+ "oyarzabal-final": {
+  "clue": "The one that broke England again.",
+  "hint": "Slid in ahead of Guéhi from Cucurella's cross."
+ },
+ "muller-chelsea": {
+  "clue": "With seven minutes left in his own stadium, it looked won.",
+  "hint": "Headed down and in at the back post."
+ },
+ "rooney-wembley-2011": {
+  "clue": "The equaliser that gave United hope.",
+  "hint": "Curled in after a one-two with Giggs."
+ },
+ "bale-lisbon": {
+  "clue": "Extra time. La Décima was on.",
+  "hint": "A header at the back post from Di María's run."
+ },
+ "ramos-milan": {
+  "clue": "Two finals against Atlético, and he scored in both.",
+  "hint": "Poked in from close range after a free kick."
+ },
+ "suarez-berlin": {
+  "clue": "Buffon could only push Messi's shot out.",
+  "hint": "Smashed in the rebound."
+ },
+ "neymar-berlin": {
+  "clue": "The last kick of the final, to complete the treble.",
+  "hint": "Low and left-footed on the break."
+ },
+ "mandzukic-cardiff": {
+  "clue": "Juventus never let the ball touch the ground.",
+  "hint": "An overhead kick, looped over Navas."
+ },
+ "ronaldo-cardiff": {
+  "clue": "His second of the final, and 600th of his career.",
+  "hint": "A near-post finish from Modrić's cut-back."
+ },
+ "benzema-karius": {
+  "clue": "Karius will never forget it.",
+  "hint": "He stuck a leg out at a goalkeeper's throw."
+ },
+ "mane-kyiv": {
+  "clue": "Four minutes after Karius, Liverpool were level.",
+  "hint": "Poked in from a corner after Lovren's header."
+ },
+ "origi-madrid": {
+  "clue": "The one that made it six for Liverpool.",
+  "hint": "Low and left-footed into the far corner."
+ },
+ "martial-liverpool": {
+  "clue": "His debut, off the bench. Welcome to Manchester United.",
+  "hint": "Cut inside Škrtel from the left and passed it in."
+ },
+ "benteke-overhead": {
+  "clue": "A stunner at Old Trafford, in a game Liverpool lost.",
+  "hint": "An overhead kick."
+ },
+ "sanchez-manutd": {
+  "clue": "3–0 up inside 20 minutes.",
+  "hint": "Cut inside and smashed it into the top corner."
+ },
+ "mahrez-chelsea": {
+  "clue": "The champions beaten, and it was Mourinho's last game.",
+  "hint": "Two dummies, then curled to the far corner."
+ },
+ "allen-arsenal": {
+  "clue": "3–3 in the snow, in the last minute.",
+  "hint": "Hit first time from Benteke's knock-down."
+ },
+ "alli-palace": {
+  "clue": "The goal of the season, by a 19-year-old.",
+  "hint": "Flicked over his man, turned, and volleyed."
+ },
+ "mahrez-city": {
+  "clue": "The day people started to believe in Leicester.",
+  "hint": "Past Otamendi and Demichelis, then smashed high."
+ },
+ "welbeck-leicester": {
+  "clue": "The last touch of the game, on his return from injury.",
+  "hint": "A header from Özil's free kick."
+ },
+ "rashford-arsenal": {
+  "clue": "His first Premier League goal, on his debut, at 18.",
+  "hint": "Smashed in after a poor clearance."
+ },
+ "kane-arsenal": {
+  "clue": "The one where he took his mask off.",
+  "hint": "Curled into the far corner from out on the left."
+ },
+ "rashford-city-2016": {
+  "clue": "A derby winner at 18.",
+  "hint": "Turned Demichelis inside out and slotted it."
+ },
+ "payet-palace": {
+  "clue": "We've got Payet.",
+  "hint": "A free kick, bent round the wall."
+ },
+ "hazard-spurs": {
+  "clue": "The Battle of the Bridge. It won Leicester the league.",
+  "hint": "A one-two with Costa, then curled into the top corner."
+ },
+ "messi-clasico-fk": {
+  "clue": "2–2, with two each for him and Ronaldo.",
+  "hint": "A free kick."
+ },
+ "ronaldo-calma": {
+  "clue": "\"Calma, calma.\" It won Madrid the league.",
+  "hint": "Round Valdés and in from a tight angle."
+ },
+ "sanchez-clasico": {
+  "clue": "The winner at the Camp Nou.",
+  "hint": "Chipped over the keeper from outside the box."
+ },
+ "suarez-clasico-2015": {
+  "clue": "The winner against Madrid, in the treble season.",
+  "hint": "A long ball killed with one touch, then across Casillas."
+ },
+ "ronaldo-clasico-2016": {
+  "clue": "A late winner with ten men at the Camp Nou.",
+  "hint": "Chested down at the back post and fired through the keeper."
+ },
+ "messi-bernabeu-first": {
+  "clue": "A tissue in his mouth to stop the blood.",
+  "hint": "Shifted it past Carvajal and slotted low."
+ },
+ "messi-clasico-2018": {
+  "clue": "Barcelona were down to ten men.",
+  "hint": "Danced past two and curled it low."
+ },
+ "bale-clasico-2018": {
+  "clue": "The equaliser in Iniesta's last Clásico.",
+  "hint": "Swept into the top corner first time."
+ },
+ "vinicius-clasico-2020": {
+  "clue": "He was 19, and Ronaldo was watching in the stands.",
+  "hint": "Off Piqué's leg from a tight angle on the left."
+ },
+ "benzema-clasico-2021": {
+  "clue": "The first of the night, in an empty stadium in the rain.",
+  "hint": "A backheel flick at the near post."
+ },
+ "maradona-hand": {
+  "clue": "The Hand of God, early in the second half of the quarter-final.",
+  "hint": "He punched it over Shilton."
+ },
+ "maradona-solo": {
+  "clue": "Four minutes after the Hand of God: the Goal of the Century.",
+  "hint": "Round the keeper and slid in."
+ },
+ "bale-overhead-2018": {
+  "clue": "Two minutes after coming off the bench, to put Madrid ahead in the final.",
+  "hint": "An overhead kick from Marcelo's cross."
+ },
+ "bale-strike-2018": {
+  "clue": "His second of the final, to settle it with seven minutes left.",
+  "hint": "A long shot straight through Karius."
+ },
+ "messi-header-2009": {
+  "clue": "The second in the final in Rome, to seal Barcelona's treble.",
+  "hint": "A header, from Xavi, over Van der Sar."
+ },
+ "gerrard-istanbul": {
+  "clue": "The first of six minutes that turned a final from 3–0 down at half-time.",
+  "hint": "A header from Riise's cross."
+ },
+ "ramos-lisbon": {
+  "clue": "In stoppage time, with Atlético a minute from the trophy.",
+  "hint": "A header from Modrić's corner."
+ },
+ "messi-wembley-2011": {
+  "clue": "To retake the lead in the final at Wembley.",
+  "hint": "A low shot from outside the box."
+ },
+ "drogba-munich": {
+  "clue": "Two minutes from defeat, in Bayern's own stadium.",
+  "hint": "A header from Mata's corner."
+ },
+ "robben-wembley": {
+  "clue": "The late winner in an all-German final.",
+  "hint": "Poked past the keeper, rolling in slowly."
+ },
+ "bellingham-slovakia": {
+  "clue": "In the fifth minute of stoppage time, with England a minute from going out.",
+  "hint": "An overhead kick from a flicked-on throw."
+ },
+ "yamal-france": {
+  "clue": "A 16-year-old's equaliser in the semi-final.",
+  "hint": "Curled into the top corner from outside the box."
+ },
+ "watkins-netherlands": {
+  "clue": "Off the bench, in the last minute, to reach the final.",
+  "hint": "Turned and hit across the keeper from Palmer's pass."
+ },
+ "saka-switzerland": {
+  "clue": "The equaliser in the quarter-final, with ten minutes left.",
+  "hint": "Cut in from the right, in off the far post."
+ },
+ "schick-scotland": {
+  "clue": "His second of the game: the goal of the tournament.",
+  "hint": "A lob from miles out."
+ },
+ "shaw-final": {
+  "clue": "A first international goal, in the second minute of the final.",
+  "hint": "A half-volley at the back post from Trippier's cross."
+ },
+ "pavard-argentina": {
+  "clue": "The equaliser against Argentina: the goal of the tournament.",
+  "hint": "A sliced half-volley from outside the box."
+ },
+ "trippier-croatia": {
+  "clue": "In the fifth minute of a World Cup semi-final.",
+  "hint": "A free kick."
+ },
+ "ronaldo-spain": {
+  "clue": "Two minutes from time, to complete a hat-trick against Spain.",
+  "hint": "A free kick."
+ },
+ "vardy-manutd": {
+  "clue": "A goal in an 11th Premier League game in a row: a record.",
+  "hint": "Run onto Fuchs' pass and across De Gea."
+ },
+ "vardy-liverpool": {
+  "clue": "The opener against Liverpool, in the season Leicester won the league.",
+  "hint": "Hit first time over Mignolet from Mahrez's long ball."
+ },
+ "ronaldinho-bernabeu": {
+  "clue": "His second at the Bernabéu, the night the home fans stood to applaud.",
+  "hint": "A run from the left, past Ramos."
+ },
+ "messi-bernabeu-2017": {
+  "clue": "The stoppage-time winner, then the shirt held up to the Bernabéu.",
+  "hint": "Swept in from Alba's cut-back."
+ },
+ "richarlison-serbia": {
+  "clue": "His second of Brazil's opener: the goal of the tournament.",
+  "hint": "Flicked up, then a scissor kick."
+ },
+ "aldawsari-argentina": {
+  "clue": "The winner in the biggest upset of the tournament.",
+  "hint": "Twisted past two and curled to the far corner."
+ },
+ "enzo-mexico": {
+  "clue": "To make it 2–0 and settle Argentina's nerves.",
+  "hint": "Curled into the top corner from the edge of the area."
+ },
+ "messi-mexico": {
+  "clue": "To break the deadlock with Argentina's tournament on the line.",
+  "hint": "A low shot from outside the box."
+ },
+ "dimaria-final-2022": {
+  "clue": "2–0 in the final, at the end of a sweeping counter.",
+  "hint": "Lifted over Lloris from Mac Allister's pass."
+ },
+ "mbappe-volley-final": {
+  "clue": "97 seconds after his first, to make it 2–2 in the final.",
+  "hint": "A volley after a one-two with Thuram."
+ },
+ "russo-backheel": {
+  "clue": "The third in the semi-final against Sweden.",
+  "hint": "A backheel through the keeper's legs."
+ },
+ "toone-final": {
+  "clue": "Off the bench, the opener in the final.",
+  "hint": "A chip over the keeper."
+ },
+ "kelly-final": {
+  "clue": "In extra time of the final: the winner.",
+  "hint": "Poked in from a corner."
+ },
+ "agyemang-italy": {
+  "clue": "A teenager off the bench, equalising in stoppage time of the semi-final.",
+  "hint": "Drilled in after a loose ball in the box."
+ },
+ "u-550483": {
+  "clue": "The one everyone compared to Rooney, in the 3rd minute at Goodison.",
+  "hint": "An overhead kick from Dalot's cross."
+ },
+ "u-560869": {
+  "clue": "Stoppage time at Molineux, 4–3, and he was 18.",
+  "hint": "Danced past two and curled it in."
+ },
+ "u-616952": {
+  "clue": "He killed a goalkeeper's long ball dead with one touch.",
+  "hint": "Two touches, then low from the edge of the box."
+ },
+ "u-435663": {
+  "clue": "He beat four City players at Anfield.",
+  "hint": "From a tight angle on the right, off his weaker foot."
+ },
+ "u-335706": {
+  "clue": "Eighty metres, all of Burnley, and the Puskás Award.",
+  "hint": "Ran straight through the middle and slotted it."
+ },
+ "u-116349": {
+  "clue": "He ran from halfway and left Coquelin on the floor.",
+  "hint": "Past Koscielny and lifted over the keeper."
+ },
+ "u-293025": {
+  "clue": "He beat half of West Ham on his own.",
+  "hint": "A run through the middle, finished with his left."
+ },
+ "u-234332": {
+  "clue": "Off the bench at his old club, in the 89th minute.",
+  "hint": "Curled over Kepa from long range."
+ },
+ "u-410597": {
+  "clue": "The north London derby, and the Puskás Award.",
+  "hint": "A rabona through Partey's legs."
+ },
+ "u-567264": {
+  "clue": "The opener in the Manchester derby at the Etihad.",
+  "hint": "A rocket from outside the box, off the bar."
+ },
+ "u-251576": {
+  "clue": "Goal of the season, as Palace won 3–2 at the Etihad.",
+  "hint": "A volley from long range."
+ },
+ "u-640955": {
+  "clue": "The late winner against Arsenal at Anfield.",
+  "hint": "A free kick from very far out."
+ },
+ "u-558239": {
+  "clue": "Off the bench in stoppage time, from De Bruyne's pass.",
+  "hint": "Two touches took him round the keeper."
+ },
+ "u-462652": {
+  "clue": "The first of his hat-trick, the day he broke the all-time scoring record.",
+  "hint": "A rocket from way outside the box."
+ },
+ "u-333440": {
+  "clue": "He put City ahead at St James' Park with nine minutes left.",
+  "hint": "A chest, then a volley from outside the box."
+ },
+ "u-423106": {
+  "clue": "He spotted the keeper off his line, with fans back at Old Trafford.",
+  "hint": "A lob from miles out."
+ },
+ "u-504344": {
+  "clue": "Stoppage time, to stop United winning ten in a row.",
+  "hint": "A free kick, in off the bar."
+ },
+ "u-118051": {
+  "clue": "The London Stadium's first great goal.",
+  "hint": "An overhead kick."
+ },
+ "u-590999": {
+  "clue": "Off the bench to win it from nowhere.",
+  "hint": "A rocket from long range."
+ },
+ "u-193745": {
+  "clue": "Off the bench in the 2–2 at Anfield, before Salah and Kane took over.",
+  "hint": "A rocket from long range."
+ },
+ "u-382673": {
+  "clue": "From 3–0 down to 3–3, with the last kick.",
+  "hint": "A rocket into the top corner from long range."
+ },
+ "u-574582": {
+  "clue": "The first of four in one night.",
+  "hint": "A one-two, then curled in from the edge of the box."
+ },
+ "u-605246": {
+  "clue": "The opener in a 3–3 with Liverpool.",
+  "hint": "A rocket from outside the box."
+ },
+ "u-451183": {
+  "clue": "It started the comeback from 2–0 down against Liverpool.",
+  "hint": "A volley from outside the box, in off the post."
+ },
+ "u-533141": {
+  "clue": "He ran from the halfway line past half of Wolves.",
+  "hint": "Dribbled into the box and slotted it."
+ },
+ "u-351417": {
+  "clue": "New Year's Day at the Amex, a minute he will never forget.",
+  "hint": "An overhead kick."
+ },
+ "u-539442": {
+  "clue": "Evans, on his return to the club, found him over the top.",
+  "hint": "A volley from a long ball."
+ }
+}

@@ -10,12 +10,13 @@ import { points, ring, RING_NAME } from '../lib/score';
 import type { Answer, BoardView } from '../lib/types';
 
 /**
- * Log the shot: the run's own three goals a day (games/pin/data/run.json),
+ * Log the shot: the run's own two goals a day (games/pin/data/run.json),
  * one throw each under the run's clock. Pitch pin has no daily, so the
  * throws live in the run's record. A clock that runs out with no pin down
- * is a miss: the true spot is still shown.
+ * is a miss: the true spot is still shown. The hint says how the goal was hit
+ * and takes HINT_CUT off what the pin scores.
  */
-export type Thrown = { pin: Spot | null; answer: Answer };
+export type Thrown = { pin: Spot | null; answer: Answer; hint?: true };
 
 export default function PinRunTask({ date, def, next, onDone }: RunTaskProps) {
   const [board, setBoard] = useState<BoardView | null | undefined>(undefined);
@@ -36,7 +37,9 @@ export default function PinRunTask({ date, def, next, onDone }: RunTaskProps) {
   return <Goals board={board} date={date} clockMs={def.clockMs} next={next} onDone={onDone} />;
 }
 
-const scoreOf = (t: Thrown) => (t.pin ? points(t.answer.distance) : 0);
+/** What asking for the hint costs, as a share of the goal's score. */
+export const HINT_CUT = 0.2;
+const scoreOf = (t: Thrown) => (t.pin ? Math.round(points(t.answer.distance) * (t.hint ? 1 - HINT_CUT : 1)) : 0);
 
 /**
  * The goals, one throw each. `seed` (the board's skin preview, app/journey/skins) starts from given throws and keeps
@@ -53,6 +56,7 @@ export function Goals({ board, date, clockMs, next, onDone, seed }: { board: Boa
   const [view, setView] = useState(open === -1 ? n - 1 : open);
   const [pin, setPin] = useState<Spot | null>(null);
   const [busy, setBusy] = useState(false);
+  const [hinted, setHinted] = useState(false);
   const goal = board.goals[view]!;
   const shown = throws[view] ?? null;
 
@@ -69,11 +73,12 @@ export function Goals({ board, date, clockMs, next, onDone, seed }: { board: Boa
     setBusy(false);
     if (!answer) return;
     setThrows((cur) => {
-      const nextThrows = cur.map((t, k) => (k === i ? { pin: at, answer } : t));
+      const nextThrows = cur.map((t, k) => (k === i ? { pin: at, answer, ...(hinted ? { hint: true as const } : {}) } : t));
       if (!seed) saveItems(date, 'pin', nextThrows);
       return nextThrows;
     });
     setPin(null);
+    setHinted(false);
   }
 
   function finish() {
@@ -119,6 +124,8 @@ export function Goals({ board, date, clockMs, next, onDone, seed }: { board: Boa
               </section>
             ) : (
               <>
+                {goal.hint ? hinted ? <p className="pin__clue" aria-live="polite">{goal.hint}</p>
+                  : <button type="button" className="pin__ask" onClick={() => setHinted(true)}>How was it hit? <span>−{HINT_CUT * 100}%</span></button> : null}
                 <p className="pin__hint">Where was it hit from? Tap the pitch.</p>
                 <button type="button" className="lobby-play" disabled={!pin || busy} onClick={() => void fire(pin)}>Log it</button>
               </>

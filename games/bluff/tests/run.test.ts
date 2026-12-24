@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { addDays, composeDay, extend, matchName, molesFor, moleScore, playsThere, problems, rolesOf, RUN_MOLE_START, type RunMole, type RunMoleDay } from '../lib/run';
+import { addDays, composeDay, extend, knownSides, matchName, molesFor, moleScore, playsThere, problems, rolesOf, RUN_MOLE_BIG_FROM, RUN_MOLE_START, type RunMole, type RunMoleDay } from '../lib/run';
 import { rolesOfText } from '../lib/roles';
 import { runMole } from '../server';
 import type { Side } from '../lib/types';
@@ -22,6 +22,13 @@ describe('the mole schedule', () => {
     const a = extend(sides, fame, [], addDays(RUN_MOLE_START, 364));
     a.forEach((d, i) => expect(problems(sides, fame, d, a.slice(0, i))).toEqual([]));
     expect(extend(sides, fame, [], addDays(RUN_MOLE_START, 9))).toEqual(a.slice(0, 10));
+  });
+
+  it('from the day it went big, plays only XIs a fan could name, and can for a year', () => {
+    const known = knownSides(sides, JSON.parse(readFileSync('data/player-views.json', 'utf8')));
+    days.forEach((d, i) => expect(problems(sides, fame, d, days.slice(0, i), known)).toEqual([]));
+    const a = extend(sides, fame, days.filter((d) => d.date < RUN_MOLE_BIG_FROM), addDays(RUN_MOLE_BIG_FROM, 364), known);
+    a.forEach((d, i) => expect(problems(sides, fame, d, a.slice(0, i), known)).toEqual([]));
   });
 
   it('refuses a day that breaks a rule', () => {
@@ -75,6 +82,9 @@ describe('serving a mole day', () => {
     expect(v.reveal).toBeNull();
     expect(JSON.stringify(v)).not.toMatch(/"Q\d+"|"id"/);
     expect(runMole(d.date, 0, [wrong], false, now)!.reveal).toBeNull();
+    // A wrong first tap earns the mole's line, and only then.
+    expect(v.line).toBeNull();
+    expect(runMole(d.date, 0, [wrong], false, now)!.line).toBe(d.at[0]);
   });
   it('reveals on a find, after two taps, or when the clock runs out', () => {
     expect(runMole(d.date, 0, [d.at], false, now)!.taps).toEqual([{ at: d.at, right: true }]);

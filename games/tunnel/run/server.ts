@@ -2,7 +2,7 @@ import runJson from '../data/run.json';
 import { clubColour, signatureClub } from '../../../src/lib/club-colours';
 import { clubView, type ClubView } from '../../../src/lib/clubs';
 import { loadData } from '../../../src/server/board';
-import { RUN_ORDER_CATS, type RunOrderDay } from '../lib/run';
+import { catsOf, type RunCat, type RunOrderDay } from '../lib/run';
 import { SIZE } from '../lib/rules';
 import type { TunnelPlayer } from '../lib/types';
 
@@ -17,6 +17,8 @@ export interface RunOrderView {
   club: { id: string } & ClubView;
   /** In walk-out order. */
   players: TunnelPlayer[];
+  /** The day's two categories, in the order they are played. */
+  cats: readonly RunCat[];
   /** Per locked line, that category's values, per player in walk-out order. */
   values: number[][];
 }
@@ -28,7 +30,7 @@ const isLine = (x: unknown): x is number[] =>
 export async function runOrder(date: unknown, lines: readonly unknown[], now = new Date()): Promise<RunOrderView | null> {
   if (typeof date !== 'string' || date > utcTomorrow(now)) return null;
   const day = RUN.get(date);
-  if (!day || lines.length > RUN_ORDER_CATS.length || !lines.every(isLine)) return null;
+  if (!day || lines.length > catsOf(day).length || !lines.every(isLine)) return null;
   const { byId, images, clubs } = await loadData();
   return {
     club: { id: day.club, ...clubView(clubs[day.club] ?? { name: day.club }) },
@@ -36,6 +38,7 @@ export async function runOrder(date: unknown, lines: readonly unknown[], now = n
       const p = byId.get(id)!;
       return { id, name: p.name, image: images[id] ?? null, ground: clubColour(signatureClub(p)) };
     }),
-    values: lines.map((_, i) => day.values[RUN_ORDER_CATS[i]!]),
+    cats: catsOf(day),
+    values: lines.map((_, i) => day.values[catsOf(day)[i]!]!),
   };
 }

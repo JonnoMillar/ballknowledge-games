@@ -142,12 +142,49 @@
 /* ---------- Trace the link: player, gap, club along a dotted line. ---------- */
 .jy-skin-step { --sticker-w: 230px; --link-w: 96px; }
 .jy-skin-step .run-steps { max-width: none; gap: 12px; }
-.jy-skin-step .step-track { padding-top: 46px; --max: 25px; }
+.jy-skin-step .step-track { padding-top: 62px; --max: 25px; }
 .jy-skin-step .step-gap--medal { z-index: 2; }
 .jy-skin-step .step-medal { position: absolute; z-index: 4; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; }
-/* The grade: its word, stepping up to the one earned. */
-.jy-skin-step .step-medal__word { display: block; color: var(--amber); font: 900 30px/1 var(--h); text-transform: uppercase; white-space: nowrap; animation: jy-medal-word 200ms ease-out both; }
-.jy-skin-step .step-medal.is-over b { animation: none; }
+/* The grade: its word climbs from Basic, each in its own chalk and bigger than the last, and lands with a burst. */
+.jy-skin-step .step-medal__word { position: relative; z-index: 2; display: block; color: var(--chalk); font: 900 calc(28px + var(--n) * 7px)/.9 var(--h); text-transform: uppercase; white-space: nowrap; animation: jy-medal-word 180ms ease-out both; }
+.jy-skin-step .step-medal.is-won:not(.is-over) .step-medal__word { animation: jy-medal-land calc(380ms + var(--n) * 60ms) cubic-bezier(.2,1.5,.4,1) both; }
+.jy-skin-step .step-medal.is-over .step-medal__word { animation: none; }
+.jy-skin-step .step-gap--medal:has(.step-medal.is-won) .sticker__name { color: var(--won); transition: color 260ms ease-out; }
+.jy-skin-step .step-gap--medal:has(.is-won.step-medal--basic) { --won: #D6CEBD; } .jy-skin-step .step-gap--medal:has(.is-won.step-medal--decent) { --won: #8BDB8F; }
+.jy-skin-step .step-gap--medal:has(.is-won.step-medal--solid) { --won: #6FC3F7; } .jy-skin-step .step-gap--medal:has(.is-won.step-medal--sharp) { --won: #C79BFF; } .jy-skin-step .step-gap--medal:has(.is-won.step-medal--elite) { --won: #FFC83D; }
+/* A rare one shakes the board. */
+.jy-skin-step .step-track:has(:is(.step-medal--sharp, .step-medal--elite).is-won:not(.is-over)) { animation: jy-knock 420ms linear both; }
+.jy-skin-step .step-track:has(.step-medal--elite.is-won:not(.is-over)) { animation-duration: 620ms; --k: 2; }
+@keyframes jy-knock { 0%, 100% { transform: none; } 12% { transform: translate(calc(var(--k, 1) * -4px), calc(var(--k, 1) * 3px)) rotate(-.3deg); } 28% { transform: translate(calc(var(--k, 1) * 4px), calc(var(--k, 1) * -2px)) rotate(.25deg); } 46% { transform: translate(calc(var(--k, 1) * -2px), calc(var(--k, 1) * 2px)); } 68% { transform: translate(calc(var(--k, 1) * 1px), calc(var(--k, 1) * -1px)); } }
+@keyframes jy-medal-land { from { transform: scale(calc(1.5 + var(--n) * .25)); opacity: 0; } 40% { opacity: 1; } to { transform: none; } }
+.jy-skin-step .step-burst { position: absolute; z-index: 1; left: 50%; top: calc(100% + 8px + var(--sticker-w) * .5); width: 0; height: 0; pointer-events: none; }
+.jy-skin-step .step-burst canvas { position: absolute; left: -620px; top: -460px; width: 1240px; height: 920px; }
+.jy-skin-step .step-burst svg { position: absolute; left: calc(var(--sticker-w) * -.95); top: calc(var(--sticker-w) * -.95); width: calc(var(--sticker-w) * 1.9); height: calc(var(--sticker-w) * 1.9); overflow: visible; filter: url(#jy-chalk); }
+.jy-skin-step .step-burst line { stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1 1; animation: jy-ray 900ms cubic-bezier(.2,.7,.3,1) both; }
+@keyframes jy-ray { 0% { stroke-dashoffset: 1; } 45% { stroke-dashoffset: 0; opacity: 1; } 75% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+/* The five grades along a line, common to rare: the rule before a pick, the result after it. */
+.jy-skin-step .step-ladder { position: relative; box-sizing: border-box; width: 600px; max-width: 100%; margin: 0 auto; }
+.jy-skin-step .step-ladder__say { margin: 0 0 8px; text-align: center; color: var(--cream); font: 400 29px/1 var(--hand); -webkit-text-stroke: .4px currentColor; }
+.jy-skin-step .step-ladder__line { display: block; width: 100%; height: 14px; overflow: visible; filter: url(#jy-chalk); }
+.jy-skin-step .step-ladder__line path { fill: none; stroke: var(--faint); stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.jy-skin-step .step-ladder ol { display: grid; grid-template-columns: repeat(5, 1fr); margin: -14px 0 0; padding: 0; list-style: none; }
+.jy-skin-step .step-ladder li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.jy-skin-step .step-ladder li i { width: calc(9px + var(--n) * 2.5px); height: 14px; display: grid; place-items: center; }
+.jy-skin-step .step-ladder li i::before { content: ''; flex: none; width: calc(9px + var(--n) * 2.5px); height: calc(9px + var(--n) * 2.5px); border-radius: 46% 54% 50% 50%; background: var(--chalk); filter: url(#jy-chalk); transition: scale 260ms cubic-bezier(.2,1.6,.4,1); }
+.jy-skin-step .step-ladder li span { color: var(--chalk); font: 900 calc(14px + var(--n) * 1.5px)/1 var(--h); }
+.jy-skin-step .step-ladder.is-played li { opacity: .34; transition: opacity 200ms linear; }
+.jy-skin-step .step-ladder.is-played li.is-lit { opacity: .8; }
+.jy-skin-step .step-ladder.is-played li.is-won { opacity: 1; }
+.jy-skin-step .step-ladder.is-played li.is-won i::before { scale: 1.8; }
+@media (prefers-reduced-motion: reduce) { .jy-skin-step :is(.step-track, .step-medal__word, .step-burst line) { animation: none !important; } .jy-skin-step .step-burst { display: none; } }
+/* Tried and wrong: struck off in red chalk, the latest first. */
+.jy-panel--skin .finder__wrong { flex: none; display: flex; flex-direction: column; gap: 3px; max-height: 96px; overflow: hidden; margin: 12px 0 0; padding: 0 28px; list-style: none; }
+.jy-panel--skin .finder__wrong li { display: flex; align-items: center; gap: 12px; }
+.jy-panel--skin .finder__wrong li + li { opacity: .55; }
+.jy-panel--skin .finder__wrong s { position: relative; color: var(--cream); font: 400 28px/1.05 var(--hand); -webkit-text-stroke: .35px currentColor; text-decoration: none; }
+.jy-panel--skin .finder__wrong s::after { content: ''; position: absolute; left: -4px; right: -6px; top: 48%; height: 4px; border-radius: 3px; background: #E8626B; rotate: -1.5deg; filter: url(#jy-chalk); transform-origin: 0 50%; }
+.jy-panel--skin .finder__wrong b { color: #FF9AA1; font: 800 14px/1 var(--b); white-space: nowrap; }
+.jy-panel--skin .finder__wrong li:first-child s::after { animation: jy-strike 240ms cubic-bezier(.4,0,.2,1) both; }
 .jy-skin-step .step-miss.is-landing { transform-origin: 0 50%; animation: jy-strike 260ms cubic-bezier(.4,0,.2,1) both; }
 @keyframes jy-strike { from { transform: scaleX(0); } }
 @keyframes jy-medal-word { from { opacity: 0; transform: translateY(5px); } }
@@ -180,7 +217,7 @@
 /* Wrong: his name struck through in red chalk. */
 .jy-skin-step .step-gap > .step-miss { position: absolute; z-index: 5; left: -2%; right: -2%; top: calc(var(--sticker-w) * .5 - 3px); width: auto; height: 7px; margin: 0; border-radius: 4px; background: #E8626B; box-shadow: none; font-size: 0; rotate: -4deg; filter: url(#jy-chalk); }
 /* Room for the tallest state, so the pieces never move as the words change. */
-.jy-skin-step .step-act { min-height: 210px; justify-content: flex-start; gap: 18px; padding: 0; }
+.jy-skin-step .step-act { min-height: 180px; justify-content: flex-start; gap: 18px; padding: 0; }
 .jy-skin-step .step-act__rule { max-width: 560px; font: 500 20px/1.3 var(--b); color: var(--cream); text-wrap: balance; }
 .jy-skin-step .step-act__rule b { font-weight: 800; color: var(--cream); }
 .jy-skin-step .step-verdict { min-width: 380px; max-width: 560px; box-sizing: border-box; padding: 4px 8px; border: 14px solid transparent; border-image: var(--plate) / 14px stretch; color: var(--cream); }
@@ -195,6 +232,7 @@
 .jy-skin-order .run-order__club { font: 700 17px/1.2 var(--b); }
 .jy-skin-order .run-order__club img { filter: var(--die); }
 .jy-skin-order .run-order__cat { font: 900 26px/1 var(--h); }
+.jy-skin-order .run-order__cat em { margin: 0 8px 0 4px; font: 700 18px/1 var(--b); letter-spacing: 0; text-transform: none; }
 .jy-skin-order .run-order__cat span { font: 800 13px/1 var(--b); color: var(--faint); }
 .jy-skin-order .tn-line { display: grid; width: 944px; grid-template-columns: 22px minmax(0, 1fr) 22px; column-gap: 12px; align-items: center; }
 .jy-skin-order .tn-cards { flex-direction: row; gap: 14px; padding: 0; }
@@ -243,6 +281,15 @@
 .jy-skin-pin .pitch__svg:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
 .jy-skin-pin .pin__hint { text-wrap: balance; color: var(--cream); font: 700 17px/1.3 var(--b); }
 .jy-skin-pin .run-pin__side .lobby-play { width: 100%; }
+/* The hint: a line to tap, then the answer in chalk where it was. */
+.jy-skin-pin .pin__ask, .jy-skin-pin .pin__clue { box-sizing: border-box; width: 100%; min-height: 48px; margin: 0; padding: 6px 4px; background: none; border: 0; color: var(--cream); font: 400 25px/1.02 var(--hand); -webkit-text-stroke: .35px currentColor; text-align: center; text-wrap: balance; }
+.jy-skin-pin .pin__ask { cursor: pointer; text-decoration: underline dashed 2px; text-underline-offset: 6px; }
+.jy-skin-pin .pin__ask span { display: inline-block; margin-left: 6px; color: var(--faint); font: 700 14px/1 var(--b); -webkit-text-stroke: 0; }
+.jy-skin-pin .pin__ask:hover { text-decoration-style: solid; }
+.jy-skin-pin .pin__ask:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
+.jy-skin-pin .pin__clue { animation: jy-hint 320ms var(--ease) both; }
+@keyframes jy-hint { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 -10px 0 0); } }
+@media (prefers-reduced-motion: reduce) { .jy-skin-pin .pin__clue { animation: none; } }
 .jy-skin-pin .pin__result { gap: 10px; color: var(--cream); }
 .jy-skin-pin .pin__big { font: 900 58px/.85 var(--h); color: var(--cream); }
 .jy-skin-pin .pin__ring { padding: 0; border-radius: 0; background: none; color: var(--cream); font: 900 22px/1 var(--h); }
@@ -323,6 +370,8 @@
 .jy-skin-mole .bf-sheet__team b { font-weight: 800; overflow-wrap: normal; }
 .jy-skin-mole .bf-sheet__score { font: 900 30px/1 var(--h); color: var(--cream); }
 .jy-skin-mole .bf-sheet__comp { font: 500 13px/1.3 var(--b); text-wrap: balance; color: var(--faint); }
+.jy-skin-mole .bf-pitch__line { transition: opacity 260ms var(--ease); }
+.jy-skin-mole .bf-pitch__line.is-clear { opacity: .38; }
 .jy-skin-mole .bf-ask { grid-area: ask; min-height: 104px; gap: 8px; color: var(--cream); }
 .jy-skin-mole .run-mole__count { margin: 0; color: var(--faint); font: 800 13px/1 var(--b); letter-spacing: .08em; }
 .jy-skin-mole .bf-ask__head { font: 900 54px/.9 var(--h); color: var(--cream); }
@@ -430,7 +479,10 @@
   .jy-skin-step .step-act { flex: none; min-height: clamp(262px, 44dvh, 330px); margin: 0; }
   .jy-skin-step .step-act > .lobby-play { margin-top: auto; }
   .jy-skin-step .step-act > .lobby-quiet { order: -1; }
-  .jy-skin-step .step-medal__word { font-size: 22px; }
+  .jy-skin-step .step-medal__word { font-size: calc(21px + var(--n) * 5px); }
+  .jy-skin-step .step-burst canvas { left: -50vw; top: -340px; width: 100vw; height: 680px; }
+  .jy-skin-step .step-ladder__say { font-size: 25px; }
+  .jy-skin-step .step-ladder li span { font-size: calc(13px + var(--n) * .8px); }
   .jy-skin-step .link__drawn { left: 3px; top: calc(50% - 10px); width: calc(100% - 6px); }
   .jy-skin-step .link__drawn path { stroke-width: 2.5px; }
   .jy-skin-step .step-track .sticker--named:not(.step-club) .sticker__plate { left: 1%; right: 1%; }
@@ -440,7 +492,8 @@
   .jy-skin-order .run-order { gap: 12px; }
   .jy-skin-order .run-order__head { flex-direction: column; gap: 6px; }
   .jy-skin-order .run-order__club { font-size: 15px; }
-  .jy-skin-order .run-order__cat { font-size: 24px; }
+  .jy-skin-order .run-order__cat { font-size: 24px; text-align: center; }
+  .jy-skin-order .run-order__cat em { margin-right: 4px; font-size: 16px; }
   .jy-skin-order .tn-line { width: 100%; grid-template-columns: 20px minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 8px; align-items: stretch; }
   .jy-skin-order .tn-cards { grid-area: 1 / 2 / 4 / 3; flex-direction: column; gap: 6px; }
   .jy-skin-order .tn-end { grid-column: 1; align-self: auto; font-size: 24px; }

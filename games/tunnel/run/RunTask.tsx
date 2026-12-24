@@ -4,18 +4,18 @@ import ClubBadge, { shortClubName } from '../../../components/ClubBadge';
 import RunClock from '../../../components/run/RunClock';
 import { loadItems, saveItems } from '../../../src/lib/run/progress';
 import type { RunTaskProps } from '../../../src/lib/run/tasks';
-import { Card, ENDS, LABEL } from '../components/Card';
-import { RUN_ORDER_CATS } from '../lib/run';
+import { Card } from '../components/Card';
+import { ENDS, LABEL, OF } from '../lib/words';
 import { pairsRight, SIZE, trueOrder } from '../lib/rules';
 import type { RunOrderView } from './server';
 
 /**
  * Line them up: the run's own five a day (games/tunnel/data/run.json), put
- * in order by age, then by height, a clock each. Drag a card into another
+ * in order by the day's two categories, a clock each. Drag a card into another
  * slot (the rest shuffle along), or tap two to swap; Lock in, the values land
  * least to most and the five walk into their true line (Pecking Order's own
  * reveal, from its branch). Pecking Order's daily is not live, so the lines
- * live in the run's record. Height starts from the true age line.
+ * live in the run's record. The second starts from the first's true line.
  */
 type State = { lines: number[][] };
 const PAIRS = (SIZE * (SIZE - 1)) / 2;
@@ -49,7 +49,7 @@ export function Lines({ view, state, date, clockMs, next, onDone, onLocked }: {
   view: RunOrderView; state: State; date: string; clockMs: number; next: string;
   onDone: RunTaskProps['onDone']; onLocked: (s: State, v: RunOrderView) => void;
 }) {
-  const n = RUN_ORDER_CATS.length;
+  const n = view.cats.length;
   const N = view.players.length;
   const [at, setAt] = useState(Math.min(state.lines.length, n - 1));
   const startOf = (i: number) => (i === 0 ? view.players.map((_, k) => k) : trueOrder(view.values[i - 1]!));
@@ -71,7 +71,7 @@ export function Lines({ view, state, date, clockMs, next, onDone, onLocked }: {
   const before = useRef<Map<string, DOMRect> | null>(null);
   const ignoreClick = useRef(false);
 
-  const cat = RUN_ORDER_CATS[at]!;
+  const cat = view.cats[at]!;
   const values = view.values[at];
   const truth = values ? trueOrder(values) : null;
   const scores = view.values.map((v, i) => pairsRight(state.lines[i]!, v));
@@ -208,7 +208,7 @@ export function Lines({ view, state, date, clockMs, next, onDone, onLocked }: {
       setPicked(null);
       return;
     }
-    const perfect = RUN_ORDER_CATS.filter((_, i) => scores[i] === PAIRS);
+    const perfect = view.cats.filter((_, i) => scores[i] === PAIRS);
     onDone({
       score: Math.round((scores.reduce((a, s) => a + s, 0) / (n * PAIRS)) * 1000) / 10,
       ...(perfect.length ? { find: `Perfect line: ${club} by ${perfect.map((c) => LABEL[c].toLowerCase()).join(' and ')}`, findScore: 100 } : {}),
@@ -223,7 +223,7 @@ export function Lines({ view, state, date, clockMs, next, onDone, onLocked }: {
       <RunClock key={`clock${at}`} ms={clockMs} running={!lockedAt && !busy} onEnd={() => void lock(lineRef.current)} />
       <div className="run-order__head">
         <span className="run-order__club"><ClubBadge clubId={view.club.id} club={view.club} size={28} /> Five who played for {club}</span>
-        <h2 className="run-order__cat display">{LABEL[cat]} <span>{at + 1} of {n}</span></h2>
+        <h2 className="run-order__cat display">{LABEL[cat]}{OF[cat] ? <em>{OF[cat]!(club)}</em> : null} <span>{at + 1} of {n}</span></h2>
       </div>
       <div className="tn-line">
         <span className="tn-end">{low}</span>
@@ -262,7 +262,7 @@ export function Lines({ view, state, date, clockMs, next, onDone, onLocked }: {
               <b className="display">{scores[at]}/{PAIRS}</b> pairs in the right order
               <span className="run-order__verdict">{scores[at] === PAIRS ? 'Perfect line' : `${inPlace} of ${N} in the right spot`}</span>
             </p>
-            <button type="button" className="lobby-play" onClick={go}>{at < n - 1 ? `Next: ${LABEL[RUN_ORDER_CATS[at + 1]!]}` : next}</button>
+            <button type="button" className="lobby-play" onClick={go}>{at < n - 1 ? `Next: ${LABEL[view.cats[at + 1]!]}` : next}</button>
           </>
         ) : <p className="run-order__hint">Checking the line…</p>) : (
           <>

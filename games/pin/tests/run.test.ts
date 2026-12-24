@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { addDays, composeDay, extend, memorable, problems, RUN_CLUES, RUN_PIN_FAME_FROM, RUN_PIN_START, runLine, seasonStart, type RunPinDay } from '../lib/run';
+import { addDays, composeDay, extend, FAMOUS, memorable, problems, RUN_CLUES, RUN_PIN_BIG_FROM, RUN_PIN_BIG_GOALS, RUN_PIN_FAME_FROM, RUN_PIN_START, runLine, seasonStart, type RunPinDay } from '../lib/run';
 import { boardView, judge } from '../server';
 import type { Goals } from '../lib/types';
 import config from '../../../next.config';
@@ -46,9 +46,18 @@ describe('the run schedule', () => {
   it('says when and why a goal mattered, never how or from where', () => {
     expect(runLine('x', { kind: 'recent', line: 'A shot from a corner, in the 90th minute, to make it 1–1.' })).toBe('In the 90th minute, to make it 1–1.');
     for (const [slug, g] of Object.entries(goals)) {
-      if (g.kind === 'classic') expect(RUN_CLUES[slug], slug).toBeTruthy();
+      if (g.kind === 'classic') expect(FAMOUS[slug]?.clue ?? RUN_CLUES[slug], slug).toBeTruthy();
       expect(runLine(slug, g)).not.toMatch(/header|free kick|corner|volley|lob|curl|drive|strike|backheel|overhead|bicycle|scissor|solo|slalom|run from|half-volley|chip|dribble|cross|penalty/i);
     }
+  });
+
+  it('from the day it went big, plays two famous goals a day, and can for a year with no new ones', () => {
+    for (const [slug, f] of Object.entries(FAMOUS)) { expect(goals[slug], slug).toBeTruthy(); expect(f.clue && f.hint, slug).toBeTruthy(); }
+    const big = days.filter((d) => d.date >= RUN_PIN_BIG_FROM);
+    expect(big.length).toBeGreaterThan(13);
+    big.forEach((d) => { expect(d.goals).toHaveLength(RUN_PIN_BIG_GOALS); d.goals.forEach((s) => expect(FAMOUS[s], s).toBeTruthy()); });
+    const a = extend(goals, days.filter((d) => d.date < RUN_PIN_BIG_FROM), addDays(RUN_PIN_BIG_FROM, 364));
+    a.forEach((d, i) => expect(problems(goals, d, a.slice(0, i))).toEqual([]));
   });
 
   it('starts seasons on 1 August', () => {

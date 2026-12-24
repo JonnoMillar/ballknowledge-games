@@ -1,5 +1,6 @@
 import { seeded } from '../../../src/lib/seeded';
 import { lazyScore } from './score';
+import famousJson from '../data/famous.json';
 import type { Goals } from './types';
 
 /**
@@ -17,6 +18,13 @@ import type { Goals } from './types';
  * - memorable: from RUN_PIN_FAME_FROM, a recent goal's scorer has at least
  *   RUN_PIN_MIN_VIEWS Wikipedia views a year (Jonno, 2026-11-16: Cajuste for
  *   Ipswich v Forest, "nobody remembers that"). Classics are picked by hand.
+ * From RUN_PIN_BIG_FROM (Jonno, 2026-12-24: "way too difficult, no one knows
+ * the goals") the day is RUN_PIN_BIG_GOALS goals, both from FAMOUS, a list
+ * picked by hand (games/pin/data/famous.json) with a clue that sets the scene
+ * and a hint that says how it was hit. The two are by different players in
+ * different competitions, and a scorer rests RUN_PIN_SCORER_REST days. The
+ * classic and recent rules no longer apply: the list is long enough to go
+ * round for good, so nobody has to feed it.
  * When the goals run thin (summer brings none for ten weeks), the reuse gap
  * shrinks by itself, a step at a time down to RUN_PIN_GAP_MIN, and the day
  * records the gap it was built to. No one has to step in. Below that it
@@ -32,6 +40,13 @@ export const RUN_PIN_RECENT = 365;
 export const RUN_PIN_LAZY = 60;
 export const RUN_PIN_FAME_FROM = '2026-11-17';
 export const RUN_PIN_MIN_VIEWS = 400_000;
+export const RUN_PIN_BIG_FROM = '2026-12-25';
+export const RUN_PIN_BIG_GOALS = 2;
+export const RUN_PIN_SCORER_REST = 5;
+/** How many goals a day has. */
+export const goalsOn = (date: string): number => (date >= RUN_PIN_BIG_FROM ? RUN_PIN_BIG_GOALS : RUN_PIN_GOALS);
+/** The famous goals: what the run says about each, and the hint (how it was hit) for whoever asks. */
+export const FAMOUS: Readonly<Record<string, { clue: string; hint: string }>> = famousJson;
 /** Top up when fewer than MIN_AHEAD days are left, to TOP_UP ahead. */
 export const MIN_AHEAD = 14;
 export const TOP_UP = 28;
@@ -57,16 +72,27 @@ export function memorable(goals: Goals, pool: readonly { id: string; name: strin
   return new Set(Object.keys(goals).filter((s) => goals[s]!.kind === 'classic' || (byName.get(norm(goals[s]!.scorer)) ?? 0) >= RUN_PIN_MIN_VIEWS));
 }
 
+/** "World Cup 2022, group stage" and "World Cup 2022 final" are one competition. */
+const contest = (c: string) => c.replace(/,.*$/, '').replace(/ final\b.*$/, '');
+
 /** What is wrong with one day, given the days before it. Empty when it keeps every promise. `ok`: the memorable goals (when given, enforced from RUN_PIN_FAME_FROM). */
 export function problems(goals: Goals, day: RunPinDay, before: readonly RunPinDay[], ok?: ReadonlySet<string>): string[] {
   const out: string[] = [];
-  if (ok && day.date >= RUN_PIN_FAME_FROM) for (const s of day.goals) if (goals[s] && !ok.has(s)) out.push(`${day.date}: ${goals[s]!.scorer} (${s}) is not memorable enough`);
+  const big = day.date >= RUN_PIN_BIG_FROM;
+  if (ok && !big && day.date >= RUN_PIN_FAME_FROM) for (const s of day.goals) if (goals[s] && !ok.has(s)) out.push(`${day.date}: ${goals[s]!.scorer} (${s}) is not memorable enough`);
   const gs = day.goals.map((s) => goals[s]);
-  if (day.goals.length !== RUN_PIN_GOALS) out.push(`${day.date}: ${day.goals.length} goals`);
+  if (day.goals.length !== goalsOn(day.date)) out.push(`${day.date}: ${day.goals.length} goals`);
   if (gs.some((g) => !g)) return [...out, `${day.date}: unknown goal`];
   if (gs.some((g) => g!.date >= day.date)) out.push(`${day.date}: a goal not yet scored`);
-  if (gs.filter((g) => g!.kind === 'classic').length > RUN_PIN_CLASSICS) out.push(`${day.date}: too many classics`);
-  if (!gs.some((g) => between(g!.date, day.date) <= RUN_PIN_RECENT)) out.push(`${day.date}: nothing recent`);
+  if (big) {
+    for (const s of day.goals) if (!FAMOUS[s]) out.push(`${day.date}: ${s} is not on the famous list`);
+    if (new Set(gs.map((g) => g!.scorer)).size !== gs.length) out.push(`${day.date}: two by one player`);
+    if (new Set(gs.map((g) => contest(g!.competition))).size !== gs.length) out.push(`${day.date}: two from one competition`);
+    const rested = new Set(before.filter((d) => between(d.date, day.date) < RUN_PIN_SCORER_REST).flatMap((d) => d.goals.map((s) => goals[s]?.scorer)));
+    for (const g of gs) if (rested.has(g!.scorer)) out.push(`${day.date}: ${g!.scorer} again within ${RUN_PIN_SCORER_REST} days`);
+  }
+  if (!big && gs.filter((g) => g!.kind === 'classic').length > RUN_PIN_CLASSICS) out.push(`${day.date}: too many classics`);
+  if (!big && !gs.some((g) => between(g!.date, day.date) <= RUN_PIN_RECENT)) out.push(`${day.date}: nothing recent`);
   if (new Set(gs.map((g) => `${g!.match}|${g!.date}`)).size !== gs.length) out.push(`${day.date}: two from one match`);
   if (lazyScore(gs.map((g) => g!.at)) >= RUN_PIN_LAZY) out.push(`${day.date}: the lazy pin scores ${lazyScore(gs.map((g) => g!.at))}`);
   const gap = day.gap ?? RUN_PIN_GAP;
@@ -82,16 +108,26 @@ export function composeDay(goals: Goals, date: string, before: readonly RunPinDa
     const day = atGap(goals, date, before, gap, ok);
     if (day) return gap < RUN_PIN_GAP ? { ...day, gap } : day;
   }
-  throw new Error(`run pin: no three goals fit ${date}, even ${RUN_PIN_GAP_MIN} days apart`);
+  throw new Error(`run pin: no goals fit ${date}, even ${RUN_PIN_GAP_MIN} days apart`);
 }
 
 function atGap(goals: Goals, date: string, before: readonly RunPinDay[], gap: number, ok?: ReadonlySet<string>): RunPinDay | null {
   const rand = seeded(`run-pin:${date}`);
   const lastUsed = new Map<string, string>();
   for (const d of before) for (const s of d.goals) lastUsed.set(s, d.date);
-  const free = Object.keys(goals).filter((s) => goals[s]!.date < date && (!ok || date < RUN_PIN_FAME_FROM || ok.has(s)) && (!lastUsed.has(s) || between(lastUsed.get(s)!, date) >= gap));
+  const free = Object.keys(goals).filter((s) => goals[s]!.date < date && (!ok || date < RUN_PIN_FAME_FROM || date >= RUN_PIN_BIG_FROM || ok.has(s)) && (!lastUsed.has(s) || between(lastUsed.get(s)!, date) >= gap));
   // Never-used first, then longest unused; random within that order.
   const order = free.map((s) => ({ s, k: lastUsed.get(s) ?? '0000', r: rand() })).sort((a, b) => a.k.localeCompare(b.k) || a.r - b.r).map((x) => x.s);
+  if (date >= RUN_PIN_BIG_FROM) {
+    const big = order.filter((s) => FAMOUS[s]);
+    for (let i = 0; i < big.length; i++) {
+      for (let j = i + 1; j < big.length; j++) {
+        const day: RunPinDay = { date, goals: [big[i]!, big[j]!], ...(gap < RUN_PIN_GAP ? { gap } : {}) };
+        if (problems(goals, day, before, ok).length === 0) return day;
+      }
+    }
+    return null;
+  }
   const season = seasonStart(date);
   const anchors = [
     ...order.filter((s) => goals[s]!.date >= season),
@@ -178,6 +214,7 @@ export const RUN_CLUES: Readonly<Record<string, string>> = {
 
 /** "A shot after a dribble, in the 89th minute, to make it 1–1." to "In the 89th minute, to make it 1–1." */
 export function runLine(slug: string, g: { line: string; kind: 'classic' | 'recent' }): string {
+  if (FAMOUS[slug]) return FAMOUS[slug]!.clue;
   if (RUN_CLUES[slug]) return RUN_CLUES[slug]!;
   const cut = /^A [^,]*, (in the .*)$/i.exec(g.line);
   return cut ? cut[1]!.charAt(0).toUpperCase() + cut[1]!.slice(1) : g.line;

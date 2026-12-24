@@ -44,6 +44,8 @@ export interface GoalCard {
   competition: string;
   line: string;
   credit: Credit;
+  /** The run only: how it was hit, for a player who asks. */
+  hint?: string;
 }
 
 /** A pack as the page gets it: everything but the answers. */

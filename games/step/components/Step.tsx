@@ -258,7 +258,7 @@ export function Track({ day, run, view, chosen, hidden, reveal, medals = false, 
   );
 }
 
-type Reveal = { play: boolean; news?: CardNews; cap?: number; onDone: () => void };
+type Reveal = { play: boolean; news?: CardNews; cap?: number; onAt?: (rank: number) => void; onDone: () => void };
 
 /**
  * The gap: a silhouette to tap, the name you chose, or the pick once judged.
@@ -272,7 +272,7 @@ function Gap({ index, verdict, reveal, live, chosen, playerFirst, medals, onOpen
     return (
       <div className="step-gap step-gap--medal" aria-label={verdict.held && verdict.grade ? `${verdict.pick.name}, ${GRADE_WORD[verdict.grade]}` : undefined}>
         <StickerFace player={verdict.pick} image={undefined} ground={neutral()} className={`sticker--still ${verdict.held ? '' : 'step-gap--missed'}`} />
-        <Medal key={index} verdict={verdict} news={reveal?.news} play={reveal?.play ?? false} cap={reveal?.cap} onDone={reveal?.onDone ?? (() => {})} />
+        <Medal key={index} verdict={verdict} news={reveal?.news} play={reveal?.play ?? false} onAt={reveal?.onAt} onDone={reveal?.onDone ?? (() => {})} />
       </div>
     );
   }

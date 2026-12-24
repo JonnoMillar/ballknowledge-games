@@ -14,11 +14,11 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { addDays, extend as extendPin, memorable, MIN_AHEAD, problems as pinProblems, TOP_UP, type RunPinDay } from '../../games/pin/lib/run';
 import type { Goals } from '../../games/pin/lib/types';
-import { extend as extendMole, problems as moleProblems, type RunMoleDay } from '../../games/bluff/lib/run';
+import { extend as extendMole, knownSides, problems as moleProblems, type RunMoleDay } from '../../games/bluff/lib/run';
 import type { Side } from '../../games/bluff/lib/types';
 import { buildWorld, type Inputs } from '../../games/tunnel/lib/day';
 import { checkedPhotos } from '../../src/lib/portraits';
-import { extend as extendOrder, problems as orderProblems, type RunOrderDay } from '../../games/tunnel/lib/run';
+import { catsOf, extend as extendOrder, problems as orderProblems, type RunOrderDay } from '../../games/tunnel/lib/run';
 import { extendRun, problems as slProblems, type RunSlDay } from '../../games/season-line/lib/run';
 import type { RunBoard } from '../../games/season-line/lib/run-boards';
 import type { StoredDay } from '../../games/season-line/lib/types';
@@ -51,11 +51,12 @@ if (print) for (const d of read<RunPinDay>(PIN_RUN).filter((x) => x.date >= toda
 export const MOLE_RUN = 'games/bluff/data/run.json';
 const sides = JSON.parse(readFileSync('games/bluff/data/sides.json', 'utf8')) as Side[];
 const fame = new Map((JSON.parse(readFileSync('data/pool.json', 'utf8')) as { id: string; fame: { value: number } }[]).map((p) => [p.id, p.fame.value]));
+const knownXis = knownSides(sides, JSON.parse(readFileSync('data/player-views.json', 'utf8')) as Record<string, number>);
 const moleDays = read<RunMoleDay>(MOLE_RUN);
 if (ahead(moleDays) < MIN_AHEAD) {
-  const all = extendMole(sides, fame, moleDays, addDays(today, TOP_UP));
+  const all = extendMole(sides, fame, moleDays, addDays(today, TOP_UP), knownXis);
   const fresh = all.slice(moleDays.length);
-  const bad = fresh.flatMap((d, i) => moleProblems(sides, fame, d, all.slice(0, moleDays.length + i)));
+  const bad = fresh.flatMap((d, i) => moleProblems(sides, fame, d, all.slice(0, moleDays.length + i), knownXis));
   if (bad.length) throw new Error(`run mole schedule broke its own rules:\n${bad.join('\n')}`);
   write(MOLE_RUN, all);
   console.log(`Find the mole: ${fresh.length} new days, ${fresh[0]?.date} to ${fresh[fresh.length - 1]?.date}`);
@@ -92,7 +93,7 @@ if (ahead(orderDays) < MIN_AHEAD) {
 if (print) {
   const clubNames = JSON.parse(readFileSync('data/clubs.json', 'utf8')) as Record<string, { name: string }>;
   for (const d of read<RunOrderDay>(ORDER_RUN).filter((x) => x.date >= today)) {
-    console.log(`${d.date}  ${clubNames[d.club]?.name ?? d.club}: ${d.players.map((id, i) => `${world.byId.get(id)!.name} (${new Date(-d.values.age[i]! * 86_400_000).getUTCFullYear()}, ${d.values.height[i]} cm)`).join(' · ')}`);
+    console.log(`${d.date}  ${clubNames[d.club]?.name ?? d.club}: ${d.players.map((id, i) => `${world.byId.get(id)!.name} (${catsOf(d).map((c) => `${c} ${c === 'age' ? new Date(-d.values.age![i]! * 86_400_000).getUTCFullYear() : d.values[c]![i]}`).join(', ')})`).join(' · ')}`);
   }
 }
 

@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildWorld, type Inputs } from '../lib/day';
-import { addDays, composeDay, extend, problems, RUN_ORDER_PHOTO_FROM, RUN_ORDER_START, type RunOrderDay } from '../lib/run';
+import { CATEGORIES } from '../lib/rules';
+import { addDays, catsOf, composeDay, extend, problems, RUN_ORDER_ALL_FROM, RUN_ORDER_PHOTO_FROM, RUN_ORDER_START, type RunOrderDay } from '../lib/run';
 import { checkedPhotos } from '../../../src/lib/portraits';
 import { runOrder } from '../run/server';
-import { yearsOld } from '../components/Card';
+import { yearsOld } from '../lib/words';
 
 const json = <T,>(f: string) => JSON.parse(readFileSync(f, 'utf8')) as T;
 const world = buildWorld({
@@ -39,9 +40,17 @@ describe('the line-up schedule', () => {
     a.forEach((d, i) => expect(problems(world, d, a.slice(0, i), photos)).toEqual([]));
   });
 
+  it('brings all five categories round, two a day, never the same pair as the day before', () => {
+    const big = days.filter((d) => d.date >= RUN_ORDER_ALL_FROM);
+    expect(big.length).toBeGreaterThan(13);
+    for (let i = 0; i + 5 <= big.length; i++) expect(new Set(big.slice(i, i + 5).flatMap(catsOf)).size).toBe(CATEGORIES.length);
+    big.slice(1).forEach((d, i) => expect(catsOf(d)).not.toEqual(catsOf(big[i]!)));
+    big.forEach((d) => expect(Object.keys(d.values).sort()).toEqual([...catsOf(d)].sort()));
+  });
+
   it('refuses a day that breaks a rule', () => {
     const d = composeDay(world, RUN_ORDER_START, []);
-    expect(problems(world, { ...d, values: { ...d.values, height: d.values.height.map(() => 180) } }, [])).not.toEqual([]);
+    expect(problems(world, { ...d, values: { ...d.values, height: d.values.height!.map(() => 180) } }, [])).not.toEqual([]);
     expect(problems(world, d, [{ ...d, date: addDays(d.date, -1), club: 'none' }])).not.toEqual([]);
     expect(problems(world, { ...d, players: [d.players[0]!, ...d.players.slice(0, 4)] }, [])).not.toEqual([]);
   });
@@ -55,7 +64,7 @@ describe('the ages on the cards', () => {
     expect(yearsOld(born('2004-02-29'), '2026-02-28')).toBe(21);
   });
   it('never shows two of a day\'s five at the same age', () => {
-    days.forEach((d) => expect(new Set(d.values.age!.map((v) => yearsOld(v, d.date))).size, d.date).toBe(5));
+    days.filter((d) => d.values.age).forEach((d) => expect(new Set(d.values.age!.map((v) => yearsOld(v, d.date))).size, d.date).toBe(5));
   });
 });
 

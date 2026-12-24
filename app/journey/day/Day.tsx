@@ -26,7 +26,11 @@ export default function Day() {
   useLayoutEffect(() => {
     const el = panel.current, wrap = el?.parentElement;
     if (!el || !wrap || phone) return;
-    const fit = () => { if (el.scrollHeight > 0) setZoom(Math.min(MAX_ZOOM, wrap.clientWidth / SKIN_W, wrap.clientHeight / el.scrollHeight)); };
+    const fit = () => {
+      if (el.scrollHeight <= 0) return;
+      const z = Math.min(MAX_ZOOM, wrap.clientWidth / SKIN_W, (wrap.clientHeight - 1) / el.scrollHeight);
+      setZoom((was) => (z < was || z > was * 1.01 ? z : was));
+    };
     const ro = new ResizeObserver(fit);
     ro.observe(el); ro.observe(wrap);
     return () => ro.disconnect();

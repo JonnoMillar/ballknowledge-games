@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import famousJson from '../data/famous.json';
 import goalsJson from '../data/goals.json';
 import { isDate } from '../lib/dates';
 import { leaks } from '../lib/line';
@@ -8,10 +9,13 @@ import { fair } from '../lib/round';
 import { PACK_KINDS, type Goals, type Pack } from '../lib/types';
 
 const goals = goalsJson as unknown as Goals;
+/** The daily run's own goals: in no pack, and the run shows their clue, never the full line. */
+const FAMOUS = famousJson as Record<string, { clue: string; hint: string }>;
 const DIR = 'games/pin/data/packs';
 const packs = readdirSync(DIR)
   .filter((f) => f.endsWith('.json'))
   .map((f) => [f, JSON.parse(readFileSync(`${DIR}/${f}`, 'utf8')) as Pack] as const);
+const packed = new Set(packs.flatMap(([, p]) => p.goals));
 const SEASONAL = new Set(['round', 'month', 'season']);
 
 describe('every goal', () => {
@@ -22,13 +26,12 @@ describe('every goal', () => {
       expect(inHalf(g.at)).toBe(true);
       expect(g.xg).toBeGreaterThanOrEqual(0);
       expect(g.xg).toBeLessThanOrEqual(1);
-      expect(leaks(g.line)).toEqual([]);
+      if (packed.has(slug)) expect(leaks(g.line)).toEqual([]);
       expect(g.source.from).toBe(g.kind === 'classic' ? 'statsbomb' : 'understat');
     });
   }
-  it('is in at least one pack', () => {
-    const used = new Set(packs.flatMap(([, p]) => p.goals));
-    expect(Object.keys(goals).filter((s) => !used.has(s))).toEqual([]);
+  it('is in at least one pack, or is one of the run\'s own', () => {
+    expect(Object.keys(goals).filter((s) => !packed.has(s) && !FAMOUS[s])).toEqual([]);
   });
 });
 

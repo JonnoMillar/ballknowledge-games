@@ -5,8 +5,9 @@ import { runMole } from '../../../../games/bluff/server';
 import { judgePick as judgeRumour, loadDay as loadRumours } from '../../../../games/itk/server';
 import { inHalf, SPOT } from '../../../../games/pin/lib/pitch';
 import { boardView, judge as judgePin } from '../../../../games/pin/server';
-import { RUN_ORDER_CATS, type RunCat } from '../../../../games/tunnel/lib/run';
+import type { RunCat } from '../../../../games/tunnel/lib/run';
 import { trueOrder } from '../../../../games/tunnel/lib/rules';
+import { shown } from '../../../../games/tunnel/lib/words';
 import { runOrder } from '../../../../games/tunnel/run/server';
 import type { MoleRound, OrderRound, RumoursRound, ShotRound, Spot } from '../../../../src/lib/run/recap';
 import { RUN_TASKS, type TaskId } from '../../../../src/lib/run/tasks';
@@ -76,25 +77,25 @@ export async function moleRounds(date: string, kept: unknown): Promise<MoleRound
   }))).filter((r) => r !== null);
 }
 
-const TAB: Record<RunCat, string> = { age: 'Age', height: 'Height' };
+const TAB: Record<RunCat, string> = { age: 'Age', height: 'Height', apps: 'Apps', goals: 'Goals', clubs: 'Clubs' };
 
 /** `kept`: { lines: number[][] }, each a line of places in the walk-out order. */
 export async function orderRounds(date: string, kept: unknown): Promise<OrderRound[]> {
   const { byId } = await loadData(), lines = list(field(kept, 'lines')) ?? [];
   const blank = [0, 1, 2, 3, 4];
-  const read = lines.length ? await runOrder(date, RUN_ORDER_CATS.map((_, i) => lines[i] ?? blank)) : null;
+  const read = lines.length ? await runOrder(date, [0, 1].map((i) => lines[i] ?? blank)) : null;
   const mine = read ? lines : []; // lines that do not read are as good as not kept
-  const v = read ?? await runOrder(date, RUN_ORDER_CATS.map(() => blank));
+  const v = read ?? await runOrder(date, [blank, blank]);
   if (!v) return [];
   const faces = await Promise.all(v.players.map((p) => faceOf(byId.get(p.id), p.name)));
-  return RUN_ORDER_CATS.map((cat, i): OrderRound => {
+  return v.cats.map((cat, i): OrderRound => {
     const values = v.values[i]!, truth = trueOrder(values), line = mine[i] as number[] | undefined;
     const low = values[truth[0]!]!, range = values[truth.at(-1)!]! - low || 1;
     return {
       kind: 'order', kept: !!line, out: false, tab: TAB[cat],
       line: truth.map((p) => ({
         face: faces[p]!, size: (values[p]! - low) / range,
-        ...(cat === 'age' ? { value: String(new Date(-values[p]! * 86_400_000).getUTCFullYear()), unit: '' } : { value: String(values[p]), unit: 'cm' }),
+        ...(cat === 'age' ? { value: String(new Date(-values[p]! * 86_400_000).getUTCFullYear()), unit: '' } : (({ big, unit }) => ({ value: big, unit }))(shown(cat, values[p]!, date))),
       })),
       mine: line ? line.map((p) => truth.indexOf(p)) : null,
     };

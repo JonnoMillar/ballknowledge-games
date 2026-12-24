@@ -3,7 +3,7 @@ import goalsJson from './data/goals.json';
 import { utcToday } from './lib/dates';
 import { distance, inHalf, mirrorNote, type Spot } from './lib/pitch';
 import { isNew, shelve } from './lib/shelves';
-import { runLine, type RunPinDay } from './lib/run';
+import { FAMOUS, runLine, type RunPinDay } from './lib/run';
 import type { Answer, BoardView, Goals, Pack, PackCard, Shelf } from './lib/types';
 
 /**
@@ -46,7 +46,7 @@ export function boardView(id: string, now = new Date()): BoardView | null {
     goals: p.goals.map((slug) => {
       const g = goals[slug]!;
       // The run's line says when and why, never how or from where.
-      return { slug, scorer: g.scorer, match: g.match, date: g.date, competition: g.competition, line: isRun ? runLine(slug, g) : g.line, credit: g.source.from };
+      return { slug, scorer: g.scorer, match: g.match, date: g.date, competition: g.competition, line: isRun ? runLine(slug, g) : g.line, credit: g.source.from, ...(isRun && FAMOUS[slug] ? { hint: FAMOUS[slug]!.hint } : {}) };
     }),
   };
 }

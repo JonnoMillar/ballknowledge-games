@@ -4,21 +4,23 @@ import SearchSheet from '../../../components/SearchSheet';
 import { shortClubName } from '../../../components/ClubBadge';
 import RunClock from '../../../components/run/RunClock';
 import { recordCards, type CardNews } from '../../../src/lib/collection';
-import { GRADE_WORD } from '../../../src/lib/chain/grade';
+import { GRADE_WORD, gradeRank } from '../../../src/lib/chain/grade';
 import { localDate } from '../../../src/lib/daily';
 import { plateName } from '../../../src/lib/short-name';
-import { RUN_REVEAL_MS, type RunTaskProps } from '../../../src/lib/run/tasks';
+import type { RunTaskProps } from '../../../src/lib/run/tasks';
 import { gradeScore } from '../../../src/lib/run/score';
-import type { NameEntry } from '../../../src/lib/chain/client';
+import Ladder from '../components/Ladder';
 import { After, Track, useAlbum } from '../components/Step';
 import { NAME, STEPS } from '../lib/rules';
 import { loadRun, saveRun, type Run } from '../lib/progress';
 import type { StepDay, Verdict } from '../lib/types';
 
 /**
- * Trace the link: steps 1 and 2 of today's Steps, one shot each, under the
- * run's clock. Verdicts go to step.progress.v2, so the daily resumes at step
- * 3. The reveal is cut at RUN_REVEAL_MS. A clock that runs out asks the
+ * Trace the link: steps 1 and 2 of today's Steps under the run's clock. A
+ * name goes in as it is picked; a wrong one is struck off and you go again
+ * for as long as the clock lasts (Jonno, 2026-12-24). The first that fits
+ * is your answer. Verdicts go to step.progress.v2, so the daily resumes at step
+ * 3. A clock that runs out asks the
  * server for a miss (pick '') so the step still shows its answers.
  */
 export default function StepRunTask({ date, def, next, onDone }: RunTaskProps) {
@@ -45,7 +47,9 @@ function Steps({ day, items, clockMs, next, onDone }: { day: StepDay; items: num
   const slice = run.slice(0, items);
   const open = slice.findIndex((v) => v === null);
   const [view, setView] = useState(open === -1 ? items - 1 : open);
-  const [chosen, setChosen] = useState<NameEntry | null>(null);
+  // Who has been tried on this step and does not fit, latest last.
+  const [wrong, setWrong] = useState<{ id: string; name: string }[]>([]);
+  const [at, setAt] = useState(-1);
   const [searching, setSearching] = useState(false);
   const [pending, setPending] = useState(false);
   const [revealing, setRevealing] = useState(false);
@@ -61,21 +65,26 @@ function Steps({ day, items, clockMs, next, onDone }: { day: StepDay; items: num
   async function lock(pick: string) {
     if (pending || verdict) return;
     setPending(true);
-    const at = view;
+    const on = view;
     const res = await fetch('/api/step/pick', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ date: day.date, step: at, pick, earlier }),
+      body: JSON.stringify({ date: day.date, step: on, pick, earlier, guess: true }),
     }).then((r) => (r.ok ? (r.json() as Promise<Verdict>) : null), () => null);
     setPending(false);
     if (!res) return;
+    if (!res.held && pick !== '') {
+      navigator.vibrate?.(18);
+      setWrong((ws) => [...ws, { id: res.pick.id, name: res.pick.name }]);
+      return;
+    }
     setRun((cur) => {
-      const nextRun = cur.map((v, i) => (i === at ? res : v));
+      const nextRun = cur.map((v, i) => (i === on ? res : v));
       saveRun(day.date, nextRun);
       return nextRun;
     });
-    setChosen(null);
     setSearching(false);
+    setAt(-1);
     setRevealing(true);
     if (res.held && res.grade && res.pick.clubs) {
       const clubs = res.pick.clubs;
@@ -103,12 +112,13 @@ function Steps({ day, items, clockMs, next, onDone }: { day: StepDay; items: num
 
   return (
     <div className="step cards-grade run-task run-steps">
-      <RunClock key={`clock${view}`} ms={clockMs} running={!verdict && !pending} onEnd={() => void lock(chosen?.id ?? '')} />
+      <RunClock key={`clock${view}`} ms={clockMs} running={!verdict && !pending} onEnd={() => void lock('')} />
       <Track
-        day={shown} run={slice} view={view} chosen={chosen} hidden={revealing ? view : -1} medals
-        reveal={{ play: true, news: news ?? undefined, cap: RUN_REVEAL_MS, onDone: () => setRevealing(false) }}
+        day={shown} run={slice} view={view} chosen={null} hidden={revealing ? view : -1} medals
+        reveal={{ play: true, news: news ?? undefined, onAt: setAt, onDone: () => setRevealing(false) }}
         onOpen={() => !verdict && setSearching(true)}
       />
+      {verdict && !verdict.held ? null : <Ladder at={!verdict ? -1 : revealing ? at : gradeRank(verdict.grade!)} won={verdict?.grade ?? null} />}
       <section className="step-act" aria-live="polite">
         {verdict ? (
           revealing ? null : (
@@ -116,16 +126,11 @@ function Steps({ day, items, clockMs, next, onDone }: { day: StepDay; items: num
               <div className="step-verdict">
                 <After verdict={verdict} playerFirst={step.playerFirst} />
               </div>
-              <button type="button" className="lobby-play" onClick={() => (view < items - 1 ? setView(view + 1) : finish())}>
+              <button type="button" className="lobby-play" onClick={() => { if (view >= items - 1) return finish(); setWrong([]); setAt(-1); setView(view + 1); }}>
                 {view < items - 1 ? 'Next step' : next}
               </button>
             </>
           )
-        ) : chosen ? (
-          <>
-            <button type="button" className="lobby-play" onClick={() => void lock(chosen.id)} disabled={pending}>{pending ? 'Locking…' : 'Lock it in'}</button>
-            <button type="button" className="lobby-quiet lobby-small" onClick={() => setSearching(true)}>Change</button>
-          </>
         ) : (
           <>
             <p className="step-act__rule">
@@ -133,7 +138,7 @@ function Steps({ day, items, clockMs, next, onDone }: { day: StepDay; items: num
                 ? <>Played for one of <b>{playerName}’s</b> clubs and for <b>{clubName}</b></>
                 : <>Played for <b>{clubName}</b> and one of <b>{playerName}’s</b> clubs</>}
             </p>
-            <button type="button" className="lobby-play" onClick={() => setSearching(true)}>Name a player</button>
+            <button type="button" className="lobby-play" onClick={() => setSearching(true)}>{wrong.length ? 'Go again' : 'Name a player'}</button>
           </>
         )}
       </section>
@@ -141,11 +146,12 @@ function Steps({ day, items, clockMs, next, onDone }: { day: StepDay; items: num
         slot={searching ? view : null}
         title={`Step ${view + 1}`}
         between={step.playerFirst ? [playerName, clubName] : [clubName, playerName]}
-        current={chosen}
+        current={null}
+        wrong={wrong}
         index={index}
         taken={taken}
-        onPick={(id) => { setChosen(index?.find((e) => e.player.id === id)?.player ?? null); setSearching(false); }}
-        onRemove={() => { setChosen(null); setSearching(false); }}
+        onPick={(id) => void lock(id)}
+        onRemove={() => {}}
         onClose={() => setSearching(false)}
       />
     </div>

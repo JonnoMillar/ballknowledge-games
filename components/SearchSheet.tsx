@@ -19,7 +19,7 @@ import type { NameEntry } from '../src/lib/chain/client';
  * this component adds nothing of its own.
  */
 export default function SearchSheet({
-  slot, between, current, index, taken, onPick, onRemove, onClose, title, terse = false,
+  slot, between, current, index, taken, onPick, onRemove, onClose, title, terse = false, wrong,
 }: {
   /** The slot being filled. Null closes the sheet. */
   slot: number | null;
@@ -38,6 +38,8 @@ export default function SearchSheet({
   title?: string;
   /** The daily run: no line before a name is typed, and a short one when nobody has it. */
   terse?: boolean;
+  /** The daily run lets you guess again: who has been tried and does not fit, latest last. The sheet stays open, cleared for the next name. */
+  wrong?: readonly { id: string; name: string }[];
 }) {
   const open = slot !== null;
   const [query, setQuery] = useState('');
@@ -52,6 +54,14 @@ export default function SearchSheet({
     return () => clearTimeout(t);
   }, [open, slot]);
 
+  // A wrong guess: ready for the next one.
+  const tried = wrong?.length ?? 0;
+  useEffect(() => {
+    if (!open || tried === 0) return;
+    setQuery('');
+    input.current?.focus({ preventScroll: true });
+  }, [open, tried]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -63,7 +73,7 @@ export default function SearchSheet({
 
   if (!open) return null;
 
-  const first = results.find((p) => !taken.has(p.id));
+  const first = results.find((p) => !taken.has(p.id) && !wrong?.some((w) => w.id === p.id));
 
   return (
     <>
@@ -108,6 +118,12 @@ export default function SearchSheet({
           />
         </div>
 
+        {wrong?.length ? (
+          <ul className="finder__wrong" aria-live="assertive" aria-label="Doesn’t fit">
+            {[...wrong].reverse().map((w) => <li key={w.id}><s>{w.name}</s><b>Doesn’t fit</b></li>)}
+          </ul>
+        ) : null}
+
         <div className="finder__body">
           {query.trim() === '' ? terse ? null : (
             <p className="finder__empty">
@@ -118,7 +134,8 @@ export default function SearchSheet({
           ) : (
             <div className="finder__grid">
               {results.map((p) => {
-                const inChain = taken.has(p.id);
+                const no = wrong?.some((w) => w.id === p.id) ?? false;
+                const inChain = no || taken.has(p.id);
                 return (
                   <button
                     key={p.id}
@@ -126,11 +143,11 @@ export default function SearchSheet({
                     className="result"
                     disabled={inChain}
                     onClick={() => onPick(p.id)}
-                    aria-label={inChain ? `${p.name}, already on the board` : `Place ${p.name}`}
+                    aria-label={no ? `${p.name}, doesn’t fit` : inChain ? `${p.name}, already on the board` : `Place ${p.name}`}
                   >
                     <Sticker player={p} image={p.image} ground={neutral()} flag={false} />
                     <span className="result__name">{p.name}</span>
-                    {inChain ? <span className="result__taken">On the board</span> : null}
+                    {inChain ? <span className="result__taken">{no ? 'Doesn’t fit' : 'On the board'}</span> : null}
                   </button>
                 );
               })}
