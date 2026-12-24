@@ -12,9 +12,9 @@ export interface ClubRecord {
   name: string;
   /** Commons filename from Wikidata's P154. Present for about 1 club in 6. */
   badge?: string;
-  /** Local file under public/badges, when the cache has been fetched. */
+  /** The original's file name under public/badges, when that cache has been fetched. */
   crest?: string;
-  /** Remote thumbnail for the same crest, used when the cache is absent. */
+  /** Where our copy came from; scripts/crests/sync.ts re-makes it from here. Never sent to the browser. */
   crestUrl?: string;
   /** `commons` is freely licensed; `en` is a non-free local Wikipedia file. */
   crestSource?: 'commons' | 'en';
@@ -35,14 +35,9 @@ export interface ClubView {
   crest?: boolean;
 }
 
-/**
- * Where a club's crest is served from, cached or not.
- *
- * public/badges wins when the cache has been fetched; app/badges/[file] answers
- * with a redirect when it has not.
- */
+/** Where a club's crest is served from: our own copy (public/crests, kept by scripts/crests/sync.ts), never Wikipedia's. */
 export function crestPath(clubId: string): string {
-  return `/badges/${clubId}.png`;
+  return `/crests/${clubId}.webp`;
 }
 
 /** Narrow the on-disk record to what the browser actually needs. */

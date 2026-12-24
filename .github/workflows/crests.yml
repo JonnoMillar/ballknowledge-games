@@ -1,0 +1,42 @@
+# The club crests: the site serves its own copies (public/crests). On the 5th
+# of each month, ask Wikipedia which crest files are gone; a club with a new
+# badge gets it, everyone else keeps the copy we have. The push deploys.
+name: Crests
+
+on:
+  schedule:
+    - cron: '20 5 5 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: crests
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run crests -- --check
+      - run: npm test
+      - name: Commit new badges
+        run: |
+          if [ -z "$(git status --porcelain data/clubs.json public/crests)" ]; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/clubs.json public/crests
+          git commit -m "chore(data): new club badges"
+          git pull --rebase
+          git push

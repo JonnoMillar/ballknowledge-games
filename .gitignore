@@ -14,9 +14,8 @@ data/name-review.json
 next-env.d.ts
 tsconfig.tsbuildinfo
 
-# Club crests, cached from Wikipedia by `npm run fetch:badges`.
-# ~95 MB of PNGs and reproducible, so the URLs live in data/clubs.json instead
-# and the app falls back to them when the cache is absent.
+# The big original crest PNGs from `npm run fetch:badges` (~95 MB). The site serves its
+# own small copies, which ARE committed: public/crests, kept by scripts/crests/sync.ts.
 public/badges/
 
 # Production builds made alongside a running dev server. See next.config.ts.
