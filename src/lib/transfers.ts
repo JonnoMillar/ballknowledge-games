@@ -153,14 +153,22 @@ export const CLOSE = 0.05;
 export const TRANSFER_MIN_VIEWS = 500_000;
 export const SINCE = '2010-01-01';
 
+/** What sits beside a report value: about a deal's fee, more than it, or more than every fee we hold. */
+export type Beside = { deal: Deal; more: boolean } | 'top';
+
 /**
  * The deal to set beside a report value (£m), fixed per value: among known,
  * recent deals within NEAR, one within CLOSE beats one further away, then
  * the best-known player, then the nearer fee. With none near, the dearest
  * deal under the value, as "More than". Null below every deal.
+ *
+ * Past the dearest fee in the whole list (£142m) by more than CLOSE there is
+ * nothing like it to name: 'top'. Reports go to £200m.
  */
-export function dealFor(valueM: number, deals: readonly Deal[]): { deal: Deal; more: boolean } | null {
+export function dealFor(valueM: number, deals: readonly Deal[]): Beside | null {
   const v = valueM * 1e6;
+  const dearest = deals.reduce((m, d) => Math.max(m, d.fee), 0);
+  if (dearest > 0 && (v - dearest) / v > CLOSE) return 'top';
   const known = deals.filter((d) => d.views >= TRANSFER_MIN_VIEWS && d.date >= SINCE);
   const off = (d: Deal) => Math.abs(d.fee - v) / v;
   const near = known.filter((d) => off(d) <= NEAR)
@@ -170,6 +178,6 @@ export function dealFor(valueM: number, deals: readonly Deal[]): { deal: Deal; m
   return under[0] ? { deal: under[0], more: true } : null;
 }
 
-/** "About what Newcastle United paid for Harvey Barnes", or "More than …". */
-export const dealLine = ({ deal, more }: { deal: Deal; more: boolean }): string =>
-  `${more ? 'More than' : 'About what'} ${deal.to} paid for ${deal.player}`;
+/** "About what Newcastle United paid for Harvey Barnes", "More than …", or past them all. */
+export const dealLine = (b: Beside): string =>
+  (b === 'top' ? 'More than any transfer on our list' : `${b.more ? 'More than' : 'About what'} ${b.deal.to} paid for ${b.deal.player}`);

@@ -9,25 +9,26 @@ import { A } from './board';
  * The hero: today's assignment, a typed sheet pinned at the board's centre (memo.webp, the blank pitch sheet turned
  * upright), where the string starts and ends.
  * Before and mid-run: the day, how far you are, the one yellow button. Filed:
- * the valuation and our scale's curve. On the filing itself the figure ticks
- * up from £1.0m while the marker drifts along the curve, both slowing into
- * the result; then the ring, the standing, the real deal it compares to.
+ * the valuation, the real deal it compares to, our scale's curve and the
+ * standing. The filing itself plays on Reveal.tsx's card; until that is done
+ * (`held`) the sheet stays blank: `soft`, it was already showing the figure
+ * and fades instead.
  */
 
-export function Clipboard({ date, day, doneCount, total, streak, finished, score, reveal, onStart }: {
-  date: string; day: number; doneCount: number; total: number; streak: number; finished: boolean; score: number; reveal: number | null; onStart: () => void;
+export function Clipboard({ date, day, doneCount, total, streak, finished, score, held, soft, past, onStart }: {
+  date: string; day: number; doneCount: number; total: number; streak: number; finished: boolean; score: number; held: boolean; soft: boolean; past: boolean; onStart: () => void;
 }) {
-  const report = reveal !== null || finished;
+  const report = held || finished;
   return (
     <div className="hobj clip">
       <img className="paper" src={`${A}memo.webp`} alt="" draggable={false} />
       <img className="pin" src={`${A}pin-head.webp`} alt="" draggable={false} />
       <div className="sheet">
         <div className="in">
-          {report ? <Report key={reveal ?? 'filed'} r={reveal ?? score} animate={reveal !== null} date={date} day={day} /> : (
+          {report ? <Report r={score} held={held} soft={soft} date={date} day={day} /> : (
             <>
               <div className="eb">{date} · #{day}</div>
-              <div className="t H">Today’s assignment</div>
+              <div className="t H">{past ? 'Assignment' : 'Today’s assignment'}</div>
               <div className="s">{doneCount ? `${doneCount} of ${total} done` : `${total} games · about 6 min`}</div>
               <div className="s s2">Each game out of 100</div>
               {streak ? <div className="s s2">{streak}-day streak</div> : null}
@@ -40,48 +41,26 @@ export function Clipboard({ date, day, doneCount, total, streak, finished, score
   );
 }
 
-/** Timeline (ms): the curve draws, then the count runs COUNT with a long slow tail, then each beat after it lands. */
-const CURVE_AT = 500, COUNT_AT = 1100, COUNT = 6200, RING = 350, STAND = 1100, DEAL = 1800;
-const tail = (u: number) => 1 - Math.pow(1 - u, 3.4);
-
-function Report({ r, animate, date, day }: { r: number; animate: boolean; date: string; day: number }) {
-  const [u, setU] = useState(animate ? 0 : 1);
-  const [beat, setBeat] = useState(animate ? 0 : 3); // 1 ring, 2 standing, 3 the deal
+function Report({ r, held, soft, date, day }: { r: number; held: boolean; soft: boolean; date: string; day: number }) {
   const [deal, setDeal] = useState<string | null>(null);
-  useEffect(() => {
-    if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { setU(1); setBeat(3); return; }
-    let raf = 0;
-    const t0 = performance.now() + COUNT_AT;
-    const timers: number[] = [];
-    const tick = (now: number) => {
-      const x = Math.min(1, Math.max(0, (now - t0) / COUNT));
-      setU(x);
-      if (x < 1) raf = requestAnimationFrame(tick);
-      else [RING, STAND, DEAL].forEach((ms, k) => timers.push(window.setTimeout(() => setBeat(k + 1), ms)));
-    };
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); timers.forEach(clearTimeout); };
-  }, [animate]);
   useEffect(() => {
     fetch(`/api/run/deal?m=${Math.round(reportValue(r) * 10) / 10}`).then((x) => (x.ok ? x.json() : null)).then((d) => setDeal(d?.line ?? null), () => {});
   }, [r]);
-
-  const rt = r * tail(u);
   const top = topPercent(r);
   const best = top > 50 ? bestThisMonth(allRuns(), localDate()) : null;
   return (
-    <div className={`rep ${animate ? 'is-live' : ''}`} style={{ ['--curve-at' as string]: `${CURVE_AT}ms` }}>
+    <div className={`rep ${held ? 'is-held' : ''} ${soft ? 'is-soft' : ''}`}>
       <div className="eb">Report · {date} · #{day}</div>
       <small>Valued at</small>
-      <div className={`fig H ${beat >= 1 ? 'is-landed' : ''}`}>
-        <span className="num">{money(reportValue(rt))}</span>
+      <div className="fig H is-landed">
+        <span className="num">{money(reportValue(r))}</span>
         <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden><path pathLength={1} d="M58 4C30 1 6 9 4 27s20 30 50 29 44-12 42-29C94 9 70 2 44 6" /></svg>
       </div>
-      <div className={`tr ${beat >= 3 && deal ? 'on' : ''}`}>{deal ?? ' '}</div>
+      <div className={`tr ${deal ? 'on' : ''}`}>{deal ?? ' '}</div>
       <div className="scale">
         <small>On our scale</small>
-        <Curve r={rt} />
-        <div className={`topx ${top > 50 ? 'long' : ''} ${beat >= 2 ? 'on' : ''}`}>{top <= 50 ? `Top ${top}%` : best !== null ? `Best this month ${money(reportValue(best))}` : 'Filed'}</div>
+        <Curve r={r} />
+        <div className={`topx on ${top > 50 ? 'long' : ''}`}>{top <= 50 ? `Top ${top}%` : best !== null ? `Best this month ${money(reportValue(best))}` : 'Filed'}</div>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bandWord, bestMoment, gradeScore, markOf, money, reportValue, runScore, shareLine, topPercent } from '../../src/lib/run/score';
+import { bandWord, bestFind, bestMoment, boosts, gradeScore, markOf, money, reportValue, runScore, shareLine, topPercent } from '../../src/lib/run/score';
 import { RUN_TASKS } from '../../src/lib/run/tasks';
 import { streakOf } from '../../src/lib/run/progress';
 
@@ -10,7 +10,7 @@ describe('run score', () => {
   });
 
   it('shows as the report value in the spec table', () => {
-    const table: [number, string][] = [[0, '£1.0m'], [22, '£2.9m'], [40, '£7.0m'], [55, '£14.6m'], [60, '£18.7m'], [70, '£30.4m'], [74, '£37.0m'], [85, '£63.3m'], [100, '£131.5m']];
+    const table: [number, string][] = [[0, '£1.0m'], [22, '£1.3m'], [40, '£5.2m'], [50, '£11.8m'], [55, '£17.2m'], [60, '£24.3m'], [70, '£45.5m'], [74, '£57.2m'], [85, '£101.6m'], [95, '£161.4m'], [100, '£200.0m']];
     for (const [r, s] of table) expect(money(reportValue(r))).toBe(s);
   });
 
@@ -39,6 +39,42 @@ describe('run score', () => {
   });
 });
 
+describe('what each game added', () => {
+  const tenths = (xs: readonly number[]) => xs.reduce((a, b) => a + Math.round(b * 10), 0);
+  // A fixed pseudo-random run of marks, one decimal, zeros included.
+  let seed = 7;
+  const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const runs = Array.from({ length: 3000 }, () => Array.from({ length: 6 }, () => (rnd() < 0.1 ? 0 : Math.round(rnd() * 1000) / 10)));
+
+  it('splits the gain by mark', () => {
+    expect(boosts([74, 55, 62, 48, 70, 51])).toEqual([4.8, 3.6, 4, 3.1, 4.5, 3.3]);
+    expect(boosts([80, 80, 80, 80, 80, 80])).toEqual([13, 13, 13, 13, 13, 13]);
+  });
+
+  it('sums with the £1.0m base to the figure shown, exactly', () => {
+    for (const m of runs) expect(money((10 + tenths(boosts(m))) / 10)).toBe(money(reportValue(runScore(m))));
+  });
+
+  it('does not depend on play order, and never pays a lower mark more', () => {
+    const sorted = (xs: number[]) => [...xs].sort((a, b) => a - b);
+    let moved = 0;
+    for (const m of runs) {
+      const b = boosts(m);
+      // runScore sums floats, so a mean landing on .x5 can round either way with the order: R itself moves, not the split.
+      const back = [...m].reverse();
+      if (runScore(back) === runScore(m)) expect(sorted(boosts(back))).toEqual(sorted(b));
+      else moved++;
+      m.forEach((x, i) => m.forEach((y, j) => { if (x > y) expect(b[i]!).toBeGreaterThanOrEqual(b[j]!); }));
+      m.forEach((x, i) => { if (x === 0) expect(b[i]).toBe(0); });
+    }
+    expect(moved).toBeLessThan(runs.length / 6);
+  });
+
+  it('gives nothing for a run of zeros', () => {
+    expect(boosts([0, 0, 0, 0, 0, 0])).toEqual([0, 0, 0, 0, 0, 0]);
+  });
+});
+
 describe('best moment', () => {
   it('ranks finds by their own item, not the task average', () => {
     expect(bestMoment({ spoofed: { score: 50, find: 'spoof', findScore: 100 }, step: { score: 46, find: 'step', findScore: 92 } })).toBe('spoof');
@@ -51,18 +87,19 @@ describe('best moment', () => {
   it('names the best task plainly with no find', () => {
     expect(bestMoment({ spoofed: { score: 25 }, step: { score: 48 } })).toBe(`Best task: ${RUN_TASKS[1]!.name}`);
     expect(bestMoment({})).toBeNull();
+    expect(bestFind({ spoofed: { score: 25 }, step: { score: 48 } })).toBeNull();
   });
 });
 
 describe('share line', () => {
   it('matches the spec card', () => {
     expect(shareLine({ day: 55, archive: false, r: 74, marks: ['clean', 'clean', 'partial', 'clean', 'miss', 'clean'], streak: 12 })).toBe(
-      "Today's assignment #55\nBall knowledge: Sharp\nReport valued at £37.0m\n✅✅🔸✅❌✅\nTop 18% on our scale\n🔥 12\nfootballscouted.vercel.app",
+      "Today's assignment #55\nBall knowledge: Sharp\nReport valued at £57.2m\n✅✅🔸✅❌✅\nTop 18% on our scale\n🔥 12\nfootballscouted.vercel.app",
     );
   });
   it('drops Top X% below the top half, and the streak on an archive run', () => {
     expect(shareLine({ day: 41, archive: true, r: 30, marks: ['miss'], streak: 9 })).toBe(
-      'Assignment #41\nBall knowledge: Basic\nReport valued at £4.3m\n❌\nfootballscouted.vercel.app',
+      'Assignment #41\nBall knowledge: Basic\nReport valued at £2.3m\n❌\nfootballscouted.vercel.app',
     );
   });
 });
