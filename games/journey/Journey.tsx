@@ -158,6 +158,11 @@ export default function Journey({ tasks, kept }: {
   const labelOf = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
   const runs = allRuns(), streak = date ? streakOf(streakDates(runs), today).current : 0;
   const best = Object.values(runs).reduce<number | null>((m, r) => (r.score === undefined ? m : Math.max(m ?? 0, r.score)), null);
+  /** The seven days before this one, for the binders. The room may show a day before the first run: it has nothing to open. */
+  const week = date ? Array.from({ length: 7 }, (_, i) => addDay(date, i - 7)).filter((d) => d >= RUN_START).map((d) => {
+    const r = runs[d];
+    return { date: d, day: labelOf(d), says: r?.score !== undefined ? money(reportValue(r.score)) : Object.keys(r?.results ?? {}).length ? 'Finish' : 'Play' };
+  }) : [];
   const Task = playing !== null ? tasks[order[playing]!]! : null;
   // What the reveal and the Report are of: this day, or a sample.
   const of = preview ?? (date && finished ? { date, run, runs: allRuns(), kept: { ...run.items, ...kept(date) } } : null);
@@ -191,7 +196,7 @@ export default function Journey({ tasks, kept }: {
       ) : null}
 
       <Room ref={room} list={list} date={date} next={nextIdx} hidden={!home} stats={{ streak, best: best === null ? null : money(reportValue(best)) }} value={finished ? money(reportValue(score)) : null}
-        scores={Object.fromEntries(Object.entries(run.results).map(([id, x]) => [id, x.score]))}
+        week={week} scores={Object.fromEntries(Object.entries(run.results).map(([id, x]) => [id, x.score]))}
         onPlay={(i) => void enter(i, done(i))} onReport={() => void openReport()} />
 
       {process.env.NODE_ENV !== 'production' && !atReport ? (

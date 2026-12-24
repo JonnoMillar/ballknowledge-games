@@ -73,7 +73,13 @@
 
 .rm-lab { transform: translate(-50%, -50%); font-family: var(--b); font-weight: 800; line-height: 1; text-align: center; white-space: nowrap; color: var(--cream); pointer-events: none; }
 .rm-lab.is-ink { color: var(--rink); line-height: 1.15; }
-.rm-binders:focus-visible { outline-offset: 0; }
+.rm-binders:focus-visible, .rm-binder:focus-visible { outline-offset: 0; }
+/* Point at a binder and its day slides up out of it on a slip of paper. */
+.rm-binder .slot { position: absolute; left: 50%; bottom: 99%; width: max(calc(88 * var(--u)), 78px); height: max(calc(66 * var(--u)), 58px); transform: translateX(-50%); overflow: hidden; pointer-events: none; }
+.rm-binder .slip { position: absolute; inset: 6px 7px 0; display: grid; align-content: center; justify-items: center; gap: 5px; color: var(--rink); background: #F6F1E4 url(/journey/parts/card-stock.webp) 0 0 / 453px; border-radius: 2px 2px 0 0; box-shadow: 0 0 5px rgba(0,20,24,.55); transform: translateY(104%); transition: transform 220ms var(--ease); }
+.rm-binder i { font: 400 max(calc(21 * var(--u)), 18px)/.9 var(--hand); -webkit-text-stroke: .02em currentColor; }
+.rm-binder b { font: 900 max(calc(17 * var(--u)), 14px)/1 var(--h); }
+.rm-binder:focus-visible .slip { transform: none; }
 
 /* The desk pad, in biro. */
 .rm-pad { display: flex; flex-direction: column; justify-content: center; gap: .32em; box-sizing: border-box; padding: 0 .7em; font-family: var(--hand); line-height: 1; color: #1E3C8C; text-decoration: none; white-space: nowrap; }
@@ -113,6 +119,11 @@
 .rm-menu { position: absolute; right: 10px; top: calc(var(--head) + 6px); min-width: 200px; padding: 6px; border-radius: 8px; background: var(--cream); box-shadow: 0 14px 34px rgba(0,10,20,.55); animation: rm-drop 180ms var(--ease) both; }
 .rm-menu > * { display: flex; align-items: center; width: 100%; box-sizing: border-box; height: 46px; padding: 0 12px; border-radius: 5px; color: var(--rink); font: 800 16px/1 var(--b); text-decoration: none; }
 .rm .rm-menu > button { color: var(--rink); height: 46px; padding: 0 12px; font: 800 16px/1 var(--b); }
+.rm-menu.is-week { min-width: 232px; white-space: nowrap; }
+.rm-menu.is-week[style] { transform: translateX(-50%); animation-name: rm-rise; }
+.rm-menu.is-week > a { justify-content: space-between; gap: 18px; height: 44px; }
+.rm-menu.is-week b { font: 900 16px/1 var(--h); }
+@keyframes rm-rise { from { opacity: 0; transform: translate(-50%, 10px); } }
 @keyframes rm-drop { from { opacity: 0; transform: translateY(-8px); } }
 
 /* The shirt taken down, his card beside it. */
@@ -153,6 +164,7 @@
 }
 
 @media (hover: hover) {
+  .rm-binder:hover .slip { transform: none; }
   button.rm-mag:hover { transform: scale(1.05) rotate(-1deg); }
   .rm .rm-start:hover { filter: brightness(1.06); }
   .rm .rm-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
