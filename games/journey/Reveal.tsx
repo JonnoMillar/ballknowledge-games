@@ -14,13 +14,14 @@ import './reveal.css';
  * or reduced motion). Replay plays it from the top; a tap skips to the end.
  * What it draws is reveal-scene.ts; this is the clock, the layout and the sound.
  */
+
 /** A real deal of about this value (/api/run/deal): the club that paid, for whom, how much (£). */
 interface Beside { team: Team; player: string; fee: number; more: boolean }
 interface Run { r: number; games: readonly RevealGame[] }
 export type How = 'play' | 'settled';
 
 /** Sound: off until the player turns it on, then kept. */
-const SOUND = 'run.sound';
+const SOUND = 'run.sound.v1';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const soundOn = () => { try { return localStorage.getItem(SOUND) === 'on'; } catch { return false; } };
 

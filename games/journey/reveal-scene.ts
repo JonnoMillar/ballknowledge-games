@@ -112,11 +112,13 @@ export function buildScene(cv: HTMLCanvasElement, W: number, H: number, art: Art
   const marks = games.map((x) => x.mark), r = runScore(marks), add = boosts(marks), total = Number(reportValue(r).toFixed(1)), start = total - add.reduce((a, b) => a + b, 0);
   const T = timesFor(games.length), stops = hops(marks), said = standingOf(r);
 
-  // The hill.
-  const x0 = W * 0.03, x1 = W * 0.97, foot = H * 0.9, rise = Math.min(H * 0.43, W * 0.6), w = clamp(W / 130, 4, 6.5);
+  // The value's size and line, and the line under it for what each game adds.
+  const px = Math.min(W * 0.185, H * 0.2, 148), fy = Math.max(px * 0.72, H * 0.13), by = fy + px * 0.94, ih = clamp(H * 0.1, 44, 66), bs = ih * 0.82;
+  // The hill: as high as it goes with the scout standing on top, clear of that line.
+  const tall = clamp(Math.min(H * 0.185, W * 0.27), 64, 132), k = tall / TALL;
+  const x0 = W * 0.03, x1 = W * 0.97, foot = H * 0.9, w = clamp(W / 130, 4, 6.5), rise = Math.min(H * 0.43, W * 0.6, foot - w - tall * 1.12 - by - ih * 0.55);
   const X = (s: number) => lerp(x0, x1, (s - FROM) / (TO - FROM)), Y = (s: number) => foot - w - rise * bell(s);
   const S = (x: number) => FROM + ((x - x0) / (x1 - x0)) * (TO - FROM);
-  const tall = clamp(Math.min(H * 0.185, W * 0.27), 64, 132), k = tall / TALL;
 
   const line = sheet(W, H, dpr);
   stroke(line.g, (u) => [lerp(x0, x1, u), Y(S(lerp(x0, x1, u)))], (x1 - x0) * 1.35, w, CREAM, 1.2);
@@ -143,7 +145,7 @@ export function buildScene(cv: HTMLCanvasElement, W: number, H: number, art: Art
   tooth(hatch, art.grain);
 
   /** The value, in block letters: cream while it climbs, then coloured in gold from the left. */
-  const px = Math.min(W * 0.185, H * 0.2, 148), fy = Math.max(px * 0.72, H * 0.13), fig = sheet(W, px * 1.5, dpr);
+  const fig = sheet(W, px * 1.5, dpr);
   function figure(value: number, gold: number, pop: number) {
     const q = fig.g, text = `£${value.toFixed(1)}m`;
     q.clearRect(0, 0, fig.w, fig.h);
@@ -171,7 +173,6 @@ export function buildScene(cv: HTMLCanvasElement, W: number, H: number, art: Art
   }
 
   /** What each game added, under the value: its drawing and its money, one giving way to the next. */
-  const by = fy + px * 0.94, ih = clamp(H * 0.1, 44, 66), bs = ih * 0.82;
   function boost(n: number, t: number) {
     const from = T.hop[n]! + 40, to = T.hop[n + 1] ?? T.lock, a = Math.min(seg(t, from, 130), 1 - seg(t, to - 60, 110));
     if (a <= 0) return;
@@ -194,11 +195,12 @@ export function buildScene(cv: HTMLCanvasElement, W: number, H: number, art: Art
     const n = T.hop.filter((h) => t >= h).length - 1, prev = n > 0 ? stops[n - 1]! : FROM + 1.5;
     const u = n < 0 ? 0 : seg(t, T.hop[n]!, HOP), on = n < 0 ? prev : lerp(prev, stops[n]!, easeBoth(u) * 0.35 + u * 0.65), air = n >= 0 && u < 1;
     const won = t >= T.lock, im = won ? art.cheer : air ? art.hop : art.land;
-    const jump = air ? Math.sin(Math.PI * u) * tall * 0.5 : won ? Math.max(0, Math.sin(Math.PI * seg(t, T.lock, 380))) * tall * 0.34 : 0;
+    const room = Math.max(tall * 0.05, Y(on) - tall - by - ih * 0.55); // he never jumps into what is written over him
+    const jump = air ? Math.sin(Math.PI * u) * Math.min(tall * 0.5, room) : won ? Math.max(0, Math.sin(Math.PI * seg(t, T.lock, 380))) * tall * 0.34 : 0;
     const since = air ? 1e4 : won ? t - T.lock - 380 : n >= 0 ? t - T.land[n]! : 1e4, squash = since > 0 && since < 200 ? Math.sin((Math.PI * since) / 200) * 0.09 : 0;
     const a = seg(t, DRAWN - 260, 240);
     if (a <= 0) return on;
-    g.save(); g.globalAlpha = a; g.translate(X(on), Y(on) + w * 0.5 - jump); g.scale(k * (1 + squash), k * (1 - squash));
+    g.save(); g.globalAlpha = a; g.translate(Math.max(X(on), tall * 0.34), Y(on) + w * 0.5 - jump); g.scale(k * (1 + squash), k * (1 - squash));
     if (air) g.rotate(lerp(-0.12, 0.1, u));
     g.drawImage(im, -im.width * (won ? 0.47 : 0.5), -im.height + (air ? 0 : 3)); g.restore();
     return on;
