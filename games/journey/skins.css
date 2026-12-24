@@ -35,29 +35,52 @@
 .jy-panel--skin .lobby-quiet { min-height: 44px; padding: 0 18px; border: 2px solid var(--cream); border-radius: 10px; background: none; box-shadow: none; color: var(--cream); font: 900 16px/1 var(--h); }
 .jy-panel--skin .lobby-quiet:hover:not(:disabled) { box-shadow: none; background: rgba(251,241,221,.12); }
 
-/* The search sheet over the board is still paper: ink on it, not the board's cream. */
-.jy-panel--skin .finder { color: var(--ink); }
-.jy-panel--skin .finder__close { width: 44px; height: 44px; }
+/* The search sheet: a darker board that comes in over this one. A name is written on a chalk line; who comes back is a card. */
+.jy-panel--skin .scrim { background: rgba(1,10,26,.5); }
+.jy-panel--skin .finder { color: var(--cream); border-radius: 0; border-top: 3px solid var(--cream); box-shadow: 0 -10px 34px rgba(1,8,22,.55);
+  background: linear-gradient(rgba(2,18,42,.62), rgba(2,18,42,.62)), #042246 url(/journey/parts/board-empty.webp) 100% 60% / 1700px auto; }
+.jy-panel--skin .finder__title { font: 900 22px/1 var(--h); letter-spacing: 0; }
+.jy-panel--skin .finder__sub { margin-top: 8px; font: 500 15px/1.3 var(--b); color: var(--faint); }
+.jy-panel--skin .finder__sub b { font-weight: 800; color: var(--cream); }
+.jy-panel--skin .finder__close { width: 44px; height: 44px; margin: -8px -10px 0 0; border-radius: 8px; background: none; box-shadow: none; color: var(--cream); }
+.jy-panel--skin .finder__close:hover { background: rgba(251,241,221,.12); }
+.jy-panel--skin .finder__close:focus-visible, .jy-panel--skin .result:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+.jy-panel--skin .finder__body { scrollbar-width: thin; scrollbar-color: rgba(251,241,221,.4) transparent; }
+.jy-panel--skin .finder__search { flex: none; height: 54px; padding: 0 2px; border: 0; border-bottom: 3px solid var(--faint); border-radius: 0; background: none; color: var(--faint); }
+.jy-panel--skin .finder__search:focus-within { border-color: var(--amber); box-shadow: none; }
+.jy-panel--skin .finder__search input { font: 700 22px/1.2 var(--b); color: var(--cream); caret-color: var(--amber); }
+.jy-panel--skin .finder__search input::placeholder { font-weight: 500; color: var(--faint); }
+.jy-panel--skin .finder__empty { font: 600 16px/1.4 var(--b); color: var(--cream); }
+.jy-panel--skin .finder__grid { --sticker-w: calc((100vw - 56px) / 3); --max: 17px; align-items: start; padding-top: 20px; }
+.jy-panel--skin .finder__grid .sticker--named .sticker__photo { display: none !important; }
+.jy-panel--skin .finder__grid .sticker--named:not(.step-club) { container-type: normal; }
+.jy-panel--skin .finder__grid .sticker--named .sticker__plate { top: 0; height: auto; }
+.jy-panel--skin .finder__grid .sticker--named .sticker__name { flex: none; padding: 0; background: none; }
+.jy-panel--skin .result { gap: 9px; }
+.jy-panel--skin .result__name { min-height: 2.5em; white-space: normal; text-wrap: balance; font: 600 13px/1.25 var(--b); color: var(--cream); }
+.jy-panel--skin .result__taken { font: 600 12px/1 var(--b); color: var(--faint); }
+.jy-panel--skin .finder__foot { border-top: 2px solid var(--hair); font: 500 15px/1.3 var(--b); color: var(--cream); }
+@media (min-width: 1024px) { .jy-panel--skin .finder__grid { --sticker-w: 124px; } .jy-panel--skin .finder { border-top: 0; border-left: 3px solid var(--cream); box-shadow: -10px 0 34px rgba(1,8,22,.55); } }
 
 /* The clock: a cream line that drains. */
 .jy-panel--skin .run-clock { flex: none; align-self: center; width: 300px; height: 6px; border-radius: 3px; background: var(--hair); }
 .jy-panel--skin .run-clock__ink { background: var(--cream); }
 
 /* A name on a plate, sized from its own letters (name-fit.ts). */
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker__plate { container-type: size; }
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker__name { --em: .9; overflow: visible; white-space: normal; text-align: center; text-wrap: balance; font: 900 15px/1 var(--h); letter-spacing: 0; color: var(--ink);
+:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track, .jy-panel--skin .finder__grid) .sticker__plate { container-type: size; }
+:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track, .jy-panel--skin .finder__grid) .sticker__name { --em: .9; overflow: visible; white-space: normal; text-align: center; text-wrap: balance; font: 900 15px/1 var(--h); letter-spacing: 0; color: var(--ink);
   font-size: min(var(--max), 100cqw / (var(--len) * var(--em)), 92cqh / var(--lines)); }
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker__name.is-narrow { --em: .53; font-family: var(--font-display), Impact, sans-serif; font-weight: 800; }
+:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track, .jy-panel--skin .finder__grid) .sticker__name.is-narrow { --em: .53; font-family: var(--font-display), Impact, sans-serif; font-weight: 800; }
 /* The player: a card, his photo cut off square by its window and his name on the stock under it. */
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker:not(.step-club) { --edge: calc(var(--sticker-w) * .034); width: var(--sticker-w); height: calc(var(--sticker-w) * 1.24); aspect-ratio: auto; padding: 0; border-radius: 3px; box-shadow: var(--lift); background: var(--stock); }
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker:not(.step-club) .sticker__photo { position: absolute; left: var(--edge); right: var(--edge); top: var(--edge); width: auto; height: calc(var(--sticker-w) - 2 * var(--edge)); aspect-ratio: auto; box-sizing: border-box; border: 0; border-radius: 1px; overflow: hidden; background: var(--ground) !important; }
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker__photo :is(.sticker__half, .sticker__seam) { display: none; }
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker__photo::after { display: none; }
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker__plate { position: absolute; z-index: 2; left: var(--edge); right: var(--edge); bottom: 0; height: calc(var(--sticker-w) * .24 + var(--edge)); min-height: 0; box-sizing: border-box; padding: 0; display: grid; place-items: center; justify-content: center; background: none; border: 0; }
+:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track, .jy-panel--skin .finder__grid) .sticker:not(.step-club) { --edge: calc(var(--sticker-w) * .034); width: var(--sticker-w); height: calc(var(--sticker-w) * 1.24); aspect-ratio: auto; padding: 0; border-radius: 3px; box-shadow: var(--lift); background: var(--stock); }
+:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track, .jy-panel--skin .finder__grid) .sticker:not(.step-club) .sticker__photo { position: absolute; left: var(--edge); right: var(--edge); top: var(--edge); width: auto; height: calc(var(--sticker-w) - 2 * var(--edge)); aspect-ratio: auto; box-sizing: border-box; border: 0; border-radius: 1px; overflow: hidden; background: var(--ground) !important; }
+:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track, .jy-panel--skin .finder__grid) .sticker__photo :is(.sticker__half, .sticker__seam) { display: none; }
+:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track, .jy-panel--skin .finder__grid) .sticker__photo::after { display: none; }
+:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track, .jy-panel--skin .finder__grid) .sticker__plate { position: absolute; z-index: 2; left: var(--edge); right: var(--edge); bottom: 0; height: calc(var(--sticker-w) * .24 + var(--edge)); min-height: 0; box-sizing: border-box; padding: 0; display: grid; place-items: center; justify-content: center; background: none; border: 0; }
 /* No photo. Rumours: a name card. Trace (the pick, always): his name, written on the board. */
 .jy-skin-spoofed .itk-stage__who .sticker--named { container-type: normal; height: calc(var(--sticker-w) * .5); }
 .jy-skin-step .step-track .sticker--named:not(.step-club) { container-type: normal; background: none; box-shadow: none; }
-:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track) .sticker--named .sticker__photo { display: none; }
+:is(.jy-skin-spoofed .itk-stage__who, .jy-skin-step .step-track, .jy-panel--skin .finder__grid) .sticker--named .sticker__photo { display: none; }
 .jy-skin-spoofed .itk-stage__who .sticker--named .sticker__plate { inset: 0 var(--edge); height: auto; }
 .jy-skin-step .step-track .sticker--named:not(.step-club) .sticker__plate { left: -6%; right: -6%; top: 0; bottom: auto; height: var(--sticker-w); }
 .jy-skin-spoofed .itk-stage__who .sticker--named .sticker__name { --max: 30px; position: static; transform: none; padding: 0; background: none; }

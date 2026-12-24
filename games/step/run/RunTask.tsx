@@ -137,7 +137,7 @@ function Steps({ day, items, clockMs, next, onDone }: { day: StepDay; items: num
           </>
         )}
       </section>
-      <SearchSheet
+      <SearchSheet terse
         slot={searching ? view : null}
         title={`Step ${view + 1}`}
         between={step.playerFirst ? [playerName, clubName] : [clubName, playerName]}
