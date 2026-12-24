@@ -82,7 +82,10 @@ export default function Journey({ tasks, kept }: {
     const wrap = el.parentElement!;
     const fit = () => {
       const h = el.scrollHeight, aw = wrap.clientWidth, ah = wrap.clientHeight;
-      if (h > 0) setZoom(Math.min(MAX_ZOOM, aw / SKIN_W, ah / h));
+      if (h <= 0) return;
+      const z = Math.min(MAX_ZOOM, aw / SKIN_W, (ah - 1) / h);
+      // Text rounds differently at each zoom, so the height shifts a little: a hair more room is left alone, or two sizes chase each other for ever.
+      setZoom((was) => (z < was || z > was * 1.01 ? z : was));
     };
     const ro = new ResizeObserver(fit);
     ro.observe(el); ro.observe(wrap);
