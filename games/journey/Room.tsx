@@ -104,6 +104,9 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
   const shirt = useShirt(date);
   const now = useRef(fit);
   now.current = fit;
+  const flying = useRef(false);
+  // Gone without a flight (a filed day opened straight on its Report): out of the way at once.
+  useLayoutEffect(() => { if (hidden && !flying.current) root.current!.style.visibility = 'hidden'; }, [hidden]);
 
   useLayoutEffect(() => {
     const el = root.current!;
@@ -130,6 +133,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
     const play = async (spot: RoomSpot, out: boolean, onCover?: () => void) => {
       const el = root.current!, w = world.current!, calm = reduced(), ms = calm ? CALM_MS : FLY_MS;
       live.forEach((x) => x.cancel());
+      flying.current = true;
       el.style.visibility = 'visible';
       const { origin, near } = frames(spot), dir: PlaybackDirection = out ? 'normal' : 'reverse';
       w.style.transformOrigin = origin;
@@ -144,7 +148,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
       if (live !== mine) { clearTimeout(cover); return; } // a newer flight took over
       if (out) el.style.visibility = 'hidden';
       mine.forEach((x) => x.cancel());
-      live = [];
+      live = []; flying.current = false;
     };
     return { leave: (to, onCover) => play(to, true, onCover), arrive: (from) => play(from, false) };
   }, []);

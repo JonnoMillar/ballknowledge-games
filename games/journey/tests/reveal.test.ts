@@ -1,25 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { runScore, topPercent } from '../../../src/lib/run/score';
-import { crowd, marksFor, standingOf } from '../reveal-scene';
+import { runScore } from '../../../src/lib/run/score';
+import { FROM, hops, marksFor, placeOf, standingOf, timesFor, TO } from '../reveal-scene';
 
 const every = Array.from({ length: 201 }, (_, k) => k / 2);
 
-describe('the scale in dots', () => {
-  it('is always 100 dots, one of them you, on top of your column', () => {
+describe('the hill', () => {
+  it('takes a hop a game, always onward, and lands on your place', () => {
     for (const r of every) {
-      const dots = crowd(r), me = dots.filter((d) => d.you);
-      expect(dots).toHaveLength(100);
-      expect(me).toHaveLength(1);
-      expect(Math.max(...dots.filter((d) => d.col === me[0]!.col).map((d) => d.row))).toBe(me[0]!.row);
+      const marks = marksFor(r), at = hops(marks);
+      expect(at).toHaveLength(6);
+      expect(at.at(-1)).toBe(placeOf(runScore(marks)));
+      at.reduce((a, b) => { expect(b).toBeGreaterThanOrEqual(a); return b; }, FROM);
     }
   });
 
-  it('puts everyone ahead to the right and everyone behind level or left', () => {
-    for (const r of every) for (const d of crowd(r)) if (!d.you) expect(d.ahead).toBe(d.col > 0);
+  it('keeps every place on the hill, also for nothing and for full marks', () => {
+    for (const r of every) { expect(placeOf(r)).toBeGreaterThan(FROM); expect(placeOf(r)).toBeLessThan(TO); }
+    expect(hops([0, 0, 0, 0, 0, 0]).every(Number.isFinite)).toBe(true);
   });
 
-  it('says what Top X% says: the dots ahead are X less you, give or take one', () => {
-    for (const r of every) expect(Math.abs(crowd(r).filter((d) => d.ahead).length - (topPercent(r) - 1))).toBeLessThanOrEqual(1);
+  it('gives each hop its own time, then the lock, then the end', () => {
+    for (const n of [1, 5, 6]) {
+      const t = timesFor(n);
+      expect(t.hop).toHaveLength(n);
+      t.hop.forEach((h, k) => { expect(t.land[k]).toBeGreaterThan(h); if (k) expect(h).toBeGreaterThan(t.land[k - 1]!); });
+      expect(t.lock).toBeGreaterThan(t.land.at(-1)!);
+      expect(t.end).toBeGreaterThan(t.lock);
+    }
   });
 
   it('names the standing: Top X% in the top half, the band below it', () => {

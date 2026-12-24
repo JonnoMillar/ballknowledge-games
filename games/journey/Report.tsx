@@ -10,15 +10,13 @@ import { Board } from './report/Board';
 import './report.css';
 
 /**
- * The Report: what follows the reveal (Reveal.tsx puts it under the card on
+ * The Report: what follows the reveal (Reveal.tsx puts it under the scene on
  * a phone, beside it on a laptop). Share, the games as pictures one round at
- * a time (report/Board.tsx), your record, what is next, the archive in
- * binders. The
- * rounds come from /api/run/recap.
+ * a time (report/Board.tsx), your record, what is next, and the days
+ * before. The rounds come from /api/run/recap.
  */
 type Recap = Partial<Record<TaskId, RecapRound[]>>;
 const ARCHIVE_DAYS = 7;
-const BINDERS = ['blue', 'cream', 'red', 'yellow'];
 
 export function Report({ date, run, runs, kept, games, today }: {
   date: string; run: RunDay; runs: Record<string, RunDay>;
@@ -67,12 +65,12 @@ export function Report({ date, run, runs, kept, games, today }: {
       {past.length ? (
         <section className="rp-sec">
           <h2>Archive</h2>
-          <ul className="rp-shelf">
+          <ul className="rp-days">
             {past.map((d) => {
               const day = runs[d], done = Object.keys(day?.results ?? {}).length, n = dayNumber(d);
               return (
                 <li key={d}><a href={`?date=${d}`} title={shortDate(d)}>
-                  <span className={`rp-binder is-${BINDERS[n % BINDERS.length]}`}><b>#{n}</b><small>{new Date(`${d}T12:00`).toLocaleDateString('en-GB', { weekday: 'short' })}</small></span>
+                  <small>{new Date(`${d}T12:00`).toLocaleDateString('en-GB', { weekday: 'short' })}</small><b>{n}</b>
                   {day?.score !== undefined ? <em>{money(reportValue(day.score))}</em> : <span>{done ? 'Finish' : 'Play'}</span>}
                 </a></li>
               );

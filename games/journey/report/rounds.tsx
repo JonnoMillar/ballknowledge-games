@@ -49,7 +49,7 @@ export function Shot({ r }: { r: ShotRound }) {
           {r.pin ? <line x1={r.pin.x} y1={r.pin.y} x2={r.at.x} y2={r.at.y} /> : null}
         </svg>
         <span className={`rp-struck ${side}`} style={at(r.at)}><i /><Pic face={r.scorer} /></span>
-        {r.pin ? <span className="rp-pin" style={at(r.pin)}><img src="/journey/report/pin.webp" alt="" /></span> : null}
+        {r.pin ? <span className="rp-pin" style={at(r.pin)} /> : null}
         <span className="rp-off">{r.out ? <Mark is="out" /> : r.off !== null ? <b>{r.off.toFixed(1)} m</b> : null}</span>
       </div>
     </div>
@@ -75,7 +75,7 @@ export function Mole({ r }: { r: MoleRound }) {
               const tap = r.taps.find((t) => t.at[0] === l && t.at[1] === k), mole = l === r.at[0] && k === r.at[1];
               return (
                 <span key={k} className={mole ? `is-false ${caught ? 'is-caught' : ''}` : undefined}>
-                  <Pic face={f}>{mole ? <img className="rp-peek" src="/journey/report/mole.webp" alt="" /> : null}{tap ? <Mark is={tap.right ? 'right' : 'wrong'} /> : null}</Pic><small title={f.name}>{lastName(f.name)}</small>
+                  <Pic face={f}>{mole ? <img className="rp-peek" src="/journey/room/chalk-mole.webp" alt="" /> : null}{tap ? <Mark is={tap.right ? 'right' : 'wrong'} /> : null}</Pic><small title={f.name}>{lastName(f.name)}</small>
                 </span>
               );
             })}
@@ -95,7 +95,7 @@ export function Order({ r, tabs }: { r: OrderRound; tabs: ReactNode }) {
       <ol>
         {r.line.map((p, i) => (
           <li key={i} style={{ '--up': p.size } as CSSProperties}>
-            <Pic face={p.face} /><small title={p.face.name}>{lastName(p.face.name)}</small><span className="rp-step"><b>{p.value}</b>{p.unit ? <em>{p.unit}</em> : null}</span>
+            <Pic face={p.face} /><small title={p.face.name}>{lastName(p.face.name)}</small><span className="rp-step"><b>{p.value}</b>{p.unit ? <em>{p.unit}</em> : null}</span><i className="rp-bar" />
           </li>
         ))}
       </ol>
@@ -111,6 +111,7 @@ export function Order({ r, tabs }: { r: OrderRound; tabs: ReactNode }) {
 /** Read the season: the line running into the club's crest, the top scorer, and your goes at each question. */
 export function Season({ r }: { r: SeasonRound }) {
   const W = 340, H = 168, L = 26, R = 50, T = 14, n = r.line.length;
+  const places = [1, 5, 10, 15, r.teams];
   const nth = (k: number) => `${k}${k % 100 > 10 && k % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][k % 10] ?? 'th'}`;
   const x = (i: number) => L + (i / Math.max(1, n - 1)) * (W - L - R), y = (p: number) => T + ((p - 1) / (r.teams - 1)) * (H - T * 2);
   const d = r.line.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p).toFixed(1)}`).join(''), end = r.line.at(-1)!;
@@ -119,8 +120,9 @@ export function Season({ r }: { r: SeasonRound }) {
       <div className="rp-top"><h3>{r.club.name}</h3><b className="rp-yr">{r.label}<span>{nth(end)}</span></b></div>
       <div className="rp-chart">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`League position through the season, finishing ${end} of ${r.teams}`}>
-          {[1, 5, 10, 15, r.teams].map((p) => <g key={p}><path d={`M${L} ${y(p)}H${W - R + 6}`} /><text x={L - 7} y={y(p) + 4}>{p}</text></g>)}
-          <path d={d} className="is-edge" /><path d={d} className="is-line" style={{ stroke: r.club.colour }} />
+          <path className="is-grid" d={places.map((p) => `M${L} ${y(p).toFixed(1)}H${W - R + 6}`).join('')} />
+          {places.map((p) => <text key={p} x={L - 7} y={y(p) + 6}>{p}</text>)}
+          <path d={d} className="is-line" />
         </svg>
         <span className="rp-end" style={{ left: `${((W - R / 2) / W) * 100}%`, top: `${(Math.min(H - 34, Math.max(30, y(end))) / H) * 100}%` }}><Disc team={r.club} /></span>
       </div>

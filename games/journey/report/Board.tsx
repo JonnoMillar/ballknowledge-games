@@ -3,17 +3,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { RecapRound } from '../../../src/lib/run/recap';
 import { boosts, money, reportValue, runScore } from '../../../src/lib/run/score';
 import type { RunTaskDef, TaskId } from '../../../src/lib/run/tasks';
+import { ICON } from '../reveal-scene';
 import { Arrow } from './bits';
 import { Link } from './Link';
 import { Mole, Order, Rumours, Season, Shot } from './rounds';
 
 /**
- * The day's games as a board: a magnet a game with what it earned, and one
- * round at a time under them. The arrow, a swipe or a magnet moves it; past a
+ * The day's games as a board: the room's own chalk drawing for each game, with what it earned, and one
+ * round at a time under them. The arrow, a swipe or a drawing moves it; past a
  * game's last round comes the next game. Every page is the same size, so
  * nothing on the Report moves as it turns.
  */
-const ICON: Record<TaskId, string> = { spoofed: 'rumours', step: 'link', pin: 'shot', mole: 'mole', order: 'order', season: 'season' };
 interface Page { g: number; r: RecapRound | null; i: number; of: number }
 
 export function Board({ date, games, scores, recap, onRetry }: {
@@ -23,7 +23,7 @@ export function Board({ date, games, scores, recap, onRetry }: {
   onRetry: () => void;
 }) {
   const track = useRef<HTMLDivElement>(null), [at, setAt] = useState(0);
-  // A game with nothing to show (its answers are gone) keeps a page: its magnet still says what it earned.
+  // A game with nothing to show (its answers are gone) keeps a page: its drawing still says what it earned.
   const pages = useMemo(() => games.flatMap((game, g): Page[] => {
     const rounds = recap?.[game.id] ?? [];
     return rounds.length ? rounds.map((r, i) => ({ g, r, i, of: rounds.length })) : [{ g, r: null, i: 0, of: 1 }];
@@ -65,7 +65,7 @@ export function Board({ date, games, scores, recap, onRetry }: {
       <div className="rp-mags" role="tablist">
         {games.map((g, k) => (
           <button key={g.id} type="button" role="tab" aria-selected={k === page.g} aria-label={`${g.name}, ${Math.round(scores[k]!)} out of 100, ${money(added[k]!)}`} onClick={() => go(first(k))}>
-            <img src={`/journey/icon-${ICON[g.id]}.webp`} alt="" draggable={false} /><b>{money(added[k]!)}</b>
+            <img src={`/journey/room/chalk-${ICON[g.id]}.webp`} alt="" draggable={false} /><b>{money(added[k]!)}</b>
           </button>
         ))}
       </div>
@@ -75,7 +75,7 @@ export function Board({ date, games, scores, recap, onRetry }: {
           <div key={`${games[p.g]!.id}${p.i}`} className="rp-slide" inert={k !== at} aria-hidden={k !== at}>
             {p.r ? view(p, k) : recap === null
               ? <div className="rp-pg rp-none"><button type="button" onClick={onRetry}>Try again</button></div>
-              : <div className={`rp-pg rp-none ${recap === undefined ? 'is-loading' : ''}`}><img src={`/journey/icon-${ICON[games[p.g]!.id]}.webp`} alt="" /></div>}
+              : <div className={`rp-pg rp-none ${recap === undefined ? 'is-loading' : ''}`}><img src={`/journey/room/chalk-${ICON[games[p.g]!.id]}.webp`} alt="" /></div>}
           </div>
         ))}
       </div>

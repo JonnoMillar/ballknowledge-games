@@ -1,14 +1,13 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { decodeNames, type NameEntry, type NameRow } from '../../../src/lib/chain/client';
-import { GRADES, GRADE_WORD, type Grade } from '../../../src/lib/chain/grade';
+import { GRADE_WORD, type Grade } from '../../../src/lib/chain/grade';
 import type { PortraitImage } from '../../../src/lib/portraits';
 import type { LinkAnswer, LinkRound } from '../../../src/lib/run/recap';
 import { gradeScore, money } from '../../../src/lib/run/score';
 import { buildIndex, search, type SearchIndex } from '../../../src/lib/search/index';
 import { Arrow, Disc, lastName, Mark, Pic } from './bits';
 
-const PLAIN = '#3E639C';
 type Shown = { of: 'you' | 'obvious' | 'best' | 'try'; a: LinkAnswer };
 
 /**
@@ -30,7 +29,7 @@ export function Link({ r, date, worth, away }: { r: LinkRound; date: string; wor
   return (
     <div className="rp-pg rp-link">
       <div className="rp-trio" inert={asking}>
-        <img className="rp-bridge" src="/journey/report/bridge.webp" alt="" draggable={false} />
+        <svg className="rp-bridge" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden><path d="M2 14C30 8 62 26 74 62M198 14C170 8 138 26 126 62" /></svg>
         {ends[r.playerFirst ? 0 : 1]}{ends[r.playerFirst ? 1 : 0]}
         <span className="rp-mid" key={now ? key(now) : 'out'}>
           {now ? <Pic face={now.a.face}><Mark is={now.a.held ? 'right' : 'wrong'} /></Pic> : <span className="rp-pic is-blank"><Mark is="out" /></span>}
@@ -38,7 +37,7 @@ export function Link({ r, date, worth, away }: { r: LinkRound; date: string; wor
         </span>
       </div>
       <p className="rp-worth" aria-live="polite" inert={asking}>
-        {now?.a.grade ? <span><img src={`/journey/report/medal-${GRADES.indexOf(now.a.grade) + 1}.webp`} alt="" />{GRADE_WORD[now.a.grade]}</span> : null}
+        {now?.a.grade ? <span>{GRADE_WORD[now.a.grade]}</span> : null}
         {more !== null ? <b className={more >= 0.05 ? 'is-more' : undefined}>{more >= 0.05 ? '+' : more <= -0.05 ? '−' : ''}{money(Math.abs(more))}</b> : null}
       </p>
       <div className="rp-row6" inert={asking}>
@@ -89,7 +88,7 @@ function Ask({ date, step, onClose, onAnswer }: { date: string; step: number; on
     setBusy(null);
     // The game turns away the players it has already put on the board.
     if (!v) { setSaid(res?.status === 404 ? 'Already on the board' : 'No connection'); return; }
-    onAnswer({ id: p.id, face: { name: p.name, image: v.pick.image, ground: PLAIN }, held: v.held, grade: v.held ? v.grade : null, mark: v.held ? gradeScore(v.grade, v.depth ?? 0) : 0 });
+    onAnswer({ id: p.id, face: { name: p.name, image: v.pick.image, ground: '' }, held: v.held, grade: v.held ? v.grade : null, mark: v.held ? gradeScore(v.grade, v.depth ?? 0) : 0 });
   }
 
   return (
@@ -101,7 +100,7 @@ function Ask({ date, step, onClose, onAnswer }: { date: string; step: number; on
       </div>
       <p role="status">{said || (index && q.trim().length > 2 && !found.length ? 'Nobody by that name' : '')}</p>
       <div className="rp-found">
-        {found.map((p) => <button key={p.id} type="button" className={busy === p.id ? 'is-busy' : undefined} onClick={() => void check(p)}><Pic face={{ name: p.name, image: p.image ?? null, ground: PLAIN }} /><span>{p.name}</span><Arrow /></button>)}
+        {found.map((p) => <button key={p.id} type="button" className={busy === p.id ? 'is-busy' : undefined} onClick={() => void check(p)}><Pic face={{ name: p.name, image: p.image ?? null, ground: '' }} /><span>{p.name}</span><Arrow /></button>)}
       </div>
     </div>
   );

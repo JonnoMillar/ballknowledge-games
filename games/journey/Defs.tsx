@@ -1,15 +1,14 @@
-/** The board's shared SVG defs (one hidden SVG on the page): the biro's rough edge (journey.css) and the shot's chalk cross (skins.css). */
+/** The board's shared SVG defs (one hidden SVG on the page): chalk, and the shot's chalk cross (skins.css). */
 export default function JourneyDefs() {
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
-      <filter id="jy-rough"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.5" /></filter>
-      {/* Chalk: a wavering edge and a broken grain, for what is drawn on the navy board. In pixels; `-m` is the same in the pitch's metres. */}
-      {([['jy-chalk', 0.045, 3, 0.7], ['jy-chalk-m', 0.4, 0.32, 6]] as const).map(([id, wave, by, grain]) => (
+      {/* Chalk: a wavering edge and a broken grain, for what is drawn on the navy board. In pixels; `-m` is the same in the pitch's metres, `-s` finer, for the Report's small drawings. */}
+      {([['jy-chalk', 0.045, 3, 0.7, -3.4, 2.5], ['jy-chalk-m', 0.4, 0.32, 6, -3.4, 2.5], ['jy-chalk-s', 0.05, 2.2, 0.8, -2, 1.95]] as const).map(([id, wave, by, grain, bite, left]) => (
         <filter key={id} id={id} x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency={wave} numOctaves="2" seed="4" result="w" />
           <feDisplacementMap in="SourceGraphic" in2="w" scale={by} xChannelSelector="R" yChannelSelector="G" result="d" />
           <feTurbulence type="fractalNoise" baseFrequency={grain} numOctaves="2" seed="9" result="n" />
-          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.4 2.5" result="g" />
+          <feColorMatrix in="n" type="matrix" values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 ${bite} ${left}`} result="g" />
           <feComposite in="d" in2="g" operator="in" />
         </filter>
       ))}

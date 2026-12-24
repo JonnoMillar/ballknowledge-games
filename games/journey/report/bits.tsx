@@ -14,7 +14,7 @@ export function lastName(name: string): string {
 export function Pic({ face, className = '', children }: { face: Face; className?: string; children?: ReactNode }) {
   const kit = !face.image || face.image.fit === 'kit', club = face.image?.club;
   return (
-    <span className={`rp-pic ${className}`} style={{ '--ground': face.ground } as React.CSSProperties}>
+    <span className={`rp-pic ${className}`}>
       <span className="rp-pic__in">
         {kit ? <><i aria-hidden />{club ? <img className="rp-pic__crest" src={crestPath(club)} alt="" draggable={false} onError={(e) => { e.currentTarget.style.display = 'none'; /* a club with no crest: the figure alone */ }} /> : null}</> : <img src={face.image!.url} alt="" draggable={false} />}
       </span>
@@ -31,18 +31,19 @@ export function Crest({ team, size }: { team: Team; size: number }) {
   return <span className="rp-code" style={size ? { fontSize: size * 0.4 } : undefined}>{team.name.slice(0, 3).toUpperCase()}</span>;
 }
 
-/** A crest on its enamel ring. */
+/** A crest cut out and stuck on the board. */
 export const Disc = ({ team }: { team: Team }) => <span className="rp-disc" title={team.name}><Crest team={team} size={0} /></span>;
 
 export type Verdict = 'right' | 'wrong' | 'out';
 const SIGN: Record<Verdict, [string, string]> = {
-  right: ['Right', 'M4 8.6l2.8 2.8L12 5.4'], wrong: ['Wrong', 'M5 5l6 6M11 5l-6 6'], out: ['Out of time', 'M8 4.4V8l2.4 1.6'],
+  right: ['Right', 'M4.6 13.2C6.4 14.6 7.8 16.4 9 18.8C11.4 13.2 14.6 8.8 19.8 4.8'], wrong: ['Wrong', 'M5.4 5.6C9.6 9 14.4 13.8 18.6 18.8M18.8 5.2C14 9 9.4 13.8 5.6 18.4'], out: ['Out of time', 'M12 3.6C6.8 3.8 3.8 7.4 3.8 12S7.2 20.2 12 20.2S20.4 16.6 20.2 12S16.8 3.6 11.4 3.7M12 7.6V12.4L15.4 14.4'],
 };
 export function Mark({ is }: { is: Verdict }) {
-  return <svg className={`rp-mk is-${is}`} viewBox="0 0 16 16" role="img" aria-label={SIGN[is][0]}><path d={SIGN[is][1]} /></svg>;
+  // Chalk, over a line of the board's own navy, so it reads on a photo too.
+  return <svg className={`rp-mk is-${is}`} viewBox="0 0 24 24" role="img" aria-label={SIGN[is][0]}><path d={SIGN[is][1]} className="is-under" /><path d={SIGN[is][1]} /></svg>;
 }
 
-export const Arrow = ({ className = '' }: { className?: string }) => <svg className={`rp-arrow ${className}`} viewBox="0 0 24 24" aria-hidden><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5" /></svg>;
+export const Arrow = ({ className = '' }: { className?: string }) => <svg className={`rp-arrow ${className}`} viewBox="0 0 24 24" aria-hidden><path d="M3.6 12.4C9 11.6 14.4 11.8 20 12M13.6 5.6C15.4 8.2 17.6 10.4 20.2 12C17.4 13.6 15.2 15.8 13.4 18.6" /></svg>;
 
 /** What was false, and what was true. Struck out only if it got past you: a find has its tick, and one mark is enough. */
 export function Swap({ wrong, right, caught }: { wrong: ReactNode; right: ReactNode; caught: boolean }) {

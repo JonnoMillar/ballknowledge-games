@@ -4,20 +4,11 @@
    CSS over each game's own RunTask classes, scoped to .jy-skin-<id>. On a laptop the panel is laid out at 960 px and
    zoomed (Journey.tsx); under 600 px it is the window's own width. Cream = what you read, amber = what you press or picked. */
 
-/* The empty board behind a game (the one-game page; the room brings its own). */
+/* The empty board behind a game, the reveal and the Report. */
 .jy-board-bg { background: #042246 url(/journey/parts/board-empty.webp) 50% -26px / 100% auto no-repeat; }
 /* The window's light over what is on the board: the rays and the blind's shadow, cut from board-empty.webp, so it lines up with it. */
 .jy-light { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: url(/journey/parts/board-light.webp) 50% -26px / 100% auto no-repeat; }
-.jy:not(.jy-board-bg) .jy-light { inset: var(--bar) 0 0; background-position: 50% 0; background-size: cover; opacity: 0; transition: opacity 300ms var(--ease); }
-.jy.is-skin.is-playing:not(.jy-board-bg) .jy-light { opacity: 1; }
 .jy-board-bg .jy-bar { background: none; box-shadow: none; padding-top: 8px; }
-/* The run, until its board is the navy one: the layer that fades in over the cork as a game opens is the board. Delete this with the cork. */
-.jy.is-skin .jy-vig { background: #042246 url(/journey/parts/board-empty.webp) 50% 0 / cover no-repeat; }
-/* A phone's camera never gets close enough to bring that layer up, so it comes up when the game does. */
-@media (max-width: 599px) {
-  .jy .jy-vig { transition: opacity 300ms var(--ease); }
-  .jy.is-skin.is-playing .jy-vig { opacity: 1 !important; }
-}
 
 .jy-panel--skin {
   --navy: #042246; --cream: #FBF1DD; --amber: #F5A81C; --ink: #0B2140; --faint: rgba(251,241,221,.72); --hair: rgba(251,241,221,.2);

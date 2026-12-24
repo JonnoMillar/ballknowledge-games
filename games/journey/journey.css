@@ -1,5 +1,4 @@
-/* The daily run round the cork board (games/journey). Board CSS is scoped under .jy-scene so it never reaches the
-   real games' markup in the panel. Ported from design-drafts/brand-concepts/journey.html. */
+/* The daily run (games/journey): the frame a game, the reveal and the Report stand in, all on one navy board (skins.css). */
 /* The biro hand: Reenie Beanie self-hosted whole, with the accented letters Google's subset leaves out (public/fonts). */
 @font-face { font-family: 'Biro Hand'; src: url(/fonts/biro-hand.woff2) format('woff2'); font-display: swap; }
 /* .jy-prev: the dev preview of skins (app/journey/skins) shares the tokens. */
@@ -8,285 +7,40 @@
 .jy {
   position: fixed; inset: 0; overflow: hidden; background: var(--ink); color: var(--ink); font: 500 15px/1.4 var(--b); }
 .jy .H { font-family: var(--h); font-weight: 900; }
-.jy-vp { position: absolute; inset: var(--bar) 0 0; overflow: hidden; touch-action: none; } /* a phone drags the board itself (Journey.tsx) */
-.jy-scene { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.jy-plate { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
-/* The cork tile (generated, high-passed to grey): crisp granules over the plate's own colour and light once the camera is close. */
-.jy-cork { position: absolute; background-size: 7% auto; mix-blend-mode: soft-light; opacity: .55; pointer-events: none; }
-.jy-vig { position: absolute; inset: var(--bar) 0 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 62% 64% at 50% 55%, rgba(18,10,3,0) 64%, rgba(18,10,3,.2) 86%, rgba(18,10,3,.42) 100%); }
-.jy-thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 300ms var(--ease); }
-.jy.is-playing .jy-thread { opacity: 0; }
-.jy-thread .walk { stroke: #2E2A26; stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; }
-.jy-thread .pinhead { fill: #2E2A26; }
-
-/* Board items: plate %, the item is its own container (pieces in cqw). Only the pieces' box is hit. */
-.jy-scene .item { position: absolute; container-type: inline-size; transform: rotate(var(--r)); transform-origin: 50% 0; transition: transform 500ms var(--ease), filter 400ms var(--ease), opacity 300ms var(--ease); pointer-events: none; }
-.jy-scene .item.flat { transform: rotate(0deg); }
-.jy-scene .item .pieces { display: contents; }
-.jy-scene .hit { position: absolute; pointer-events: auto; }
-.jy-scene :is(.item.next, .item.done) .hit { cursor: pointer; }
-/* Hover only where there is a pointer that hovers: on a touch screen a tap would leave a game stuck grown. */
-@media (hover: hover) {
-  /* A finished game reopens to show how it went: hovering lifts it a little, no preview. */
-  .jy:not(.is-ingame) .jy-scene .item.done:hover { z-index: 4; transform: rotate(0deg) translateY(-6px) scale(1.03); filter: drop-shadow(0 14px 12px rgba(40,20,5,.34)); transition-duration: 260ms; }
-}
-.jy-scene .item.next { transform: rotate(0deg) translateY(-6px) scale(1.04); filter: drop-shadow(0 14px 12px rgba(40,20,5,.38)); }
-@media (hover: hover) {
-  /* Hover (hub rule): the next game lifts off its pin, straightens and grows to its fitted size; the rest dims. */
-  .jy:not(.is-ingame) .jy-scene .item:not(.done):hover { z-index: 4; transform: translate(var(--hx, 0px), var(--hy, -10px)) rotate(0deg) scale(var(--hs, 1.45)); filter: drop-shadow(0 18px 14px rgba(40,20,5,.32)); transition-duration: 260ms; }
-  .jy:not(.is-ingame) .jy-items:has(.item:not(.done):hover) .item:not(:hover), .jy:not(.is-ingame) .jy-items:has(.item:not(.done):hover) .hero { filter: brightness(.86) saturate(.85); }
-}
-.jy-scene .hero { position: absolute; transition: filter 260ms var(--ease); }
-/* The game under the panel steps back. */
-.jy.is-playing .jy-scene .item.flat { opacity: .35; }
-/* The result, written on the item in biro once the task is done. */
-/* Anchored to the pieces' bottom right corner (the hit box). */
-.jy-scene .res { position: absolute; z-index: 2; padding: .4cqw 1.2cqw; color: var(--biro); font: 800 6.5cqw/1 var(--b); white-space: nowrap; transform: translate(-100%, -70%) rotate(-1.5deg); background: rgba(251,246,234,.86); border-radius: .6cqw; animation: jy-write 620ms var(--ease) both; }
-.jy-scene .res small { font-size: .62em; font-weight: 700; opacity: .75; margin-left: .08em; }
-@keyframes jy-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-
-/* Generated pieces. */
-.jy-scene .gp { position: absolute; filter: drop-shadow(.35cqw .7cqw .6cqw rgba(40,20,5,.45)); transition: transform 650ms var(--ease); }
-.jy-scene .gpi { display: block; width: 100%; }
-.jy-scene .gw { position: absolute; overflow: hidden; display: grid; place-items: center; }
-.jy-scene .gbadge { width: 62%; height: 74%; object-fit: contain; filter: drop-shadow(0 .15cqw .2cqw rgba(0,0,0,.25)); }
-/* A club on the board: the Spoofed skin's index card (ruled, red header line), crest only. Aspect as in play (116 / 142). */
-.jy-scene .gidx { aspect-ratio: 116 / 142; border-radius: .6cqw; box-shadow: inset 0 0 0 .18cqw rgba(74,48,22,.5), inset 0 0 .8cqw .1cqw rgba(140,100,50,.3); background:
-    linear-gradient(transparent 0 25%, rgba(180,50,36,.45) 25% calc(25% + .2cqw), transparent 0) 0 0 / 100% 100% no-repeat,
-    repeating-linear-gradient(transparent 0 11.2%, rgba(35,64,142,.16) 11.2% 11.9%) 0 26% / 100% 100% no-repeat, var(--idx); }
-.jy-scene .gidx > .gbadge { position: absolute; left: 20%; top: 33%; width: 60%; height: 52%; }
-/* The hover preview's pick: the red marker cross, drawn on as in play. */
-.jy-scene .ov.mx { inset: 7% 5% 9%; width: 90%; height: 84%; mix-blend-mode: multiply; opacity: 0; clip-path: inset(0 100% 0 0); transition: opacity 120ms, clip-path 500ms var(--ease) 250ms; }
-.jy-scene .pinh { position: absolute; left: 50%; filter: drop-shadow(.2cqw .4cqw .3cqw rgba(0,0,0,.4)); }
-.jy-scene .gstr { position: absolute; transform-origin: 0 50%; filter: drop-shadow(.15cqw .4cqw .25cqw rgba(0,0,0,.35)); }
-.jy-scene .gc { transform: var(--jig); }
-.jy-scene .gtick { position: absolute; left: 88cqw; top: -3.2cqw; width: 9cqw; overflow: visible; }
-.jy-scene .gtick path { fill: none; stroke: var(--biro); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.02; transition: stroke-dashoffset 350ms var(--ease); }
-.jy-scene .gq { transition: transform 500ms var(--ease); }
-.jy-scene .ov { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; }
-.jy-scene .ov .biro { stroke: var(--biro); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.02; }
-.jy-scene .ov.tp .biro { stroke-width: 14; transition: stroke-dashoffset 600ms var(--ease); }
-.jy-scene .ov.tp .x { transition-delay: 500ms; }
-.jy-scene .pdrop { position: absolute; left: 44.93%; top: 15.56%; width: 6.5%; margin-left: -3.25%; opacity: 0; transform: translateY(-40%); transform-origin: 50% 100%; filter: drop-shadow(.25cqw .5cqw .3cqw rgba(0,0,0,.4)); }
-/* Pitch Pin's sheet: the half drawn to scale in metres (board.ts pitchLines), in the art's olive print. */
-.jy-scene .ov .pl { fill: none; stroke: #8d8056; stroke-width: .42; }
-.jy-scene .ov .pl .dot { fill: #8d8056; stroke: none; }
-.jy-scene .ov .rg { stroke: var(--ink); stroke-width: 4; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.3); transition: opacity 120ms, transform 1ms 120ms; }
-.jy-scene .ov .rg.hl { fill: var(--biro); fill-opacity: .2; stroke: var(--biro); stroke-width: 7; }
-.jy-scene .ov .spot { stroke: var(--biro); stroke-width: 6; stroke-linecap: round; opacity: 0; transition: opacity 120ms; }
-.jy-scene .sl { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.jy-scene .sl .grid { fill: none; stroke: #8ea1b3; stroke-opacity: .8; stroke-width: 1.6; }
-.jy-scene .sl .band { fill: rgba(60,50,40,.08); }
-.jy-scene .sl polyline { fill: none; stroke: var(--biro); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 0; }
-.jy-scene .sl circle { fill: var(--ink); }
-.jy-scene .sl text { fill: var(--paper); font: 900 20px/1 var(--h); text-anchor: middle; }
-@keyframes jy-sl-draw { from { stroke-dashoffset: 1.02; } to { stroke-dashoffset: 0; } }
-
-/* Hover previews: how each game is played, on its own pieces. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .jy:not(.is-ingame) .item:not(.done):hover .gc { transform: translateX(var(--sx)); }
-  .jy:not(.is-ingame) .item:not(.done):hover .gtick path { stroke-dashoffset: 0; transition-delay: 700ms; }
-  .jy:not(.is-ingame) .item:not(.done):hover .gq { transform: translateY(-2cqw) rotate(-3deg) scale(1.04); }
-  .jy:not(.is-ingame) .item:not(.done):hover .ov.tp .biro { stroke-dashoffset: 0; }
-  .jy:not(.is-ingame) .item:not(.done):hover .ov.mx { opacity: 1; clip-path: inset(0 0 0 0); transition-delay: 250ms; }
-  .jy:not(.is-ingame) .item:not(.done):hover .pdrop { opacity: 1; transform: none; animation: jy-pinpush 380ms cubic-bezier(.3,0,.3,1); }
-  .jy:not(.is-ingame) .item:not(.done):hover .ov .rg { opacity: .75; transform: none; transition: opacity 120ms var(--d), transform 260ms cubic-bezier(.3,1.5,.5,1) var(--d); }
-  .jy:not(.is-ingame) .item:not(.done):hover .ov .rg.hl { opacity: 1; }
-  .jy:not(.is-ingame) .item:not(.done):hover .ov .spot { opacity: 1; transition-delay: 600ms; }
-  .jy:not(.is-ingame) .item:not(.done):hover .sl polyline { animation: jy-sl-draw 1.4s var(--ease) 150ms both; }
-}
-@keyframes jy-pinpush { 0% { opacity: 0; transform: translateY(-40%); } 50% { opacity: 1; transform: none; } 68% { transform: translateY(2.5%) scaleY(.92); } 100% { transform: none; } }
-
-/* Today's assignment: a typed sheet pinned to the cork (memo.webp, 755 x 975), the report written on the same sheet. */
-.jy-scene .hobj { position: absolute; inset: 0; container-type: inline-size; color: var(--ink); transform: rotate(-.8deg); }
-.jy-scene .clip > .paper { display: block; width: 100%; filter: drop-shadow(0 6px 7px rgba(40,20,5,.38)); }
-.jy-scene .clip > .pin { position: absolute; z-index: 2; left: 50%; top: -2.2cqw; width: 9cqw; margin-left: -4.5cqw; filter: drop-shadow(.3cqw .6cqw .4cqw rgba(0,0,0,.4)); }
-.jy-scene .clip .sheet { position: absolute; inset: 0; }
-.jy-scene .clip .in { position: absolute; inset: 0; padding: 12cqw 9cqw 9cqw; display: flex; flex-direction: column; }
-.jy-scene .clip .eb { font: 800 3.6cqw/1 var(--b); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-.jy-scene .clip .t { margin-top: 4cqw; font-size: 11cqw; line-height: .92; }
-.jy-scene .clip .s { margin-top: 4.4cqw; font: 500 4.8cqw/1.2 var(--b); color: var(--muted); }
-.jy-scene .clip .s2 { margin-top: 1.6cqw; }
-.jy-scene .clip small { display: block; margin-top: 3.4cqw; font: 800 3.6cqw/1 var(--b); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-/* Start pulls the eye: the biggest thing on the sheet, a slow sheen now and then (none with reduced motion). */
-.jy-scene .clip .go { position: relative; overflow: hidden; margin-top: auto; align-self: stretch; font: 900 8.4cqw/1 var(--h); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--att); border: 0; border-radius: 2.2cqw; padding: 6.2cqw 4cqw 5.4cqw; cursor: pointer; box-shadow: 0 2.2cqw 0 var(--att-deep), 0 3.4cqw 5cqw rgba(40,20,5,.35); transition: transform 160ms var(--ease); }
-@media (hover: hover) { .jy-scene .clip .go:hover { transform: translateY(-.8cqw); } }
-.jy-scene .clip .go:active { transform: translateY(1cqw); box-shadow: 0 .6cqw 0 var(--att-deep); }
-.jy-scene .clip .go::after { content: ''; position: absolute; inset: -10% auto -10% 0; width: 38%; background: linear-gradient(100deg, transparent, rgba(255,250,235,.7) 50%, transparent); transform: translateX(-120%) skewX(-18deg); animation: jy-sheen 4.2s 1.2s ease-in-out infinite; }
-@keyframes jy-sheen { 0%, 62% { transform: translateX(-120%) skewX(-18deg); } 90%, 100% { transform: translateX(330%) skewX(-18deg); } }
-
-/* The report on the sheet: the valuation ringed in biro, our scale's curve in ink, the marker in biro. */
-.jy-scene .rep { display: flex; flex-direction: column; height: 100%; }
-.jy-scene .rep .fig { position: relative; display: inline-block; align-self: flex-start; margin-top: 2.4cqw; font-size: 13.5cqw; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; transition: transform 380ms cubic-bezier(.3,1.6,.5,1); }
-.jy-scene .rep .fig.is-landed { animation: jy-land 520ms cubic-bezier(.3,1.6,.5,1); }
-@keyframes jy-land { 0% { transform: scale(1); } 35% { transform: scale(1.09); } 100% { transform: scale(1); } }
-.jy-scene .rep .fig svg { position: absolute; left: -7%; top: -10%; width: 114%; height: 124%; overflow: visible; }
-.jy-scene .rep .fig path { stroke: var(--biro); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.02; transition: stroke-dashoffset 700ms var(--ease); }
-.jy-scene .rep .fig.is-landed path { stroke-dashoffset: 0; }
-.jy-scene .rep .tr { margin-top: 3cqw; min-height: 9cqw; font: 500 3.4cqw/1.25 var(--b); opacity: 0; transform: translateY(1cqw); transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
-.jy-scene .rep .tr.on { opacity: .85; transform: none; }
-.jy-scene .rep .scale { margin-top: auto; padding-top: 5cqw; border-top: .3cqw solid rgba(27,34,48,.18); display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.jy-scene .rep .scale small { margin-top: 0; }
-.jy-scene .rep .curve { display: block; width: 100%; flex: 1; min-height: 22cqw; margin-top: 3cqw; overflow: visible; }
-.jy-scene .curve .area { fill: var(--ink); fill-opacity: .07; }
-.jy-scene .curve .line { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.jy-scene .rep.is-live .curve .line { stroke-dasharray: 1 2; stroke-dashoffset: 1.02; animation: jy-draw 600ms var(--curve-at) var(--ease) forwards; }
-.jy-scene .curve .base { stroke: var(--ink); stroke-opacity: .35; vector-effect: non-scaling-stroke; }
-.jy-scene .curve .mk { stroke: var(--biro); stroke-width: 2.4; vector-effect: non-scaling-stroke; }
-.jy-scene .curve .dot { fill: var(--biro); }
-@keyframes jy-draw { to { stroke-dashoffset: 0; } }
-.jy-scene .rep .topx { margin-top: 2.6cqw; font: 900 7.4cqw/1 var(--h); opacity: 0; transform: translateY(1.4cqw); transition: opacity 450ms var(--ease), transform 450ms cubic-bezier(.3,1.5,.5,1); }
-.jy-scene .rep .topx.on { opacity: 1; transform: none; }
-.jy-scene .rep .topx.long { font: 800 4.4cqw/1.2 var(--b); }
-
-/* The bobblehead (plate %: the wall patch and the head cut from the plate, scripts in the journey HANDOFF). The head nods on its spring
-   when you point at it, and now and then on its own. */
-.jy-bob { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.jy-bob .wall { position: absolute; left: 29.3527%; top: 54.8684%; width: 4.6875%; height: 7.7632%; }
-.jy-bob .head { position: absolute; left: 29.5015%; top: 55.0658%; width: 4.3527%; height: 7.3684%; transform-origin: 50% 96%; animation: jy-nod 1.7s cubic-bezier(.3,.6,.4,1) 2.5s 1, jy-idle 11s linear 6s infinite; }
-.jy-bob .hit { position: absolute; left: 29.2%; top: 54.5%; width: 5%; height: 21%; pointer-events: auto; cursor: pointer; }
-.jy-bob:has(.hit:hover) .head { animation: jy-nod 1.7s cubic-bezier(.3,.6,.4,1); }
-@keyframes jy-nod { 0% { transform: rotate(0); } 12% { transform: rotate(7deg); } 28% { transform: rotate(-5.5deg); } 44% { transform: rotate(4deg); } 60% { transform: rotate(-2.6deg); } 76% { transform: rotate(1.4deg); } 90% { transform: rotate(-.6deg); } 100% { transform: rotate(0); } }
-@keyframes jy-idle { 0%, 84% { transform: rotate(0); } 86% { transform: rotate(4deg); } 89% { transform: rotate(-3deg); } 92% { transform: rotate(2deg); } 95% { transform: rotate(-1deg); } 98%, 100% { transform: rotate(0); } }
-@media (prefers-reduced-motion: reduce) { .jy-bob .head { animation: none !important; } }
-
-/* The shirt over the chair (plate %, games/journey/Shirt.tsx): today's name across its back in kit lettering, gold on
-   the stripes; pick it up and it lifts into a close-up beside his file card. */
-.jy-shirt { position: absolute; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; transition: filter 260ms var(--ease); }
-.jy-shirt .back, .jy-shirt-up .back { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.jy-shirt .back text, .jy-shirt-up .back text { fill: #EBC35A; font-family: var(--font-display), 'Big Shoulders', Impact, sans-serif; font-weight: 800; letter-spacing: .04em;
-  paint-order: stroke; stroke: rgba(40,14,30,.45); stroke-width: 1.4px; }
-.jy-shirt .back { opacity: .92; mix-blend-mode: hard-light; }
-@media (hover: hover) { .jy:not(.is-ingame) .jy-shirt:hover { filter: brightness(1.08) drop-shadow(0 0 .6vw rgba(255,240,200,.5)); } }
-.jy.is-ingame .jy-shirt { pointer-events: none; }
-.jy-shirt-up { position: absolute; inset: var(--bar) 0 0; z-index: 8; display: flex; align-items: center; justify-content: center; gap: 4vw; padding: 3vh 4vw;
-  background: rgba(20,12,4,.55); animation: jy-fade 300ms var(--ease) both; cursor: zoom-out; }
-@keyframes jy-fade { from { background: rgba(20,12,4,0); } }
-.jy-shirt-up .held { position: relative; width: min(32vw, 52vh); aspect-ratio: 317 / 387; transform: rotate(-3deg); filter: drop-shadow(0 18px 24px rgba(0,0,0,.45)); }
-.jy-shirt-up .held img { display: block; width: 100%; }
-.jy-shirt-up .file { position: relative; width: min(380px, 34vw); max-height: 100%; overflow: auto; padding: 26px 26px 20px; border-radius: 6px; background: var(--idx); color: var(--ink); cursor: default;
-  box-shadow: inset 0 0 0 1.5px rgba(74,48,22,.5), inset 0 0 7px 1px rgba(140,100,50,.3), 0 14px 30px rgba(0,0,0,.4); transform: rotate(1.2deg); animation: jy-file 520ms var(--ease) 260ms both; }
-@keyframes jy-file { from { opacity: 0; transform: translateY(16px) rotate(1.2deg); } }
-.jy-shirt-up .file .crest { position: absolute; right: 18px; top: 16px; width: 44px; height: 44px; object-fit: contain; }
-.jy-shirt-up .file h2 { margin: 0 56px 0 0; font-size: 34px; line-height: .95; }
-.jy-shirt-up .file .who { margin: 8px 0 0; font: 600 14px/1.2 var(--b); color: var(--muted); }
-.jy-shirt-up .file .barca { margin: 16px 0 14px; padding: 10px 0; border-block: 1.5px solid rgba(27,34,48,.15); font: 400 30px/1 var(--hand); color: var(--biro); }
-.jy-shirt-up .file .barca b { font-weight: 400; font-size: 40px; }
-.jy-shirt-up .file .barca span { display: block; margin-top: 6px; font-size: 24px; color: var(--muted); }
-.jy-shirt-up .file .clubs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.jy-shirt-up .file .clubs li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; font: 600 14px/1.2 var(--b); }
-.jy-shirt-up .file .clubs li.is-barca { font-weight: 800; }
-.jy-shirt-up .file .clubs img { width: 22px; height: 22px; object-fit: contain; }
-.jy-shirt-up .file .clubs em { font: 400 22px/1 var(--hand); color: var(--biro); font-style: normal; }
-.jy-shirt-up .file .put { margin-top: 18px; width: 100%; padding: 12px; border: 0; border-radius: 6px; background: var(--ink); color: var(--paper); font: 900 15px/1 var(--h); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .jy-shirt-up, .jy-shirt-up .file { animation: none; } }
-
-/* Keepsakes on the cork: flat set dressing under the games, never lifting or lit on hover. */
-.jy-keep { position: absolute; z-index: 0; transform: rotate(var(--r)); pointer-events: none; filter: drop-shadow(.15vw .3vw .25vw rgba(60,30,8,.35)); }
-.jy-keep > img:first-child { display: block; width: 100%; height: 100%; object-fit: contain; }
-.jy-keep .pin { position: absolute; left: 50%; top: -6%; transform: translateX(-50%); filter: drop-shadow(.1vw .25vw .15vw rgba(0,0,0,.4)); }
-
-/* Steam off the mug (rim at plate 38.5%, 64.4%): three drawn wisps rising and fading in turn. */
-.jy-steam { position: absolute; left: 37.55%; top: 57.6%; width: 2%; height: 7%; z-index: 1; overflow: visible; pointer-events: none; }
-.jy-steam path { fill: none; stroke-linecap: round; }
-.jy-steam .o { stroke: rgba(120,72,30,.28); stroke-width: 4; }
-.jy-steam .w { stroke: rgba(255,255,255,.95); stroke-width: 2.4; }
-.jy-steam g { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: jy-steam 4.6s ease-out infinite; }
-.jy-steam g:nth-child(2) { animation-delay: 1.5s; }
-.jy-steam g:nth-child(3) { animation-delay: 3s; }
-@keyframes jy-steam { 0% { opacity: 0; transform: translateY(18%) scaleY(.5); } 30% { opacity: .85; } 100% { opacity: 0; transform: translateY(-22%) scaleY(1.05); } }
-@media (prefers-reduced-motion: reduce) { .jy-steam { display: none; } }
-
-/* The window's sky (plate x 1.86-12.80%, y 26.18-34.47%): clouds cross it on a slow loop, masked to the sky's own pixels. */
-.jy-sky { position: absolute; left: 1.8601%; top: 26.1842%; width: 10.9375%; height: 8.2895%; z-index: 1; overflow: hidden; pointer-events: none;
-  -webkit-mask: url(/journey/sky-mask.png) 0 0 / 100% 100%; mask: url(/journey/sky-mask.png) 0 0 / 100% 100%; }
-.jy-sky .c { position: absolute; inset: 0; transform: translateX(var(--x)); animation: jy-drift linear infinite; will-change: transform; }
-.jy-sky img { position: absolute; left: 0; display: block; opacity: .92; }
-@keyframes jy-drift { from { transform: translateX(-50%); } to { transform: translateX(100%); } }
-@media (prefers-reduced-motion: reduce) { .jy-sky .c { animation: none; } }
-
-/* The stopwatch's LCD (plate x 67.32-69.54%, y 29.67-31.93%): the time to the next daily, seconds on hover. */
-.jy-watch { position: absolute; left: 67.32%; top: 29.67%; width: 2.22%; height: 2.26%; z-index: 2; display: grid; place-items: center; cursor: default; transition: transform 260ms var(--ease); transform-origin: 50% 60%; }
-.jy-watch::before { content: ''; position: absolute; inset: -140% -60% -200%; }
-.jy-watch span { font: 800 17px/1 var(--b); font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: rgba(27,34,48,.82); white-space: nowrap; }
-.jy-watch i { font-style: normal; animation: jy-blink 1s steps(1) infinite; }
-.jy-watch em { display: none; font-style: normal; }
-@keyframes jy-blink { 50% { opacity: 0; } }
-@media (hover: hover) { .jy-watch:hover { transform: scale(2.2); } .jy-watch:hover em { display: inline; } .jy-watch:hover span { font-size: 13px; } }
-.jy.is-ingame .jy-watch { opacity: 0; transition: opacity 300ms var(--ease); }
-
-/* The site's bar (as the hub's): the wordmark, the game being played and its rule, Board (or All games) on the right. */
+/* The site's bar over the board: the game's name and pips (GameHead), or the wordmark, and the way back. */
 .jy-bar { position: absolute; left: 0; right: 0; top: 0; z-index: 6; height: var(--bar); box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; gap: 28px; background: var(--ink); color: var(--paper); box-shadow: 0 2px 10px rgba(0,0,0,.25); }
 .jy-wm { font-size: 28px; color: var(--paper); text-decoration: none; flex: none; }
-.jy-note { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-left: 24px; border-left: 1.5px solid rgba(251,246,234,.22); animation: jy-drop 260ms var(--ease) both; }
-@keyframes jy-drop { from { opacity: 0; transform: translateY(-6px); } }
-.jy-eb { font: 800 11px/1 var(--b); letter-spacing: .14em; text-transform: uppercase; color: rgba(251,246,234,.65); }
-.jy-rule { font: 700 16px/1.15 var(--b); color: var(--paper); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jy-bar nav { margin-left: auto; display: flex; gap: 10px; flex: none; }
 .jy-board { background: var(--paper); color: var(--ink); font: 800 12px/1 var(--b); letter-spacing: .08em; text-transform: uppercase; padding: .8em 1em; border: 0; border-radius: 5px; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .jy-board:hover { background: #fff; }
 
-/* The game: the real RunTask on a paper sheet pinned over its pieces. */
+/* The game: the real RunTask, drawn on the board. The next one comes along the board from the right as the last goes off to the left. */
 .jy-panel-wrap { position: absolute; inset: calc(var(--bar) + 18px) 16px 16px; z-index: 3; display: grid; place-items: center; pointer-events: none; }
 /* The search sheet (fixed, full window) opens over the HUD; an arrived panel holds no transform, so it is not its containing block. */
 .jy-panel-wrap:has(.finder) { z-index: 7; }
 .jy-panel--skin :is(.scrim, .finder) { zoom: calc(1 / var(--z, 1)); }
-.jy-panel { position: relative; pointer-events: auto; width: min(1040px, 100%); max-height: 100%; overflow: auto; background: var(--paper); border-radius: 10px; padding: 26px 26px 22px; box-shadow: 0 2px 0 rgba(40,20,5,.12), 0 22px 50px rgba(20,10,0,.45); animation: jy-arrive 420ms var(--ease) backwards; }
-.jy-panel.is-leaving { animation: jy-leave 360ms cubic-bezier(.5,0,.75,0) both; }
-@keyframes jy-arrive { from { opacity: 0; transform: translateY(14px) scale(.96); } }
-@keyframes jy-leave { to { opacity: 0; transform: translateY(-10px) scale(.97); } }
-.jy-panel__pin { position: absolute; left: 50%; top: -6px; width: 30px; margin-left: -15px; filter: drop-shadow(1px 3px 2px rgba(0,0,0,.4)); }
+.jy-panel { position: relative; pointer-events: auto; }
+.jy-panel.is-along { animation: jy-arrive 520ms cubic-bezier(.16,.84,.3,1) backwards; }
+.jy-panel.is-leaving { animation: jy-leave 360ms cubic-bezier(.6,0,.9,.5) both; pointer-events: none; }
+@keyframes jy-arrive { from { transform: translateX(calc(105vw / var(--z, 1))); } }
+@keyframes jy-leave { to { transform: translateX(calc(-105vw / var(--z, 1))); } }
 
 .jy-dev { position: absolute; left: 12px; bottom: 12px; z-index: 6; display: flex; gap: 5px; padding: 6px; background: var(--ink); border-radius: 8px; }
 .jy-dev button { font: 700 12px/1 var(--b); color: var(--ink); background: var(--paper); border: 0; border-radius: 5px; padding: 8px 9px; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
-  .jy-scene .item, .jy-scene .res, .jy-panel, .jy-note { transition-duration: 1ms !important; animation-duration: 1ms !important; }
-  .jy-scene .clip .go::after { display: none; }
+  .jy-panel.is-along { animation: jy-fade 200ms ease-out backwards; }
+  .jy-panel.is-leaving { animation: jy-fade 200ms ease-in reverse both; }
 }
+@keyframes jy-fade { from { opacity: 0; } }
 
-/* ---------- Skins: a game played on its own pieces, not on the paper sheet ----------
-   CSS over the game's own RunTask classes, scoped to .jy-skin-<id>. The board item gives way (fades) to the live pieces;
-   the panel is laid out at SKIN_W and zoomed to fit (Journey.tsx). Ink = what you act on, cream = what you read. */
-/* The cork's close-in grain (Journey.tsx): not on the navy board. */
-.jy-grain { display: none; }
-/* Close in, a neighbour's biro result can peek out under the live pieces: hidden while a skinned game plays. */
-.jy.is-skin .jy-scene .item:not(.flat) .res { opacity: 0; transition: opacity 300ms var(--ease); }
-.jy-panel--skin { background: none; box-shadow: none; padding: 18px 0 0; max-height: none; overflow: visible; border-radius: 0; }
-.jy.is-playing .jy-scene .item.flat.skinned { opacity: 0; }
-/* The skins themselves, on the navy board: skins.css. */
-
-/* Find the mole's piece on the board: the team photo lifts off its pin (board.ts cover). */
-.jy-scene .cover { position: absolute; left: 0; top: 0; width: 100%; transform: perspective(1600px) rotateX(0deg); transform-origin: 50% 1.5%; backface-visibility: hidden; transition: transform 850ms cubic-bezier(.55,0,.35,1); }
-.jy-scene .cover > img { display: block; width: 100%; }
-.jy.is-playing .jy-scene .item.flat .cover { transform: perspective(1600px) rotateX(178deg); }
-/* The lift plays before the written sheet arrives over it. */
-.jy.is-playing .jy-scene .item.flat.skinned[data-id="mole"] { transition: transform 500ms var(--ease), filter 400ms var(--ease), opacity 300ms var(--ease) 900ms; }
-.jy-panel.jy-skin-mole:not(.is-leaving) { animation-delay: 750ms; }
-
-/* ---------- Phone (held upright, under 600 px): the board pans (Journey.tsx), the bar tightens, and each skin lays out
-   at the window's own width, unzoomed, its pieces stacked; the panel scrolls when a game runs long. ---------- */
+/* ---------- Phone (held upright, under 600 px): the bar tightens, and each skin lays out at the window's own width,
+   unzoomed, its pieces stacked; the panel scrolls when a game runs long. ---------- */
 @media (max-width: 599px) {
   .jy-bar { padding: 0 12px 0 14px; gap: 12px; }
-  .jy-wm { font-size: 22px; max-width: 240px; overflow: hidden; transition: max-width 320ms var(--ease), opacity 220ms var(--ease); }
-  /* In a game the wordmark steps aside for the game and its rule (Board is the way home). */
-  .jy.is-ingame .jy-wm { max-width: 0; opacity: 0; }
-  .jy.is-ingame .jy-bar { gap: 0; }
-  .jy-note { padding-left: 0; border-left: 0; gap: 3px; }
-  .jy-eb { font-size: 10px; }
-  .jy-rule { font-size: 13px; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .jy-wm { font-size: 22px; }
   .jy-bar nav { padding-left: 10px; }
   .jy-board { font-size: 11px; padding: .85em .9em; }
-
-  .jy-panel-wrap { inset: var(--bar) 0 0; display: block; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; padding: 14px 10px 28px; }
-  .jy-panel { width: 100%; max-height: none; overflow: visible; padding: 20px 14px 18px; box-sizing: border-box; }
-  .jy-panel--skin { padding: 16px 0 0; }
-  /* Close in, the board's other pieces would sit under the stacked game and read as part of it: they step out while it plays. */
-  .jy-scene .hero { transition: filter 260ms var(--ease), opacity 300ms var(--ease); }
-  .jy-keep { transition: opacity 300ms var(--ease); }
-  .jy.is-playing .jy-scene :is(.item:not(.flat), .jy-keep, .hero) { opacity: 0; }
-  /* The shirt picked up: held above its file card, the card scrolls if the career runs long. */
-  .jy-shirt-up { flex-direction: column; justify-content: flex-start; gap: 18px; padding: 20px 16px; overflow-y: auto; }
-  .jy-shirt-up .held { flex: none; width: min(46vw, 30vh); }
-  .jy-shirt-up .file { flex: none; width: 100%; max-width: 380px; max-height: none; overflow: visible; box-sizing: border-box; padding: 20px 20px 16px; }
+  .jy-panel-wrap { inset: var(--bar) 0 0; display: block; overflow: hidden auto; overscroll-behavior: contain; pointer-events: auto; padding: 14px 10px 28px; }
+  .jy-panel { width: 100%; box-sizing: border-box; }
 }
