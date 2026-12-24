@@ -227,7 +227,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
 
         {shirtUp && shirt ? (
           <button type="button" className={`rm-shirt ${story && story !== 'menu' ? 'is-up' : ''}`} style={box(a.shirt[0], a.shirt[1], a.shirt[2], a.shirt[2])}
-            onClick={(e) => openShirt(e.currentTarget.getBoundingClientRect())} aria-label={`Shirt of the day: ${shirt.name}`}><KitShirt file={shirt} /></button>
+            onClick={(e) => openShirt(e.currentTarget.getBoundingClientRect())} aria-label={`Shirt of the day: ${shirt.name}`}><KitShirt file={shirt} breeze /></button>
         ) : null}
         {shelf ? (
           <>

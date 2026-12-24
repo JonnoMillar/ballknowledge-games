@@ -1,7 +1,8 @@
 'use client';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { shortClubName } from '../../components/ClubBadge';
 import { crestPath } from '../../src/lib/clubs';
+import { hang } from './cloth';
 import type { ShirtFile } from './server';
 
 /** Today's shirt and its card (server.ts). Null until it arrives, or if there is none. */
@@ -16,15 +17,34 @@ export function useShirt(date: string | null): ShirtFile | null {
   return file;
 }
 
-/** The blank shirt in a club's colours: body and sleeves through their masks, the name and number, the cloth over all. */
-export function KitShirt({ file }: { file: ShirtFile }) {
+/**
+ * The shirt itself: a picture of the real one, hung as cloth (cloth.ts) so a pointer brushing past or a breeze from the
+ * window moves it. With reduced motion, or no WebGL, the picture stays still.
+ */
+export function KitShirt({ file, breeze = false, start = 0 }: { file: ShirtFile; breeze?: boolean; start?: number }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!ready || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = box.current!, canvas = document.createElement('canvas'); // a new one each time: a lost context cannot be used again
+    el.append(canvas);
+    const cloth = hang(canvas, el.querySelector('img')!, () => el.classList.add('is-live'));
+    if (!cloth) { canvas.remove(); return; }
+    const off = () => el.classList.remove('is-live');
+    canvas.addEventListener('webglcontextlost', off);
+    const size = new ResizeObserver(() => cloth.resize());
+    size.observe(el);
+    const brush = (e: PointerEvent) => { if (e.movementX) cloth.push(Math.max(-.5, Math.min(.5, e.movementX / 70))); };
+    el.addEventListener('pointermove', brush);
+    let timer = 0;
+    const gust = () => { if (!document.hidden && getComputedStyle(el).visibility !== 'hidden') cloth.push(.55 + Math.random() * .4); timer = window.setTimeout(gust, 7000 + Math.random() * 7000); };
+    if (breeze) timer = window.setTimeout(gust, 1400);
+    if (start) cloth.push(start);
+    return () => { clearTimeout(timer); size.disconnect(); el.removeEventListener('pointermove', brush); off(); cloth.end(); canvas.remove(); };
+  }, [ready, breeze, start]);
   return (
-    <span className="rm-kit" style={{ color: file.kit.text }}>
-      <i style={{ background: file.kit.body, '--m': 'url(/journey/room/mask-cloth.webp)' } as CSSProperties} />
-      <i style={{ background: file.kit.sleeve, '--m': 'url(/journey/room/mask-sleeves.webp)' } as CSSProperties} />
-      <b style={{ fontSize: `${Math.min(8, 48 / file.back.length)}cqw` }}>{file.back}</b>
-      <b className={file.no > 9 ? 'no is-two' : 'no'}>{file.no}</b>
-      <img src="/journey/room/shirt-blank.webp" alt="" draggable={false} />
+    <span className="rm-kit" ref={box}>
+      <img src={`/journey/room/shirts/${file.img}.webp`} alt="" draggable={false} onLoad={() => setReady(true)} ref={(el) => { if (el?.complete && el.naturalWidth) setReady(true); }} />
     </span>
   );
 }
@@ -60,9 +80,9 @@ export function ShirtStory({ file, from, onClose }: { file: ShirtFile; from: DOM
 
   return (
     <div className="rm-story" ref={root} role="dialog" aria-modal="true" aria-label={file.name} onClick={() => shut.current()}>
-      <div className="held" ref={held}><KitShirt file={file} /></div>
+      <div className="held" ref={held}><KitShirt file={file} start={1.1} /></div>
       <article ref={card} onClick={(e) => e.stopPropagation()}>
-        <img className="crest" src={crestPath(file.club.id)} alt={shortClubName(file.club.name)} />
+        <div className="crest"><img src={crestPath(file.club.id)} alt={shortClubName(file.club.name)} />{file.season}</div>
         <h2>{file.name}</h2>
         <p className="who">{[file.nation, file.position].filter(Boolean).join(' · ')}</p>
         <p className="big"><b>{file.club.apps}</b> <span>league games</span></p>

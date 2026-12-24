@@ -3,29 +3,26 @@ import { DEMONYM } from '../../src/lib/chain/demonyms';
 import { loadData } from '../../src/server/board';
 
 /**
- * The shirt of the day: a shirt its player is known for, one a day, round and round. A new one is a line in SHIRTS: who,
- * which club, the number, what the back says, and the colours (body, sleeves, lettering). Plain bodies only for now: the
- * blank shirt has two colour masks, so no stripes or hoops. Everything else on the card comes from data/pool.json.
+ * The shirt of the day: a shirt its player is known for, one a day, round and round. A new one is a line in SHIRTS (who,
+ * which club, the number, what the back says, the season) and its picture, public/journey/room/shirts/<img>.webp: the back
+ * of the real shirt on the same hanger, made as design-drafts/room/README.md says. The card comes from data/pool.json.
  */
-export interface Kit { body: string; sleeve: string; text: string }
-interface ShirtRow extends Kit { id: string; club: string; no: number; back: string }
-
-const row = (id: string, club: string, no: number, back: string, body: string, sleeve = body, text = '#FFFFFF'): ShirtRow => ({ id, club, no, back, body, sleeve, text });
-const RED = '#C8102E', SKY = '#6CB0E3', BLUE = '#1546A0', WHITE = '#F7F6F2', NAVY = '#14213F', CLARET = '#7A1436';
+interface ShirtRow { id: string; club: string; no: number; back: string; season: string; img: string }
+const row = (id: string, club: string, no: number, back: string, season: string, img = back.toLowerCase().replace(/ /g, '-')): ShirtRow => ({ id, club, no, back, season, img });
 
 export const SHIRTS: readonly ShirtRow[] = [
-  row('Q59306386', 'Q9617', 7, 'SAKA', '#D3101F', '#FFFFFF'),
-  row('Q28967995', 'Q50602', 9, 'HAALAND', SKY),
-  row('Q26704890', 'Q18747', 20, 'BOWEN', CLARET, SKY),
-  row('Q1354960', 'Q1130849', 11, 'M. SALAH', RED),
-  row('Q66241169', 'Q8682', 5, 'BELLINGHAM', WHITE, WHITE, NAVY),
-  row('Q6147586', 'Q19481', 9, 'VARDY', BLUE),
-  row('Q16056053', 'Q18711', 10, 'GREALISH', CLARET, SKY),
-  row('Q439722', 'Q18741', 7, 'SON', WHITE, WHITE, NAVY),
-  row('Q99760796', 'Q9616', 10, 'PALMER', BLUE),
-  row('Q133903', 'Q1130849', 4, 'VIRGIL', RED),
-  row('Q357984', 'Q50602', 17, 'DE BRUYNE', SKY),
-  row('Q214204', 'Q9616', 10, 'HAZARD', BLUE),
+  row('Q59306386', 'Q9617', 7, 'SAKA', '2023/24'),
+  row('Q28967995', 'Q50602', 9, 'HAALAND', '2022/23'),
+  row('Q26704890', 'Q18747', 20, 'BOWEN', '2022/23'),
+  row('Q1354960', 'Q1130849', 11, 'M. SALAH', '2019/20', 'salah'),
+  row('Q66241169', 'Q8682', 5, 'BELLINGHAM', '2023/24'),
+  row('Q6147586', 'Q19481', 9, 'VARDY', '2015/16'),
+  row('Q16056053', 'Q18711', 10, 'GREALISH', '2019/20'),
+  row('Q439722', 'Q18741', 7, 'SON', '2021/22'),
+  row('Q99760796', 'Q9616', 10, 'PALMER', '2025/26'),
+  row('Q133903', 'Q1130849', 4, 'VIRGIL', '2024/25'),
+  row('Q357984', 'Q50602', 17, 'DE BRUYNE', '2019/20'),
+  row('Q214204', 'Q9616', 10, 'HAZARD', '2016/17'),
 ];
 /** The day the first row hangs up. */
 const FIRST = '2026-12-23';
@@ -45,7 +42,9 @@ export interface ShirtFile {
   name: string;
   back: string;
   no: number;
-  kit: Kit;
+  season: string;
+  /** The picture's name in public/journey/room/shirts. */
+  img: string;
   position: string | null;
   /** "Ghanaian", when the site has a word for the nation. */
   nation: string | null;
@@ -68,7 +67,7 @@ export async function shirtOfDay(date: string): Promise<ShirtFile | null> {
   const club = list.find((c) => c.id === s.club);
   if (!club) return null;
   return {
-    id: p.id, name: p.name, back: s.back, no: s.no, kit: { body: s.body, sleeve: s.sleeve, text: s.text },
+    id: p.id, name: p.name, back: s.back, no: s.no, season: s.season, img: s.img,
     position: POS[p.positions[0] ?? ''] ?? null,
     nation: nationOf(p.nation),
     club, clubs: list,
