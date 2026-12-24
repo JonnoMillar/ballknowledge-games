@@ -15,6 +15,8 @@ export const EPOCH = '2026-09-19';
 /** The cron tops the schedule up to TOP_UP days ahead whenever fewer than MIN_AHEAD remain. */
 export const MIN_AHEAD = 14;
 export const TOP_UP = 28;
+/** From this day every given has one of our checked photos (Jonno, 2026-12-24); days before it were already playable. */
+export const PHOTO_FROM = '2026-12-26';
 
 /**
  * What makes a step (a given player and a club) good enough for the daily.
@@ -82,6 +84,8 @@ export interface World {
   english: Set<string>;
   /** English Wikipedia views, the grading ruler's fame. */
   views: Views;
+  /** The players with a checked photo (src/lib/portraits.ts checkedPhotos): the only givens from PHOTO_FROM. */
+  photos: ReadonlySet<string>;
   /** The lens and the absolute bar over every answer on every good step (rules.ts Ruler); the server reads it from data/ruler.json. */
   ruler: Ruler;
 }
@@ -109,7 +113,7 @@ export function lensOf(clubs: readonly string[], byClub: ReadonlyMap<string, rea
   return { year, reach };
 }
 
-export function buildWorld(pool: readonly Player[], views: Views, year = new Date().getUTCFullYear()): World {
+export function buildWorld(pool: readonly Player[], views: Views, photos: ReadonlySet<string>, year = new Date().getUTCFullYear()): World {
   const byId = new Map(pool.map((p) => [p.id, p]));
   const byClub = new Map<string, Player[]>();
   const votes = new Map<string, Map<string, number>>();
@@ -137,6 +141,7 @@ export function buildWorld(pool: readonly Player[], views: Views, year = new Dat
     byId, byClub, good: new Map(), givensAt: new Map(), fields: new Map(), shown: new Map(),
     english,
     views,
+    photos,
     ruler: { ...lens, bar: [0, 0, 0, 0] },
   };
   // Every step that passes isGood, with its answers' facts; then only those the audience can do.
@@ -253,6 +258,7 @@ export function composeDay(world: World, history: readonly StoredDay[], date: st
       : wantPlayer ? world.givensAt.get(last) ?? [] : [...(world.good.get(last) ?? [])];
     for (const next of shuffle(options, rand)) {
       if (used.has(next) || (wantPlayer ? cool.players : cool.clubs).has(next)) continue;
+      if (wantPlayer && date >= PHOTO_FROM && !world.photos.has(next)) continue;
       if (last !== undefined && cool.steps.has(wantPlayer ? stepKey(next, last) : stepKey(last, next))) continue;
       seq.push(next); used.add(next);
       if (clash(world, seq) === null && grow()) return true;
@@ -285,6 +291,7 @@ export function problems(world: World, day: StoredDay, history: readonly StoredD
   if (new Set(day.players).size !== day.players.length) out.push(`${day.date}: a given twice`);
   if (new Set(day.clubs).size !== day.clubs.length) out.push(`${day.date}: a club twice`);
   for (const p of day.players) if (cool.players.has(p)) out.push(`${day.date}: ${p} back within ${RULES.givenGap} days`);
+  if (day.date >= PHOTO_FROM) for (const p of day.players) if (!world.photos.has(p)) out.push(`${day.date}: ${p} has no checked photo`);
   for (const c of day.clubs) if (cool.clubs.has(c)) out.push(`${day.date}: ${c} back within ${RULES.clubGap} days`);
   for (const s of stepsOf(day)) {
     const given = world.byId.get(s.player);

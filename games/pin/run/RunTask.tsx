@@ -119,8 +119,8 @@ export function Goals({ board, date, clockMs, next, onDone, seed }: { board: Boa
               </section>
             ) : (
               <>
-                <p className="pin__hint">Tap the pitch, drag to adjust.</p>
-                <button type="button" className="lobby-play" disabled={!pin || busy} onClick={() => void fire(pin)}>Throw</button>
+                <p className="pin__hint">Where was it hit from? Tap the pitch.</p>
+                <button type="button" className="lobby-play" disabled={!pin || busy} onClick={() => void fire(pin)}>Log it</button>
               </>
             )}
           </div>

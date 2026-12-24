@@ -1,26 +1,21 @@
-/**
- * The board's shared SVG defs (one hidden SVG on the page), used by journey.css: the biro's rough edge, and the
- * Pitch Pin skin's paints. The pitch sheet is in the pitch's own metres (games/pin/components/Pitch.tsx: the field
- * is x 0-68, y 0-52.5, goal at the top), so it zooms with the reveal; the field sits on the blank sheet as the
- * printed lines sat on the original art (board.ts draws the same lines on the board).
- */
-import { PITCH_SHEET } from './board';
-
+/** The board's shared SVG defs (one hidden SVG on the page): the biro's rough edge (journey.css) and the shot's chalk cross (skins.css). */
 export default function JourneyDefs() {
-  const s = PITCH_SHEET;
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
       <filter id="jy-rough"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.5" /></filter>
-      <pattern id="jy-pitch-sheet" patternUnits="userSpaceOnUse" x={s.x} y={s.y} width={s.w} height={s.h}>
-        <image href="/journey/pitch-sheet.webp" width={s.w} height={s.h} preserveAspectRatio="none" />
-      </pattern>
-      {/* A thrown pin, pushed in: the board's pin head, filling the pin's disc. */}
-      <pattern id="jy-pin-head" patternContentUnits="objectBoundingBox" width="1" height="1">
-        <image href="/journey/pin-head.webp" width="1" height="1" preserveAspectRatio="none" />
-      </pattern>
-      {/* Where it was struck from: a cross in biro, drawn by hand (biro-x.svg), filling the ball's disc. */}
+      {/* Chalk: a wavering edge and a broken grain, for what is drawn on the navy board. In pixels; `-m` is the same in the pitch's metres. */}
+      {([['jy-chalk', 0.045, 3, 0.7], ['jy-chalk-m', 0.4, 0.32, 6]] as const).map(([id, wave, by, grain]) => (
+        <filter key={id} id={id} x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency={wave} numOctaves="2" seed="4" result="w" />
+          <feDisplacementMap in="SourceGraphic" in2="w" scale={by} xChannelSelector="R" yChannelSelector="G" result="d" />
+          <feTurbulence type="fractalNoise" baseFrequency={grain} numOctaves="2" seed="9" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.4 2.5" result="g" />
+          <feComposite in="d" in2="g" operator="in" />
+        </filter>
+      ))}
+      {/* Where the shot was struck from: a cross drawn by hand in chalk, filling the ball's disc. */}
       <pattern id="jy-spot" patternContentUnits="objectBoundingBox" width="1" height="1">
-        <image href="/journey/biro-x.svg" width="1" height="1" />
+        <image href="/journey/chalk-x.svg" width="1" height="1" />
       </pattern>
     </svg>
   );

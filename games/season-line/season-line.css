@@ -201,3 +201,39 @@
 .sl-demo .sl-clues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sl-demo__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; min-height: 36px; }
 .sl-demo__row .sl-row__n { grid-column: 1 / -1; }
+
+/* The daily run's Read the season: the season given, the club picked off its crests, the scorer out of five. */
+.run-season__given { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.run-season__year { font-size: 40px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.sl-level { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; }
+.sl-level rect { fill: none; stroke: currentColor; stroke-width: 1; }
+.sl-level rect.is-on { fill: currentColor; }
+.run-season__step { display: flex; flex-direction: column; gap: 12px; animation: sl-step 320ms var(--ease-out) both; }
+@keyframes sl-step { from { opacity: 0; transform: translateY(8px); } }
+.run-season__clubs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.run-season__club { position: relative; display: grid; place-items: center; min-width: 0; height: 46px; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out); }
+.run-season__club img { width: 34px; height: 34px; object-fit: contain; }
+.run-season__club:hover:not(:disabled) { transform: translateY(-2px); }
+.run-season__club.is-picked { background: rgba(127, 127, 127, 0.22); box-shadow: inset 0 0 0 2.5px currentColor; }
+.run-season__club:disabled { cursor: default; }
+.run-season__club:disabled img { opacity: 0.25; }
+.run-season__club.is-wrong::after { content: '✕'; position: absolute; font-size: 26px; font-weight: 900; line-height: 1; }
+.run-season__club.is-placed img { opacity: 0; }
+/* The final table: a strip, a cell a place. */
+.run-season__table { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 2px; }
+.run-season__table li { position: relative; min-width: 0; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.run-season__table img { position: relative; width: 24px; height: 24px; object-fit: contain; }
+.run-season__place { font-size: 11px; font-weight: 700; line-height: 1; margin-bottom: auto; font-variant-numeric: tabular-nums; }
+.run-season__five { display: flex; flex-direction: column; gap: 6px; }
+.run-season__five button { min-height: 44px; padding: 6px 14px; border: 0; border-radius: 6px; box-shadow: inset 0 0 0 2px currentColor; background: none; color: inherit; font: inherit; font-weight: 700; line-height: 1.1; text-align: left; cursor: pointer; }
+.run-season__five button.is-wrong { opacity: 0.5; text-decoration: line-through; }
+.run-season__scorer { margin: 6px 0 0; font-weight: 700; }
+.run-season__scorer span { display: block; font-weight: 500; }
+.run-season__fact { margin: 0; }
+/* The clue line: shut until a miss earns a name, then it opens. */
+.run-season__squad { display: grid; grid-template-rows: 0fr; margin-top: -12px; opacity: 0; transition: grid-template-rows 320ms var(--ease-out), margin 320ms var(--ease-out), opacity 320ms var(--ease-out); }
+.run-season__squad.is-on { grid-template-rows: 1fr; margin-top: 0; opacity: 1; }
+.run-season__squad p { min-height: 0; overflow: hidden; margin: 0; } .run-season__squad b { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .run-season__step { animation: none; } .run-season__squad { transition: none; } }
+.run-season .sl-locked { overflow: visible; white-space: normal; text-wrap: balance; }
+.run-season .sl-locked > span { min-width: 0; overflow-wrap: anywhere; }

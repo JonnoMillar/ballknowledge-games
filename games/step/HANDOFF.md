@@ -11,6 +11,51 @@ reverted the British grade words (keep Basic … Elite) and asked for the merge
 to `main`, same day. He took every recommendation in the spec: 4 steps, five grades site-wide, one
 shot, run = average rounded to the nearest (was rounded down until 2026-11-16), automatic daily. Points per card from 2026-11-17 (`cardPoints`: a band per grade placed by depth, total under the plaque and in the share line, no maximum shown).
 
+## The bridge on the new board: draft, waiting for Jonno (2026-12-23)
+
+`/journey/trace` (dev only, `app/journey/trace/`): Hazard to AC Milan, real
+answers and grades. The buttons at the top play any grade or a wrong answer in
+every phone; each phone can also be tapped through. **Nothing is built into the game.**
+
+- **C. The bridge** (Jonno's favourite, refined): two magnets, a chalk line
+  between them, and one wide plate with a blank line and a cursor waiting for
+  a name. Right: the chalk turns to gold from both ends, the crests that
+  connect them ride in and lock, and the plate hangs from the join. Wrong: the
+  chalk stays and a cross lands on the join.
+- **A. The link**, updated the same way: name and crests on one card between.
+- **Rewards, no rarity cases** (Jonno: they may not fit this world). *Five
+  medals* (C only, as in the target picture `game-link.webp`): a smaller plate
+  hung from the bridge, all five under it from the start; the one won jumps up
+  and the rest step back. *One medal*:
+  stuck on the plate, one star more and a size up per grade, cream, navy, then
+  gold; Elite is a sunburst. *Lights*: five lamps along the bridge, unlit from
+  the start; light runs end to end, then one lamp per grade. Elite, either
+  way: rays behind, both magnets ringed in gold, the plate glowing.
+- **Recommended: C with lights.** The five unlit lamps say what there is to
+  win before you answer, and four of five needs no words. One medal alone does
+  not say how high it goes; five medals do, but grey and silver sit close and
+  the pearl Elite is still a rarity shine.
+- B (games for each club) is dropped.
+
+The pieces in `app/journey/trace/img/` are cut from the approved in-game
+mock-up (`design-drafts/room/img/src`, coordinator branch) and stand in for the final art.
+
+**Art needed** (transparent WebP, lit from the top left like the room):
+1. Board, portrait, empty: 1290 x 2796. Laptop, empty: 2880 x 1800.
+2. Cream plate, blank: 1340 x 360, square-ended middle so it can stretch.
+3. Cream magnet, blank face: 480 x 480.
+4. Gold arch with its two end balls and hub: 720 x 140. Gold rod: 40 x 340.
+5. For lights: lamp unlit and lamp lit, same angle: 160 x 160 each. Lit glow, soft: 480 x 480.
+6. For either medal version instead: five enamel medals, Basic to Elite: 400 x 400 each, Elite 520 x 520.
+7. Elite rays, soft gold on transparent: 1290 x 1290.
+8. Amber button, blank: 960 x 240.
+
+The given player keeps a photo, with givens limited to players who have one:
+the public pool has 479 and 30 of the next 36 givens already do.
+
+**Name plates** size their type to the name (`src/lib/name-fit.ts`, sizes in
+journey.css), here and in Spoofed, the order, pin and mole games.
+
 ## Card ground: grade material (2026-10-28, live)
 
 Jonno picked it on `/grounds` (photo-pipeline branch, dev only). A player

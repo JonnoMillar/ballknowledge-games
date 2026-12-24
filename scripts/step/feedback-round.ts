@@ -36,7 +36,7 @@ const days = (await json<StoredDay[]>('games/step/data/days.json')).filter((d) =
 const byClub = new Map<string, Player[]>();
 for (const p of pool) for (const c of p.clubIds) { if (!byClub.has(c)) byClub.set(c, []); byClub.get(c)!.push(p); }
 const ruler = await json<Ruler>('games/step/data/ruler.json');
-const english = buildWorld(pool, views).english;
+const english = buildWorld(pool, views, new Set()).english;
 const asked = new Set<string>();
 for (const f of await readdir('tools/feedback-round/rounds')) {
   if (!f.startsWith('steps-') || f === `${id}.json`) continue;

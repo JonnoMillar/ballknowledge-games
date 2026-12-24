@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildWorld, clash, composeDay, extend, isGood, problems, addDays, EPOCH } from '../lib/day';
+import { buildWorld, clash, composeDay, extend, isGood, problems, addDays, EPOCH, PHOTO_FROM, type StoredDay } from '../lib/day';
 import { stepsOf } from '../lib/rules';
+import { checkedPhotos } from '../../../src/lib/portraits';
 import type { Player } from '../../../src/lib/chemistry/types';
 
 const pool = JSON.parse(readFileSync('data/pool.json', 'utf8')) as Player[];
-const world = buildWorld(pool, JSON.parse(readFileSync('data/player-views.json', 'utf8')), JSON.parse(readFileSync('games/step/data/ruler.json', 'utf8')).year);
+const world = buildWorld(pool, JSON.parse(readFileSync('data/player-views.json', 'utf8')), checkedPhotos(JSON.parse(readFileSync('data/portraits.json', 'utf8'))), JSON.parse(readFileSync('games/step/data/ruler.json', 'utf8')).year);
 
 describe('the world', () => {
   it('has enough good steps for a daily (1,166 measured 2026-10-21)', () => {
@@ -29,6 +30,13 @@ describe('the schedule', () => {
 
   it('every step of every day is good', () => {
     for (const d of days) for (const s of stepsOf(d)) expect(world.good.get(s.player)?.has(s.club)).toBe(true);
+  });
+
+  it('from PHOTO_FROM every given has a checked photo, in the committed days too', () => {
+    const committed = JSON.parse(readFileSync('games/step/data/days.json', 'utf8')) as StoredDay[];
+    const later = [...days, ...committed].filter((d) => d.date >= PHOTO_FROM);
+    expect(later.length).toBeGreaterThan(0);
+    for (const d of later) for (const p of d.players) expect(world.photos.has(p), `${d.date} ${p}`).toBe(true);
   });
 
   it('is the same on a rerun', () => {

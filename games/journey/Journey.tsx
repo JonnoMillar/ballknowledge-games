@@ -398,6 +398,8 @@ export default function Journey({ tasks, kept }: {
         from={() => worldRef.current?.querySelector('.hero')?.getBoundingClientRect()}>
         {of ? <Report key={of.date} {...of} games={filed} today={preview ? preview.date : today} /> : null}
       </Reveal>
+      {/* The window's light, over the cards and the chalk alike (skins.css). */}
+      <div className="jy-light" aria-hidden />
       {wall ? <div className="jy-grain" style={{ backgroundImage: `url(${A}cork-detail.webp)` }} aria-hidden /> : null}
 
       <header className="jy-bar" inert={home}>

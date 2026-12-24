@@ -1,0 +1,166 @@
+/* Draft only (dev page): Trace the link on the new board. Every phone is 375 x 640 whatever the window.
+   The pieces in img/ are cut from the approved mock-ups and stand in for the final art. */
+.tl { --h: 'Valley Sans', system-ui, sans-serif; --b: var(--font-onest), 'Onest', system-ui, sans-serif; --ink: #101b33; --cream: #fbf1dd; --gold: #f7a911;
+  --go: cubic-bezier(.2,.8,.2,1); --lock: cubic-bezier(.3,1.7,.5,1);
+  min-height: 100vh; padding: 28px 24px 90px; background: #0b3b40; color: var(--cream); font: 700 15px/1.35 var(--b); }
+.tl h1, .tl h2, .tl h3, .tl p { margin: 0; }
+.tl h1 { font: 900 30px/1 var(--h); }
+.tl h2 { margin: 34px 0 14px; font: 900 24px/1 var(--h); }
+.tl h3 { margin: 0 0 8px; font: 800 16px/1 var(--b); }
+.tl-pick { position: sticky; z-index: 20; top: 0; display: flex; flex-wrap: wrap; gap: 8px; margin: 14px -24px 0; padding: 10px 24px; background: #0b3b40; }
+.tl-pick button { min-height: 40px; padding: 0 14px; border: 2px solid var(--cream); border-radius: 6px; background: none; color: var(--cream); font: 800 15px/1 var(--b); cursor: pointer; }
+.tl-pick button[aria-pressed='true'] { background: var(--cream); color: var(--ink); }
+.tl-row { display: flex; flex-wrap: wrap; gap: 34px; }
+.tl-way { width: 375px; max-width: 100%; }
+
+.tl-phone { position: relative; width: 375px; height: 640px; overflow: hidden; border-radius: 10px; background: #04183d url(./img/board.webp) 0 0 / 375px auto no-repeat; box-shadow: 0 14px 30px rgba(0,20,24,.5); }
+.tl-timer { position: absolute; animation: tl-wait var(--wait) linear forwards; }
+@keyframes tl-wait { from { opacity: 0; } to { opacity: .01; } }
+.tl-scene { position: absolute; inset: 0; }
+.tl-scene > * { position: absolute; }
+.tl-scene--bridge { top: -20px; bottom: 20px; } .tl-scene--link { top: 16px; bottom: -16px; }
+
+/* Three and two, so the whole bridge shows. */
+.tl-five { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+.tl-mini { grid-column: span 2; position: relative; height: 128px; overflow: hidden; border-radius: 6px; background: #04183d; }
+.tl-mini:nth-child(4) { grid-column: 2 / span 2; }
+.tl .tl-mini .tl-scene { inset: auto; left: 50%; top: -48px; width: 375px; height: 480px; margin-left: -187.5px; transform: scale(.325); transform-origin: 50% 0; }
+.tl .tl-mini--link .tl-scene { top: -44px; }
+
+/* Magnets: the given player and the club, a name under each. */
+.tl-mag { z-index: 5; display: grid; justify-items: center; width: 120px; }
+.tl-mag__face { position: relative; display: grid; place-items: center; width: 106px; height: 108px; background: url(./img/magnet.webp) center / 100% 100% no-repeat; filter: drop-shadow(5px 8px 6px rgba(0,6,26,.6)); }
+.tl-photo { position: absolute; left: 7%; top: 7%; width: 86%; height: 86%; object-fit: cover; border-radius: 50%; }
+.tl-mag b { position: relative; z-index: 1; margin-top: 7px; font: 800 15px/1 var(--b); white-space: nowrap; text-shadow: 0 1px 2px #000; }
+.tl-scene--bridge .tl-mag { top: 164px; } .tl-scene--bridge .tl-mag--given { left: 14px; } .tl-scene--bridge .tl-mag--club { right: 14px; }
+.tl-scene--link .tl-mag { top: 190px; width: 84px; } .tl-scene--link .tl-mag--given { left: 8px; } .tl-scene--link .tl-mag--club { right: 8px; }
+.tl-scene--link .tl-mag__face { width: 82px; height: 84px; }
+
+/* The plate the name goes on. The line is the only thing on it until there is one. */
+.tl-plate { z-index: 4; box-sizing: border-box; padding: 0; color: var(--ink); background: none; border: 0 solid transparent; border-image: url(./img/plate.webp) 57 fill / 16px stretch; filter: drop-shadow(5px 8px 6px rgba(0,6,26,.6)); font: inherit; }
+button.tl-plate { cursor: pointer; }
+.tl-scene--bridge .tl-plate { left: 20px; top: 304px; width: 335px; height: 88px; --room: 290px; --tall: 64px; --max: 40px; }
+.tl-scene--link .tl-plate { left: 119px; top: 158px; width: 137px; height: 152px; --room: 118px; --tall: 48px; --max: 30px; }
+.tl-name { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; text-wrap: balance; font: 900 20px/1 var(--h); font-size: min(var(--max), var(--room) / (var(--len) * .9), var(--tall) / var(--lines)); }
+.tl-scene--link .tl-name { inset: 82px 6px 16px; }
+.tl-name.is-narrow { font-family: var(--font-display), Impact, sans-serif; font-weight: 800; font-size: min(var(--max), var(--room) / (var(--len) * .53), var(--tall) / var(--lines)); }
+.tl-name.is-blank::after { content: ''; width: 68%; height: 5px; border-radius: 3px; background: var(--ink); }
+.tl-name.is-blank::before { content: ''; position: absolute; left: 17%; bottom: calc(50% + 8px); width: 3px; height: 26px; background: var(--ink); animation: tl-caret 1.1s steps(1) infinite; }
+.tl-scene--link .tl-name.is-blank::before { bottom: calc(50% + 5px); height: 18px; }
+@keyframes tl-caret { 50% { opacity: 0; } }
+.is-named .tl-name > span { animation: tl-write 380ms var(--go) backwards; }
+@keyframes tl-write { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% 0); } }
+
+/* What joins them: chalk, then gold growing in from both ends. */
+.tl-chalk, .tl-beam { z-index: 1; left: 0; top: 0; width: 375px; height: 480px; fill: none; overflow: visible; }
+.tl-chalk path { stroke: var(--cream); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 9; opacity: .8; }
+.is-right .tl-chalk { opacity: 0; } .is-wrong .tl-chalk { opacity: .35; }
+.tl-arch { z-index: 6; left: 99px; top: 201px; width: 177px; height: 32px; background: url(./img/arch.webp) 0 0 / 100% 100% no-repeat; filter: drop-shadow(2px 5px 3px rgba(0,6,26,.55)); }
+.tl-arch--a { clip-path: inset(-20px 50% -20px -20px); animation: tl-in-a 420ms var(--go) 80ms backwards; }
+.tl-arch--b { clip-path: inset(-20px -20px -20px 50%); animation: tl-in-b 420ms var(--go) 80ms backwards; }
+@keyframes tl-in-a { from { clip-path: inset(-20px 100% -20px -20px); } }
+@keyframes tl-in-b { from { clip-path: inset(-20px -20px -20px 100%); } }
+.tl-rod { z-index: 2; width: 10px; background: url(./img/rod.webp) center / 100% 100%; filter: drop-shadow(3px 4px 3px rgba(0,6,26,.55)); }
+.tl-rod--drop { left: 182px; top: 226px; height: 84px; animation: tl-down 260ms var(--go) 560ms backwards; }
+@keyframes tl-down { from { clip-path: inset(0 -9px 100%); } to { clip-path: inset(0 -9px -9px); } }
+.tl-rod--a, .tl-rod--b { top: 206px; height: 52px; transform: rotate(90deg); animation: tl-plug 340ms var(--go) 80ms backwards; }
+.tl-rod--a { left: 99px; } .tl-rod--b { left: 266px; }
+@keyframes tl-plug { from { opacity: 0; transform: rotate(90deg) scaleY(0); } }
+
+/* The two crests that connect them: out of each side, closing up in the middle. */
+.tl-crests { z-index: 6; left: 187.5px; width: 0; height: 0; }
+.tl-scene--bridge .tl-crests { top: 218px; } .tl-scene--link .tl-crests { top: 206px; }
+.tl-crest { position: absolute; left: -27px; top: -27px; display: grid; place-items: center; box-sizing: border-box; width: 54px; height: 54px; border-radius: 50%; background: #fffaf0; border: 3px solid var(--ink); box-shadow: 0 0 0 2.5px #f3dcb4, 3px 6px 7px rgba(0,6,26,.5); color: var(--ink); font: 900 26px/1 var(--h); }
+.tl-crest.is-blank { background: none; border-style: dashed; box-shadow: none; opacity: .75; }
+.tl-crest--a { transform: translateX(-31px); } .tl-crest--b { transform: translateX(31px); }
+.is-right .tl-crest--a { z-index: 1; transform: translateX(-21px); animation: tl-close-a 640ms var(--lock) 220ms backwards; }
+.is-right .tl-crest--b { transform: translateX(21px); animation: tl-close-b 640ms var(--lock) 220ms backwards; }
+@keyframes tl-close-a { from { transform: translateX(-108px) scale(.5); opacity: 0; } 30% { opacity: 1; } }
+@keyframes tl-close-b { from { transform: translateX(108px) scale(.5); opacity: 0; } 30% { opacity: 1; } }
+.is-right.tl-scene--link .tl-crest--a { animation-name: tl-snap-a; } .is-right.tl-scene--link .tl-crest--b { animation-name: tl-snap-b; }
+@keyframes tl-snap-a { from { transform: translateX(-37px); } }
+@keyframes tl-snap-b { from { transform: translateX(37px); } }
+.tl-spark { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; border-radius: 50%; border: 4px solid #ffe3a0; box-sizing: border-box; opacity: 0; animation: tl-ring 460ms ease-out 560ms; }
+@keyframes tl-ring { from { transform: scale(.35); opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
+.is-right .tl-plate { animation: tl-bump 260ms var(--go) 760ms; }
+@keyframes tl-bump { 40% { transform: translateY(5px); } }
+
+/* Reward 1: the medal, stuck on over the edge of the plate. */
+.tl-medal { --s: 66px; z-index: 8; left: 187.5px; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); background: url(./img/magnet.webp) center / 100% 100% no-repeat; filter: drop-shadow(4px 7px 5px rgba(0,6,26,.6)); animation: tl-slam 340ms cubic-bezier(.5,0,.3,1.25) 1000ms backwards; }
+.tl-scene--bridge .tl-medal { top: 416px; } .tl-scene--link .tl-medal { top: 334px; }
+.tl-medal--decent { --s: 72px; } .tl-medal--solid { --s: 78px; } .tl-medal--sharp { --s: 84px; } .tl-medal--elite { --s: 84px; }
+.tl-scene--bridge .tl-medal--elite { top: 430px; } .tl-scene--link .tl-medal--elite { top: 348px; }
+.tl-medal--basic { background-image: url(/journey/parts/medal-1-stone.webp); } .tl-medal--decent { background-image: url(/journey/parts/medal-2-bronze.webp); } .tl-medal--solid { background-image: url(/journey/parts/medal-3-silver.webp); } .tl-medal--sharp { background-image: url(/journey/parts/medal-4-gold.webp); } .tl-medal--elite { background-image: url(/journey/parts/medal-5-rainbow.webp); }
+@keyframes tl-slam { from { transform: scale(2.6) rotate(-14deg); opacity: 0; } 60% { opacity: 1; } }
+
+/* The target picture's own way: a smaller plate hung from the bridge, all five medals under it. The one won jumps up; the rest step back. */
+.tl-scene--row .tl-plate { left: 76px; width: 223px; height: 71px; --room: 194px; --tall: 52px; --max: 34px; }
+.tl-set { z-index: 7; left: 0; top: 399px; width: 375px; display: flex; justify-content: center; gap: 17px; }
+.tl-set i { width: 43px; height: 43px; background: url(./img/lamp-off.webp) center / contain no-repeat; filter: drop-shadow(3px 5px 4px rgba(0,6,26,.6)); }
+.tl-set .tl-set__basic { background-image: url(/journey/parts/medal-1-stone.webp); } .tl-set .tl-set__decent { background-image: url(/journey/parts/medal-2-bronze.webp); } .tl-set .tl-set__solid { background-image: url(/journey/parts/medal-3-silver.webp); } .tl-set .tl-set__sharp { background-image: url(/journey/parts/medal-4-gold.webp); } .tl-set .tl-set__elite { background-image: url(/journey/parts/medal-5-rainbow.webp); }
+.is-right .tl-set i:not(.is-won) { opacity: .32; transform: scale(.8); animation: tl-back 300ms var(--go) 1000ms backwards; }
+@keyframes tl-back { from { opacity: 1; transform: none; } }
+.tl-set .is-won { position: relative; z-index: 1; transform: translateY(-4px) scale(1.6); animation: tl-won 520ms var(--go) 1000ms backwards; }
+@keyframes tl-won { from { transform: none; } 45% { transform: translateY(-20px) scale(1.95); } }
+.is-wrong .tl-set i { opacity: .32; }
+
+/* Reward 2: five lamps along the bridge. The light runs from end to end, then they come on one by one. */
+.tl-lamps { z-index: 7; left: 0; width: 375px; display: flex; justify-content: center; }
+.tl-scene--bridge .tl-lamps { top: 377px; gap: 34px; } .tl-scene--link .tl-lamps { top: 299px; gap: 3px; }
+.tl-lamps i { position: relative; width: 30px; height: 30px; background: url(./img/lamp-off.webp) center / contain no-repeat; filter: drop-shadow(2px 4px 3px rgba(0,6,26,.6)); }
+.tl-scene--link .tl-lamps i { width: 23px; height: 23px; }
+.tl-lamps i.is-lit::before, .tl-lamps i.is-lit::after { content: ''; position: absolute; animation: tl-on 200ms ease-out calc(1000ms + var(--i) * 150ms) backwards; }
+.tl-lamps i.is-lit::before { inset: -75%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,205,90,.95), rgba(255,176,30,.35) 55%, transparent); }
+.tl-lamps i.is-lit::after { inset: 0; background: url(./img/gold.webp) center / contain no-repeat; filter: brightness(1.35) saturate(1.1); }
+@keyframes tl-on { from { opacity: 0; transform: scale(.5); } 60% { opacity: 1; transform: scale(1.25); } }
+.tl-beam { z-index: 6; display: none; mix-blend-mode: screen; }
+.tl-scene--link .tl-beam { z-index: 2; }
+.tl-scene--lights .tl-beam { display: block; }
+.tl-beam path { stroke: #ffc64d; stroke-width: calc(5px + var(--level) * 2.4px); stroke-linecap: round; opacity: calc(var(--level) * .19); filter: blur(calc(2px + var(--level) * .9px)); stroke-dasharray: 1; animation: tl-run 620ms ease-in-out 700ms backwards; }
+@keyframes tl-run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Elite, either way: light bursts behind the plate and both ends of the bridge catch it. */
+.tl-rays { display: none; }
+[data-level='5'] .tl-rays { display: block; z-index: 0; left: 187.5px; width: 640px; height: 640px; margin: -320px 0 0 -320px; background: repeating-conic-gradient(rgba(255,196,77,.34) 0 7deg, transparent 7deg 18deg); mask: radial-gradient(closest-side, #000 20%, transparent); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent); animation: tl-burst 700ms var(--go) var(--at, 1060ms) backwards, tl-spin 60s linear infinite; }
+.tl-scene--lights[data-level='5'] { --at: 1640ms; }
+.tl-scene--bridge .tl-rays { top: 330px; } .tl-scene--link .tl-rays { top: 250px; }
+@keyframes tl-burst { from { opacity: 0; scale: .3; } }
+@keyframes tl-spin { to { rotate: 360deg; } }
+[data-level='5'] .tl-mag__face::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 5px solid var(--gold); box-shadow: 0 0 22px 4px rgba(255,190,60,.8), inset 0 0 8px rgba(255,190,60,.7); animation: tl-fade 320ms ease-out var(--at, 1060ms) backwards; }
+.is-right[data-level='5'] .tl-plate { filter: drop-shadow(0 0 5px #ffd36b) drop-shadow(0 0 16px rgba(255,180,50,.85)); animation: tl-bump 260ms var(--go) 760ms, tl-glow 320ms ease-out var(--at, 1060ms) backwards; }
+@keyframes tl-glow { from { filter: drop-shadow(5px 8px 6px rgba(0,6,26,.6)) drop-shadow(0 0 0 transparent); } }
+@keyframes tl-fade { from { opacity: 0; } }
+
+/* Wrong: the chalk stays chalk, the plate is shaken and crossed. */
+.is-wrong .tl-plate { animation: tl-shake 380ms ease-out 120ms; }
+@keyframes tl-shake { 20% { transform: translateX(-9px); } 45% { transform: translateX(7px); } 70% { transform: translateX(-4px); } }
+.is-wrong .tl-name { opacity: .45; }
+.tl-cross { z-index: 8; left: 187.5px; width: 56px; height: 56px; margin: -28px 0 0 -28px; background: url(./img/magnet.webp) center / 100% 100% no-repeat; filter: drop-shadow(4px 7px 5px rgba(0,6,26,.6)); animation: tl-slam 300ms var(--go) 420ms backwards; }
+.tl-cross::before, .tl-cross::after { content: ''; position: absolute; left: 27%; top: calc(50% - 3.5px); width: 46%; height: 7px; border-radius: 3px; background: #c4232f; transform: rotate(45deg); } .tl-cross::after { transform: rotate(-45deg); }
+/* On the join itself: it is the link that does not hold. */
+.tl-scene--bridge .tl-cross { top: 216px; } .tl-scene--link .tl-cross { top: 206px; }
+.tl-scene--lights.is-wrong .tl-lamps { opacity: .55; }
+
+/* The word and its points. */
+.tl .tl-word { z-index: 8; left: 0; width: 375px; text-align: center; font: 900 25px/1 var(--h); animation: tl-rise 300ms var(--go) var(--said, 1240ms) backwards; }
+.tl-word b { margin-left: 8px; color: #ffc64d; font: inherit; }
+.tl-scene--bridge .tl-word { top: 492px; } .tl-scene--link .tl-word { top: 412px; }
+.tl-scene--bridge.is-wrong .tl-word { top: 440px; } .tl-scene--bridge.tl-scene--row .tl-word { top: 476px; } .tl-scene--link.is-wrong .tl-word { top: 352px; }
+.tl-scene--bridge.tl-scene--lights .tl-word { top: 440px; } .tl-scene--link.tl-scene--lights .tl-word { top: 350px; }
+.tl-scene--lights.is-right { --said: calc(1100ms + var(--level) * 150ms); } .is-wrong { --said: 480ms; }
+@keyframes tl-rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* What to do next. */
+.tl-act { position: absolute; z-index: 9; left: 20px; right: 20px; bottom: 22px; display: grid; justify-items: center; gap: 14px; }
+.tl .tl-rule { max-width: 300px; text-align: center; font-size: 17px; text-shadow: 0 1px 2px #000; }
+.is-open .tl-act { gap: 34px; }
+.tl-btn { min-width: 236px; height: 58px; padding: 0 26px; color: var(--ink); background: none; border: 0 solid transparent; border-image: url(./img/button.webp) 57 fill / 15px stretch; font: 900 20px/1 var(--h); cursor: pointer; filter: drop-shadow(4px 7px 5px rgba(0,6,26,.55)); transition: transform 120ms; }
+.tl-btn:active { transform: translateY(2px); }
+.tl :is(.tl-btn, .tl-plate, .tl-pick button):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.tl .tl-obvious { display: flex; align-items: center; gap: 10px; font: 800 17px/1.15 var(--b); text-shadow: 0 1px 2px #000; }
+.tl-obvious small { display: block; font: 700 13px/1.2 var(--b); opacity: .85; }
+.is-done .tl-act > * { animation: tl-rise 300ms var(--go) 1700ms backwards; }
+
+.tl .is-still, .tl .is-still *, .tl .is-still *::before, .tl .is-still *::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .tl *:not(.tl-timer), .tl *::before, .tl *::after { animation: none !important; } }
+@media (max-width: 599px) { .tl { padding: 18px 0 60px; overflow-x: clip; } .tl h1, .tl h2, .tl h3 { padding: 0 10px; } .tl-way { max-width: none; } .tl-pick { margin: 12px 0 0; padding: 8px; gap: 6px; } .tl-pick button { flex: 1 1 28%; padding: 0 8px; } .tl-row { justify-content: center; } }

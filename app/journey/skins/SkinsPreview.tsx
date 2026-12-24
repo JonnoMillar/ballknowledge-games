@@ -14,7 +14,6 @@ import { Goals, type Thrown } from '../../../games/pin/run/RunTask';
 import { SPOT, type Spot } from '../../../games/pin/lib/pitch';
 import type { Answer, BoardView } from '../../../games/pin/lib/types';
 import JourneyDefs from '../../../games/journey/Defs';
-import { XI_LINES_URL } from '../../../games/journey/board';
 import { Scoreline } from '../../../games/bluff/components/Game';
 import Pitch, { type Mark } from '../../../games/bluff/components/Pitch';
 import { sameAt, type At } from '../../../games/bluff/lib/match';
@@ -46,14 +45,14 @@ function SpoofedSkins() {
   return (
     <>
       <h1>Spoofed on the board</h1>
-      <Frame title="Picking" note="First move picked, real: the cross rubs out, “real” in biro. Third being picked: the marker cross draws."
+      <Frame title="Picking"
         action={<button type="button" onClick={() => setTake((t) => t + 1)}>Replay the cross</button>}>
         <Stage key={take} r={a} picks={[{ index: 0, fake: false }]} pending={2} />
       </Frame>
-      <Frame title="Found" note="The fake (third card here) peels off; an added move leaves an empty space on the cork.">
+      <Frame title="Found">
         <Stage r={b} picks={[{ index: 2, fake: true }]} fakeIndex={2} locked />
       </Frame>
-      <Frame title="Open" note="Hover a card: it lifts and the cross shows faintly.">
+      <Frame title="Open" note="Hover a card: it lifts.">
         <Stage r={b} picks={[]} />
       </Frame>
     </>
@@ -83,17 +82,17 @@ function MoleSkins() {
   return (
     <>
       <h1>Odd Man Out on the board</h1>
-      <Frame title="Picking" note="A name picked: the biro ring draws round it. Hover another: the ring shows faintly.">
+      <Frame title="Picking">
         <Mole v={v.open} pick={pickAt} sub="Tap the one who didn’t start." button="That’s the mole" />
       </Frame>
-      <Frame title="Started" note="A wrong tap: the name fades, “started” written over it.">
+      <Frame title="Started">
         <Mole v={v.wrong} sub="Started. Last go." button="That’s the mole" />
       </Frame>
-      <Frame title="Found" note="Found first time: the mole ringed and struck through, who really started written above."
+      <Frame title="Found"
         action={<button type="button" onClick={() => setTake((t) => t + 1)}>Replay</button>}>
         <Mole key={`f${take}`} v={v.first} head="+100" sub="Found first time." button="Next XI" />
       </Frame>
-      <Frame title="Not found" note="Both goes spent: the two wrong names faded, the mole shown the same way.">
+      <Frame title="Not found">
         <Mole key={`m${take}`} v={v.missed} head="+0" sub="Not found." button="Next game" />
       </Frame>
     </>
@@ -105,7 +104,7 @@ function Mole({ v, pick = null, head, sub, button }: { v: RunMoleView; pick?: At
   const mark = (at: At): Mark => (v.taps.some((t) => !t.right && sameAt(t.at, at)) ? 'real' : pick && sameAt(pick, at) ? 'picked' : null);
   const side = { team: v.team, opponent: v.opponent, score: v.score, comp: v.comp, date: v.played, formation: v.formation };
   return (
-    <div className="jy-panel--skin jy-skin-mole" style={{ '--jy-half': XI_LINES_URL } as React.CSSProperties}>
+    <div className="jy-panel--skin jy-skin-mole">
       <div className="bluff run-task run-mole">
         <div className="run-clock" role="timer"><span className="run-clock__ink" style={{ transform: 'scaleX(.6)', animation: 'none' }} /></div>
         <div className="bf-stage">
@@ -163,7 +162,7 @@ function PinSkins() {
     <>
       <h1>Pitch Pin on the board</h1>
       <Frame title="Aiming" note="Tap the sheet, drag to adjust, Throw. Nothing is saved.">{frame(board.goals.map(() => null), 'aim')}</Frame>
-      <Frame title="Thrown" note="Last goal thrown: the zoom onto your pin and the biro cross, the rings, then back out."
+      <Frame title="Thrown"
         action={<button type="button" onClick={() => setTake((t) => t + 1)}>Replay the reveal</button>}>
         {done ? frame(done, `done${take}`) : <p>Asking the ref…</p>}
       </Frame>
@@ -189,7 +188,7 @@ function OrderSkins() {
       <Frame title="Open" note="Drag a card, or tap two to swap (it works here). Hover lifts a card.">
         <div className="jy-panel--skin jy-skin-order"><Lines view={open} state={{ lines: [] }} date={localDate()} clockMs={60_000} next="Next" onDone={noop} onLocked={noop} /></div>
       </Frame>
-      <Frame title="Locked" note="The walk-out order locked in: values on biro slips, a tick or a cross per card, the score on a note.">
+      <Frame title="Locked">
         <div className="jy-panel--skin jy-skin-order"><Lines view={locked} state={{ lines: [[0, 1, 2, 3, 4], [0, 1, 2, 3, 4]] }} date={localDate()} clockMs={60_000} next="Next" onDone={noop} onLocked={noop} /></div>
       </Frame>
     </>
@@ -209,16 +208,16 @@ function ChainSkins() {
   return (
     <>
       <h1>Chain on the board</h1>
-      <Frame title="Open" note="The gap is the ink print; tap it or the button.">
+      <Frame title="Open">
         <Chain day={day} run={[null, null]} act={<><p className="step-act__rule">Played for one of <b>{s0.player.name}’s</b> clubs and for <b>{s0.club.club.name}</b></p><button type="button" className="lobby-play">Name a player</button></>} />
       </Frame>
-      <Frame title="Chosen" note="The name sits in the gap as a print.">
+      <Frame title="Chosen">
         <Chain day={day} run={[null, null]} chosen={chosen} act={<><button type="button" className="lobby-play">Lock it in</button><button type="button" className="lobby-quiet lobby-small">Change</button></>} />
       </Frame>
-      <Frame title="Held" note="The card stays in its case; the marker lines go solid.">
+      <Frame title="Held">
         <Chain day={day} run={[held, null]} act={<><div className="step-verdict"><After verdict={held} playerFirst={s0.playerFirst} /></div><button type="button" className="lobby-play">Next step</button></>} />
       </Frame>
-      <Frame title="Missed" note="The pick goes grey under a red marker cross; the lines go faint.">
+      <Frame title="Missed">
         <Chain day={day} run={[missed, null]} act={<><div className="step-verdict"><After verdict={missed} playerFirst={s0.playerFirst} /></div><button type="button" className="lobby-play">Next step</button></>} />
       </Frame>
     </>
@@ -231,7 +230,7 @@ function Chain({ day, run, chosen = null, act }: { day: StepDay; run: (Verdict |
     <div className="jy-panel--skin jy-skin-step">
       <div className="step cards-grade run-task run-steps">
         <div className="run-clock" role="timer"><span className="run-clock__ink" style={{ transform: 'scaleX(.6)', animation: 'none' }} /></div>
-        <Track day={shown} run={run} view={0} chosen={chosen} hidden={-1} reveal={{ play: false, onDone: () => {} }} onOpen={() => {}} />
+        <Track day={shown} run={run} view={0} chosen={chosen} hidden={-1} medals reveal={{ play: false, onDone: () => {} }} onOpen={() => {}} />
         <section className="step-act">{act}</section>
       </div>
     </div>
@@ -243,65 +242,53 @@ function Chain({ day, run, chosen = null, act }: { day: StepDay; run: (Verdict |
  * record lives in the browser, so the server keeps nothing).
  */
 function SeasonSkins() {
-  type S = { open: RunSeasonView; miss: RunSeasonView; pick: RunSeasonView; done: RunSeasonView };
+  // ?date= draws another scheduled day.
+  type S = { open: RunSeasonView; two: RunSeasonView; scorer: RunSeasonView; miss: RunSeasonView; done: RunSeasonView; lost: RunSeasonView };
   const [v, setV] = useState<S | null | false>(null);
   useEffect(() => {
-    const date = localDate();
-    const post = (clubs: string[], seasons: (number | null)[] = []) => fetch('/api/season-line/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date, clubs, seasons }) })
+    const date = new URLSearchParams(location.search).get('date') ?? localDate();
+    const post = (clubs: string[], scorers: (string | null)[] = []) => fetch('/api/season-line/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date, clubs, scorers }) })
       .then((r) => (r.ok ? r.json() as Promise<RunSeasonView> : null));
     void (async () => {
-      const open = await post([]);
-      if (!open) return setV(false);
-      let right = '', wrong = '';
-      for (const c of open.clubs) {
-        const t = await post([c.club]);
-        if (t?.guesses[0]?.right) right = c.club; else if (!wrong) wrong = c.club;
-        if (right && wrong) break;
-      }
-      let year = open.window[0];
-      for (let y = open.window[0]; y <= open.window[1]; y++) if ((await post([right], [y]))?.season) { year = y; break; }
-      const off = year === open.window[0] ? year + 2 : year - 1;
-      const [miss, pick, done] = await Promise.all([post([wrong]), post([wrong, right], [off]), post([right], [year])]);
-      setV(miss && pick && done ? { open, miss, pick, done } : false);
+      const over = await post(['', '', ''], [null, null]);
+      if (!over) return setV(false);
+      const right = over.club!.club, names = over.five, who = over.answer!.scorer;
+      const [w1, w2] = over.clubs.map((c) => c.club).filter((c) => c !== right) as [string, string];
+      const other = names.find((n) => n !== who) ?? null;
+      const [open, two, scorer, miss, done] = await Promise.all([post([]), post([w1, w2]), post([right]), post([w1, right], names.length ? [other] : []), post([right], names.length ? [who] : [])]);
+      setV(open && two && scorer && miss && done ? { open, two, scorer, miss, done, lost: over } : false);
     })();
   }, []);
   if (v === false) return <p style={{ padding: 24 }}>No season today.</p>;
   if (!v) return <p style={{ padding: 24 }}>Asking for today’s season…</p>;
-  const tried = (s: RunSeasonView) => s.guesses.map((g) => g.club);
   return (
     <>
       <h1>Season Line on the board</h1>
-      <Frame title="Open" note="The line on the sheet, the ringed “?” at its end. Pick a club (the menu works here; nothing is sent).">
-        <Season v={v.open} />
-      </Frame>
-      <Frame title="One miss" note="A wrong club crossed off; the squad clue written on its card.">
-        <Season v={v.miss} tried={tried(v.miss)} />
-      </Frame>
-      <Frame title="Which season" note="Named on the second guess (the crest at the line’s end), one season missed.">
-        <Season v={v.pick} tried={tried(v.pick)} />
-      </Frame>
-      <Frame title="Answer" note="Club and season first time: the answer on an index card.">
-        <Season v={v.done} tried={tried(v.done)} />
-      </Frame>
+      <Frame title="Open" note="The season, the line and the finish. Pick a crest (nothing is sent)."><Season v={v.open} /></Frame>
+      <Frame title="Two misses" note="A squad player, then a bigger name; the table fills."><Season v={v.two} /></Frame>
+      <Frame title="Top scorer" note="Club named first time."><Season v={v.scorer} /></Frame>
+      <Frame title="Top scorer, one miss" note="Club on the second guess."><Season v={v.miss} /></Frame>
+      <Frame title="Answer, all right" note="Club and scorer first time."><Season v={v.done} /></Frame>
+      <Frame title="Answer, all missed" note="Out of time throughout."><Season v={v.lost} /></Frame>
     </>
   );
 }
 
-function Season({ v, tried = [] }: { v: RunSeasonView; tried?: string[] }) {
+function Season({ v }: { v: RunSeasonView }) {
   const [club, setClub] = useState('');
   return (
     <div className="jy-panel--skin jy-skin-season">
-      <SeasonBoard v={v} tried={tried} club={club} busy={false} next="See your report" onClub={setClub} onGuess={() => {}} onSeason={() => {}} onFinish={() => {}}
+      <SeasonBoard v={v} club={club} busy={false} next="See your report" onClub={setClub} onGuess={() => {}} onScorer={() => {}} onFinish={() => {}}
         clock={<div className="run-clock" role="timer"><span className="run-clock__ink" style={{ transform: 'scaleX(.6)', animation: 'none' }} /></div>} />
     </div>
   );
 }
 
-function Frame({ title, note, action, children }: { title: string; note: string; action?: React.ReactNode; children: React.ReactNode }) {
+function Frame({ title, note, action, children }: { title: string; note?: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="jy-prev__opt">
       <h2>{title}</h2>
-      <p>{note} {action}</p>
+      {note || action ? <p>{note} {action}</p> : null}
       <div className="jy-prev__frame">{children}</div>
     </section>
   );
@@ -313,7 +300,7 @@ function Stage({ r, picks, pending = null, fakeIndex = null, locked = false }: {
       <div className="itk run-task">
         <section className="itk-stage run-spoofed">
           <div className="itk-stage__who"><StickerFace player={r.player} image={r.image ?? undefined} ground={solid(r.ground)} className="sticker--still" /></div>
-          <Trail stops={r.stops} picks={picks} fakeIndex={fakeIndex} real={null} pending={pending} locked={locked} onPick={() => {}} />
+          <Trail stops={r.stops} picks={picks} fakeIndex={fakeIndex} real={null} pending={pending} locked={locked} onPick={() => {}} board />
         </section>
       </div>
     </div>

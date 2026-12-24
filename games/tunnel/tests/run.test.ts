@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildWorld, type Inputs } from '../lib/day';
-import { addDays, checkedPhotos, composeDay, extend, problems, RUN_ORDER_PHOTO_FROM, RUN_ORDER_START, type RunOrderDay } from '../lib/run';
+import { addDays, composeDay, extend, problems, RUN_ORDER_PHOTO_FROM, RUN_ORDER_START, type RunOrderDay } from '../lib/run';
+import { checkedPhotos } from '../../../src/lib/portraits';
 import { runOrder } from '../run/server';
+import { yearsOld } from '../components/Card';
 
 const json = <T,>(f: string) => JSON.parse(readFileSync(f, 'utf8')) as T;
 const world = buildWorld({
@@ -42,6 +44,18 @@ describe('the line-up schedule', () => {
     expect(problems(world, { ...d, values: { ...d.values, height: d.values.height.map(() => 180) } }, [])).not.toEqual([]);
     expect(problems(world, d, [{ ...d, date: addDays(d.date, -1), club: 'none' }])).not.toEqual([]);
     expect(problems(world, { ...d, players: [d.players[0]!, ...d.players.slice(0, 4)] }, [])).not.toEqual([]);
+  });
+});
+
+describe('the ages on the cards', () => {
+  const born = (d: string) => -Date.parse(`${d}T00:00:00Z`) / 86400000;
+  it('counts whole years to the puzzle\'s day', () => {
+    expect(yearsOld(born('1990-12-25'), '2026-12-24')).toBe(35);
+    expect(yearsOld(born('1990-12-25'), '2026-12-25')).toBe(36);
+    expect(yearsOld(born('2004-02-29'), '2026-02-28')).toBe(21);
+  });
+  it('never shows two of a day\'s five at the same age', () => {
+    days.forEach((d) => expect(new Set(d.values.age!.map((v) => yearsOld(v, d.date))).size, d.date).toBe(5));
   });
 });
 

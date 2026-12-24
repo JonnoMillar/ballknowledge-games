@@ -126,7 +126,7 @@ export default function SearchSheet({
                     onClick={() => onPick(p.id)}
                     aria-label={inChain ? `${p.name}, already on the board` : `Place ${p.name}`}
                   >
-                    <Sticker player={p} image={p.image} ground={neutral()} />
+                    <Sticker player={p} image={p.image} ground={neutral()} flag={false} />
                     <span className="result__name">{p.name}</span>
                     {inChain ? <span className="result__taken">On the board</span> : null}
                   </button>

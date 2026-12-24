@@ -1,5 +1,27 @@
 # Board journey (`/journey`): hand-over
 
+## The navy board (2026-12-23, branch claude/games-pass-c3b15d)
+
+This replaces the look of every skin described further down (cork, biro, index cards); the rules and components there still hold.
+
+- **`skins.css`** is the whole look of the six games. **The rule (Jonno, 2026-12-24): everything is physically on the board.** Only two kinds of
+  thing: a real card (white stock, one grey photo ground, printed name, a shadow) or chalk (handwriting, drawn lines). Crests are clean cut-outs
+  with no holder. `.jy-light` (`parts/board-light.webp`) lays the window's light over all of it, so nothing floats in front. No plates, frames,
+  medals, colour blocks or shirts. `--plate`, `--plate-lined` and `--label` are `none` on purpose, their border widths still set the spacing.
+- **Line them up**: cards left to right on laptop, rows on a phone; Age is years old on the puzzle's day. **Find the mole**: handwritten names, no
+  shirts. **Check the rumours**: a card and hand-drawn arrows (`drawnArrow` in `Trail.tsx`). **Log the shot, Read the season**: chalk drawings.
+- **Trace the link**: the player's own pick is a handwritten name, never a photo. Given players always have a checked photo from `PHOTO_FROM`
+  (2026-12-26, `games/step/lib/day.ts`). If this merges later than that, move `PHOTO_FROM` forward; on a `days.json` conflict take main's and run
+  `npm run step:days`.
+- **`GameHead.tsx` + `game-head.css`**: the shared header (name, six dots). `/journey/day` uses it; `Journey.tsx` still has its own `jy-note`:
+  swap it for `<GameHead id={cur.id} at={list.indexOf(cur)} />`.
+- **Until the room's board is navy**, `.jy.is-skin .jy-vig` in `skins.css` lays the navy board over the cork as a game opens. Delete that rule (and its phone block) with the cork.
+- `XI_LINES_URL` and `--jy-half` (board.ts, Journey.tsx) are no longer read by any style.
+- **Fits**: no scrolling at 375x667, 390x844, 360x740 and 1440x900. The short-phone block at the end of `skins.css` does the smallest one.
+- **Look at it**: `/journey/day?game=season|step|spoofed|pin|mole|order&date=YYYY-MM-DD` (tomorrow at the latest; the season opens later days too) and `/journey/skins`.
+- **Trace's reward** is the grade's word over the pick, stepping up (`games/step/components/Medal.tsx`, `<Track medals>`); `/step` keeps the graded cards.
+- **Checked 2026-12-24**, start, picked and answered: 1440x810, 1440x900, 390x844, 375x667, 360x740.
+
 ## RESUME HERE (2026-12-18): the board is the live home page, phone included
 
 Live on main (2026-12-18): footballscouted.vercel.app/ is the board (the old ballknowledge-games and football-chain addresses redirect) (`/journey` is an alias). Branch

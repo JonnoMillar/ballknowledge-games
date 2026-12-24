@@ -63,8 +63,29 @@ export function positions(games: readonly Game[], season: string): Record<string
     const order = [...teams].sort((x, y) =>
       pts(y) - pts(x) || (t[y]!.gf - t[y]!.ga) - (t[x]!.gf - t[x]!.ga) || t[y]!.gf - t[x]!.gf || x.localeCompare(y));
     for (const g of today) for (const x of [g.home, g.away]) out[x]![t[x]!.n - 1] = order.indexOf(x) + 1;
+    // The last place is the final table's: a game played after a club's own last one can still move it.
+    if (date === dates.at(-1)) order.forEach((x, i) => { out[x]![t[x]!.n - 1] = i + 1; });
   }
   return out;
+}
+
+/** The final table: the clubs in the order they finished, 1st first. */
+export const finalTable = (table: Record<string, readonly number[]>): string[] =>
+  Object.keys(table).sort((a, b) => table[a]!.at(-1)! - table[b]!.at(-1)!);
+
+/** Places filled in from the start, and how many more each miss fills. Three guesses in, the club is one of about six. */
+export const FILLED = [3, 7, 12] as const;
+
+/**
+ * The clubs whose places show after `misses`, the furthest
+ * from this club's place show first (the champions and the relegated say
+ * which season it was), its neighbours last, as they are who it might be.
+ */
+export function filled(table: Record<string, readonly number[]>, club: string, misses: number): string[] {
+  const at = table[club]!.at(-1)!;
+  return finalTable(table).filter((c) => c !== club)
+    .sort((a, b) => Math.abs(table[b]!.at(-1)! - at) - Math.abs(table[a]!.at(-1)! - at) || table[a]!.at(-1)! - table[b]!.at(-1)!)
+    .slice(0, FILLED[Math.min(misses, FILLED.length - 1)]);
 }
 
 /** How far the line has grown at each step: fifths of the season, rounded (38 games: 8, 15, 23, 30, 38). */

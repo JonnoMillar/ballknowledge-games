@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import RunClock from '../../../components/run/RunClock';
 import { loadItems, saveItems } from '../../../src/lib/run/progress';
 import type { RunTaskProps } from '../../../src/lib/run/tasks';
+import { shortName } from '../../../src/lib/short-name';
 import { Scoreline } from '../components/Game';
 import Pitch, { type Mark } from '../components/Pitch';
 import { sameAt, type At } from '../lib/match';
@@ -90,7 +91,7 @@ export default function MoleRunTask({ date, def, next, onDone }: RunTaskProps) {
     const first = all.find((x) => x.taps[0]?.right && x.reveal);
     onDone({
       score: Math.round((all.reduce((a, x) => a + of(x), 0) / MOLES_A_DAY) * 10) / 10,
-      ...(first ? { find: `Mole spotted: ${first.reveal!.fake.slice(first.reveal!.fake.indexOf(' ') + 1)}, ${first.team} ${first.played.slice(0, 4)}`, findScore: 100 } : {}),
+      ...(first ? { find: `Mole spotted: ${shortName(first.reveal!.fake)}, ${first.team} ${first.played.slice(0, 4)}`, findScore: 100 } : {}),
     });
   }
 

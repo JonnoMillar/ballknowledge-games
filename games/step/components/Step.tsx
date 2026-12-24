@@ -12,7 +12,9 @@ import { recordCards, type CardNews } from '../../../src/lib/collection';
 import { localDate } from '../../../src/lib/daily';
 import { GRADE_WORD, gradeRank } from '../../../src/lib/chain/grade';
 import { plateName } from '../../../src/lib/short-name';
+import { plateFit } from '../../../src/lib/name-fit';
 import { cardPoints, NAME, runPoints, STEPS, runGrade, shareLine } from '../lib/rules';
+import Medal from './Medal';
 import Slam from './Slam';
 import { loadRun, saveRun, type Run } from '../lib/progress';
 import type { StepCard, StepClub, StepDay, StepGiven, Verdict } from '../lib/types';
@@ -210,9 +212,11 @@ function Game({ day }: { day: StepDay }) {
  * screen is in the middle. Moving on is the strip sliding one club along.
  * `hidden` is the gap whose verdict is being revealed: the reveal plays in it.
  * `reveal` is for the step on screen (its card's New tag, the end of its reveal).
+ * `medals`: the run's board. The pick is only its name (no photo: anyone can be named, and few have one), with its
+ * grade over it in place of the graded case.
  */
-export function Track({ day, run, view, chosen, hidden, reveal, onOpen }: {
-  day: StepDay; run: Run; view: number; chosen: NameEntry | null; hidden: number; reveal: Reveal; onOpen: () => void;
+export function Track({ day, run, view, chosen, hidden, reveal, medals = false, onOpen }: {
+  day: StepDay; run: Run; view: number; chosen: NameEntry | null; hidden: number; reveal: Reveal; medals?: boolean; onOpen: () => void;
 }) {
   const items: ({ kind: 'player'; p: StepGiven } | { kind: 'club'; c: StepClub } | { kind: 'gap'; i: number })[] = [];
   day.steps.forEach((s, i) => {
@@ -235,13 +239,15 @@ export function Track({ day, run, view, chosen, hidden, reveal, onOpen }: {
             ? <StickerFace player={it.p} image={it.p.image ?? undefined} ground={solid(it.p.ground)} className="sticker--still" />
             : it.kind === 'club'
               ? <ClubSticker c={it.c} />
-              : <Gap index={it.i} verdict={run[it.i] ?? null} reveal={it.i === view ? { ...reveal, play: reveal.play && it.i === hidden } : null} live={it.i === view} chosen={it.i === view ? chosen : null} playerFirst={day.steps[it.i]!.playerFirst} onOpen={onOpen} />;
+              : <Gap index={it.i} verdict={run[it.i] ?? null} reveal={it.i === view ? { ...reveal, play: reveal.play && it.i === hidden } : null} live={it.i === view} chosen={it.i === view ? chosen : null} playerFirst={day.steps[it.i]!.playerFirst} medals={medals} onOpen={onOpen} />;
           const els = [<div key={`c${k}`} className={`step-track__cell ${near(k) ? 'is-near' : ''}`}>{cell}</div>];
           // The link after cell k joins it to cell k + 1; both touch gap floor(k / 2).
           if (k < items.length - 1) {
             els.push(
               <span key={`l${k}`} className={`link link--h step-track__link ${near(k) && near(k + 1) ? 'is-near' : ''} ${linkState(Math.floor(k / 2))}`} aria-hidden>
-                <span className="link__rule" />
+                {medals ? (
+                  <svg className="link__drawn" viewBox="0 0 60 12" preserveAspectRatio="none"><path d={Math.floor(k / 2) % 2 ? 'M1 5 Q30 10 59 6' : 'M1 7 Q30 2 59 6'} /></svg>
+                ) : <span className="link__rule" />}
               </span>,
             );
           }
@@ -259,9 +265,17 @@ type Reveal = { play: boolean; news?: CardNews; cap?: number; onDone: () => void
  * A verdict opens here (Slam over the pick) and a card that held stays here
  * in its case; a miss is the greyed pick with a ✕.
  */
-function Gap({ index, verdict, reveal, live, chosen, playerFirst, onOpen }: {
-  index: number; verdict: Verdict | null; reveal: Reveal | null; live: boolean; chosen: NameEntry | null; playerFirst: boolean; onOpen: () => void;
+function Gap({ index, verdict, reveal, live, chosen, playerFirst, medals, onOpen }: {
+  index: number; verdict: Verdict | null; reveal: Reveal | null; live: boolean; chosen: NameEntry | null; playerFirst: boolean; medals: boolean; onOpen: () => void;
 }) {
+  if (verdict && medals) {
+    return (
+      <div className="step-gap step-gap--medal" aria-label={verdict.held && verdict.grade ? `${verdict.pick.name}, ${GRADE_WORD[verdict.grade]}` : undefined}>
+        <StickerFace player={verdict.pick} image={undefined} ground={neutral()} className={`sticker--still ${verdict.held ? '' : 'step-gap--missed'}`} />
+        <Medal key={index} verdict={verdict} news={reveal?.news} play={reveal?.play ?? false} cap={reveal?.cap} onDone={reveal?.onDone ?? (() => {})} />
+      </div>
+    );
+  }
   // The hidden copy keeps the gap's room, on the pick's final ground: after a miss React keeps it as the gap's sticker, so nothing re-develops.
   if (verdict && (reveal?.play || verdict.held)) {
     return (
@@ -287,7 +301,7 @@ function Gap({ index, verdict, reveal, live, chosen, playerFirst, onOpen }: {
   if (live && chosen) {
     return (
       <button type="button" className="step-gap step-gap--chosen" onClick={onOpen} aria-label={`${chosen.name}, tap to change`}>
-        <Sticker player={chosen} image={chosen.image} ground={neutral()} />
+        <Sticker player={chosen} image={medals ? undefined : chosen.image} ground={neutral()} flag={false} />
       </button>
     );
   }
@@ -319,7 +333,7 @@ export function After({ verdict, playerFirst }: { verdict: Verdict; playerFirst:
       ) : <p className="step-verdict__head display">{verdict.pick.id === '' ? 'Out of time' : 'Doesn’t fit'}</p>}
       {o && o.id !== verdict.pick.id ? (
         <div className="step-obvious">
-          <StickerFace player={o} image={o.image ?? undefined} ground={cardGround(o, playerFirst)} className="sticker--still" />
+          {o.image && o.image.fit !== 'kit' ? <StickerFace player={o} image={o.image} ground={cardGround(o, playerFirst)} className="sticker--still" /> : null}
           <div className="step-obvious__text">
             <span className="step-via__kicker">The obvious one</span>
             <b>{o.name}</b>
@@ -352,13 +366,14 @@ function Tally({ to, run }: { to: number; run: boolean }) {
 /** A club as a sticker: its crest on its colour, its name on the plate. */
 function ClubSticker({ c }: { c: StepClub }) {
   const name = shortClubName(c.club.name);
+  const plate = plateFit(name);
   return (
     <div className="sticker sticker--still step-club" title={c.club.name}>
       <div className="sticker__photo" style={{ background: c.colour }}>
         <span className="step-club__crest"><ClubBadge clubId={c.id} club={c.club} size={56} /></span>
       </div>
       <div className="sticker__plate">
-        <span className={`sticker__name ${name.length > 10 ? 'sticker__name--long' : ''}`}>{name.toUpperCase()}</span>
+        <span className={`sticker__name ${name.length > 10 ? 'sticker__name--long' : ''} ${plate.className}`} style={plate.style}>{name.toUpperCase()}</span>
       </div>
     </div>
   );
