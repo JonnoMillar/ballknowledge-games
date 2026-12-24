@@ -1,30 +1,9 @@
 import type { ReactNode } from 'react';
-import { Big_Shoulders, Libre_Franklin } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
+import './fonts.css';
+import { site } from './fonts';
 import { GAMES } from '../src/games';
-
-/**
- * The two faces, self-hosted at build time by next/font so the page never
- * waits on a third-party stylesheet.
- *
- * Big Shoulders is the album's voice: condensed, athletic, made for a
- * nameplate in caps and a number in a corner. Libre Franklin does the
- * reading. Both are exposed as CSS variables and picked up in globals.css.
- */
-const display = Big_Shoulders({
-  subsets: ['latin'],
-  weight: 'variable',
-  axes: ['opsz'],
-  variable: '--font-display',
-  display: 'swap',
-});
-const text = Libre_Franklin({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-text',
-  display: 'swap',
-});
 
 /**
  * Runs in the page before its first frame (stringified below, so it must
@@ -72,7 +51,7 @@ export const metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // suppressHydrationWarning: the script below may add a class before React hydrates.
-    <html lang="en" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
+    <html lang="en" className={site} suppressHydrationWarning>
       <head>
         {/* The hub-to-game move: see morph() above. */}
         <script dangerouslySetInnerHTML={{ __html: MORPH }} />

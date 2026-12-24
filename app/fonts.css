@@ -1,0 +1,3 @@
+/* Each face's three files as one name (app/fonts.ts). */
+.font-site { --font-display: var(--display-ext), var(--display-viet), var(--display-latin); --font-text: var(--text-ext), var(--text-viet), var(--text-latin); }
+.font-onest { --font-onest: var(--onest-ext), var(--onest-viet), var(--onest-latin); }

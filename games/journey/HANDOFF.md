@@ -1,7 +1,7 @@
 # The daily run (`/`, alias `/journey`): hand-over
 
-Branch `claude/chalk-release` (worktree `.claude/worktrees/chalk-release`), 2026-12-24. It joins the room, the six navy games and the reveal and
-Report. **Not on `main` and not live:** Jonno looks first. The live site is still the cork board; its history is in git (`0d14a3b` and before).
+**Live since 2026-12-24** at https://footballscouted.vercel.app, on `main`. Built on `claude/chalk-release` (worktree
+`.claude/worktrees/chalk-release`). It replaced the cork board, whose history is in git (`0d14a3b` and before).
 
 ## The look, and its one rule
 
@@ -27,11 +27,12 @@ Generated art carries the room, objects and light; code does text, motion and ta
   record without scrolling (a short one drops the record); countdown, archive and Other games are in the room, and join it from 1070 px tall.
 - **Value:** `1 + 199 x (R/100)^4.2`: 50 = £11.8m, 74 = £57.2m, 100 = £200m.
 
-## Before merging
+## Watch out
 
-- `PHOTO_FROM` (`games/step/lib/day.ts`) is 2026-12-26: from then on every given player in Trace the link has a checked photo. Merging later than
-  that: move it forward. On a `days.json` conflict take main's and run `npm run step:days`.
+- `PHOTO_FROM` (`games/step/lib/day.ts`) is 2026-12-26: from then on every given player in Trace the link has a checked photo. On a `days.json` conflict take main's and run `npm run step:days`.
 - Player search now ranks an exact word first ("messi" is Messi, not Messias). It is shared code, so it changes every game with a search.
+- The site's fonts are in `app/fonts` (`app/fonts.ts`), not fetched by the build: Google once answered Vercel with an address `next/font` could
+  not read, and the deploy failed. Do not go back to `next/font/google`. Valley Sans is still a Google stylesheet, loaded by the page.
 - `node_modules` and `public/badges` in this worktree are junctions to the main checkout: unlink them before removing the worktree.
 
 ## Look at it
@@ -39,11 +40,11 @@ Generated art carries the room, objects and light; code does text, motion and ta
 - `/journey?reveal=74`, `?report=74`, `?date=YYYY-MM-DD`; `/journey/day?game=season|step|spoofed|pin|mole|order&date=` for one game;
   `/journey/skins` for every state. None of the previews touch the record. Dev only: Reset today, top left of the room.
 - **Checked 2026-12-24 in a real browser:** whole runs at 1440x810, 390x844 and 375x667, and at 1366x650 with reduced motion; the room also at
-  1440x900, 360x740 and 375x550; the Report also at 1280x720, 1536x730, 1440x900 and 1920x1080. Not checked: a real phone, Safari.
+  1440x900, 360x740 and 375x550; the Report also at 1280x720, 1536x730, 1440x900 and 1920x1080. A whole run on the live site at 1440x810 and 390x844.
+  Not checked: a real phone, Safari.
 
 ## Next
 
-- Jonno's look, then merge to `main` (typecheck, `npm test`, prod build), push, live check.
 - Your record: a page for the notepad (`record` prop on `<Room>`).
 - `/games` still looks like another site: red masthead and older game names.
 - Later: optional sign-in, then real "better than X% of today's players". Needs a database; Jonno approves the service first.

@@ -16,7 +16,7 @@ parked). The draft's own HANDOFF (sections Hub MVP, v2, Arrange tools) says what
   report, streak from `streakOf`. The stopwatch counts to local midnight. Re-read on back/focus and at midnight.
 - Board items link to their routes. Pecking Order has no route on main, so it is shown unlinked.
 - Default camera is the draft's `FRAME`. Dev toolbar (Arrange, zoom, Copy layout) and `?done` are dropped.
-- Fonts: Onest via `next/font/google`. Valley Sans is not in this Next version's font list, so
+- Fonts: Onest via `app/fonts.ts`. Valley Sans is not in this Next version's font list, so
   its Google stylesheet is linked from the page.
 
 **Phone is a stopgap**, not a design: under 700 px wide the camera frames the clipboard and the
