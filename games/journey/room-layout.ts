@@ -2,83 +2,106 @@ import type { TaskId } from '../../src/lib/run/tasks';
 
 /**
  * The room: its pictures and where everything on them sits. Pure data and arithmetic; Room.tsx draws it.
- * desk: a laptop. short: a sideways phone, the desk wall alone. phone: a phone or an upright tablet. tall: a long phone,
- * the phone wall with a longer board.
+ * desk: a laptop. square: a laptop or tablet nearer square, its board taller. short: a sideways phone, the desk wall alone.
+ * phone, mid, tall: an upright phone or tablet, the board short, as painted, and long.
  *
- * Units: u = 1/1536 of the laptop picture's middle, 1/760 of the phone picture's width. The placements were measured on
- * the art Jonno approved (design-drafts/room/index.html, `R`) and are never re-seeded by eye: to move something, move it here.
+ * Units: u = 1/1920 of the laptop picture's middle, 1/760 of a phone's width. The placements were measured on the art
+ * (design-drafts/room-v2/rooms.py cuts it): to move something, move it here.
  */
-export type ArtKey = 'desk' | 'short' | 'phone' | 'tall';
+export type ArtKey = 'desk' | 'square' | 'short' | 'phone' | 'mid' | 'tall';
 type Pt = [x: number, y: number];
 type Box = [x: number, y: number, w: number, h: number];
 
 export interface Art {
   /** The laptop pictures; the others are the phone's. */
   wide: boolean;
-  /** Where the picture itself lies, in u: more wall than the middle everything is measured from. To swap a
-      picture, change `src`, `widths` and this box; the placements below stay. */
+  /** Where the picture itself lies, in u. */
   pic: Box;
   src: string;
   widths: number[];
-  /** Board top, shelf bottom: never cropped. The picture's own lamp starts at `lamp`. */
-  lamp: number;
-  board: number;
-  boardEnd: number;
-  shelf: number;
-  /** Left and right limits of what matters (laptop: bobblehead to shirt). */
+  /** The bottom of the beam (the header is painted on it), the bottom of the board's frame, the top of the desk's front (the footer is painted on it). */
+  beam: number;
+  frame: number;
+  front: number;
+  /** Left and right limits of what matters. */
   span: [number, number];
-  /** The lowest the footer may start on the shelf's front lip. */
-  lip: number;
-  /** Magnet centres in run order. */
+  /** The board inside its frame: everything in chalk is placed in it, and the light falls on it (`light`, a mask). */
+  board: Box;
+  light: string;
+  /** The games' drawings: centres in run order, and the box each is drawn in. */
   mags: Pt[];
-  /** Magnet size, and the next game's. */
-  s: number;
-  n: number;
-  /** Where the dotted line ends, and the goal's own box for the value. */
-  goal: Pt;
-  net: Box;
+  s: [w: number, h: number];
+  /** The names under them. */
+  name: number;
+  goal: Box;
   lcd: Box;
   shirt: [x: number, y: number, size: number];
+  /** The bobblehead: left, where it stands, width. */
   bob: [x: number, y: number, w: number];
-  record: [x: number, y: number, size: number];
-  archive: [x: number, y: number, size: number];
+  /** The desk pad's page. */
+  pad: Box;
   days: [xs: number[], y: number, size: number];
+  binders: Box;
 }
 
 const DESK: Art = {
-  wide: true, pic: [-398, 0, 2332, 864], src: '/journey/room/desk', widths: [1600, 2400, 3600, 5200],
-  lamp: 2, board: 79, boardEnd: 604, shelf: 836, lip: 836, span: [84, 1564],
-  mags: [[566, 500], [856, 507], [1062, 405], [776, 382], [478, 400], [634, 292]], s: 88, n: 112,
-  goal: [768, 206], net: [669, 128, 199, 73], lcd: [388.4, 205.6, 105.2, 38.4],
-  shirt: [1176, 65, 400], bob: [106, 452, 134], record: [757, 700, 17], archive: [1362, 772, 20],
-  days: [[1242, 1282, 1321, 1361, 1401, 1441, 1481], 619, 20],
+  wide: true, pic: [-311, 0, 2542, 1280], src: '/journey/room/desk', widths: [1600, 2400, 3600, 5000],
+  beam: 109, frame: 712, front: 997, span: [44, 1868],
+  board: [219, 204, 1107, 475], light: 'light-desk',
+  mags: [[344, 546], [550, 300], [694, 546], [842, 300], [960, 546], [1220, 546]], s: [172, 132], name: 31, goal: [1042, 226, 252, 150],
+  lcd: [246.4, 336, 129, 57.6], shirt: [1407, 236, 450], bob: [54, 946, 150],
+  pad: [657, 752, 203, 187], days: [[1437, 1495.5, 1555, 1613, 1670, 1729, 1789], 765, 25], binders: [1408, 688, 412, 256],
 };
-const PHONE: Art = {
-  wide: false, pic: [-211.1, -246.3, 1182.2, 1597.4], src: '/journey/room/phone', widths: [900, 1400, 1900, 2600],
-  lamp: 0, board: 92, boardEnd: 894, shelf: 1186, lip: 1165, span: [0, 760],
-  mags: [[222, 745], [528, 694], [238, 580], [540, 534], [224, 420], [498, 376]], s: 122, n: 146,
-  goal: [379, 232], net: [273, 146, 213, 81], lcd: [102, 230.8, 88.4, 33.4],
-  shirt: [591, 929, 190], bob: [42, 893, 96], record: [242, 1046, 21], archive: [460, 1131, 26],
-  days: [[337, 378, 420, 460, 502, 543, 583], 987, 22],
+/** A picture whose board and wall are `d` units taller: what stands below moves down with them. */
+const drop = <T extends number[]>(v: T, d: number): T => v.map((n, i) => (i === 1 ? n + d : n)) as T;
+const taller = (a: Art, d: number, p: Pick<Art, 'src' | 'mags' | 's' | 'name' | 'goal'> & Partial<Art>): Art => ({
+  ...a, pic: [a.pic[0], a.pic[1], a.pic[2], a.pic[3] + d], frame: a.frame + d, front: a.front + d, board: [a.board[0], a.board[1], a.board[2], a.board[3] + d],
+  bob: drop(a.bob, d), pad: drop(a.pad, d), days: [a.days[0], a.days[1] + d, a.days[2]], binders: drop(a.binders, d),
+  shirt: a.wide ? a.shirt : drop(a.shirt, d), ...p,
+});
+const MID: Art = {
+  wide: false, pic: [-209.7, 0, 1179.4, 1725], src: '/journey/room/mid', widths: [900, 1400, 1900, 2480],
+  beam: 148, frame: 1099, front: 1458, span: [0, 760],
+  board: [43, 233, 674, 838], light: 'light-phone',
+  mags: [[205, 944], [550, 884], [205, 737], [550, 678], [205, 530], [550, 476]], s: [181, 138], name: 33, goal: [262, 252, 300, 146],
+  lcd: [72.8, 359, 96.2, 46.6], shirt: [598, 1176, 166], bob: [16, 1408, 100],
+  pad: [144.7, 1250, 150.3, 153], days: [[343.6, 384, 426.3, 466.6, 509, 549.3, 591.6], 1276, 25], binders: [321, 1220, 296, 190],
 };
-/** How much longer the tall picture's board is. */
-const D = 160;
-const down = <T extends number[]>(v: T): T => v.map((n, i) => (i === 1 ? n + D : n)) as T;
 
 export const ART: Record<ArtKey, Art> = {
   desk: DESK,
-  short: { ...DESK, pic: [-398, 0, 2332, 622], src: '/journey/room/short', widths: [1600, 2400, 3200] },
-  phone: PHONE,
-  tall: {
-    ...PHONE, pic: [-211.1, -246.3, 1182.2, 1757.5], src: '/journey/room/tall',
-    boardEnd: 894 + D, shelf: 1186 + D, lip: 1165 + D,
-    mags: [[222, 893], [528, 805], [238, 662], [540, 610], [224, 462], [498, 382]],
-    shirt: down(PHONE.shirt), bob: down(PHONE.bob), record: down(PHONE.record), archive: down(PHONE.archive), days: [PHONE.days[0], 987 + D, 22],
-  },
+  square: taller(DESK, 130, { src: '/journey/room/square', widths: [1600, 2400, 3600], mags: [[350, 660], [560, 330], [704, 660], [846, 330], [950, 660], [1214, 660]], s: [194, 149], name: 33, goal: [1034, 236, 264, 170] }),
+  short: { ...DESK, pic: [-311, 0, 2542, 735], src: '/journey/room/short', widths: [1600, 2400, 3200], span: [170, 1868], name: 30 },
+  phone: taller(MID, -130, { src: '/journey/room/phone', mags: [[205, 840], [550, 774], [205, 673], [550, 605], [205, 506], [550, 437]], s: [142, 104], name: 32, goal: [262, 246, 262, 118] }),
+  mid: MID,
+  tall: taller(MID, 130, { src: '/journey/room/tall', mags: [[205, 1066], [550, 1000], [205, 820], [550, 757], [205, 574], [550, 512]], s: [213, 164], name: 34, goal: [254, 256, 322, 164] }),
 };
 
-/** Icon file for each game (public/journey/room/icon-*.webp). */
+/** Each game's chalk drawing (public/journey/room/chalk-*.webp). */
 export const ICON: Record<TaskId, string> = { spoofed: 'rumours', step: 'link', pin: 'shot', mole: 'mole', order: 'order', season: 'season' };
+
+/**
+ * The route: one pass from each game to the next, the last a shot into the goal, each bowed a little as a hand draws it.
+ * A leg goes from the side of one drawing to the side (or the top) of the next, never through a name.
+ */
+export interface Leg { line: string; head: string }
+export function route(a: Art, n: number): Leg[] {
+  const [w, h] = a.s, [gx, gy, gw, gh] = a.goal, gap = a.wide ? 12 : 10, clear = a.wide ? 22 : 28, out: Leg[] = [];
+  for (let i = 0; i < n; i++) {
+    const [x, y] = a.mags[i]!, last = i === n - 1, [tx, ty] = last ? [gx + gw * (a.wide ? 0.62 : 0.6), gy + gh * 0.86] : a.mags[i + 1]!;
+    const way = tx > x ? 1 : -1;
+    let p: [number, number, number, number, number, number];
+    if (!a.wide) p = last ? [x - w / 2 - gap, y - h * 0.2, tx + 4, y - h * 0.24, tx, ty] : [x + way * (w / 2 + gap), y - h * 0.12, (x + tx) / 2 - way * 6, y - h * 0.2, tx - way * (w / 2 + clear), ty + h * 0.24];
+    else if (last) p = [x + 4, y - h / 2 - gap, x + 30, (y + ty) / 2, tx, ty];
+    else if (Math.abs(ty - y) < 40) p = [x + w / 2 + 6, y - h * 0.06, (x + tx) / 2, y - h * 0.24, tx - w / 2 - 16, ty]; // along the ground
+    else if (ty < y) p = [x + w * (i ? 0.24 : 0.44), y - h / 2 - gap, x + w * (i ? 0.24 : 0.44) - 34, ty + h * 0.3, tx - w / 2 - clear, ty]; // up, into its side
+    else p = [x + w / 2 + gap, y, x + w / 2 + 50, y + h * 0.3, tx - w * 0.06, ty - h / 2 - clear]; // and down onto its top
+    const [x1, y1, cx, cy, x2, y2] = p, ang = Math.atan2(y2 - cy, x2 - cx), size = a.wide ? 20 : 24, r = (v: number) => v.toFixed(1);
+    const barb = (t: number, k: number) => `${r(x2 - Math.cos(ang + t) * size * k)} ${r(y2 - Math.sin(ang + t) * size * k)}`;
+    out.push({ line: `M${r(x1)} ${r(y1)} Q${r(cx)} ${r(cy)} ${r(x2)} ${r(y2)}`, head: `M${barb(0.6, 1)} L${r(x2)} ${r(y2)} L${barb(-0.68, 0.92)}` });
+  }
+  return out;
+}
 
 export interface RoomFit {
   art: ArtKey;
@@ -86,43 +109,40 @@ export interface RoomFit {
   u: number;
   x: number;
   y: number;
+  /** How much of the beam and of the desk's front shows: the header and the footer. */
   head: number;
   foot: number;
-  /** 'board': the screen is too short for the shelf, so the footer covers all of it and what stood on it moves to the Menu. */
+  /** 'board': the screen is too short for the desk, so the footer comes straight under the board and what stood on the desk moves to the Menu. */
   mode: 'room' | 'board';
 }
 
-/** Turned over and laid against its own edge, a laptop picture carries its wall on this much further (Room.tsx draws them). */
-const MORE_WALL = 340;
+/** The room between beam and desk front, whole, in what the header and footer leave; they share anything left over. */
+function stand(art: ArtKey, W: number, H: number, u: number, head: number, foot: number, mode: RoomFit['mode']): RoomFit {
+  const a = ART[art], end = mode === 'room' ? a.front : a.frame + 4, mid = (a.span[0] + a.span[1]) / 2;
+  const spare = Math.max(0, H - head - foot - (end - a.beam) * u), top = Math.min(a.beam * u, head + spare * 0.4);
+  const y = top - a.beam * u;
+  return { art, u, x: W / 2 - mid * u, y, head: top, foot: H - y - end * u, mode };
+}
 
-/** Fit the room to a window: lamp, board and shelf whole. Spare wall is what gives. */
+/** Fit the room to a window: board, desk and everything on them whole. Spare wall is what gives. */
 export function fitRoom(W: number, H: number): RoomFit {
   if (W / H >= 0.85) {
-    const a = ART.desk, head = H < 700 ? 48 : 56, foot = H < 700 ? 72 : H < 800 ? 84 : 96;
-    // By height: lamp to shelf edge. A narrow window goes by width instead, and the footer takes the height left over.
-    const u = Math.min((H - head - foot) / (a.shelf - a.lamp), W / 2 / Math.max(a.span[1] - 768, 768 - a.span[0]));
-    const x = W / 2 - 768 * u;
-    if (H >= 540 && x + (a.pic[0] - MORE_WALL) * u <= 0) {
-      const y = Math.min(H - foot - a.shelf * u, head - a.pic[1] * u); // no gap above the picture
-      return { art: 'desk', u, x, y, head, foot: H - y - a.shelf * u, mode: 'room' };
+    const head = H < 700 ? 46 : 52, foot = H < 700 ? 64 : 74;
+    const by = (k: ArtKey) => { const a = ART[k]; return { tall: (H - head - foot) / (a.front - a.beam), wide: W / (a.span[1] - a.span[0]) }; };
+    if (H >= 540 && W / H <= 2.75) {
+      const sq = by('square'), art: ArtKey = sq.tall >= sq.wide * 0.95 ? 'square' : 'desk', d = by(art);
+      return stand(art, W, H, Math.min(d.tall, d.wide), head, foot, 'room');
     }
-    // A sideways phone: the wall without its shelf, the footer straight under the board.
-    const HEAD = 40, FOOT = 56, END = a.boardEnd + 2, v = Math.min((H - HEAD - FOOT) / (END - a.lamp), W / 2 / (a.span[1] - 768));
-    return { art: 'short', u: v, x: W / 2 - 768 * v, y: HEAD - a.lamp * v, head: HEAD, foot: H - HEAD - (END - a.lamp) * v, mode: 'board' };
+    const HEAD = 40, FOOT = 56, a = ART.short;
+    return stand('short', W, H, Math.min((H - HEAD - FOOT) / (a.frame + 4 - a.beam), W / (a.span[1] - a.span[0])), HEAD, FOOT, 'board');
   }
-
-  const full = W / 760, HEAD = W < 600 ? 40 : 48, FOOT = W < 600 ? 62 : 84, room = H - HEAD - FOOT;
-  const art: ArtKey = W < 600 && (ART.tall.shelf - ART.tall.lamp) * full <= room ? 'tall' : 'phone', a = ART[art];
-  const u = Math.min(full, room / (a.lip - a.lamp));
-  if (u >= full * 0.88 || W >= 600) {
-    const end = Math.min(a.shelf, a.lamp + room / u), extra = room - (end - a.lamp) * u;
-    const head = Math.round(HEAD + Math.min(16, extra * 0.2)), foot = FOOT + Math.min(28, extra * 0.45);
-    const y = Math.min(H - foot - end * u, head - a.pic[1] * u);
-    return { art, u, x: (W - 760 * u) / 2, y, head, foot: H - y - end * u, mode: 'room' };
-  }
-  // Too short: the lamp and board alone, the footer over the whole shelf.
-  const LOW = 74, END = a.boardEnd + 6, v = Math.min(full, (H - HEAD - LOW) / (END - a.lamp)), y = H - LOW - END * v;
-  return { art, u: v, x: (W - 760 * v) / 2, y, head: HEAD, foot: LOW, mode: 'board' };
+  const small = W < 600, HEAD = small ? 44 : 56, FOOT = small ? 60 : 84, full = W / 760, room = H - HEAD - FOOT;
+  const need = (k: ArtKey) => ART[k].front - ART[k].beam;
+  const art = (['tall', 'mid'] as const).find((k) => need(k) * full <= room) ?? 'phone', u = Math.min(full, room / need(art));
+  if (u >= full * 0.86 || !small) return stand(art, W, H, u, HEAD, FOOT, 'room');
+  // Too short: the board alone, the footer over the whole desk.
+  const LOW = 66;
+  return stand('phone', W, H, Math.min(full, (H - HEAD - LOW) / (ART.phone.frame + 4 - ART.phone.beam)), HEAD, LOW, 'board');
 }
 
 /** The seven days on the binders, oldest first: the days just gone, today not among them. */

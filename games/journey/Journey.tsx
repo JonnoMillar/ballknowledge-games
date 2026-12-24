@@ -290,7 +290,8 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
   const [hl, ht, hw, hh] = heroRect();
   const day = date ? dayNumber(date) : 0;
   const label = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
-  const streak = date ? streakOf(streakDates(allRuns()), date).current : 0;
+  const runs = allRuns(), streak = date ? streakOf(streakDates(runs), date).current : 0;
+  const best = Object.values(runs).reduce<number | null>((m, r) => (r.score === undefined ? m : Math.max(m ?? 0, r.score)), null);
   const cur = playing !== null ? list[playing]! : inGame !== null ? list[inGame]! : null;
   const Task = playing !== null ? tasks[order[playing]!]! : null;
   const after = playing !== null ? list[playing + 1] : undefined;
@@ -385,7 +386,7 @@ export default function Journey({ tasks }: { tasks: Partial<Record<TaskId, Compo
         </div>
       ) : null}
 
-      <Room ref={room} list={list} date={date} next={nextIdx} hidden={!home} value={finished ? money(reportValue(score)) : null}
+      <Room ref={room} list={list} date={date} next={nextIdx} hidden={!home} stats={{ streak, best: best === null ? null : money(reportValue(best)) }} value={finished ? money(reportValue(score)) : null}
         scores={Object.fromEntries(Object.entries(run.results).map(([id, x]) => [id, x.score]))}
         onPlay={(i) => void enter(i, done(i))} onReport={() => void openReport()} />
 

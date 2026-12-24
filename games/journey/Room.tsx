@@ -1,23 +1,24 @@
 'use client';
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from 'react';
 import Wordmark from '../../components/Wordmark';
 import { secondsToNextDaily } from '../../src/lib/daily';
 import { markOf, MARK_WORD } from '../../src/lib/run/score';
 import type { RunTaskDef, TaskId } from '../../src/lib/run/tasks';
 import { Bobblehead } from './Bobblehead';
-import { ART, binderDays, clock, fitRoom, ICON, type RoomFit } from './room-layout';
+import { ART, binderDays, clock, fitRoom, ICON, route, type RoomFit } from './room-layout';
 import { KitShirt, ShirtStory, useShirt } from './RoomShirt';
 
 /**
  * The room: the home page. A generated picture carries the room, its objects and the light; this lays the live things
- * over it (the magnets, the dotted line, the clock, the shirt, the bobblehead, the words) at the places in room-layout.ts.
+ * over it at the places in room-layout.ts: the day in chalk on the board (six drawings, one pass to the next, a shot
+ * into the goal), the clock, the shirt, the bobblehead, the record, the words painted on the wood.
  *
- * It sits in front of the games and knows nothing about them. `leave` flies into a magnet (or the goal) until it fills
- * the window and dissolves; `arrive` is the same flight backwards.
+ * It sits in front of the games and knows nothing about them. `leave` leans into the board at a drawing (or the goal)
+ * until the board fills the window, and dissolves into the game's own board; `arrive` is the same flight backwards.
  */
 export type RoomSpot = number | 'goal';
 export interface RoomHandle {
-  /** `onCover` runs once the magnet fills the window: put what is behind in place then. */
+  /** `onCover` runs once the board fills the window: put what is behind in place then. */
   leave(to: RoomSpot, onCover?: () => void): Promise<void>;
   arrive(from: RoomSpot): Promise<void>;
 }
@@ -51,7 +52,29 @@ function Lcd() {
   );
 }
 
-export default function Room({ ref, list, scores, date, next, value, hidden, onPlay, onReport, record, archive }: {
+/** The goal in chalk, its net left clear in the middle for what the day is worth. */
+function Goal() {
+  return (
+    <svg className="rm-net" viewBox="0 0 270 150" preserveAspectRatio="none" aria-hidden>
+      <defs><radialGradient id="rm-net-m" cx="50%" cy="54%" r="50%"><stop offset=".5" stopColor="#000" /><stop offset=".82" stopColor="#fff" /></radialGradient>
+        <mask id="rm-net-k" maskUnits="userSpaceOnUse" x="0" y="0" width="270" height="150"><rect width="270" height="150" fill="url(#rm-net-m)" /></mask></defs>
+      <g className="net" mask="url(#rm-net-k)">
+        <path d="M14 14 L33 33 L31 126 L10 140 M256 14 L237 33 L240 126 L260 140 M33 33 Q136 38 237 33 M31 126 Q135 121 240 126" />
+        <path d="M58 14 L62 36 L60 125 M86 12 L89 37 L88 124 M113 13 L115 38 L114 123 M140 12 L141 38 L141 123 M167 13 L166 37 L168 124 M194 12 L191 36 L194 125 M219 13 L215 35 L218 125" />
+        <path d="M12 46 L32 56 Q136 61 238 56 L258 45 M11 77 L32 80 Q136 84 239 79 L259 76 M10 108 L31 103 Q136 105 240 103 L260 107" />
+      </g>
+      <path className="post" d="M9 144 C11 100 7 52 11 10 C92 7 176 12 259 9 C262 54 257 98 261 143" />
+      <path className="line" d="M-14 146 C40 143 96 148 150 145 S250 147 286 144" />
+    </svg>
+  );
+}
+
+/** A loop drawn round the next game in one go, overshooting where it began. */
+const RING = 'M146 9 C92 -5 18 16 8 74 C0 128 56 157 112 153 C168 149 199 116 193 72 C187 28 132 3 78 14 C62 17 48 24 38 32';
+
+export interface RoomRecord { streak: number; best: string | null }
+
+export default function Room({ ref, list, scores, date, next, value, hidden, onPlay, onReport, stats, record, archive }: {
   ref: Ref<RoomHandle>;
   list: RunTaskDef[];
   scores: Partial<Record<TaskId, number>>;
@@ -64,6 +87,8 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
   hidden: boolean;
   onPlay: (i: number) => void;
   onReport: () => void;
+  /** What the desk pad says: the days in a row, and the best report. */
+  stats: RoomRecord;
   /** Pages for the notepad and the binders. Until one exists the object is only part of the picture. */
   record?: string;
   archive?: string;
@@ -74,6 +99,8 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
   const [menu, setMenu] = useState(false);
   const [story, setStory] = useState<DOMRect | 'menu' | null>(null);
   const [nudge, setNudge] = useState(0);
+  /** Legs of the route walked so far. Counted while the room is in view, so a game just finished has its pass drawn in front of you. */
+  const [walked, setWalked] = useState(0);
   const shirt = useShirt(date);
   const now = useRef(fit);
   now.current = fit;
@@ -90,13 +117,14 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
   useEffect(() => { if (fit.mode === 'room') setMenu(false); }, [fit.mode]);
 
   useImperativeHandle(ref, () => {
-    /** The magnet at rest, and filling the window: its face covers the corners before the room starts to dissolve. */
+    /** At rest, and leaning in: close enough that the board fills the window, centred on the drawing as nearly as the frame allows. */
     const frames = (spot: RoomSpot) => {
-      const f = now.current, a = ART[f.art], el = root.current!;
-      const [gx, gy, gw, gh] = a.net, [mx, my] = spot === 'goal' ? [gx + gw / 2, gy + gh / 2] : a.mags[spot]!;
-      const W = el.clientWidth, H = el.clientHeight, k = spot === 'goal' ? 3.2 : (Math.hypot(W, H) / (a.s * f.u)) * 1.12;
-      const cx = mx * f.u, cy = my * f.u;
-      return { origin: `${cx}px ${cy}px`, near: `translate(${W / 2 - f.x - cx}px, ${H / 2 - f.y - cy}px) scale(${k})` };
+      const f = now.current, a = ART[f.art], el = root.current!, u = f.u, W = el.clientWidth, H = el.clientHeight;
+      const [gx, gy, gw, gh] = a.goal, [mx, my] = spot === 'goal' ? [gx + gw / 2, gy + gh / 2] : a.mags[spot]!, [bx, by, bw, bh] = a.board;
+      const k = Math.max(a.wide ? 3.2 : 2.6, (W / (bw * u)) * 1.12, (H / (bh * u)) * 1.12), cx = mx * u, cy = my * u;
+      const inside = (c: number, from: number, size: number, win: number) => Math.min(Math.max(c, from * u + win / 2 / k), (from + size) * u - win / 2 / k);
+      const vx = inside(cx, bx, bw, W), vy = inside(cy, by, bh, H);
+      return { origin: '0 0', near: `translate(${W / 2 - f.x - vx * k}px, ${H / 2 - f.y - vy * k}px) scale(${k})` };
     };
     let live: Animation[] = [];
     const play = async (spot: RoomSpot, out: boolean, onCover?: () => void) => {
@@ -108,6 +136,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
       const opts: KeyframeAnimationOptions = { duration: ms, fill: 'both', direction: dir };
       const mine = live = [
         el.animate(calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], opts),
+        ...(calm ? [] : [...el.querySelectorAll('.rm-bar, .rm-foot')].map((x) => x.animate([{ opacity: 1 }, { opacity: 0, offset: 0.24 }, { opacity: 0 }], opts))),
         ...(calm ? [] : [w.animate([{ transform: 'none', easing: 'cubic-bezier(.6,0,.75,.35)' }, { transform: near, offset: 0.74 }, { transform: near }], opts)]),
       ];
       const cover = window.setTimeout(() => onCover?.(), calm ? 0 : ms * 0.7);
@@ -122,10 +151,16 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
 
   const a = ART[fit.art], u = fit.u, px = (v: number) => `${v * u}px`;
   const box = (x: number, y: number, w: number, h: number): CSSProperties => ({ left: px(x), top: px(y), width: px(w), height: px(h) });
+  const at = ([x, y, w, h]: [number, number, number, number]) => box(x - a.board[0], y - a.board[1], w, h); // on the board
   const lab = ([x, y, size]: [number, number, number]): CSSProperties => ({ left: px(x), top: px(y), fontSize: `max(${px(size)}, 11.5px)` });
   const shelf = fit.mode === 'room', shirtUp = shelf || a.wide, filed = value !== null, started = list.some((t) => scores[t.id] !== undefined);
-  const pts = [...a.mags.slice(0, list.length), a.goal], walked = filed ? pts.length : Math.max(0, next) + 1;
-  const [picX, picY, picW, picH] = a.pic;
+  const legs = useMemo(() => route(a, list.length), [a, list.length]), done = filed ? list.length : Math.max(0, next);
+  useEffect(() => {
+    if (hidden || !ready || !date) return;
+    const t = window.setTimeout(() => setWalked(done), 260);
+    return () => clearTimeout(t);
+  }, [hidden, ready, date, done]);
+  const [picX, picY, picW, picH] = a.pic, aside = Math.min(80, Math.max(0, fit.x / u + a.span[0]) * 0.5); // a wide window: he stands a little further out
   const pic = { className: 'rm-pic', alt: '', draggable: false, sizes: `${Math.ceil(picW * u)}px`, srcSet: a.widths.map((w) => `${a.src}-${w}.webp ${w}w`).join(', '), src: `${a.src}-${a.widths[1]}.webp` };
   const openShirt = (from: DOMRect | 'menu') => { setMenu(false); setStory(from); };
 
@@ -137,31 +172,52 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
         {fit.x + picX * u > 0.5 ? [-1, 1].map((k) => <img key={fit.art + k} {...pic} className="rm-pic is-over" style={box(picX + k * (picW - 0.8), picY, picW, picH)} />) : null}
         <img key={fit.art} {...pic} style={box(picX, picY, picW, picH)} onLoad={() => setReady(true)} />
 
-        <svg className="rm-cord" aria-hidden width="1" height="1" viewBox="0 0 1 1">
-          <g transform={`scale(${u})`}>
-            <polyline points={pts.map((p) => p.join()).join(' ')} strokeWidth={a.wide ? 4 : 5} strokeDasharray={a.wide ? '0 9' : '0 12'} />
-            {walked > 1 ? <polyline points={pts.slice(0, walked).map((p) => p.join()).join(' ')} strokeWidth={a.wide ? 4 : 5} /> : null}
-          </g>
-        </svg>
+        {/* The day, in chalk. */}
+        <div className="rm-chalk" style={{ ...box(...a.board), '--light': `url(${A}${a.light}.webp)`, '--name': px(a.name) } as CSSProperties}>
+          <svg className="rm-route" aria-hidden width="100%" height="100%">
+            <defs>
+              <filter id="rm-rough" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="4" result="w" />
+                <feDisplacementMap in="SourceGraphic" in2="w" scale={a.wide ? 3 : 2.2} xChannelSelector="R" yChannelSelector="G" result="d" />
+                <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="9" result="n" />
+                <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.4" result="g" />
+                <feComposite in="d" in2="g" operator="in" />
+              </filter>
+            </defs>
+            <g transform={`scale(${u}) translate(${-a.board[0]} ${-a.board[1]})`} strokeWidth={a.wide ? 5 : 6}>
+              {legs.map((l, i) => (
+                <g key={i} className={i < walked ? 'is-walked' : ''} style={{ '--i': i } as CSSProperties}>
+                  <path className="to" d={l.line} /><path className="to is-head" d={l.head} />
+                  <path className="on" pathLength={1} d={l.line} /><path className="on is-head" pathLength={1} d={l.head} />
+                </g>
+              ))}
+            </g>
+          </svg>
 
-        {/* The goal: empty until the run is filed, then what it was worth. */}
-        {filed ? <button type="button" className="rm-goal" style={box(...a.net)} onClick={onReport} aria-label={`Worth ${value} today. Open the report`}>{value}</button>
-          : <div className="rm-goal" style={box(...a.net)} />}
+          {/* The goal: what the day was worth goes in it. */}
+          {filed ? <button type="button" className="rm-goal" style={at(a.goal)} onClick={onReport} aria-label={`Worth ${value} today. Open the report`}><Goal /><b>{value}</b></button>
+            : <div className="rm-goal" style={at(a.goal)} aria-hidden><Goal /><b>£?</b></div>}
 
-        {list.map((t, i) => {
-          const isNext = i === next, d = isNext ? a.n : a.s, [x, y] = a.mags[i]!, score = scores[t.id], done = score !== undefined;
-          const cls = `rm-mag ${isNext ? 'is-next' : ''} ${done ? 'is-done' : ''}`, st = box(x - d / 2, y - d / 2, d, d);
-          const face = <img src={`${A}icon-${ICON[t.id]}.webp`} alt="" draggable={false} />;
-          if (!isNext && !done) return <div key={t.id} className={cls} style={st} role="img" aria-label={`${t.name}, still to come`} onClick={() => setNudge((v) => v + 1)}>{face}</div>;
-          return (
-            <button key={t.id} type="button" className={cls} style={st} onClick={() => onPlay(i)}
-              aria-label={done ? `${t.name}: ${Math.round(score)} out of 100, ${MARK_WORD[markOf(score)].toLowerCase()}. See how it went` : `Play ${t.name}`}>
-              {isNext ? <i key={nudge} className={nudge ? 'ring is-nudged' : 'ring'} /> : null}
-              {face}
-              {done ? <span className="rm-score"><svg viewBox="0 0 18 18" aria-hidden><path d="M2 9l5 5L16 3" /></svg>{Math.round(score)}</span> : null}
-            </button>
-          );
-        })}
+          {list.map((t, i) => {
+            const isNext = i === next, [w, h] = a.s, [x, y] = a.mags[i]!, score = scores[t.id], over = score !== undefined;
+            const cls = `rm-mag is-${t.id} ${isNext ? 'is-next' : ''} ${over ? 'is-done' : ''} ${i === list.length - 1 ? 'is-last' : ''}`, st = { ...at([x - w / 2, y - h / 2, w, h]), '--i': i } as CSSProperties;
+            const face = (
+              <>
+                <img src={`${A}chalk-${ICON[t.id]}.webp`} alt="" draggable={false} />
+                <span className="rm-name">{t.name}</span>
+                {over ? <b className="rm-score"><svg viewBox="0 0 18 18" aria-hidden><path d="M2 10l5 5L17 2" /></svg>{Math.round(score)}</b> : null}
+              </>
+            );
+            if (!isNext && !over) return <div key={t.id} className={cls} style={st} role="img" aria-label={`${t.name}, still to come`} onClick={() => setNudge((v) => v + 1)}>{face}</div>;
+            return (
+              <button key={t.id} type="button" className={cls} style={st} onClick={() => onPlay(i)}
+                aria-label={over ? `${t.name}: ${Math.round(score)} out of 100, ${MARK_WORD[markOf(score)].toLowerCase()}. See how it went` : `Play ${t.name}`}>
+                {isNext ? <svg key={nudge} className="ring" viewBox="0 0 200 160" preserveAspectRatio="none" aria-hidden><path pathLength={1} d={RING} /></svg> : null}
+                {face}
+              </button>
+            );
+          })}
+        </div>
 
         <div className="rm-lcd" style={box(...a.lcd)}>{hidden ? null : <Lcd />}</div>
 
@@ -171,9 +227,9 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
         ) : null}
         {shelf ? (
           <>
-            <Bobblehead style={box(a.bob[0], a.bob[1], a.bob[2], (a.bob[2] * 2048) / 822)} idle={!hidden} />
-            <Label href={record} style={lab(a.record)} className="is-ink">Your<br />record</Label>
-            <Label href={archive} style={lab(a.archive)} className="is-ink is-plate">Archive</Label>
+            <Bobblehead style={box(a.bob[0] - aside, a.bob[1] - (a.bob[2] * 1024) / 411, a.bob[2], (a.bob[2] * 1024) / 411)} idle={!hidden} />
+            <Pad href={record} style={{ ...box(...a.pad), fontSize: `max(${px(a.wide ? 29 : 25)}, 11px)` }} stats={stats} />
+            {archive ? <a className="rm-binders" style={box(...a.binders)} href={archive} aria-label="Archive" /> : null}
             {date ? binderDays(date).map((d, i) => <span key={i} className="rm-lab is-ink" aria-hidden style={lab([a.days[0][i]!, a.days[1], a.days[2]])}>{d}</span>) : null}
           </>
         ) : null}
@@ -206,7 +262,8 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
   );
 }
 
-/** Words on an object. With a page behind them they are a link; without one they are part of the picture. */
-function Label({ href, className, style, children }: { href?: string; className: string; style: CSSProperties; children: React.ReactNode }) {
-  return href ? <a className={`rm-lab is-link ${className}`} style={style} href={href}>{children}</a> : <span className={`rm-lab ${className}`} style={style} aria-hidden>{children}</span>;
+/** The desk pad, in biro. With a page behind it, it is a link. */
+function Pad({ href, style, stats }: { href?: string; style: CSSProperties; stats: RoomRecord }) {
+  const body = <><b>Your record</b><span><i>Streak</i>{stats.streak}</span><span><i>Best</i>{stats.best ?? '–'}</span></>;
+  return href ? <a className="rm-pad" style={style} href={href}>{body}</a> : <div className="rm-pad" style={style}>{body}</div>;
 }

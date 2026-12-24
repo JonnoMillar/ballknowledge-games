@@ -1,6 +1,6 @@
 /* The room (Room.tsx): the home page in front of the games. The picture carries the room and its light; this only
    lays live things on it. Positions come from room-layout.ts, in --u (one unit of the picture). */
-.rm { --gold: #F7A911; --rink: #101B33; --cream: #FBF1DD; --wood: url(/journey/room/walnut.webp);
+.rm { --gold: #F5A81C; --rink: #0B2140; --cream: #FBF1DD; --wood: url(/journey/room/walnut.webp);
   position: absolute; inset: 0; z-index: 9; overflow: hidden; overflow: clip; /* clip: focus inside it must never scroll the room */ background: #0B4A4F; color: var(--cream); font: 700 15px/1.4 var(--b); user-select: none; -webkit-user-select: none; }
 .rm button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .rm :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
@@ -11,27 +11,50 @@
 .rm-world > * { position: absolute; }
 .rm-pic { max-width: none; }
 .rm-pic.is-over { transform: scaleX(-1); }
-.rm-cord { left: 0; top: 0; overflow: visible; pointer-events: none; filter: drop-shadow(0 calc(2 * var(--u)) calc(1.5 * var(--u)) rgba(0,8,30,.7)); }
-.rm-cord polyline { fill: none; stroke: #FBEFD6; stroke-linecap: round; stroke-linejoin: round; }
 
-/* The magnets. */
-.rm-mag { transition: transform 220ms var(--ease); filter: drop-shadow(calc(5 * var(--u)) calc(8 * var(--u)) calc(6 * var(--u)) rgba(0,6,26,.62)); }
+/* The day in chalk: one layer, and the window's light and the board's grain fall on all of it through the mask. */
+.rm-chalk { -webkit-mask: var(--light) 0 0 / 100% 100%; mask: var(--light) 0 0 / 100% 100%; }
+.rm-chalk > * { position: absolute; }
+.rm-route { inset: 0; overflow: visible; pointer-events: none; filter: url(#rm-rough); }
+.rm-route path { fill: none; stroke: var(--cream); stroke-linecap: round; stroke-linejoin: round; }
+.rm-route .to { opacity: .7; transition: opacity 300ms var(--ease) 200ms; }
+.rm-route .to:not(.is-head) { stroke-dasharray: 11 14; }
+.rm-route .on { stroke-dasharray: 1.02; stroke-dashoffset: 1.02; opacity: 0; transition: stroke-dashoffset 420ms cubic-bezier(.5,.1,.3,1) calc(var(--i) * 90ms), opacity 1ms linear calc(var(--i) * 90ms); }
+.rm-route .on.is-head { transition-duration: 160ms, 1ms; transition-delay: calc(var(--i) * 90ms + 380ms); }
+.rm-route .is-walked .on { stroke-dashoffset: 0; opacity: 1; }
+.rm-route .is-walked .to { opacity: 0; }
+
+/* The games. */
+.rm-mag { transition: transform 220ms var(--ease); }
 .rm-mag > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.rm-mag::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
-.rm-mag:focus-visible { border-radius: 50%; }
-.rm-mag .ring { position: absolute; inset: -9%; border-radius: 50%; border: calc(6 * var(--u)) solid var(--gold); box-shadow: 0 0 calc(26 * var(--u)) rgba(247,169,17,.75); }
-.rm-mag .ring.is-nudged { animation: rm-nudge 620ms var(--ease); }
-@keyframes rm-nudge { 30% { transform: scale(1.16); } 60% { transform: scale(.97); } }
-.rm-score { position: absolute; left: 50%; top: 100%; transform: translate(-50%, calc(3 * var(--u))); display: flex; align-items: center; gap: .22em; white-space: nowrap;
-  font: 900 calc(24 * var(--u))/1 var(--h); color: #FBEFD6; text-shadow: 0 0 4px #071A3F, 0 0 4px #071A3F, 0 0 6px #071A3F, 0 1px 3px rgba(0,8,30,.9); }
-.rm--phone .rm-score { font-size: calc(33 * var(--u)); transform: translate(-50%, 0); }
+.rm.is-ready .rm-mag > img, .rm.is-ready .rm-name { animation: rm-drawn 460ms cubic-bezier(.45,.1,.3,1) calc(var(--i) * 70ms) backwards; }
+@keyframes rm-drawn { from { clip-path: inset(-20% 110% -20% -10%); } to { clip-path: inset(-20% -20% -20% -10%); } }
+.rm-mag::after { content: ''; position: absolute; inset: 0 0 -26%; }
+.rm-mag .ring { position: absolute; inset: -15% -10%; width: 120%; height: 126%; overflow: visible; }
+.rm-mag .ring path { fill: none; stroke: var(--gold); stroke-width: max(calc(7 * var(--u)), 3.5px); stroke-linecap: round; vector-effect: non-scaling-stroke; filter: url(#rm-rough); }
+.rm-mag .ring { animation: rm-ring 620ms cubic-bezier(.5,.05,.25,1) 520ms backwards; }
+@keyframes rm-ring { from { clip-path: polygon(50% 50%, 70% -20%, 70% -20%, 70% -20%, 70% -20%, 70% -20%, 70% -20%); }
+  25% { clip-path: polygon(50% 50%, 70% -20%, -20% -20%, -20% -20%, -20% -20%, -20% -20%, -20% -20%); }
+  50% { clip-path: polygon(50% 50%, 70% -20%, -20% -20%, -20% 120%, -20% 120%, -20% 120%, -20% 120%); }
+  75% { clip-path: polygon(50% 50%, 70% -20%, -20% -20%, -20% 120%, 120% 120%, 120% 120%, 120% 120%); }
+  to { clip-path: polygon(50% 50%, 70% -20%, -20% -20%, -20% 120%, 120% 120%, 120% -20%, 70% -20%); } }
+.rm-name { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 28%); white-space: nowrap; font: 400 var(--name)/1 var(--hand); -webkit-text-stroke: .022em currentColor; color: var(--cream); }
+.rm-mag.is-next .rm-name { color: var(--gold); transform: translate(-50%, 42%); }
+/* A finished game's mark, chalked over its corner. */
+.rm-score { position: absolute; left: 0; top: 0; transform: translate(-30%, -36%) rotate(-5deg); display: flex; align-items: baseline; gap: .12em; font: 400 calc(var(--name) * 1.3)/1 var(--hand); -webkit-text-stroke: .025em currentColor; color: #8FE6A4; }
+.rm-mag.is-pin .rm-score { transform: translate(-66%, -26%) rotate(-5deg); }
+.rm-mag.is-last .rm-score { left: 36%; top: 26%; }
 .rm-score svg { width: .72em; height: .72em; overflow: visible; }
-.rm-score path { fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.rm-score path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
 .rm-goal { display: grid; place-items: center; }
-.rm button.rm-goal { font: 900 calc(43 * var(--u))/1 var(--h); letter-spacing: -.01em; color: var(--gold); text-shadow: 0 0 calc(10 * var(--u)) #061536, 0 0 calc(10 * var(--u)) #061536, 0 calc(2 * var(--u)) calc(3 * var(--u)) #061536; }
-.rm--phone button.rm-goal { font-size: calc(47 * var(--u)); }
-.rm button.rm-goal::after { content: ''; position: absolute; inset: 50% 0; min-height: 44px; transform: translateY(-50%); }
+.rm-net { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: url(#rm-rough); }
+.rm-net path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke: var(--cream); }
+.rm-net .net path { stroke: #6FC3FF; stroke-width: 2.4; opacity: .75; }
+.rm-net .post { stroke-width: 9; }
+.rm-net .line { stroke-width: 4; stroke: #8FE6A4; }
+.rm-goal b { position: relative; font: 400 calc(var(--name) * 2.5)/1 var(--hand); color: var(--gold); transform: translateY(4%); }
+.rm button.rm-goal b { font-size: calc(var(--name) * 2.05); }
 
 .rm-lcd { display: grid; place-items: center; }
 .rm-lcd svg { width: 84%; height: auto; fill: #131C14; }
@@ -53,27 +76,34 @@
 
 .rm-lab { transform: translate(-50%, -50%); font-family: var(--b); font-weight: 800; line-height: 1; text-align: center; white-space: nowrap; color: var(--cream); pointer-events: none; }
 .rm-lab.is-ink { color: var(--rink); line-height: 1.15; }
-.rm-lab.is-plate { padding: .22em .5em .3em; border: 6px solid transparent; border-image: url(/journey/parts/label-plate.webp) 44 fill / 6px stretch; font: 900 1em/1 var(--h); filter: drop-shadow(1px 3px 2px rgba(30,10,0,.55)); }
-.rm-lab.is-link { pointer-events: auto; text-decoration: none; }
-.rm-lab.is-link::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+.rm-binders:focus-visible { outline-offset: 0; }
 
-/* Walnut above and below. */
-.rm-bar, .rm-foot { position: absolute; left: 0; right: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; background: #2A130B var(--wood) center / cover; }
-.rm-bar { top: 0; height: var(--head); padding: 0 24px; box-shadow: 0 2px 10px rgba(20,6,0,.5), inset 0 -1px 0 rgba(255,214,160,.16); }
-.rm-wm { display: flex; align-items: center; min-height: 44px; font: 900 28px/1 var(--h); text-decoration: none; }
-.rm .rm-link { height: 44px; display: flex; align-items: center; padding: 0 4px; font: 800 15px/1 var(--b); color: var(--cream); text-decoration: none; }
-.rm-foot { bottom: 0; height: var(--foot); padding: 0 48px; gap: 18px; box-shadow: 0 -6px 14px rgba(20,6,0,.45), inset 0 1px 0 rgba(255,214,160,.2); }
-.rm-foot h1 { margin: 0; font: 900 clamp(28px, 2.6vw, 38px)/1 var(--h); text-shadow: 0 2px 0 rgba(0,0,0,.45); text-wrap: balance; }
+/* The desk pad, in biro. */
+.rm-pad { display: flex; flex-direction: column; justify-content: center; gap: .32em; box-sizing: border-box; padding: 0 .7em; font-family: var(--hand); line-height: 1; color: #1E3C8C; text-decoration: none; white-space: nowrap; }
+.rm-pad b { font-weight: 400; font-size: 1.12em; color: var(--rink); text-align: center; padding-bottom: .3em; border-bottom: 1.5px solid rgba(30,60,140,.35); }
+.rm-pad span { display: flex; justify-content: space-between; }
+.rm-pad i { font-style: normal; color: var(--rink); }
+
+/* The words painted on the beam and the desk's front: the grain shows through them. */
+.rm-bar, .rm-foot { position: absolute; left: 0; right: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; }
+.rm-wm, .rm-foot h1 { -webkit-mask: url(/journey/room/paint.webp) 0 0 / 700px 70px; mask: url(/journey/room/paint.webp) 0 0 / 700px 70px; }
+.rm-bar { top: 0; height: var(--head); padding: 0 28px; }
+.rm--desk .rm-bar { justify-content: flex-end; }
+.rm--desk .rm-wm { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.rm-wm { display: flex; align-items: center; min-height: 44px; padding: 0 4px; font: 900 clamp(26px, calc(var(--head) * .56), 46px)/1 var(--h); text-decoration: none; }
+.rm .rm-link { height: 44px; display: flex; align-items: center; padding: 0 4px; font: 800 clamp(15px, 1.05vw, 22px)/1 var(--b); color: var(--cream); text-decoration: none; }
+.rm-foot { bottom: 0; height: var(--foot); padding: 0 48px; gap: 18px; }
+.rm--board .rm-foot { background: #3B1A10 url(/journey/room/walnut.webp) center / cover; box-shadow: 0 -3px 8px rgba(20,6,0,.45); }
+.rm-foot h1 { margin: 0; font: 900 clamp(24px, min(2.5vw, calc(var(--foot) * .46)), 46px)/1 var(--h); text-wrap: balance; }
+.rm--desk .rm-foot { justify-content: center; gap: 36px; padding-left: max(48px, calc(1500px - 100vw)); /* clear of the leaf */ }
 .rm--desk .rm-foot br { display: none; }
-.rm .rm-start { flex: none; box-sizing: border-box; min-height: 56px; min-width: 176px; padding: 0 22px 3px; border: 10px solid transparent; border-width: 10px 14px; border-image: url(/journey/parts/button.webp) 50 fill / 14px stretch;
-  background: linear-gradient(#F9A103, #F9A103) center / calc(100% - 8px) calc(100% - 22px) no-repeat border-box, linear-gradient(#FFC04A, #F9A103 20%, #F9A103 80%, #C67A05) center / calc(100% - 24px) calc(100% - 8px) no-repeat border-box; /* shows, not the wood, where the picture's slices meet on a part pixel */
-  color: var(--rink); font: 900 25px/1 var(--h); transition: transform 120ms var(--ease), filter 120ms var(--ease); }
-.rm .rm-start:active { transform: translateY(2px); border-image-source: url(/journey/parts/button-pressed.webp); }
+.rm .rm-start { flex: none; min-height: 52px; min-width: 168px; padding: 0 26px; border-radius: 10px; background: var(--gold); color: var(--rink); font: 900 clamp(24px, 1.6vw, 34px)/1 var(--h); transition: transform 120ms var(--ease), filter 120ms var(--ease); }
+.rm .rm-start:active { transform: translateY(2px); }
 .rm--phone .rm-bar { padding: 0 14px; }
-.rm--phone .rm-wm { font-size: 22px; }
+.rm--phone .rm-wm { font-size: 23px; }
 .rm--phone .rm-foot { padding: 0 18px; }
 .rm--phone .rm-foot h1 { font-size: 22px; }
-.rm--phone .rm-start { min-height: 50px; min-width: 0; padding: 0 12px 2px; font-size: 20px; }
+.rm--phone .rm-start { min-height: 46px; min-width: 0; padding: 0 22px; font-size: 20px; }
 
 .rm--desk.rm--board .rm-bar { padding: 0 20px; }
 .rm--desk.rm--board .rm-wm { font-size: 22px; }
@@ -120,7 +150,7 @@
 }
 
 @media (hover: hover) {
-  button.rm-mag:hover { transform: translateY(-4%) scale(1.06); }
+  button.rm-mag:hover { transform: scale(1.05) rotate(-1deg); }
   .rm .rm-start:hover { filter: brightness(1.06); }
   .rm .rm-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
   .rm .rm-menu > :hover { background: rgba(16,27,51,.09); }
