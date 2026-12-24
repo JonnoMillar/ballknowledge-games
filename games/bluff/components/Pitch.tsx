@@ -1,6 +1,7 @@
 'use client';
 import { sameAt, type At } from '../lib/match';
 import { teamShirt } from '../lib/team';
+import { shortName } from '../../../src/lib/short-name';
 import type { Slot } from '../lib/types';
 import TeamBadge from './TeamBadge';
 
@@ -85,19 +86,25 @@ function Flip({ data, fake, real, caught, edge }: { data: string; fake: Slot; re
 const Shirt = () => <span className="bf-slot__shirt" aria-hidden><i /></span>;
 
 /** The line's names side by side, in letters of the big type (first names are written at about three fifths of it). */
-const letters = (line: Slot[]) => Math.round(line.reduce((n, s) => n + Math.max(last(s.name).length, 0.62 * s.name.indexOf(' ')), 0));
+const letters = (line: Slot[]) => Math.round(line.reduce((n, s) => n + Math.max(last(s.name).length, 0.62 * split(s.name)[0].length), 0));
 
-const last = (name: string) => name.slice(name.indexOf(' ') + 1);
+/** The first name, small, and the name fans use, big; a player known by one name (Alisson) has only the big one. */
+function split(name: string): [string, string] {
+  const short = shortName(name), sp = name.indexOf(' ');
+  if (short !== name && !name.endsWith(` ${short}`)) return ['', short];
+  return short === name ? [name.slice(0, Math.max(sp, 0)), name.slice(sp + 1)] : [name.slice(0, -short.length - 1), short];
+}
+const last = (name: string) => split(name)[1];
 
 /** "Steven" small over "Gerrard" big; a one-word name is all big. */
 export function Name({ name }: { name: string }) {
-  const sp = name.indexOf(' ');
-  const fit = { ['--l' as string]: last(name).length };
-  if (sp < 0) return <span className="bf-slot__last display" style={fit}>{name}</span>;
+  const [first, big] = split(name);
+  const fit = { ['--l' as string]: big.length };
+  if (!first) return <span className="bf-slot__last display" style={fit}>{big}</span>;
   return (
     <>
-      <span className="bf-slot__first">{name.slice(0, sp)}</span>
-      <span className="bf-slot__last display" style={fit}>{name.slice(sp + 1)}</span>
+      <span className="bf-slot__first">{first}</span>
+      <span className="bf-slot__last display" style={fit}>{big}</span>
     </>
   );
 }

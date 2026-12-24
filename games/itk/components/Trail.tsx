@@ -18,8 +18,16 @@ import type { Pick } from '../lib/progress';
 const SMALL = { w: 92, h: 118, gx: 16, gy: 28, cy: 59 };
 const LARGE = { w: 116, h: 142, gx: 44, gy: 46, cy: 71 };
 /** On the run's navy board (journey/skins.css) a stop is a crest in a round holder over its plate: `cy` is the holder's middle, where the route runs. */
-const BOARD_SMALL = { w: 100, h: 116, gx: 16, gy: 12, cy: 38 };
+const BOARD_SMALL = { w: 100, h: 116, gx: 14, gy: 12, cy: 38 };
 const BOARD_LARGE = { w: 128, h: 156, gx: 48, gy: 26, cy: 52 };
+
+/** On a phone's board the stops grow until three fill the width, where their rows leave the player and the button room (skins.css). */
+function boardSmall(width: number, n: number) {
+  const b = BOARD_SMALL, rows = Math.ceil(n / 3);
+  const wide = (width - 2 * b.gx) / 3 / b.w, tall = (window.innerHeight - (rows > 2 ? 264 : 316) + b.gy) / rows / (b.h + b.gy);
+  const k = Math.max(Math.min(rows > 2 ? 0.92 : 1, wide), Math.min(1.2, wide, tall));
+  return { w: Math.floor(b.w * k), h: Math.round(b.h * k), gx: b.gx, gy: Math.round(b.gy * k), cy: Math.round(b.cy * k) };
+}
 
 type Pt = { x: number; y: number; row: number; col: number };
 
@@ -50,7 +58,7 @@ export default function Trail({ stops, picks, fakeIndex, real, pending, locked, 
 
   const n = stops.length;
   const small = width !== null && width < 600;
-  const g = board ? (small ? BOARD_SMALL : BOARD_LARGE) : small ? SMALL : LARGE;
+  const g = board ? (small ? boardSmall(width, n) : BOARD_LARGE) : small ? SMALL : LARGE;
   const maxCols = Math.max(2, Math.min(5, Math.floor(((width ?? 0) + g.gx) / (g.w + g.gx))));
   const rows = Math.ceil(n / maxCols);
   const cols = Math.ceil(n / rows);

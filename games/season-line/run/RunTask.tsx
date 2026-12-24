@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import RunClock from '../../../components/run/RunClock';
 import { loadItems, saveItems } from '../../../src/lib/run/progress';
 import { SEASON_PICK_MS, type RunTaskProps } from '../../../src/lib/run/tasks';
+import { shortName } from '../../../src/lib/short-name';
 import Chart from '../components/Chart';
 import { Crest } from '../components/Clue';
 import Level from '../components/Level';
@@ -86,7 +87,6 @@ export default function SeasonRunTask({ date, def, next, onDone }: RunTaskProps)
 }
 
 const goes = (n: number) => (n === 1 ? 'One left.' : `${n} left.`);
-const surname = (n: string) => n.split(' ').slice(1).join(' ') || n;
 
 /** The board as drawn: the season, the chart, the clues, the ask (the run's state lives in SeasonRunTask; the journey's skins preview draws it on its own). */
 export function Board({ v, clock, club, busy, next, onClub, onGuess, onScorer, onFinish }: {
@@ -142,7 +142,7 @@ export function Board({ v, clock, club, busy, next, onClub, onGuess, onScorer, o
               <div key="scorer" className="run-season__step">
                 <span className="sl-locked"><Crest q={v.club!.q} size={28} /><span>{v.club!.name}</span><Tick ok={v.clubAt !== null} /></span>
                 <p className="run-season__ask" aria-live="polite">
-                  {!lastPick ? 'Who was their top scorer?' : `${lastPick.picked ? `Not ${surname(lastPick.picked)}.` : 'Out of time.'} ${goes(SCORER_PICKS - v.picks.length)}`}
+                  {!lastPick ? 'Who was their top scorer?' : `${lastPick.picked ? `Not ${shortName(lastPick.picked)}.` : 'Out of time.'} ${goes(SCORER_PICKS - v.picks.length)}`}
                 </p>
                 <div className="run-season__five">
                   {v.five.map((n) => (

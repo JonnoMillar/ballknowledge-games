@@ -298,7 +298,7 @@ function Gap({ index, verdict, reveal, live, chosen, playerFirst, medals, onOpen
   if (live && chosen) {
     return (
       <button type="button" className="step-gap step-gap--chosen" onClick={onOpen} aria-label={`${chosen.name}, tap to change`}>
-        <Sticker player={chosen} image={chosen.image} ground={neutral()} />
+        <Sticker player={chosen} image={chosen.image} ground={neutral()} flag={false} />
       </button>
     );
   }
@@ -330,7 +330,7 @@ export function After({ verdict, playerFirst }: { verdict: Verdict; playerFirst:
       ) : <p className="step-verdict__head display">{verdict.pick.id === '' ? 'Out of time' : 'Doesn’t fit'}</p>}
       {o && o.id !== verdict.pick.id ? (
         <div className="step-obvious">
-          <StickerFace player={o} image={o.image ?? undefined} ground={cardGround(o, playerFirst)} className="sticker--still" />
+          {o.image && o.image.fit !== 'kit' ? <StickerFace player={o} image={o.image} ground={cardGround(o, playerFirst)} className="sticker--still" /> : null}
           <div className="step-obvious__text">
             <span className="step-via__kicker">The obvious one</span>
             <b>{o.name}</b>
