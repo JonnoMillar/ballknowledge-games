@@ -78,7 +78,6 @@ export function Report({ date, run, runs, kept, games, today }: {
           </ul>
         </section>
       ) : null}
-      <a className="rp-more" href="/games">Other games</a>
     </div>
   );
 }

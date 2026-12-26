@@ -13,7 +13,7 @@ import { GAMES } from '../src/games';
  * in, and .vt-landed for good, so the page's own load-in never replays when
  * .vt-arrived comes off. Back on the hub, the tile you came from keeps its ground and miniature
  * (they flew there); the rest rise in. Any other page change is a plain
- * cross-fade.
+ * cross-fade. /games is off the live site, so this only runs in `next dev`.
  */
 function morph(fronts: string[]) {
   addEventListener('pagereveal', (e) => {
@@ -62,7 +62,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="cards-grade">
         <div className="table" aria-hidden />
         {children}
-        <footer className="site-foot"><a href="/games">All games</a> ·<a href="/credits">Photo and data credits</a></footer>
+        <footer className="site-foot"><a href="/credits">Photo and data credits</a></footer>
         <Analytics />
       </body>
     </html>

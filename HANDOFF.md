@@ -11,6 +11,12 @@ grain illustrations, CC photos) is in dev-only design drafts; read
 
 ## Games
 
+> **2026-12-26 (Jonno): the site is the daily run and nothing else.** `/` (and `/journey`) is the run; `/credits`
+> is the only other page. Every other route in the table is off: on the live site it goes to `/` (the `OFF` list in
+> `next.config.ts`), in `next dev` it still opens. The code stays. The run is built from `games/itk`, `step`, `pin`,
+> `bluff`, `tunnel` and `season-line`, so those are live code; only their front pages are off. Pitch pin's pack job
+> (`pin-packs.yml`) has no schedule. **To bring a game back:** take its lines out of `OFF`, give it a link.
+
 One site; `/` is the hub (`components/Hub.tsx`): a bento of coloured tiles, each with a cut-out tabletop miniature (`public/hub/`, Higgsfield, style Jonno chose 2026-10-14, backgrounds removed so the art stands on the tile's own lit ground). There are two large tiles and four small: the suggestion (first game with a daily not done today, per `src/lib/today.ts`, top left, the page's only red button) and the `big` game (Rondo, bottom right, no button), with two small tiles in each gap (a pinwheel, three equal rows from 760px). Any game can be the suggestion, so one shifts small to large once the game before it is done. Odd Man Out has no hub line (it only sits small). Read from
 `src/games.ts`: add a game there and it appears. Each game is a route. A game's own state of play is in its
 `HANDOFF.md`; this file covers the site and Chain. Branch and layout rules

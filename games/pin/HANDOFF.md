@@ -41,6 +41,7 @@ and club packs are official lists and are not held to it.
 
 **Scripts.**
 - `npm run pin:update` runs round then Goal of the Month. Daily at 06:00 UTC
+  (off since 2026-12-26: Pitch pin left the site, so the job has no schedule)
   from `.github/workflows/pin-packs.yml`, **once it is on the default branch
   (`main`) with a remote**. Until then run it by hand.
 - `npm run pin:round`: one pack per complete Tuesday-to-Monday week of results.

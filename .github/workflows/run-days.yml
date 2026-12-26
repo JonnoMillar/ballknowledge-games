@@ -1,7 +1,7 @@
 # The daily run's own schedules (Log the shot's goals, Find the mole's XIs,
 # Line them up's fives, Read the season's boards),
-# kept ahead of the calendar with no one in the loop. Daily at 06:30 UTC, after
-# pin-packs has added the week's new goals: top up to 28 days ahead when fewer
+# kept ahead of the calendar with no one in the loop. Daily at 06:30 UTC:
+# top up to 28 days ahead when fewer
 # than 14 are left, test, and commit to the default branch; the push deploys.
 # See docs/daily-run.md.
 name: Run days

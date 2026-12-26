@@ -1,13 +1,11 @@
-# Pitch pin's packs, kept fresh with no one in the loop. Daily at 06:00 UTC:
-# make any round or Goal of the Month pack that is due, test, and commit what
-# was written to the default branch. Scheduled runs only fire from the
-# default branch, so this is off until the branch is merged and a remote
-# exists. See docs/superpowers/specs/2026-10-09-pitch-pin-library-design.md.
+# Pitch pin's packs. Off since 2026-12-26: Pitch pin left the site, and the
+# daily run's Log the shot picks from games/pin/data/famous.json. Run by hand it
+# still makes any round or Goal of the Month pack that is due, tests, and
+# commits to the default branch. If the game returns, put back
+# `schedule: - cron: '0 6 * * *'`. See docs/superpowers/specs/2026-10-09-pitch-pin-library-design.md.
 name: Pitch pin packs
 
 on:
-  schedule:
-    - cron: '0 6 * * *'
   workflow_dispatch:
 
 permissions:

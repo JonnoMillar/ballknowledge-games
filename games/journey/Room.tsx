@@ -296,7 +296,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
 
       <header className="rm-bar">
         <a className="rm-wm" href="/" aria-label="FootballScouted"><Wordmark /></a>
-        {shelf ? <a className="rm-link" href="/games">All games</a>
+        {shelf ? <a className="rm-link" href="/credits">Credits</a>
           : <button type="button" className="rm-link" aria-expanded={!!menu} onClick={() => setMenu(menu ? false : true)}>Menu</button>}
       </header>
 
@@ -312,7 +312,7 @@ export default function Room({ ref, list, scores, date, next, value, hidden, onP
             {shirt && !shirtUp ? <button type="button" onClick={() => openShirt('menu')}>Shirt of the day</button> : null}
             <button type="button" onClick={() => { setMenu(false); setCard('menu'); }}>Your card</button>
             {week.length ? <button type="button" onClick={() => { setMenu(false); setArchive(true); }}>Archive</button> : null}
-            <a href="/games">All games</a>
+            <a href="/credits">Credits</a>
           </nav>
         </>
       ) : null}

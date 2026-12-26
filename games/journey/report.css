@@ -18,8 +18,8 @@
 .rp .rp-share { height: 56px; padding: 0; border: 0; border-radius: 10px; background: #F5A81C; color: var(--ink); font: 900 22px/1 var(--h); letter-spacing: .02em; cursor: pointer; transition: transform 120ms ease-out, background-color 120ms; }
 .rp .rp-share:active { transform: translateY(1px); }
 @media (hover: hover) { .rp .rp-share:hover { background: #FFB836; } }
-.rp :is(.rp-next a, .rp-more, .rp-none button) { display: grid; place-items: center; min-height: 48px; box-sizing: border-box; padding: 0 18px; border: 2px solid var(--fg); border-radius: 10px; background: none; color: var(--fg); font: 900 16px/1 var(--h); text-decoration: none; cursor: pointer; transition: background-color 120ms; }
-@media (hover: hover) { .rp :is(.rp-next a, .rp-more, .rp-none button):hover { background: rgba(251,241,221,.12); } }
+.rp :is(.rp-next a, .rp-none button) { display: grid; place-items: center; min-height: 48px; box-sizing: border-box; padding: 0 18px; border: 2px solid var(--fg); border-radius: 10px; background: none; color: var(--fg); font: 900 16px/1 var(--h); text-decoration: none; cursor: pointer; transition: background-color 120ms; }
+@media (hover: hover) { .rp :is(.rp-next a, .rp-none button):hover { background: rgba(251,241,221,.12); } }
 
 /* The board: a drawing a game, then one round at a time in a window that never changes size. */
 .rp-board { --page: 336px; }
@@ -245,12 +245,10 @@
 .rp-days b { font: 900 21px/1 var(--h); }
 .rp-days a > :is(em, span:last-child) { font: 800 12.5px/1.2 var(--b); font-style: normal; white-space: nowrap; }
 .rp-days em { color: var(--gold); }
-/* On a laptop it is one screen with nothing to scroll: the countdown, the week before and Other games are in the room, one Back away. They
+/* On a laptop it is one screen with nothing to scroll: the countdown and the week before are in the room, one Back away. They
    join it only on a screen tall enough for the lot. A short laptop keeps Share and the board. */
-@media (min-width: 1060px) and (max-height: 1069px) { .rp > :is(.rp-next:not(:has(a)), .rp-sec:has(.rp-days), .rp-more) { display: none; } }
+@media (min-width: 1060px) and (max-height: 1069px) { .rp > :is(.rp-next:not(:has(a)), .rp-sec:has(.rp-days)) { display: none; } }
 @media (min-width: 1060px) and (max-height: 879px) { .rv .rv-in { padding-block: 8px 10px; } .rp { gap: 15px; } .rp .rp-share { height: 50px; } .rp:has(.rp-next a) .rp-sec, .rp-sec:has(.rp-rec) h2 { display: none; } }
 @media (min-width: 1060px) and (max-height: 789px) { .rp > .rp-sec { display: none; } }
 @media (min-width: 1060px) and (max-height: 729px) { .rp { gap: 10px; } .rp .rp-share { height: 46px; } .rp-mags { --rise: 52px; } .rp-mags button { padding-bottom: 10px; } .rp-head { margin-top: 8px; } .rp-nav { margin-top: 0; } .rp-nav button { height: 44px; } }
-/* On a phone Other games is the way to them: the bar only has room for one. */
-@media (max-width: 599px) { .jy-bar nav > button + .jy-more { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rp :is(.rp-days a, .rp-share, .rp-mags :is(i, img), .rp-mags button, .rp-row6 button, .rp-tabs button) { transition: none; } .rp :is(.rp-head, .rp-mid, .rp-find, .is-loading img) { animation: none; } }

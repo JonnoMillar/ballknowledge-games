@@ -61,5 +61,4 @@ Generated art carries the room, objects and light; code does text, motion and ta
 
 - More cult shirts before 2027-01-07, if he likes the link (2 credits each or so).
 - Your record: the ID card has the short version; a page of its own is not built.
-- `/games` still looks like another site: red masthead and older game names.
 - Later: optional sign-in, then real "better than X% of today's players". Needs a database; Jonno approves the service first.

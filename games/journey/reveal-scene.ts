@@ -214,8 +214,9 @@ export function buildScene(cv: HTMLCanvasElement, W: number, H: number, art: Art
   const mine = placeOf(r), mx = X(mine), my = Y(mine);
   g.font = `400 ${size}px "Biro Hand", cursive`;
   const wide = g.measureText(said).width, side = mine >= 60 ? 1 : -1, reach = dot * 2 + 12;
-  const beside = bell(mine) > 0.42 && (side > 0 ? mx + reach + wide < W - 6 : mx - reach - wide > 6);
-  const sx = beside ? mx + side * (reach + wide / 2) : clamp(mx, wide / 2 + 8, W - wide / 2 - 8), sy = beside ? my - size * 0.42 : Math.min(my - dot * 2, Y(clamp(60, S(sx - wide / 2), S(sx + wide / 2))) - w) - size * 0.62; // over the hill's own line wherever the words run
+  const rim = size * 0.34; // the hand's tails run past its measured width
+  const beside = bell(mine) > 0.42 && (side > 0 ? mx + reach + wide < W - rim : mx - reach - wide > rim);
+  const sx = beside ? mx + side * (reach + wide / 2) : clamp(mx, wide / 2 + rim, W - wide / 2 - rim), sy = beside ? my - size * 0.42 : Math.min(my - dot * 2, Y(clamp(60, S(sx - wide / 2), S(sx + wide / 2))) - w) - size * 0.62; // over the hill's own line wherever the words run
 
   /** The mark: a ring of chalk on the line, with a drop to the foot once it has stopped. */
   const knob = sheet(dot * 4, dot * 4, dpr);
